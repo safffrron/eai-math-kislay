@@ -108,7 +108,7 @@ python scripts/bench_generate.py --batch-sizes 1 4 8 16
 
 ```bash
 # Gate tier, data-parallel over 2 GPUs, then merge.
-./scripts/run_sharded.sh 2 --datasets gate --max-new-tokens 32768
+./scripts/run_sharded.sh 1,2 --datasets gate --batch-size 8 --max-new-tokens 32768
 python scripts/03_merge_shards.py --prefix baseline_bf16_gate_t32768
 ```
 
@@ -186,9 +186,27 @@ the sweet spot** — total throughput still rises at 32, but each sequence takes
 batch before adding GPUs; two GPUs then doubles it again (independent
 processes), but only when cards are genuinely idle.
 
-**Use `--batch-size 16`.** At 32k tokens that is ~17 GB KV + 8.4 GB weights ≈
-26 GB, comfortable on a 50 GB card. A gate run costs ~18 min on one GPU
-(~9 on two) at typical CoT length, ~70 min worst case if everything truncates.
+### The KV-cache "ladder" — why long-CoT runs OOM
+
+`DynamicCache` grows by `torch.cat` on **every decode step**: allocate an
+(n+1)-length tensor, copy, free the old one. Peak is therefore ~2× the
+steady-state cache, and the allocator fragments. In `nvtop` this looks like a
+staircase climbing until it hits the ceiling.
+
+At batch 16 / 32k tokens that is 17.2 GB steady → **42.8 GB peak** against
+41.9 GB free. It OOMs by a hair, which is exactly what we observed.
+
+Two mitigations, both applied:
+
+* `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True` is set at the top of the
+  scripts, **before torch imports** (it has no effect once CUDA is initialized).
+  This lets the allocator grow a segment in place instead of fragmenting.
+* `estimate_memory` now budgets the regrowth transient rather than steady state,
+  so the preflight predicts the real peak.
+
+**Use `--batch-size 8`** (the default) for 32k-token runs: ~17 GB peak, safe on a
+half-occupied card. Batch 16 should fit now with expandable segments (~29 GB
+predicted) but has less margin; generation auto-halves on OOM either way.
 
 VRAM cost is dominated by KV cache, which is unusually cheap here — only the 8
 full-attention layers grow with length (32 KB/token); the 24 Gated DeltaNet

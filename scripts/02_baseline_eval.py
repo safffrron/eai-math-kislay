@@ -12,14 +12,21 @@ Start with:
 
 from __future__ import annotations
 
-import argparse
-import json
-import time
-from pathlib import Path
+import os
 
-from eaimath.data import REGISTRY, SUITES, load_suite
-from eaimath.evaluate import format_summary, run_eval, save_results
-from eaimath.model import (
+# Must be set before torch initializes CUDA. DynamicCache grows by torch.cat on
+# every decode step, so without expandable segments the allocator fragments and
+# peaks at ~2x the KV cache -- which is what OOMs a long-CoT run.
+os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
+
+import argparse  # noqa: E402
+import json  # noqa: E402
+import time  # noqa: E402
+from pathlib import Path  # noqa: E402
+
+from eaimath.data import REGISTRY, SUITES, load_suite  # noqa: E402
+from eaimath.evaluate import format_summary, run_eval, save_results  # noqa: E402
+from eaimath.model import (  # noqa: E402
     DEFAULT_MODEL,
     estimate_memory,
     free_vram_gb,
@@ -125,15 +132,21 @@ def main() -> None:
     estimate = estimate_memory(model, args.batch_size, args.max_new_tokens)
     free_gb, total_gb = free_vram_gb(model.device)
     print(
-        f"      memory: weights {estimate['weights_gb']:.1f} GB + KV "
-        f"{estimate['kv_cache_gb']:.1f} GB + state {estimate['ssm_state_gb']:.1f} GB "
-        f"= {estimate['total_gb']:.1f} GB needed; {free_gb:.1f}/{total_gb:.1f} GB free"
+        f"      memory: weights {estimate['weights_gb']:.1f} + KV "
+        f"{estimate['kv_cache_gb']:.1f} (peak {estimate['kv_peak_gb']:.1f}, "
+        f"x{estimate['growth_factor']:.1f} for cache regrowth) + state "
+        f"{estimate['ssm_state_gb']:.1f} = {estimate['total_gb']:.1f} GB peak; "
+        f"{free_gb:.1f}/{total_gb:.1f} GB free"
     )
     if estimate["total_gb"] > free_gb * 0.9:
         safe_batch = int(
-            (free_gb * 0.8 - estimate["weights_gb"])
+            (free_gb * 0.8 - estimate["weights_gb"] - estimate["ssm_state_gb"])
             * 1e9
-            / (estimate["kv_bytes_per_token"] * args.max_new_tokens)
+            / (
+                estimate["kv_bytes_per_token"]
+                * args.max_new_tokens
+                * estimate["growth_factor"]
+            )
         )
         message = (
             f"Not enough free VRAM on {model.device}: need ~{estimate['total_gb']:.1f} GB "

@@ -10,12 +10,16 @@ fixing toolchains, measure what we actually get.
 
 from __future__ import annotations
 
-import argparse
-import time
+import os
 
-import torch
+os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
 
-from eaimath.model import DEFAULT_MODEL, load_model, load_tokenizer
+import argparse  # noqa: E402
+import time  # noqa: E402
+
+import torch  # noqa: E402
+
+from eaimath.model import DEFAULT_MODEL, load_model, load_tokenizer  # noqa: E402
 
 
 def parse_args() -> argparse.Namespace:

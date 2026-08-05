@@ -14,6 +14,7 @@ before we commit to any of it.
 
 from __future__ import annotations
 
+import os
 import re
 from dataclasses import dataclass, field
 from typing import Any
@@ -249,6 +250,16 @@ def estimate_memory(
     kv_bytes_per_token = num_full * kv_heads * head_dim * 2 * dtype_size
     kv_bytes = kv_bytes_per_token * seq_len * batch_size
 
+    # DynamicCache grows by torch.cat on every decode step: allocate (n+1),
+    # copy, free n. Peak is therefore ~2x the steady-state cache, which is
+    # exactly the "ladder" you see climbing in nvtop until it OOMs.
+    # expandable_segments lets the allocator grow a segment in place, cutting
+    # the transient sharply -- but we still budget for it.
+    growth_factor = 1.4 if "expandable_segments" in os.environ.get(
+        "PYTORCH_CUDA_ALLOC_CONF", ""
+    ) else 2.0
+    kv_peak_bytes = kv_bytes * growth_factor
+
     # Gated DeltaNet recurrent state: [v_heads, k_dim, v_dim] per layer, length-independent.
     v_heads = getattr(config, "linear_num_value_heads", 32)
     k_dim = getattr(config, "linear_key_head_dim", 128)
@@ -260,9 +271,13 @@ def estimate_memory(
     return {
         "weights_gb": weight_bytes / 1e9,
         "kv_cache_gb": kv_bytes / 1e9,
+        "kv_peak_gb": kv_peak_bytes / 1e9,
         "ssm_state_gb": state_bytes / 1e9,
-        "total_gb": (weight_bytes + kv_bytes + state_bytes) / 1e9,
+        "steady_gb": (weight_bytes + kv_bytes + state_bytes) / 1e9,
+        # What the preflight must check against: peak, not steady state.
+        "total_gb": (weight_bytes + kv_peak_bytes + state_bytes) / 1e9,
         "kv_bytes_per_token": kv_bytes_per_token,
+        "growth_factor": growth_factor,
     }
 
 
