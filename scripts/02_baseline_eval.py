@@ -81,6 +81,11 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help="Keep the vision tower and MTP head (default strips them)",
     )
+    parser.add_argument(
+        "--force",
+        action="store_true",
+        help="Run even when the VRAM preflight predicts OOM",
+    )
     return parser.parse_args()
 
 
@@ -125,18 +130,26 @@ def main() -> None:
         f"= {estimate['total_gb']:.1f} GB needed; {free_gb:.1f}/{total_gb:.1f} GB free"
     )
     if estimate["total_gb"] > free_gb * 0.9:
-        safe_batch = max(
-            1,
-            int(
-                (free_gb * 0.8 - estimate["weights_gb"])
-                * 1e9
-                / (estimate["kv_bytes_per_token"] * args.max_new_tokens)
-            ),
+        safe_batch = int(
+            (free_gb * 0.8 - estimate["weights_gb"])
+            * 1e9
+            / (estimate["kv_bytes_per_token"] * args.max_new_tokens)
         )
-        print(
-            f"      WARNING: likely OOM at batch {args.batch_size}. Suggested "
-            f"--batch-size {safe_batch} (generation will also auto-halve on OOM)."
+        message = (
+            f"Not enough free VRAM on {model.device}: need ~{estimate['total_gb']:.1f} GB "
+            f"at batch {args.batch_size}, only {free_gb:.1f} GB free "
+            f"(another job is probably using this GPU).\n"
+            f"  -> pick an idle GPU (python scripts/00_env_check.py), or "
+            + (
+                f"use --batch-size {safe_batch}"
+                if safe_batch >= 1
+                else "lower --max-new-tokens"
+            )
+            + "\n  -> or pass --force to try anyway (batch auto-halves on OOM)."
         )
+        if not args.force:
+            raise SystemExit(f"\nABORT: {message}")
+        print(f"      WARNING: {message}")
 
     print(
         f"[3/4] generating (max_new_tokens={args.max_new_tokens}, "

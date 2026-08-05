@@ -37,6 +37,20 @@ done
 mkdir -p experiments/logs
 pids=()
 
+# POSIX gives commands started with `&` in a non-interactive shell SIGINT set to
+# ignore, so a Ctrl-C here would kill this script and leave the Python shards
+# orphaned -- still holding VRAM. Forward the signal explicitly.
+cleanup() {
+  trap - INT TERM EXIT
+  if [[ ${#pids[@]} -gt 0 ]]; then
+    echo "stopping ${#pids[@]} shard(s)..." >&2
+    kill -TERM "${pids[@]}" 2>/dev/null || true
+    sleep 3
+    kill -KILL "${pids[@]}" 2>/dev/null || true
+  fi
+}
+trap cleanup INT TERM EXIT
+
 for i in "${!GPU_LIST[@]}"; do
   gpu="${GPU_LIST[$i]}"
   log="experiments/logs/shard${i}of${NUM_SHARDS}_gpu${gpu}.log"
@@ -49,11 +63,13 @@ for i in "${!GPU_LIST[@]}"; do
   pids+=($!)
 done
 
-echo "waiting for ${#pids[@]} shard(s)..."
+echo "waiting for ${#pids[@]} shard(s)...  (Ctrl-C stops them cleanly)"
 status=0
 for pid in "${pids[@]}"; do
   wait "$pid" || status=1
 done
+
+trap - INT TERM EXIT
 
 if [[ $status -ne 0 ]]; then
   echo "at least one shard failed -- check experiments/logs/" >&2

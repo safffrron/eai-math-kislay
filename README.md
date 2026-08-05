@@ -157,6 +157,18 @@ then be reinterpreted relative to your filtered view, which produces
 `invalid device ordinal`. The script refuses to run if it is already set.
 `00_env_check.py` prints free memory per GPU so you can pick idle ones.
 
+Ctrl-C stops the shards cleanly. (It didn't used to: POSIX gives commands started
+with `&` in a non-interactive shell `SIGINT` set to *ignore*, so killing the
+launcher left orphaned Python processes holding VRAM. The script now traps and
+forwards the signal.) If you ever do find strays:
+
+```bash
+pkill -f 02_baseline_eval.py
+```
+
+Because the box is shared, `02_baseline_eval.py` **aborts** rather than starting a
+run it predicts will OOM — pass `--force` to override.
+
 ### Batch size beats GPU count
 
 Measured on one RTX 6000 Ada (256 tokens, pure-torch DeltaNet fallback):
