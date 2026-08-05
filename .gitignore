@@ -26,3 +26,6 @@ hf_cache/
 .vscode/
 .idea/
 .ipynb_checkpoints/
+
+# Shard stdout/stderr
+experiments/logs/

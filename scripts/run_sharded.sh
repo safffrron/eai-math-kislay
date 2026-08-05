@@ -25,14 +25,10 @@ fi
 IFS=',' read -ra GPU_LIST <<<"$GPUS"
 NUM_SHARDS=${#GPU_LIST[@]}
 
-echo "free memory on requested GPUs:"
-nvidia-smi --query-gpu=index,name,memory.used,memory.total \
-  --format=csv,noheader | while IFS= read -r line; do
-  idx="${line%%,*}"
-  for gpu in "${GPU_LIST[@]}"; do
-    [[ "${idx// /}" == "$gpu" ]] && echo "  $line"
-  done
-done
+# `|| true` matters: under `set -e` a non-zero here aborts before any shard runs.
+echo "requested GPUs:"
+nvidia-smi -i "$GPUS" --query-gpu=index,name,memory.used,memory.total \
+  --format=csv,noheader 2>/dev/null | sed 's/^/  /' || true
 
 mkdir -p experiments/logs
 pids=()
@@ -44,8 +40,16 @@ cleanup() {
   trap - INT TERM EXIT
   if [[ ${#pids[@]} -gt 0 ]]; then
     echo "stopping ${#pids[@]} shard(s)..." >&2
+    # Descendants too: torch spawns dataloader/compile helpers that would
+    # otherwise survive their parent and keep holding VRAM.
+    for pid in "${pids[@]}"; do
+      pkill -TERM -P "$pid" 2>/dev/null || true
+    done
     kill -TERM "${pids[@]}" 2>/dev/null || true
     sleep 3
+    for pid in "${pids[@]}"; do
+      pkill -KILL -P "$pid" 2>/dev/null || true
+    done
     kill -KILL "${pids[@]}" 2>/dev/null || true
   fi
 }
