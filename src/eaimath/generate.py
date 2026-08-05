@@ -55,43 +55,83 @@ def generate(
     do_sample = temperature > 0
     eos_ids = _eos_token_ids(model, tokenizer)
 
+    gen_kwargs = {
+        "max_new_tokens": max_new_tokens,
+        "pad_token_id": tokenizer.pad_token_id,
+        "do_sample": do_sample,
+    }
+    if do_sample:
+        gen_kwargs.update(temperature=temperature, top_p=top_p, top_k=top_k)
+
     results: list[GenerationOutput] = []
     progress = tqdm(total=len(chat_texts), desc=desc, unit="ex")
+    index = 0
+    current_batch = batch_size
+
     try:
-        for start in range(0, len(chat_texts), batch_size):
-            batch = chat_texts[start : start + batch_size]
-            inputs = tokenizer(batch, return_tensors="pt", padding=True, truncation=False)
-            inputs = {k: v.to(model.device) for k, v in inputs.items()}
-            prompt_len = inputs["input_ids"].shape[1]
-
-            gen_kwargs = {
-                "max_new_tokens": max_new_tokens,
-                "pad_token_id": tokenizer.pad_token_id,
-                "do_sample": do_sample,
-            }
-            if do_sample:
-                gen_kwargs.update(temperature=temperature, top_p=top_p, top_k=top_k)
-
-            outputs = model.generate(**inputs, **gen_kwargs)
-
-            for row, prompt_tokens in zip(outputs, inputs["attention_mask"].sum(dim=1).tolist()):
-                generated = row[prompt_len:]
-                num_generated, finished = _measure_completion(generated, eos_ids)
-                results.append(
-                    GenerationOutput(
-                        text=tokenizer.decode(
-                            generated[:num_generated], skip_special_tokens=True
-                        ),
-                        num_prompt_tokens=int(prompt_tokens),
-                        num_generated_tokens=num_generated,
-                        finished=finished,
-                    )
+        while index < len(chat_texts):
+            batch = chat_texts[index : index + current_batch]
+            try:
+                results.extend(
+                    _run_batch(model, tokenizer, batch, gen_kwargs, eos_ids)
                 )
+            except Exception as exc:
+                # A shared box means free VRAM changes under us, and long-CoT KV
+                # cache grows with max_new_tokens. Back off rather than losing
+                # an hour of completed work -- but only for genuine OOM; anything
+                # else is a real bug and must surface.
+                if not _is_oom(exc) or current_batch == 1:
+                    raise
+                torch.cuda.empty_cache()
+                current_batch = max(1, current_batch // 2)
+                progress.write(f"  OOM -> retrying at batch size {current_batch}")
+                continue
+            index += len(batch)
             progress.update(len(batch))
     finally:
         progress.close()
 
     return results
+
+
+_OOM_TYPES = tuple(
+    err
+    for err in (
+        getattr(torch, "OutOfMemoryError", None),
+        getattr(torch.cuda, "OutOfMemoryError", None),
+    )
+    if err is not None
+)
+
+
+def _is_oom(exc: BaseException) -> bool:
+    """True for out-of-memory failures only, across torch versions."""
+    if _OOM_TYPES and isinstance(exc, _OOM_TYPES):
+        return True
+    return isinstance(exc, RuntimeError) and "out of memory" in str(exc).lower()
+
+
+@torch.inference_mode()
+def _run_batch(model, tokenizer, batch, gen_kwargs, eos_ids) -> list[GenerationOutput]:
+    inputs = tokenizer(batch, return_tensors="pt", padding=True, truncation=False)
+    inputs = {k: v.to(model.device) for k, v in inputs.items()}
+    prompt_len = inputs["input_ids"].shape[1]
+
+    outputs = model.generate(**inputs, **gen_kwargs)
+
+    out: list[GenerationOutput] = []
+    for row, prompt_tokens in zip(outputs, inputs["attention_mask"].sum(dim=1).tolist()):
+        generated = row[prompt_len:]
+        num_generated, finished = _measure_completion(generated, eos_ids)
+        out.append(
+            GenerationOutput(
+                text=tokenizer.decode(generated[:num_generated], skip_special_tokens=True),
+                num_prompt_tokens=int(prompt_tokens),
+                num_generated_tokens=num_generated,
+                finished=finished,
+            )
+        )
+    return out
 
 
 def _eos_token_ids(model, tokenizer) -> set[int]:

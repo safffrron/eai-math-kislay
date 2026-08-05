@@ -143,16 +143,60 @@ defensible on *both* our boxes, the Track 2 core should be **INT4 weight-only
 (Marlin) + INT8 W8A8 + 2:4 structured sparsity**, with FP8 as a secondary
 Ada-only argument rather than the main claim.
 
+### Picking GPUs
+
+`run_sharded.sh` takes **physical GPU ids** and sets `CUDA_VISIBLE_DEVICES` per
+shard, so each shard sees its GPU as `cuda:0`:
+
+```bash
+./scripts/run_sharded.sh 2,3 --datasets gate --max-new-tokens 32768
+```
+
+Do **not** export `CUDA_VISIBLE_DEVICES` yourself first — the ids you pass would
+then be reinterpreted relative to your filtered view, which produces
+`invalid device ordinal`. The script refuses to run if it is already set.
+`00_env_check.py` prints free memory per GPU so you can pick idle ones.
+
+### Batch size beats GPU count
+
+Measured on one RTX 6000 Ada (256 tokens, pure-torch DeltaNet fallback):
+
+| batch | tok/s total | tok/s per seq |
+|---:|---:|---:|
+| 1 | 36 | 36 |
+| 4 | 190 | 47 |
+| 8 | 340 | 42 |
+| 16 | 687 | 43 |
+
+Per-sequence throughput is *flat* while total scales linearly — the GPU is
+nowhere near bandwidth-bound, it is kernel-launch-overhead-bound. So raise
+`--batch-size` before adding GPUs; batch 8→16 doubles throughput on one card for
+free. Two GPUs then doubles it again (independent processes), but only bother
+when cards are genuinely idle.
+
+VRAM cost is dominated by KV cache, which is unusually cheap here — only the 8
+full-attention layers grow with length (32 KB/token); the 24 Gated DeltaNet
+layers hold a fixed-size recurrent state. At 32k tokens that is ~1.07 GB per
+sequence, so batch 16 ≈ 17 GB + 8.4 GB weights. `02_baseline_eval.py` prints an
+estimate against free VRAM before starting, and generation auto-halves the batch
+on OOM rather than losing the run.
+
 ## Known issue: `causal_conv1d` will not build
 
-The env has torch 2.13+cu130 but the system toolkit is CUDA 12.8, and no
-prebuilt wheel exists for that combination, so the source build fails on a
-version-mismatch assert. `flash-linear-attention` installs fine (pure
-Python + Triton) and provides Triton conv fallbacks.
+torch is `2.13+cu130` but the system toolkit is CUDA 12.8, and no prebuilt wheel
+exists for that pair, so the source build fails a version-mismatch assert.
 
-Measure before fixing — `scripts/bench_generate.py` reports which libraries are
-live and what throughput we actually get. Only chase the toolchain if the
-numbers justify it.
+**Install `flash-linear-attention` on its own** — pip aborts the whole
+transaction if any package in the command fails, so `pip install
+flash-linear-attention causal-conv1d` leaves you with *neither*:
+
+```bash
+pip install flash-linear-attention
+```
+
+`fla` is pure Python + Triton and carries Triton conv fallbacks, so it may
+restore the fast path by itself. Re-run `bench_generate.py` to confirm before
+spending time on the CUDA toolchain.
 
 ## Benchmark tiers
 

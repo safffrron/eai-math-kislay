@@ -1,37 +1,62 @@
 #!/usr/bin/env bash
 # Data-parallel eval: one full copy of the model per GPU, examples split N ways.
 #
-#   ./scripts/run_sharded.sh 4 --datasets aime25 --limit 30 --max-new-tokens 32768
+#   ./scripts/run_sharded.sh 2,3 --datasets gate --max-new-tokens 32768
+#   ./scripts/run_sharded.sh 0   --datasets gate            # single GPU
 #
-# First arg is the GPU count; everything after is passed to 02_baseline_eval.py.
-# Logs go to experiments/logs/. Merge afterwards with 03_merge_shards.py.
+# First arg is a COMMA-SEPARATED LIST OF PHYSICAL GPU IDS (see nvidia-smi);
+# everything after is passed to 02_baseline_eval.py.
+#
+# Each shard gets CUDA_VISIBLE_DEVICES set to exactly one GPU and therefore
+# addresses it as cuda:0. Do NOT export CUDA_VISIBLE_DEVICES yourself before
+# running this -- the ids here would then be interpreted relative to your
+# filtered view, which is how you end up with "invalid device ordinal".
 set -euo pipefail
 
-NUM_GPUS="${1:?usage: run_sharded.sh <num_gpus> [args for 02_baseline_eval.py]}"
+GPUS="${1:?usage: run_sharded.sh <gpu-ids, e.g. 0,1> [args for 02_baseline_eval.py]}"
 shift
+
+if [[ -n "${CUDA_VISIBLE_DEVICES:-}" ]]; then
+  echo "ERROR: CUDA_VISIBLE_DEVICES is already set to '${CUDA_VISIBLE_DEVICES}'." >&2
+  echo "       Unset it (unset CUDA_VISIBLE_DEVICES) and pass GPU ids to this script." >&2
+  exit 1
+fi
+
+IFS=',' read -ra GPU_LIST <<<"$GPUS"
+NUM_SHARDS=${#GPU_LIST[@]}
+
+echo "free memory on requested GPUs:"
+nvidia-smi --query-gpu=index,name,memory.used,memory.total \
+  --format=csv,noheader | while IFS= read -r line; do
+  idx="${line%%,*}"
+  for gpu in "${GPU_LIST[@]}"; do
+    [[ "${idx// /}" == "$gpu" ]] && echo "  $line"
+  done
+done
 
 mkdir -p experiments/logs
 pids=()
 
-for ((i = 0; i < NUM_GPUS; i++)); do
-  log="experiments/logs/shard${i}of${NUM_GPUS}.log"
-  echo "launching shard $i on cuda:$i -> $log"
-  python scripts/02_baseline_eval.py \
-    --device "cuda:$i" \
-    --num-shards "$NUM_GPUS" \
+for i in "${!GPU_LIST[@]}"; do
+  gpu="${GPU_LIST[$i]}"
+  log="experiments/logs/shard${i}of${NUM_SHARDS}_gpu${gpu}.log"
+  echo "launching shard $i on physical GPU $gpu -> $log"
+  CUDA_VISIBLE_DEVICES="$gpu" python scripts/02_baseline_eval.py \
+    --device cuda:0 \
+    --num-shards "$NUM_SHARDS" \
     --shard-index "$i" \
     "$@" >"$log" 2>&1 &
   pids+=($!)
 done
 
-echo "waiting for ${#pids[@]} shards..."
+echo "waiting for ${#pids[@]} shard(s)..."
 status=0
 for pid in "${pids[@]}"; do
   wait "$pid" || status=1
 done
 
 if [[ $status -ne 0 ]]; then
-  echo "at least one shard failed — check experiments/logs/" >&2
+  echo "at least one shard failed -- check experiments/logs/" >&2
   exit 1
 fi
 echo "all shards done. Merge with: python scripts/03_merge_shards.py --prefix <run_name>"

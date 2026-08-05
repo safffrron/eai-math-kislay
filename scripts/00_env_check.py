@@ -8,6 +8,7 @@ them surface as a confusing error mid-download.
 
 from __future__ import annotations
 
+import os
 import shutil
 import sys
 
@@ -46,11 +47,19 @@ def main() -> int:
 
     if torch.cuda.is_available():
         print(f"cuda version        {torch.version.cuda}")
+        visible = os.environ.get("CUDA_VISIBLE_DEVICES")
+        if visible:
+            print(f"CUDA_VISIBLE_DEVICES {visible}  (indices below are relative to this)")
+        # Shared lab box: free memory matters more than capacity when picking a GPU.
         for i in range(torch.cuda.device_count()):
             props = torch.cuda.get_device_properties(i)
-            total_gb = props.total_memory / 1e9
+            free_gb, total_gb = (x / 1e9 for x in torch.cuda.mem_get_info(i))
             capability = f"sm_{props.major}{props.minor}"
-            print(f"  gpu {i}             {props.name}  {total_gb:.1f} GB  {capability}")
+            marker = "  <- busy" if free_gb < 0.5 * total_gb else ""
+            print(
+                f"  gpu {i}             {props.name}  "
+                f"{free_gb:.1f}/{total_gb:.1f} GB free  {capability}{marker}"
+            )
             if props.major < 8:
                 problems.append(f"gpu {i} is pre-Ampere ({capability}); bf16 will be slow")
         if not torch.cuda.is_bf16_supported():

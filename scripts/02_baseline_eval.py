@@ -19,7 +19,14 @@ from pathlib import Path
 
 from eaimath.data import REGISTRY, SUITES, load_suite
 from eaimath.evaluate import format_summary, run_eval, save_results
-from eaimath.model import DEFAULT_MODEL, load_model, load_tokenizer, strip_unused_modules
+from eaimath.model import (
+    DEFAULT_MODEL,
+    estimate_memory,
+    free_vram_gb,
+    load_model,
+    load_tokenizer,
+    strip_unused_modules,
+)
 
 
 def parse_args() -> argparse.Namespace:
@@ -109,6 +116,27 @@ def main() -> None:
                 f"      stripped {report['num_params_removed']:,} params "
                 f"({report['bytes_removed_bf16'] / 1e9:.3f} GB bf16)"
             )
+
+    estimate = estimate_memory(model, args.batch_size, args.max_new_tokens)
+    free_gb, total_gb = free_vram_gb(model.device)
+    print(
+        f"      memory: weights {estimate['weights_gb']:.1f} GB + KV "
+        f"{estimate['kv_cache_gb']:.1f} GB + state {estimate['ssm_state_gb']:.1f} GB "
+        f"= {estimate['total_gb']:.1f} GB needed; {free_gb:.1f}/{total_gb:.1f} GB free"
+    )
+    if estimate["total_gb"] > free_gb * 0.9:
+        safe_batch = max(
+            1,
+            int(
+                (free_gb * 0.8 - estimate["weights_gb"])
+                * 1e9
+                / (estimate["kv_bytes_per_token"] * args.max_new_tokens)
+            ),
+        )
+        print(
+            f"      WARNING: likely OOM at batch {args.batch_size}. Suggested "
+            f"--batch-size {safe_batch} (generation will also auto-halve on OOM)."
+        )
 
     print(
         f"[3/4] generating (max_new_tokens={args.max_new_tokens}, "

@@ -222,6 +222,56 @@ def load_tokenizer(model_id: str = DEFAULT_MODEL, cache_dir: str | None = None):
     return tokenizer
 
 
+def estimate_memory(
+    model: torch.nn.Module, batch_size: int, seq_len: int
+) -> dict[str, float]:
+    """Predict peak VRAM for a generation run, so OOM is caught before it costs an hour.
+
+    Only the 8 full-attention layers hold a growing KV cache; the 24 Gated
+    DeltaNet layers keep a fixed-size recurrent state regardless of length,
+    which is why this model's cache is far cheaper than a dense transformer's.
+    """
+    config = getattr(model, "config", None)
+    config = getattr(config, "text_config", config)
+
+    layer_types = getattr(config, "layer_types", None)
+    num_layers = getattr(config, "num_hidden_layers", 32)
+    if layer_types:
+        num_full = sum(1 for t in layer_types if "full" in str(t))
+    else:
+        interval = getattr(config, "full_attention_interval", 4)
+        num_full = num_layers // interval
+
+    kv_heads = getattr(config, "num_key_value_heads", 4)
+    head_dim = getattr(config, "head_dim", 256)
+    dtype_size = 2
+
+    kv_bytes_per_token = num_full * kv_heads * head_dim * 2 * dtype_size
+    kv_bytes = kv_bytes_per_token * seq_len * batch_size
+
+    # Gated DeltaNet recurrent state: [v_heads, k_dim, v_dim] per layer, length-independent.
+    v_heads = getattr(config, "linear_num_value_heads", 32)
+    k_dim = getattr(config, "linear_key_head_dim", 128)
+    v_dim = getattr(config, "linear_value_head_dim", 128)
+    state_bytes = (num_layers - num_full) * v_heads * k_dim * v_dim * 4 * batch_size
+
+    weight_bytes = sum(p.numel() * p.element_size() for p in model.parameters())
+
+    return {
+        "weights_gb": weight_bytes / 1e9,
+        "kv_cache_gb": kv_bytes / 1e9,
+        "ssm_state_gb": state_bytes / 1e9,
+        "total_gb": (weight_bytes + kv_bytes + state_bytes) / 1e9,
+        "kv_bytes_per_token": kv_bytes_per_token,
+    }
+
+
+def free_vram_gb(device: str | torch.device) -> tuple[float, float]:
+    """(free, total) GB on ``device`` — reflects other users' jobs on a shared box."""
+    free, total = torch.cuda.mem_get_info(torch.device(device))
+    return free / 1e9, total / 1e9
+
+
 def describe_model(model: torch.nn.Module, max_depth: int = 3) -> dict[str, Any]:
     """Summarize the module tree — the ground truth we build stripping on."""
     tree: list[dict[str, Any]] = []
