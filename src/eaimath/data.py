@@ -41,32 +41,116 @@ class DatasetSpec:
     problem_fields: Sequence[str] = ("problem", "Problem", "question", "Question")
     answer_fields: Sequence[str] = ("answer", "Answer", "solution", "expected_answer")
     tier: str = "gate"
+    filters: tuple[tuple[str, str, Any], ...] = ()
+    max_examples: int | None = None
     note: str = ""
 
 
+# Three tiers, by how often we run them and how much tuning pressure they can
+# absorb before their numbers stop meaning anything.
+#
+#   gate       every experiment. Cheap, tuned against freely.
+#   checkpoint before a weekly leaderboard submission. Moderate tuning risk.
+#   holdout    the two graded checkpoints only. NEVER tuned against — these are
+#              post-release contests and the closest proxy we have for a hidden
+#              eval that "is not available in public domain today".
 REGISTRY: dict[str, DatasetSpec] = {
+    "math500_hard": DatasetSpec(
+        name="math500_hard",
+        hf_id="HuggingFaceH4/MATH-500",
+        split="test",
+        tier="gate",
+        filters=(("level", "gte", 4),),
+        max_examples=100,
+        note="MATH-500 levels 4-5, deterministic 100-problem subsample. The "
+        "fast regression signal: sensitive enough to catch damage, cheap "
+        "enough to run on every recipe.",
+    ),
     "math500": DatasetSpec(
         name="math500",
         hf_id="HuggingFaceH4/MATH-500",
         split="test",
-        tier="gate",
-        note="500 problems. Fast iteration signal; largely saturated for this model.",
+        tier="checkpoint",
+        note="Full 500. Largely saturated for this model (~84.5 bf16), so it "
+        "detects collapse but not subtle reasoning damage.",
     ),
     "aime25": DatasetSpec(
         name="aime25",
-        hf_id="yentinglin/aime_2025",
+        hf_id="MathArena/aime_2025",
+        split="train",
+        tier="checkpoint",
+        note="30 problems. Hard tail — where quantization damage actually shows.",
+    ),
+    "hmmt_feb25": DatasetSpec(
+        name="hmmt_feb25",
+        hf_id="MathArena/hmmt_feb_2025",
+        split="train",
+        tier="checkpoint",
+        note="30 problems. Reported on the model card (74.0), so we have a "
+        "published bf16 reference to validate our harness against.",
+    ),
+    "aime26": DatasetSpec(
+        name="aime26",
+        hf_id="MathArena/aime_2026",
         split="train",
         tier="holdout",
-        note="30 problems. Hard tail — this is where quantization damage shows.",
+        note="30 problems, Feb 2026 contest. Post-dates most training data.",
+    ),
+    "hmmt_feb26": DatasetSpec(
+        name="hmmt_feb26",
+        hf_id="MathArena/hmmt_feb_2026",
+        split="train",
+        tier="holdout",
+        note="33 problems, Feb 2026 contest. Cleanest proxy for the hidden eval.",
     ),
     "aime24": DatasetSpec(
         name="aime24",
         hf_id="Maxwell-Jia/AIME_2024",
         split="train",
-        tier="contaminated",
-        note="Known contaminated. Diagnostic only, never for recipe selection.",
+        tier="diagnostic",
+        note="Measurably contaminated — inflates scores 10-20 points over clean "
+        "contests. Diagnostic only, never for recipe selection.",
     ),
 }
+
+SUITES: dict[str, list[str]] = {
+    "gate": ["math500_hard"],
+    "checkpoint": ["math500", "aime25", "hmmt_feb25"],
+    "holdout": ["aime26", "hmmt_feb26"],
+}
+
+
+def _passes_filters(row: dict[str, Any], filters: Sequence[tuple[str, str, Any]]) -> bool:
+    for field_name, op, value in filters:
+        actual = row.get(field_name)
+        if actual is None:
+            return False
+        if op == "gte" and not actual >= value:
+            return False
+        if op == "lte" and not actual <= value:
+            return False
+        if op == "eq" and actual != value:
+            return False
+        if op == "in" and actual not in value:
+            return False
+    return True
+
+
+def _subsample(examples: list[MathExample], n: int, seed: int = 0) -> list[MathExample]:
+    """Deterministic subsample, stable across runs and machines.
+
+    Shuffles with a fixed seed rather than taking a prefix, because these sets
+    are ordered by subject/difficulty and a prefix would be badly skewed. The
+    gate set must be identical across every recipe or the comparison is
+    meaningless.
+    """
+    import random
+
+    if len(examples) <= n:
+        return examples
+    indices = sorted(range(len(examples)))
+    random.Random(seed).shuffle(indices)
+    return [examples[i] for i in sorted(indices[:n])]
 
 
 def _resolve_field(row: dict[str, Any], candidates: Iterable[str]) -> str | None:
@@ -106,8 +190,8 @@ def load_dataset_examples(
 
     examples: list[MathExample] = []
     for i, row in enumerate(dataset):
-        if limit is not None and len(examples) >= limit:
-            break
+        if not _passes_filters(row, spec.filters):
+            continue
         problem = _resolve_field(row, spec.problem_fields)
         answer = _resolve_field(row, spec.answer_fields)
         if problem is None or answer is None:
@@ -124,11 +208,17 @@ def load_dataset_examples(
                 source=spec.name,
                 metadata={
                     k: row[k]
-                    for k in ("level", "subject", "type", "url", "id")
+                    for k in ("level", "subject", "type", "url", "id", "problem_idx")
                     if k in row
                 },
             )
         )
+
+    # Spec cap first (defines the canonical set), then the ad-hoc --limit.
+    if spec.max_examples is not None:
+        examples = _subsample(examples, spec.max_examples)
+    if limit is not None:
+        examples = examples[:limit]
     return examples
 
 
@@ -137,11 +227,33 @@ def load_suite(
     limit: int | None = None,
     cache_dir: str | None = None,
 ) -> list[MathExample]:
-    """Load and concatenate several benchmarks. ``limit`` applies per dataset."""
-    out: list[MathExample] = []
+    """Load and concatenate several benchmarks. ``limit`` applies per dataset.
+
+    Accepts tier names (``gate``/``checkpoint``/``holdout``) as shorthand for
+    the datasets in that tier.
+    """
+    resolved: list[str] = []
     for name in names:
+        resolved.extend(SUITES[name] if name in SUITES else [name])
+
+    out: list[MathExample] = []
+    for name in resolved:
         out.extend(load_dataset_examples(name, limit=limit, cache_dir=cache_dir))
     return out
+
+
+def describe_registry() -> str:
+    lines = []
+    for tier in ("gate", "checkpoint", "holdout", "diagnostic"):
+        members = [s for s in REGISTRY.values() if s.tier == tier]
+        if not members:
+            continue
+        lines.append(f"[{tier}]")
+        for spec in members:
+            cap = f" (capped at {spec.max_examples})" if spec.max_examples else ""
+            lines.append(f"  {spec.name:<14} {spec.hf_id}{cap}")
+            lines.append(f"  {'':<14} {spec.note}")
+    return "\n".join(lines)
 
 
 MATH_PROMPT = (

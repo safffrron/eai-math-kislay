@@ -17,7 +17,7 @@ import json
 import time
 from pathlib import Path
 
-from eaimath.data import REGISTRY, load_suite
+from eaimath.data import REGISTRY, SUITES, load_suite
 from eaimath.evaluate import format_summary, run_eval, save_results
 from eaimath.model import DEFAULT_MODEL, load_model, load_tokenizer, strip_unused_modules
 
@@ -28,11 +28,14 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--datasets",
         nargs="+",
-        default=["math500"],
-        choices=sorted(REGISTRY),
-        help="Benchmarks to run; --limit applies per dataset",
+        default=["gate"],
+        choices=sorted(REGISTRY) + sorted(SUITES),
+        help="Benchmarks or a tier name (gate/checkpoint/holdout). "
+        "--limit applies per dataset.",
     )
-    parser.add_argument("--limit", type=int, default=25, help="Examples per dataset")
+    parser.add_argument(
+        "--limit", type=int, default=None, help="Cap examples per dataset (default: all)"
+    )
     parser.add_argument(
         "--max-new-tokens",
         type=int,
@@ -76,8 +79,9 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> None:
     args = parse_args()
+    limit_tag = f"_n{args.limit}" if args.limit else ""
     run_name = args.run_name or (
-        f"baseline_bf16_{'-'.join(args.datasets)}_n{args.limit}_t{args.max_new_tokens}"
+        f"baseline_bf16_{'-'.join(args.datasets)}{limit_tag}_t{args.max_new_tokens}"
     )
     if args.num_shards > 1:
         run_name = f"{run_name}_shard{args.shard_index}of{args.num_shards}"

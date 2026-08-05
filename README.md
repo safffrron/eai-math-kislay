@@ -102,24 +102,18 @@ python scripts/01_inspect_model.py
 ```
 
 ```bash
-# Data-parallel across all 4 GPUs, then merge.
-./scripts/run_sharded.sh 4 --datasets math500 --limit 100 --max-new-tokens 32768
-python scripts/03_merge_shards.py --prefix baseline_bf16_math500_n100_t32768
+# Throughput check — decides batch size and whether toolchain fixes are worth it.
+python scripts/bench_generate.py --batch-sizes 1 4 8 16
+```
+
+```bash
+# Gate tier, data-parallel over 2 GPUs, then merge.
+./scripts/run_sharded.sh 2 --datasets gate --max-new-tokens 32768
+python scripts/03_merge_shards.py --prefix baseline_bf16_gate_t32768
 ```
 
 Single-GPU runs still work with `--device cuda:0`. Results land in
 `experiments/<run_name>/summary.json`; `generations.jsonl` is gitignored.
-
-### Generation speed
-
-Install the Gated DeltaNet fast path or generation falls back to a pure-torch
-scan, which dominates wall clock on long CoT:
-
-```bash
-pip install flash-linear-attention causal-conv1d
-```
-
-`00_env_check.py` reports whether it is active.
 
 ## Reading the metrics
 
@@ -131,20 +125,59 @@ those need different fixes.
 
 ## Hardware
 
-`pandu` has **4 × RTX 6000 Ada (50.9 GB, sm_89)** — 203 GB total. The model is
-8.4 GB, so one GPU holds it comfortably and all four run in parallel.
+| Box | GPUs | Arch | Notes |
+|---|---|---|---|
+| `pandu` | 4 × RTX 6000 Ada, 50.9 GB | sm_89 (Ada) | shared lab box — **assume ≤ 2 free** |
+| A100 box | 1 × A100, 80 GB | sm_80 (Ampere) | for QAT / distillation |
 
-Consequences for Track 2: sm_89 is Ada Lovelace, which **does** have native FP8
-(E4M3) tensor cores, so FP8 is a defensible speedup story on this hardware. It
-does *not* have Blackwell microscaling, so NVFP4/MXFP4 are out. INT4 weight-only
-(Marlin), INT8 W8A8, FP8 and 2:4 structured sparsity are all real here.
+The model is 8.4 GB, so one GPU holds it comfortably. Default to `--num-shards 2`
+on `pandu`; bump it only when GPUs are actually idle (`nvidia-smi`).
 
 Never use `device_map="auto"` for eval — it pipeline-shards an 8.4 GB model
-across 4 GPUs and adds cross-device hops per layer. Pin with `--device cuda:N`
-and parallelize with `--num-shards` instead.
+across GPUs and adds cross-device hops per layer for no benefit. Pin with
+`--device cuda:N` and parallelize with `--num-shards` instead.
 
-## Datasets
+**Track 2 implication.** Ada (sm_89) has native FP8 (E4M3); Ampere (sm_80) does
+not. Neither has Blackwell microscaling, so NVFP4/MXFP4 are out entirely. To stay
+defensible on *both* our boxes, the Track 2 core should be **INT4 weight-only
+(Marlin) + INT8 W8A8 + 2:4 structured sparsity**, with FP8 as a secondary
+Ada-only argument rather than the main claim.
 
-`math500` is the fast gate. `aime25` is the holdout — hard tail, where damage
-shows. `aime24` is registered but marked contaminated (inflates scores 10-20
-points over clean contests); diagnostic only, never for recipe selection.
+## Known issue: `causal_conv1d` will not build
+
+The env has torch 2.13+cu130 but the system toolkit is CUDA 12.8, and no
+prebuilt wheel exists for that combination, so the source build fails on a
+version-mismatch assert. `flash-linear-attention` installs fine (pure
+Python + Triton) and provides Triton conv fallbacks.
+
+Measure before fixing — `scripts/bench_generate.py` reports which libraries are
+live and what throughput we actually get. Only chase the toolchain if the
+numbers justify it.
+
+## Benchmark tiers
+
+Tiered by how often we run them and how much tuning pressure their numbers can
+absorb before they stop meaning anything. Pass a tier name directly:
+`--datasets gate`.
+
+| Tier | Sets | n | When | Tuning |
+|---|---|---:|---|---|
+| **gate** | `math500_hard` (MATH-500 levels 4-5, fixed 100-problem subsample) | 100 | every experiment | tune freely |
+| **checkpoint** | `math500`, `aime25`, `hmmt_feb25` | 560 | before a weekly submission | some risk, accepted |
+| **holdout** | `aime26`, `hmmt_feb26` | 63 | the two graded checkpoints only | **never tune** |
+
+Rationale:
+
+* **gate** is filtered to levels 4-5 because full MATH-500 is ~84.5 at bf16 and
+  saturated — it detects collapse but not the subtle reasoning damage we care
+  about. The subsample is a seeded shuffle, not a prefix (these sets are ordered
+  by subject), and is identical across every run so recipes are comparable.
+* **checkpoint** includes `hmmt_feb25` specifically because the model card
+  reports 74.0 on it — a published bf16 number to validate our harness against.
+  If we can't reproduce ~74, our harness is wrong before any compression.
+* **holdout** is Feb 2026 contests, post-dating most training data. This is the
+  closest proxy to an eval that "is not available in public domain today". Its
+  value is entirely in never having been optimized against.
+* `aime24` is registered as **diagnostic** only — measurably contaminated
+  (inflates 10-20 points over clean contests), so it flatters every recipe
+  equally and discriminates between none.
