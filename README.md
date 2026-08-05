@@ -171,20 +171,24 @@ run it predicts will OOM — pass `--force` to override.
 
 ### Batch size beats GPU count
 
-Measured on one RTX 6000 Ada (256 tokens, pure-torch DeltaNet fallback):
+Measured on one RTX 6000 Ada, 256 tokens, with `flash-linear-attention` installed:
 
-| batch | tok/s total | tok/s per seq |
-|---:|---:|---:|
-| 1 | 36 | 36 |
-| 4 | 190 | 47 |
-| 8 | 340 | 42 |
-| 16 | 687 | 43 |
+| batch | tok/s total | tok/s per seq | peak GB |
+|---:|---:|---:|---:|
+| 1 | 48 | 48 | 8.5 |
+| 8 | 376 | 47 | 9.0 |
+| 16 | **756** | **47** | 9.5 |
+| 32 | 964 | 30 | 10.5 |
 
-Per-sequence throughput is *flat* while total scales linearly — the GPU is
-nowhere near bandwidth-bound, it is kernel-launch-overhead-bound. So raise
-`--batch-size` before adding GPUs; batch 8→16 doubles throughput on one card for
-free. Two GPUs then doubles it again (independent processes), but only bother
-when cards are genuinely idle.
+Per-sequence throughput is flat to batch 16 and then falls off, so **batch 16 is
+the sweet spot** — total throughput still rises at 32, but each sequence takes
+~1.6× longer, which hurts when we care about wall clock per experiment. Raise
+batch before adding GPUs; two GPUs then doubles it again (independent
+processes), but only when cards are genuinely idle.
+
+**Use `--batch-size 16`.** At 32k tokens that is ~17 GB KV + 8.4 GB weights ≈
+26 GB, comfortable on a 50 GB card. A gate run costs ~18 min on one GPU
+(~9 on two) at typical CoT length, ~70 min worst case if everything truncates.
 
 VRAM cost is dominated by KV cache, which is unusually cheap here — only the 8
 full-attention layers grow with length (32 KB/token); the 24 Gated DeltaNet
@@ -193,22 +197,33 @@ sequence, so batch 16 ≈ 17 GB + 8.4 GB weights. `02_baseline_eval.py` prints a
 estimate against free VRAM before starting, and generation auto-halves the batch
 on OOM rather than losing the run.
 
-## Known issue: `causal_conv1d` will not build
+## Deferred: `causal_conv1d` and the DeltaNet fast path
 
 torch is `2.13+cu130` but the system toolkit is CUDA 12.8, and no prebuilt wheel
-exists for that pair, so the source build fails a version-mismatch assert.
+exists for that pair, so `causal-conv1d` fails a version-mismatch assert during
+its source build.
 
-**Install `flash-linear-attention` on its own** — pip aborts the whole
-transaction if any package in the command fails, so `pip install
-flash-linear-attention causal-conv1d` leaves you with *neither*:
+Note pip aborts the *whole transaction* if any package in the command fails —
+`pip install flash-linear-attention causal-conv1d` therefore leaves you with
+**neither**. Install `flash-linear-attention` on its own.
+
+transformers gates the Gated DeltaNet fast path on `fla` **and** `causal_conv1d`
+together, so it still logs "fast path is not available" and still runs the torch
+scan. Installing `fla` alone bought ~35% at batch 1 (36 → 48 tok/s) and ~10% at
+batch 16.
+
+**Decision: not worth chasing.** At batch 16 we get 756 tok/s, which puts a gate
+run at ~18 min on one GPU. The remaining ~2-3× would save minutes, not hours.
+Revisit only if eval wall clock becomes the bottleneck. If it does, the fix is to
+match CUDA versions inside the env rather than fight the assert:
 
 ```bash
-pip install flash-linear-attention
+conda install -c nvidia cuda-nvcc=13.0 cuda-cudart-dev=13.0 && pip install ninja
 ```
 
-`fla` is pure Python + Triton and carries Triton conv fallbacks, so it may
-restore the fast path by itself. Re-run `bench_generate.py` to confirm before
-spending time on the CUDA toolchain.
+```bash
+CUDA_HOME=$CONDA_PREFIX pip install causal-conv1d --no-build-isolation
+```
 
 ## Benchmark tiers
 
