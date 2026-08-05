@@ -1,0 +1,40 @@
+[project]
+name = "eaimath"
+version = "0.1.0"
+description = "CS6013 Efficient AI — compression recipe for Qwen3.5-4B on the math domain"
+readme = "README.md"
+requires-python = ">=3.11"
+
+dependencies = [
+    "torch>=2.6",
+    "transformers>=5.0",
+    "accelerate>=1.0",
+    "datasets>=3.0",
+    "safetensors>=0.4",
+    "huggingface-hub>=0.30",
+    "tqdm>=4.66",
+    "numpy>=1.26",
+    "math-verify>=0.5",
+]
+
+[project.optional-dependencies]
+# Fast batched inference for the eval loop. Optional: the HF backend always works.
+vllm = ["vllm>=0.17"]
+# Quantization toolchains — added in phase 2, kept optional so phase 1 installs clean.
+quant = [
+    "llmcompressor>=0.12",
+    "gptqmodel>=7.4",
+    "auto-round>=0.5",
+]
+dev = ["ruff>=0.6", "pytest>=8.0"]
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
