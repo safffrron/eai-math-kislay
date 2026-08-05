@@ -9,17 +9,29 @@ techniques with a real CUDA speedup story on Ampere).
 Qwen3.5-4B is *not* a plain dense transformer. Verified from its `config.json`
 (reproduces the published 4.66B / 9.31 GB exactly):
 
+**Measured** on the real checkpoint (`scripts/01_inspect_model.py`):
+
 | Component | Params | % | bf16 |
 |---|---:|---:|---:|
-| MLP × 32 (dense SwiGLU 2560↔9216) | 2.26B | 48.6% | 4.53 GB |
-| linear_attn × 24 (Gated DeltaNet) | 1.01B | 21.7% | 2.02 GB |
-| embed_tokens (248,320 × 2560, **tied**) | 636M | 13.6% | 1.27 GB |
-| full_attn × 8 (head_dim 256, `attn_output_gate`) | 294M | 6.3% | 0.59 GB |
-| vision tower (24 blocks) | 334M | 7.2% | 0.67 GB |
-| MTP head (1 layer) | 121M | 2.6% | 0.24 GB |
+| MLP × 32 (dense SwiGLU 2560↔9216) | 2.26B | 53.9% | 4.53 GB |
+| linear_attn × 24 (Gated DeltaNet) | 1.01B | 24.0% | 2.02 GB |
+| embed_tokens (248,320 × 2560, **tied** with `lm_head`) | 636M | 15.1% | 1.27 GB |
+| full_attn × 8 (head_dim 256, `attn_output_gate`) | 294M | 7.0% | 0.59 GB |
+| **Total (text-only)** | **4.206B** | | **8.41 GB** |
 
 32 layers, hybrid: 24 Gated DeltaNet (linear attention) + 8 full attention,
-every 4th. Thinking model — emits `<think>…</think>` by default.
+every 4th. Thinking model — the chat template pre-fills `<think>`, so reasoning
+is always on.
+
+Two things worth knowing, both confirmed by inspection:
+
+* **The vision tower and MTP head cost us nothing.** On transformers ≥ 5,
+  `AutoModelForCausalLM` resolves to `Qwen3_5ForCausalLM` and never allocates
+  them, so the 455M-param (0.91 GB) text-only saving is banked at load time.
+* **`lm_head` is tied to `embed_tokens`.** They appear as two entries in the
+  `state_dict` sharing one allocation, so a naive sum overstates the checkpoint
+  by 636M params / 1.27 GB. `parameter_budget` deduplicates by storage pointer —
+  this matters because checkpoint bytes is the metric we are graded on.
 
 ## Reference points
 
@@ -85,24 +97,29 @@ python scripts/00_env_check.py
 ## Running
 
 ```bash
-# 1. Ground truth: module tree, real parameter budget, chat template.
-#    Downloads ~9 GB. Commit the JSON it writes.
+# Ground truth: module tree, real parameter budget, chat template.
 python scripts/01_inspect_model.py
-
-# 2. Smoke test the eval loop end to end (~10 min).
-python scripts/02_baseline_eval.py --datasets math500 --limit 5 --max-new-tokens 4096
-
-# 3. The number everything else is measured against.
-python scripts/02_baseline_eval.py --datasets math500 --limit 50 --max-new-tokens 32768
-python scripts/02_baseline_eval.py --datasets aime25 --limit 30 --max-new-tokens 32768
-
-# 4. The token-budget sweep — decides whether this is a bits problem or a tokens problem.
-for cap in 4096 8192 16384 32768; do
-  python scripts/02_baseline_eval.py --datasets aime25 --limit 30 --max-new-tokens $cap
-done
 ```
 
-Results land in `experiments/<run_name>/summary.json`.
+```bash
+# Data-parallel across all 4 GPUs, then merge.
+./scripts/run_sharded.sh 4 --datasets math500 --limit 100 --max-new-tokens 32768
+python scripts/03_merge_shards.py --prefix baseline_bf16_math500_n100_t32768
+```
+
+Single-GPU runs still work with `--device cuda:0`. Results land in
+`experiments/<run_name>/summary.json`; `generations.jsonl` is gitignored.
+
+### Generation speed
+
+Install the Gated DeltaNet fast path or generation falls back to a pure-torch
+scan, which dominates wall clock on long CoT:
+
+```bash
+pip install flash-linear-attention causal-conv1d
+```
+
+`00_env_check.py` reports whether it is active.
 
 ## Reading the metrics
 
@@ -112,14 +129,19 @@ collapse the moment the grader's cap is tighter than ours. `accuracy_when_finish
 vs `accuracy_when_truncated` separates "reasoned badly" from "never got there";
 those need different fixes.
 
-## Which GPU
+## Hardware
 
-| Stage | GPU | Why |
-|---|---|---|
-| inspect, baseline eval, quantization sweeps | **47 GB** | model is 9.3 GB bf16; hybrid attention keeps the KV cache small |
-| QAT / distillation healing | **80 GB** | needs frozen bf16 teacher + student + optimizer states |
+`pandu` has **4 × RTX 6000 Ada (50.9 GB, sm_89)** — 203 GB total. The model is
+8.4 GB, so one GPU holds it comfortably and all four run in parallel.
 
-Default to the 47 GB box. Only phase 3 needs the 80 GB.
+Consequences for Track 2: sm_89 is Ada Lovelace, which **does** have native FP8
+(E4M3) tensor cores, so FP8 is a defensible speedup story on this hardware. It
+does *not* have Blackwell microscaling, so NVFP4/MXFP4 are out. INT4 weight-only
+(Marlin), INT8 W8A8, FP8 and 2:4 structured sparsity are all real here.
+
+Never use `device_map="auto"` for eval — it pipeline-shards an 8.4 GB model
+across 4 GPUs and adds cross-device hops per layer. Pin with `--device cuda:N`
+and parallelize with `--num-shards` instead.
 
 ## Datasets
 

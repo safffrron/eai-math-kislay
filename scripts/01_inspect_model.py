@@ -66,12 +66,19 @@ def main() -> None:
     strip_report = strip_unused_modules(model, drop_vision=True, drop_mtp=True)
     for removed in strip_report["removed"]:
         print(f"  removed {removed['path']:<40} {removed['num_params']:>14,} params")
-    print(
-        f"  total: {strip_report['num_params_removed']:,} params "
-        f"= {strip_report['bytes_removed_bf16'] / 1e9:.3f} GB bf16"
-    )
-    if not strip_report["removed"]:
-        print("  WARNING: nothing matched — inspect module_tree in the JSON and tell Claude")
+    if strip_report["already_text_only"]:
+        print(
+            "  nothing to remove: this transformers build loaded a text-only\n"
+            "  Qwen3_5ForCausalLM, so the vision tower and MTP head (~455M params,\n"
+            "  0.91 GB bf16) were never allocated. The saving is already banked."
+        )
+    elif not strip_report["removed"]:
+        print("  WARNING: vision/mtp modules present but unmatched — check module_tree")
+    else:
+        print(
+            f"  total: {strip_report['num_params_removed']:,} params "
+            f"= {strip_report['bytes_removed_bf16'] / 1e9:.3f} GB bf16"
+        )
 
     print("\n[4/4] tokenizer + chat template")
     tokenizer = load_tokenizer(args.model, cache_dir=args.cache_dir)

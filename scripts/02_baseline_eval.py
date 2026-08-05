@@ -51,7 +51,21 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--run-name", default=None)
     parser.add_argument("--output-dir", type=Path, default=Path("experiments"))
     parser.add_argument("--cache-dir", default=None)
-    parser.add_argument("--device-map", default="auto")
+    parser.add_argument(
+        "--device",
+        default="cuda:0",
+        help="Pin the model to one GPU. The model is 8.4 GB, so sharding it "
+        "across GPUs only adds cross-device hops; use --num-shards for parallelism.",
+    )
+    parser.add_argument(
+        "--num-shards",
+        type=int,
+        default=1,
+        help="Split examples across N processes for data-parallel eval",
+    )
+    parser.add_argument(
+        "--shard-index", type=int, default=0, help="Which shard this process runs (0-based)"
+    )
     parser.add_argument(
         "--keep-vision",
         action="store_true",
@@ -65,23 +79,32 @@ def main() -> None:
     run_name = args.run_name or (
         f"baseline_bf16_{'-'.join(args.datasets)}_n{args.limit}_t{args.max_new_tokens}"
     )
+    if args.num_shards > 1:
+        run_name = f"{run_name}_shard{args.shard_index}of{args.num_shards}"
 
     print(f"[1/4] loading datasets: {args.datasets} (limit {args.limit} each)")
     examples = load_suite(args.datasets, limit=args.limit, cache_dir=args.cache_dir)
+    if args.num_shards > 1:
+        # Stride-slice rather than block-split so every shard gets a comparable
+        # mix of problem difficulty (these sets are ordered by level).
+        examples = examples[args.shard_index :: args.num_shards]
     print(f"      {len(examples)} examples")
 
-    print(f"[2/4] loading {args.model}")
+    print(f"[2/4] loading {args.model} on {args.device}")
     model = load_model(
-        args.model, dtype="bfloat16", device_map=args.device_map, cache_dir=args.cache_dir
+        args.model, dtype="bfloat16", device=args.device, cache_dir=args.cache_dir
     )
     tokenizer = load_tokenizer(args.model, cache_dir=args.cache_dir)
 
     if not args.keep_vision:
         report = strip_unused_modules(model)
-        print(
-            f"      stripped {report['num_params_removed']:,} params "
-            f"({report['bytes_removed_bf16'] / 1e9:.3f} GB bf16)"
-        )
+        if report["already_text_only"]:
+            print("      text-only checkpoint; vision+MTP never allocated")
+        else:
+            print(
+                f"      stripped {report['num_params_removed']:,} params "
+                f"({report['bytes_removed_bf16'] / 1e9:.3f} GB bf16)"
+            )
 
     print(
         f"[3/4] generating (max_new_tokens={args.max_new_tokens}, "
@@ -106,6 +129,9 @@ def main() -> None:
         "temperature": args.temperature,
         "batch_size": args.batch_size,
         "stripped_vision_mtp": not args.keep_vision,
+        "device": args.device,
+        "num_shards": args.num_shards,
+        "shard_index": args.shard_index,
         "elapsed_seconds": round(elapsed, 1),
     }
 

@@ -14,6 +14,15 @@ import sys
 MIN_TRANSFORMERS = (5, 0)
 
 
+def _importable(module: str) -> bool:
+    import importlib.util
+
+    try:
+        return importlib.util.find_spec(module) is not None
+    except (ImportError, ValueError):
+        return False
+
+
 def _version_tuple(version: str) -> tuple[int, ...]:
     parts: list[int] = []
     for chunk in version.split(".")[:3]:
@@ -71,6 +80,18 @@ def main() -> int:
             print(f"{label:<20}{getattr(imported, '__version__', 'ok')}")
         except ImportError:
             problems.append(f"{label} not installed")
+
+    # Not fatal, but Qwen3.5's Gated DeltaNet layers fall back to a slow pure-torch
+    # scan without these, which dominates generation time for our long CoT eval.
+    missing_fast_path = [
+        name
+        for name in ("fla", "causal_conv1d")
+        if not _importable(name)
+    ]
+    if missing_fast_path:
+        print(f"fast path            MISSING ({', '.join(missing_fast_path)}) -- slow generation")
+    else:
+        print("fast path            ok (flash-linear-attention + causal-conv1d)")
 
     free_gb = shutil.disk_usage(".").free / 1e9
     print(f"free disk           {free_gb:.1f} GB")
