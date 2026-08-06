@@ -64,6 +64,11 @@ is the project.
 
 Decomposed: **57 finished → 57 correct. 43 truncated → 12 correct.**
 
+**Cross-validated on two independent backends.** vLLM on the same 100 problems:
+accuracy 0.680, truncation 0.450, mean tokens 20,231, `acc | finished` 1.000 —
+mean CoT length agrees to 0.08%, and the 1-2 problem differences are expected
+from kernel-level numeric divergence under greedy decoding. The harness is sound.
+
 The uncompressed model makes **zero reasoning errors on anything it completes.**
 Every point it loses, it loses by running out of budget. It spends a median of
 19.5k tokens on a MATH level 4-5 problem, against a 32,768 cap.
@@ -164,9 +169,27 @@ pip install -e '.[vllm]'
 python scripts/02_baseline_eval.py --backend vllm --datasets gate --max-new-tokens 32768
 ```
 
-Expect roughly an order of magnitude on this workload. The HF backend remains the
-reference implementation and always works; keep it for cross-checking any result
-that matters.
+Measured: **7.8 GPU-hours → 0.57 GPU-hours, a 13.7× speedup** on the gate run
+(1071 output tok/s). vLLM also uses the proper fused Triton/FLA Gated DeltaNet
+kernel, which is the fast path we could not get in the HF backend.
+
+The HF backend remains the reference implementation and always works; keep it for
+cross-checking any result that matters.
+
+### Open question: what sampling does the grader use?
+
+Our baseline is greedy. Qwen's card recommends `temperature=1.0, top_p=0.95,
+top_k=20, presence_penalty=1.5` for thinking mode — and greedy is a documented
+repetition trigger while `presence_penalty` is explicitly an anti-repetition
+measure. If our 45% truncation is partly a decoding artifact rather than problem
+difficulty, that is a large free win.
+
+`scripts/04_sampling_sweep.py` runs the 2x2 ablation (greedy vs sampled) x
+(penalty vs none) against one reused vLLM engine:
+
+```bash
+python scripts/04_sampling_sweep.py --datasets gate
+```
 
 ## Reading the metrics
 
