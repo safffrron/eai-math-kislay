@@ -1,0 +1,38 @@
+{
+  "greedy_rp105": {
+    "num_examples": 100,
+    "accuracy": 0.88,
+    "parse_rate": 0.9,
+    "truncation_rate": 0.11,
+    "think_close_rate": 0.89,
+    "mean_generated_tokens": 11965.5,
+    "median_generated_tokens": 9430.5,
+    "max_generated_tokens": 32768,
+    "accuracy_when_finished": 0.9887640449438202,
+    "accuracy_when_truncated": 0.0
+  },
+  "greedy_rp110": {
+    "num_examples": 100,
+    "accuracy": 0.95,
+    "parse_rate": 0.97,
+    "truncation_rate": 0.05,
+    "think_close_rate": 0.95,
+    "mean_generated_tokens": 11128.49,
+    "median_generated_tokens": 8727.5,
+    "max_generated_tokens": 32768,
+    "accuracy_when_finished": 0.9894736842105263,
+    "accuracy_when_truncated": 0.2
+  },
+  "greedy_rp115": {
+    "num_examples": 100,
+    "accuracy": 0.9,
+    "parse_rate": 0.92,
+    "truncation_rate": 0.09,
+    "think_close_rate": 0.91,
+    "mean_generated_tokens": 11538.28,
+    "median_generated_tokens": 8731.0,
+    "max_generated_tokens": 32768,
+    "accuracy_when_finished": 0.989010989010989,
+    "accuracy_when_truncated": 0.0
+  }
+}

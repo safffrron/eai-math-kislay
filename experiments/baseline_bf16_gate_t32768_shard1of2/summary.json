@@ -1,0 +1,44 @@
+{
+  "run_name": "baseline_bf16_gate_t32768_shard1of2",
+  "config": {
+    "model": "Qwen/Qwen3.5-4B",
+    "datasets": [
+      "gate"
+    ],
+    "limit": null,
+    "max_new_tokens": 32768,
+    "temperature": 0.0,
+    "batch_size": 16,
+    "stripped_vision_mtp": true,
+    "device": "cuda:0",
+    "num_shards": 2,
+    "shard_index": 1,
+    "elapsed_seconds": 14066.4
+  },
+  "overall": {
+    "num_examples": 50,
+    "accuracy": 0.64,
+    "parse_rate": 0.76,
+    "truncation_rate": 0.5,
+    "think_close_rate": 0.5,
+    "mean_generated_tokens": 22686.4,
+    "median_generated_tokens": 32606.0,
+    "max_generated_tokens": 32768,
+    "accuracy_when_finished": 1.0,
+    "accuracy_when_truncated": 0.28
+  },
+  "by_source": {
+    "math500_hard": {
+      "num_examples": 50,
+      "accuracy": 0.64,
+      "parse_rate": 0.76,
+      "truncation_rate": 0.5,
+      "think_close_rate": 0.5,
+      "mean_generated_tokens": 22686.4,
+      "median_generated_tokens": 32606.0,
+      "max_generated_tokens": 32768,
+      "accuracy_when_finished": 1.0,
+      "accuracy_when_truncated": 0.28
+    }
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "run_name": "quant_gate_all4_lin8",
+  "config": {
+    "model": "checkpoints/all4_lin8",
+    "datasets": [
+      "gate"
+    ],
+    "limit": null,
+    "max_new_tokens": 32768,
+    "temperature": 0.0,
+    "batch_size": 8,
+    "backend": "vllm",
+    "top_p": 0.95,
+    "top_k": 20,
+    "presence_penalty": 0.0,
+    "repetition_penalty": 1.1,
+    "stripped_vision_mtp": true,
+    "device": "cuda:0",
+    "num_shards": 1,
+    "shard_index": 0,
+    "elapsed_seconds": 1688.4
+  },
+  "overall": {
+    "num_examples": 100,
+    "accuracy": 0.69,
+    "parse_rate": 0.77,
+    "truncation_rate": 0.34,
+    "think_close_rate": 0.67,
+    "mean_generated_tokens": 18496.08,
+    "median_generated_tokens": 15758.5,
+    "max_generated_tokens": 32768,
+    "accuracy_when_finished": 1.0,
+    "accuracy_when_truncated": 0.08823529411764706
+  },
+  "by_source": {
+    "math500_hard": {
+      "num_examples": 100,
+      "accuracy": 0.69,
+      "parse_rate": 0.77,
+      "truncation_rate": 0.34,
+      "think_close_rate": 0.67,
+      "mean_generated_tokens": 18496.08,
+      "median_generated_tokens": 15758.5,
+      "max_generated_tokens": 32768,
+      "accuracy_when_finished": 1.0,
+      "accuracy_when_truncated": 0.08823529411764706
+    }
+  }
+}

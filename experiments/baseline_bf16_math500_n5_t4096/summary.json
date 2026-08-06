@@ -1,0 +1,41 @@
+{
+  "run_name": "baseline_bf16_math500_n5_t4096",
+  "config": {
+    "model": "Qwen/Qwen3.5-4B",
+    "datasets": [
+      "math500"
+    ],
+    "limit": 5,
+    "max_new_tokens": 4096,
+    "temperature": 0.0,
+    "batch_size": 8,
+    "stripped_vision_mtp": true,
+    "elapsed_seconds": 131.0
+  },
+  "overall": {
+    "num_examples": 5,
+    "accuracy": 0.2,
+    "parse_rate": 0.6,
+    "truncation_rate": 0.8,
+    "think_close_rate": 0.2,
+    "mean_generated_tokens": 3610.6,
+    "median_generated_tokens": 4096,
+    "max_generated_tokens": 4096,
+    "accuracy_when_finished": 1.0,
+    "accuracy_when_truncated": 0.0
+  },
+  "by_source": {
+    "math500": {
+      "num_examples": 5,
+      "accuracy": 0.2,
+      "parse_rate": 0.6,
+      "truncation_rate": 0.8,
+      "think_close_rate": 0.2,
+      "mean_generated_tokens": 3610.6,
+      "median_generated_tokens": 4096,
+      "max_generated_tokens": 4096,
+      "accuracy_when_finished": 1.0,
+      "accuracy_when_truncated": 0.0
+    }
+  }
+}
