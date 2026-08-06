@@ -77,6 +77,13 @@ def parse_args() -> argparse.Namespace:
         help="vLLM backend only; lower it when sharing a GPU",
     )
     parser.add_argument("--top-p", type=float, default=0.95)
+    parser.add_argument(
+        "--repetition-penalty",
+        type=float,
+        default=1.0,
+        help="HF-portable anti-repetition. 1.10 measured best; 1.0 disables. "
+        "Worth ~+33 accuracy points on this model -- see README.",
+    )
     parser.add_argument("--top-k", type=int, default=20)
     parser.add_argument(
         "--presence-penalty",
@@ -196,7 +203,7 @@ def main() -> None:
 
     print(
         f"[3/4] generating (max_new_tokens={args.max_new_tokens}, "
-        f"temperature={args.temperature}, presence_penalty={args.presence_penalty}, "
+        f"temperature={args.temperature}, repetition_penalty={args.repetition_penalty}, "
         f"batch={args.batch_size}, backend={args.backend})"
     )
     started = time.time()
@@ -210,6 +217,7 @@ def main() -> None:
             top_p=args.top_p,
             top_k=args.top_k,
             presence_penalty=args.presence_penalty,
+            repetition_penalty=args.repetition_penalty,
             gpu_memory_utilization=args.gpu_memory_utilization,
         )
     else:
@@ -221,6 +229,7 @@ def main() -> None:
             temperature=args.temperature,
             top_p=args.top_p,
             top_k=args.top_k,
+            repetition_penalty=args.repetition_penalty,
             batch_size=args.batch_size,
         )
     elapsed = time.time() - started
@@ -236,6 +245,7 @@ def main() -> None:
         "top_p": args.top_p,
         "top_k": args.top_k,
         "presence_penalty": args.presence_penalty,
+        "repetition_penalty": args.repetition_penalty,
         "stripped_vision_mtp": not args.keep_vision,
         "device": args.device,
         "num_shards": args.num_shards,

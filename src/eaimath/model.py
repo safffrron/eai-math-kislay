@@ -16,7 +16,9 @@ from __future__ import annotations
 
 import os
 import re
+import shutil
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any
 
 import torch
@@ -383,3 +385,56 @@ def strip_unused_modules(
         "bytes_removed_bf16": 2 * sum(r["num_params"] for r in removed),
         "already_text_only": already_text_only,
     }
+
+
+# Files the model repo carries that `save_pretrained` does not reproduce.
+# vLLM's multimodal path builds an image processor even for a text-only prompt,
+# so a checkpoint missing `preprocessor_config.json` fails to load outright.
+AUXILIARY_FILES = (
+    "preprocessor_config.json",
+    "video_preprocessor_config.json",
+    "chat_template.jinja",
+)
+
+
+def save_checkpoint(
+    model: torch.nn.Module,
+    out_dir: str | Path,
+    source_model: str = DEFAULT_MODEL,
+    cache_dir: str | None = None,
+) -> list[str]:
+    """Write a checkpoint that vLLM and transformers can both load.
+
+    ``model.save_pretrained`` emits weights + config, and the tokenizer covers
+    vocab/merges, but the processor and chat-template files come from the source
+    repo and must be copied across explicitly.
+    """
+    out = Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    model.save_pretrained(out)
+    load_tokenizer(source_model, cache_dir=cache_dir).save_pretrained(out)
+
+    copied: list[str] = []
+    source_dir = Path(source_model)
+    for filename in AUXILIARY_FILES:
+        target = out / filename
+        if target.exists():
+            copied.append(filename)
+            continue
+        try:
+            if source_dir.is_dir():
+                candidate = source_dir / filename
+                if not candidate.is_file():
+                    continue
+                shutil.copy(candidate, target)
+            else:
+                from huggingface_hub import hf_hub_download
+
+                downloaded = hf_hub_download(
+                    source_model, filename, cache_dir=cache_dir
+                )
+                shutil.copy(downloaded, target)
+            copied.append(filename)
+        except Exception as exc:  # noqa: BLE001 - optional files; report and continue
+            print(f"[save_checkpoint] could not copy {filename}: {exc}")
+    return copied
