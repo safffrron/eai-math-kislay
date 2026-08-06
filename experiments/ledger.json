@@ -1,0 +1,22 @@
+[
+  {
+    "checkpoint": "bf16",
+    "size_gb": 8.41,
+    "bits_per_weight": 16.0,
+    "accuracy": 0.95,
+    "truncation_rate": 0.05,
+    "mean_generated_tokens": 11128,
+    "notes": "reference; greedy + repetition_penalty=1.10",
+    "run_name": "sampling_gate_greedy_rp110_t32768"
+  },
+  {
+    "checkpoint": "bf16-greedy-nopenalty",
+    "size_gb": 8.41,
+    "bits_per_weight": 16.0,
+    "accuracy": 0.62,
+    "truncation_rate": 0.46,
+    "mean_generated_tokens": 20353,
+    "notes": "same weights, no repetition penalty -- decoding cost 33 pts",
+    "run_name": "sampling_gate_greedy_t32768"
+  }
+]

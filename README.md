@@ -109,6 +109,11 @@ Two consequences:
    MATH-500 while losing 11-20 points of AIME, and roughly doubles the truncation
    rate under a fixed token cap. GSM8K and perplexity are blind to this.
 
+## Results
+
+**[RESULTS.md](RESULTS.md)** is the ledger — one row per checkpoint, auto-generated
+from `experiments/ledger.json`. Everything else in `experiments/` is working data.
+
 ## Layout
 
 ```
@@ -118,6 +123,8 @@ src/eaimath/       library code
   generate.py      batched generation with termination bookkeeping
   evaluate.py      eval loop + the three metrics that matter
   answers.py       \boxed{} extraction (brace-matched) + math equivalence
+  quantize.py      group-wise fake-quant + exact analytic size accounting
+  ledger.py        RESULTS.md generation
 scripts/           runnable entry points, numbered in execution order
 experiments/       results — summary.json tracked, generations.jsonl ignored
 reference/         the course starter template, unmodified, for submission format

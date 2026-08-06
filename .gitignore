@@ -29,3 +29,4 @@ hf_cache/
 
 # Shard stdout/stderr
 experiments/logs/
+checkpoints/
