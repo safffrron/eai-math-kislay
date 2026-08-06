@@ -1,0 +1,92 @@
+"""vLLM generation backend — the fix for our eval throughput problem.
+
+The HF path runs a fixed batch until *every* sequence in it stops. With a 43%
+truncation rate and a 32k cap, one long sequence pins the whole batch for 32,768
+steps while the other 15 sit finished and padded. That is why a 50-problem shard
+took ~4 hours.
+
+vLLM's continuous batching retires finished sequences immediately and admits new
+ones, and paged attention removes the `torch.cat` cache-regrowth spike entirely.
+For this workload — high variance in output length, long tails — that is worth
+roughly an order of magnitude.
+
+Optional dependency: ``pip install -e '.[vllm]'``. The HF backend in
+``generate.py`` stays the reference implementation and always works.
+"""
+
+from __future__ import annotations
+
+from typing import Sequence
+
+from .generate import GenerationOutput, build_chat_prompts
+
+
+def is_available() -> bool:
+    import importlib.util
+
+    return importlib.util.find_spec("vllm") is not None
+
+
+def generate_vllm(
+    model_path: str,
+    tokenizer,
+    prompts: Sequence[str],
+    *,
+    max_new_tokens: int = 32768,
+    temperature: float = 0.0,
+    top_p: float = 0.95,
+    top_k: int = 20,
+    presence_penalty: float = 0.0,
+    enable_thinking: bool | None = None,
+    gpu_memory_utilization: float = 0.90,
+    max_model_len: int | None = None,
+    seed: int = 0,
+    llm=None,
+) -> tuple[list[GenerationOutput], object]:
+    """Generate with vLLM, returning the same records as the HF backend.
+
+    Returns ``(outputs, llm)`` so the engine can be reused across calls — engine
+    startup costs ~1-2 min, which matters when sweeping recipes.
+    """
+    from vllm import LLM, SamplingParams
+
+    chat_texts = build_chat_prompts(tokenizer, prompts, enable_thinking)
+
+    if llm is None:
+        longest_prompt = max(len(tokenizer(t)["input_ids"]) for t in chat_texts)
+        if max_model_len is None:
+            # Headroom over the longest prompt so no request is rejected outright.
+            max_model_len = max_new_tokens + longest_prompt + 256
+        llm = LLM(
+            model=model_path,
+            dtype="bfloat16",
+            gpu_memory_utilization=gpu_memory_utilization,
+            max_model_len=max_model_len,
+            trust_remote_code=True,
+            seed=seed,
+        )
+
+    sampling = SamplingParams(
+        max_tokens=max_new_tokens,
+        temperature=temperature,
+        # vLLM ignores top_p/top_k at temperature 0, but passing them when
+        # sampling keeps parity with Qwen's recommended thinking-mode settings.
+        top_p=top_p if temperature > 0 else 1.0,
+        top_k=top_k if temperature > 0 else -1,
+        presence_penalty=presence_penalty,
+    )
+
+    results: list[GenerationOutput] = []
+    for request, chat_text in zip(llm.generate(list(chat_texts), sampling), chat_texts):
+        completion = request.outputs[0]
+        results.append(
+            GenerationOutput(
+                text=completion.text,
+                num_prompt_tokens=len(request.prompt_token_ids),
+                num_generated_tokens=len(completion.token_ids),
+                # vLLM reports this directly, so unlike the HF path we do not
+                # have to infer termination by scanning for EOS.
+                finished=completion.finish_reason != "length",
+            )
+        )
+    return results, llm

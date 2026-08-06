@@ -48,6 +48,39 @@ The published W4A16 reference is 5.2 GB, of which **76% is uncompressed weight**
 in BF16 because the standard recipes refuse to touch them. Recovering that 76%
 is the project.
 
+## Measured baseline — and what it means
+
+`gate` (MATH-500 levels 4-5, n=100), BF16, greedy, 32,768-token cap
+(**confirmed by the instructor as the eval budget**):
+
+| metric | value |
+|---|---:|
+| accuracy | **0.690** |
+| truncation rate | **0.430** |
+| think-close rate | 0.570 |
+| mean / median generated tokens | 20,214 / 19,569 |
+| **accuracy \| finished** | **1.000** |
+| accuracy \| truncated | 0.279 |
+
+Decomposed: **57 finished → 57 correct. 43 truncated → 12 correct.**
+
+The uncompressed model makes **zero reasoning errors on anything it completes.**
+Every point it loses, it loses by running out of budget. It spends a median of
+19.5k tokens on a MATH level 4-5 problem, against a 32,768 cap.
+
+This reframes the project. We are not only fighting "how few bits before it
+reasons worse" — we are fighting **"how few bits before it stops finishing."**
+And the compression literature is unanimous that low-bit quantization *inflates*
+CoT length 2-4x. Starting from 43% truncation, a 2x inflation is fatal on its own,
+regardless of how good the weights are.
+
+Two consequences:
+
+1. **Truncation rate is the primary gate on every recipe**, ahead of accuracy.
+2. **CoT shortening is a first-class lever, not a nice-to-have.** Anything that
+   makes the model terminate sooner converts truncated problems into finished
+   ones, and finished problems are ~100% correct here.
+
 ## Three things decide the score
 
 1. **The tied embedding** — 1.27 GB that every reference leaves in BF16.
@@ -114,6 +147,26 @@ python scripts/03_merge_shards.py --prefix baseline_bf16_gate_t32768
 
 Single-GPU runs still work with `--device cuda:0`. Results land in
 `experiments/<run_name>/summary.json`; `generations.jsonl` is gitignored.
+
+### Use the vLLM backend
+
+The HF backend runs a fixed batch until *every* sequence stops. With 43%
+truncation and a 32k cap, one long sequence pins the whole batch for 32,768 steps
+while the other 15 sit finished and padded — which is why the first gate run took
+**~4 hours per 50-problem shard**. vLLM retires finished sequences immediately
+and admits new ones, and paged attention removes the cache-regrowth spike:
+
+```bash
+pip install -e '.[vllm]'
+```
+
+```bash
+python scripts/02_baseline_eval.py --backend vllm --datasets gate --max-new-tokens 32768
+```
+
+Expect roughly an order of magnitude on this workload. The HF backend remains the
+reference implementation and always works; keep it for cross-checking any result
+that matters.
 
 ## Reading the metrics
 

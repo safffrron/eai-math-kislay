@@ -107,6 +107,9 @@ def run_eval(
     *,
     max_new_tokens: int = 32768,
     temperature: float = 0.0,
+    top_p: float = 0.95,
+    top_k: int = 20,
+    presence_penalty: float = 0.0,
     batch_size: int = 8,
     enable_thinking: bool | None = None,
 ) -> list[MathPrediction]:
@@ -116,11 +119,46 @@ def run_eval(
         [build_prompt(ex) for ex in examples],
         max_new_tokens=max_new_tokens,
         temperature=temperature,
+        top_p=top_p,
+        top_k=top_k,
         batch_size=batch_size,
         enable_thinking=enable_thinking,
         desc="math eval",
     )
     return [score_generation(ex, out) for ex, out in zip(examples, outputs)]
+
+
+def run_eval_vllm(
+    model_path: str,
+    tokenizer,
+    examples: Sequence[MathExample],
+    *,
+    max_new_tokens: int = 32768,
+    temperature: float = 0.0,
+    top_p: float = 0.95,
+    top_k: int = 20,
+    presence_penalty: float = 0.0,
+    enable_thinking: bool | None = None,
+    gpu_memory_utilization: float = 0.90,
+    llm=None,
+) -> tuple[list[MathPrediction], object]:
+    """Same scoring, vLLM engine. Returns the engine so it can be reused."""
+    from .vllm_backend import generate_vllm
+
+    outputs, llm = generate_vllm(
+        model_path,
+        tokenizer,
+        [build_prompt(ex) for ex in examples],
+        max_new_tokens=max_new_tokens,
+        temperature=temperature,
+        top_p=top_p,
+        top_k=top_k,
+        presence_penalty=presence_penalty,
+        enable_thinking=enable_thinking,
+        gpu_memory_utilization=gpu_memory_utilization,
+        llm=llm,
+    )
+    return [score_generation(ex, out) for ex, out in zip(examples, outputs)], llm
 
 
 def save_results(

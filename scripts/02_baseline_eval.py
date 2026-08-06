@@ -25,7 +25,12 @@ import time  # noqa: E402
 from pathlib import Path  # noqa: E402
 
 from eaimath.data import REGISTRY, SUITES, load_suite  # noqa: E402
-from eaimath.evaluate import format_summary, run_eval, save_results  # noqa: E402
+from eaimath.evaluate import (  # noqa: E402
+    format_summary,
+    run_eval,
+    run_eval_vllm,
+    save_results,
+)
 from eaimath.model import (  # noqa: E402
     DEFAULT_MODEL,
     estimate_memory,
@@ -57,7 +62,29 @@ def parse_args() -> argparse.Namespace:
         help="Qwen recommends 32768 for thinking mode. Lower it to probe the "
         "truncation cliff (e.g. 4096) — that sweep is the point of this script.",
     )
-    parser.add_argument("--batch-size", type=int, default=8)
+    parser.add_argument("--batch-size", type=int, default=8, help="HF backend only")
+    parser.add_argument(
+        "--backend",
+        default="hf",
+        choices=["hf", "vllm"],
+        help="vllm uses continuous batching: finished sequences retire instead of "
+        "pinning the whole batch, which is ~10x faster when output lengths vary.",
+    )
+    parser.add_argument(
+        "--gpu-memory-utilization",
+        type=float,
+        default=0.90,
+        help="vLLM backend only; lower it when sharing a GPU",
+    )
+    parser.add_argument("--top-p", type=float, default=0.95)
+    parser.add_argument("--top-k", type=int, default=20)
+    parser.add_argument(
+        "--presence-penalty",
+        type=float,
+        default=0.0,
+        help="Qwen recommends 1.5 for thinking mode; it is an anti-repetition "
+        "measure and directly targets our truncation problem. vLLM backend only.",
+    )
     parser.add_argument(
         "--temperature",
         type=float,
@@ -113,70 +140,89 @@ def main() -> None:
         examples = examples[args.shard_index :: args.num_shards]
     print(f"      {len(examples)} examples")
 
-    print(f"[2/4] loading {args.model} on {args.device}")
-    model = load_model(
-        args.model, dtype="bfloat16", device=args.device, cache_dir=args.cache_dir
-    )
+    print(f"[2/4] loading {args.model} on {args.device} (backend={args.backend})")
     tokenizer = load_tokenizer(args.model, cache_dir=args.cache_dir)
-
-    if not args.keep_vision:
-        report = strip_unused_modules(model)
-        if report["already_text_only"]:
-            print("      text-only checkpoint; vision+MTP never allocated")
-        else:
-            print(
-                f"      stripped {report['num_params_removed']:,} params "
-                f"({report['bytes_removed_bf16'] / 1e9:.3f} GB bf16)"
-            )
-
-    estimate = estimate_memory(model, args.batch_size, args.max_new_tokens)
-    free_gb, total_gb = free_vram_gb(model.device)
-    print(
-        f"      memory: weights {estimate['weights_gb']:.1f} + KV "
-        f"{estimate['kv_cache_gb']:.1f} (peak {estimate['kv_peak_gb']:.1f}, "
-        f"x{estimate['growth_factor']:.1f} for cache regrowth) + state "
-        f"{estimate['ssm_state_gb']:.1f} = {estimate['total_gb']:.1f} GB peak; "
-        f"{free_gb:.1f}/{total_gb:.1f} GB free"
-    )
-    if estimate["total_gb"] > free_gb * 0.9:
-        safe_batch = int(
-            (free_gb * 0.8 - estimate["weights_gb"] - estimate["ssm_state_gb"])
-            * 1e9
-            / (
-                estimate["kv_bytes_per_token"]
-                * args.max_new_tokens
-                * estimate["growth_factor"]
-            )
+    model = None
+    if args.backend == "hf":
+        model = load_model(
+            args.model, dtype="bfloat16", device=args.device, cache_dir=args.cache_dir
         )
-        message = (
-            f"Not enough free VRAM on {model.device}: need ~{estimate['total_gb']:.1f} GB "
-            f"at batch {args.batch_size}, only {free_gb:.1f} GB free "
-            f"(another job is probably using this GPU).\n"
-            f"  -> pick an idle GPU (python scripts/00_env_check.py), or "
-            + (
-                f"use --batch-size {safe_batch}"
-                if safe_batch >= 1
-                else "lower --max-new-tokens"
-            )
-            + "\n  -> or pass --force to try anyway (batch auto-halves on OOM)."
+
+    if args.backend == "hf":
+        if not args.keep_vision:
+            report = strip_unused_modules(model)
+            if report["already_text_only"]:
+                print("      text-only checkpoint; vision+MTP never allocated")
+            else:
+                print(
+                    f"      stripped {report['num_params_removed']:,} params "
+                    f"({report['bytes_removed_bf16'] / 1e9:.3f} GB bf16)"
+                )
+
+        estimate = estimate_memory(model, args.batch_size, args.max_new_tokens)
+        free_gb, total_gb = free_vram_gb(model.device)
+        print(
+            f"      memory: weights {estimate['weights_gb']:.1f} + KV "
+            f"{estimate['kv_cache_gb']:.1f} (peak {estimate['kv_peak_gb']:.1f}, "
+            f"x{estimate['growth_factor']:.1f} for cache regrowth) + state "
+            f"{estimate['ssm_state_gb']:.1f} = {estimate['total_gb']:.1f} GB peak; "
+            f"{free_gb:.1f}/{total_gb:.1f} GB free"
         )
-        if not args.force:
-            raise SystemExit(f"\nABORT: {message}")
-        print(f"      WARNING: {message}")
+        if estimate["total_gb"] > free_gb * 0.9:
+            safe_batch = int(
+                (free_gb * 0.8 - estimate["weights_gb"] - estimate["ssm_state_gb"])
+                * 1e9
+                / (
+                    estimate["kv_bytes_per_token"]
+                    * args.max_new_tokens
+                    * estimate["growth_factor"]
+                )
+            )
+            message = (
+                f"Not enough free VRAM on {model.device}: need "
+                f"~{estimate['total_gb']:.1f} GB at batch {args.batch_size}, only "
+                f"{free_gb:.1f} GB free (another job is probably using this GPU).\n"
+                f"  -> pick an idle GPU (python scripts/00_env_check.py), or "
+                + (
+                    f"use --batch-size {safe_batch}"
+                    if safe_batch >= 1
+                    else "lower --max-new-tokens"
+                )
+                + "\n  -> or pass --force to try anyway (batch auto-halves on OOM)."
+            )
+            if not args.force:
+                raise SystemExit(f"\nABORT: {message}")
+            print(f"      WARNING: {message}")
 
     print(
         f"[3/4] generating (max_new_tokens={args.max_new_tokens}, "
-        f"temperature={args.temperature}, batch={args.batch_size})"
+        f"temperature={args.temperature}, presence_penalty={args.presence_penalty}, "
+        f"batch={args.batch_size}, backend={args.backend})"
     )
     started = time.time()
-    predictions = run_eval(
-        model,
-        tokenizer,
-        examples,
-        max_new_tokens=args.max_new_tokens,
-        temperature=args.temperature,
-        batch_size=args.batch_size,
-    )
+    if args.backend == "vllm":
+        predictions, _ = run_eval_vllm(
+            args.model,
+            tokenizer,
+            examples,
+            max_new_tokens=args.max_new_tokens,
+            temperature=args.temperature,
+            top_p=args.top_p,
+            top_k=args.top_k,
+            presence_penalty=args.presence_penalty,
+            gpu_memory_utilization=args.gpu_memory_utilization,
+        )
+    else:
+        predictions = run_eval(
+            model,
+            tokenizer,
+            examples,
+            max_new_tokens=args.max_new_tokens,
+            temperature=args.temperature,
+            top_p=args.top_p,
+            top_k=args.top_k,
+            batch_size=args.batch_size,
+        )
     elapsed = time.time() - started
 
     config = {
@@ -186,6 +232,10 @@ def main() -> None:
         "max_new_tokens": args.max_new_tokens,
         "temperature": args.temperature,
         "batch_size": args.batch_size,
+        "backend": args.backend,
+        "top_p": args.top_p,
+        "top_k": args.top_k,
+        "presence_penalty": args.presence_penalty,
         "stripped_vision_mtp": not args.keep_vision,
         "device": args.device,
         "num_shards": args.num_shards,
