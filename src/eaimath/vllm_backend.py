@@ -37,6 +37,7 @@ def generate_vllm(
     top_p: float = 0.95,
     top_k: int = 20,
     presence_penalty: float = 0.0,
+    repetition_penalty: float = 1.0,
     enable_thinking: bool | None = None,
     gpu_memory_utilization: float = 0.90,
     max_model_len: int | None = None,
@@ -74,6 +75,7 @@ def generate_vllm(
         top_p=top_p if temperature > 0 else 1.0,
         top_k=top_k if temperature > 0 else -1,
         presence_penalty=presence_penalty,
+        repetition_penalty=repetition_penalty,
     )
 
     results: list[GenerationOutput] = []

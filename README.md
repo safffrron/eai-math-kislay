@@ -55,8 +55,8 @@ is the project.
 
 | metric | value |
 |---|---:|
-| accuracy | **0.690** |
-| truncation rate | **0.430** |
+| accuracy | 0.690 |
+| truncation rate | 0.430 |
 | think-close rate | 0.570 |
 | mean / median generated tokens | 20,214 / 19,569 |
 | **accuracy \| finished** | **1.000** |
@@ -73,8 +73,13 @@ The uncompressed model makes **zero reasoning errors on anything it completes.**
 Every point it loses, it loses by running out of budget. It spends a median of
 19.5k tokens on a MATH level 4-5 problem, against a 32,768 cap.
 
-This reframes the project. We are not only fighting "how few bits before it
-reasons worse" — we are fighting **"how few bits before it stops finishing."**
+**Superseded as the reference:** this was greedy decoding, and the sampling
+sweep below shows most of that truncation is a decoding artifact. The real
+baseline is **0.930 accuracy / 0.060 truncation** with `presence_penalty=1.5`.
+The greedy numbers are kept because they are what first exposed the mechanism.
+
+We are not only fighting "how few bits before it reasons worse" — we are also
+fighting **"how few bits before it stops finishing."**
 And the compression literature is unanimous that low-bit quantization *inflates*
 CoT length 2-4x. Starting from 43% truncation, a 2x inflation is fatal on its own,
 regardless of how good the weights are.
@@ -176,20 +181,49 @@ kernel, which is the fast path we could not get in the HF backend.
 The HF backend remains the reference implementation and always works; keep it for
 cross-checking any result that matters.
 
-### Open question: what sampling does the grader use?
+### Decoding is worth more than any compression technique will cost
 
-Our baseline is greedy. Qwen's card recommends `temperature=1.0, top_p=0.95,
-top_k=20, presence_penalty=1.5` for thinking mode — and greedy is a documented
-repetition trigger while `presence_penalty` is explicitly an anti-repetition
-measure. If our 45% truncation is partly a decoding artifact rather than problem
-difficulty, that is a large free win.
+The 2×2 sampling ablation (`scripts/04_sampling_sweep.py`, gate, n=100, 32k cap):
 
-`scripts/04_sampling_sweep.py` runs the 2x2 ablation (greedy vs sampled) x
-(penalty vs none) against one reused vLLM engine:
+| config | acc | trunc | close | mean tok |
+|---|---:|---:|---:|---:|
+| greedy | 0.620 | 0.460 | 0.550 | 20,353 |
+| **greedy + presence_penalty=1.5** | **0.930** | **0.060** | 0.940 | **10,713** |
+| sampled (T=1.0, top_p .95, top_k 20) | 0.880 | 0.130 | 0.910 | 16,286 |
+| sampled + presence_penalty=1.5 | 0.880 | 0.110 | 0.900 | 14,532 |
 
-```bash
-python scripts/04_sampling_sweep.py --datasets gate
-```
+**One decoding parameter is worth +31 accuracy points, costs zero bytes, and
+halves CoT length.** The 46% truncation was overwhelmingly a greedy repetition
+artifact, not problem difficulty — `presence_penalty` collapses it to 6%.
+
+Note the ablation separates the two effects: the penalty is what matters
+(+0.310 under greedy), not the temperature. Greedy **with** the penalty beats
+both sampled configs, so we keep determinism and fix repetition directly.
+
+Consequences:
+
+* **The reference baseline is 0.930, not 0.620.** Compression deltas are measured
+  against the best decoding config, otherwise we would be "recovering" points
+  that were never lost to compression.
+* **We have CoT headroom again.** Mean 10.7k against a 32k cap means a 2×
+  quantization-induced inflation still mostly fits. Compression is far less
+  perilous than the greedy baseline implied.
+* **`presence_penalty` is a vLLM/OpenAI concept — HF `generate` has no such
+  argument.** The course harness uses HF, so the portable lever is
+  `repetition_penalty`; the sweep now includes `greedy_rp105/110/115` to find the
+  equivalent. Whatever we find should be shipped in the checkpoint's
+  `generation_config.json` (the base repo has none), so it applies unless the
+  grader explicitly overrides it.
+
+### Measurement noise floor
+
+Two vLLM runs of the *same* greedy config gave 0.680 and 0.620 — 6 problems
+apart. vLLM's continuous batching is not bitwise reproducible: batch composition
+varies, changing reduction order, and under greedy a single flipped argmax
+cascades through a 20k-token generation.
+
+**Treat ±5 points on n=100 as noise.** Compression deltas smaller than that need
+a bigger set or repeated runs before we believe them.
 
 ## Reading the metrics
 

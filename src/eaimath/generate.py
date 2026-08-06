@@ -47,6 +47,7 @@ def generate(
     temperature: float = 0.0,
     top_p: float = 0.95,
     top_k: int = 20,
+    repetition_penalty: float = 1.0,
     batch_size: int = 8,
     enable_thinking: bool | None = None,
     desc: str = "generating",
@@ -60,6 +61,9 @@ def generate(
         "pad_token_id": tokenizer.pad_token_id,
         "do_sample": do_sample,
     }
+    # HF has no presence_penalty; repetition_penalty is the available analogue.
+    if repetition_penalty != 1.0:
+        gen_kwargs["repetition_penalty"] = repetition_penalty
     if do_sample:
         gen_kwargs.update(temperature=temperature, top_p=top_p, top_k=top_k)
 

@@ -50,6 +50,12 @@ CONFIGS: dict[str, dict[str, float]] = {
         "top_k": 20,
         "presence_penalty": 1.5,
     },
+    # presence_penalty is a vLLM/OpenAI concept -- HF `generate` has no such
+    # argument, only the multiplicative repetition_penalty. Since the course
+    # harness uses HF, we need the portable equivalent, and these bracket it.
+    "greedy_rp105": {"temperature": 0.0, "repetition_penalty": 1.05},
+    "greedy_rp110": {"temperature": 0.0, "repetition_penalty": 1.10},
+    "greedy_rp115": {"temperature": 0.0, "repetition_penalty": 1.15},
 }
 
 
