@@ -99,6 +99,14 @@ class Recipe:
         return None
 
 
+# The vision tower and MTP head are never executed by a text-only math eval, and
+# a real submission simply drops them (llama.cpp's text-only conversion of this
+# model does exactly that). They are excluded from both quantization and the size
+# accounting. We nonetheless keep them *present* in the saved checkpoint, because
+# vLLM refuses to load a text-only Qwen3_5 config (vllm#39231).
+EXCLUDED = r"visual|vision_tower|(^|\.)mtp\."
+
+
 def apply_recipe(
     model: torch.nn.Module, recipe: Recipe, device: str | None = None
 ) -> dict[str, Any]:
@@ -107,13 +115,18 @@ def apply_recipe(
     Tied tensors are counted once — Qwen3.5 ties ``lm_head`` to ``embed_tokens``,
     and double-counting would overstate the checkpoint by 1.27 GB.
     """
+    excluded_regex = re.compile(EXCLUDED)
     seen_storage: set[int] = set()
     groups: dict[str, dict[str, float]] = {}
     total_bits = 0.0
     total_params = 0
+    excluded_params = 0
 
     with torch.no_grad():
         for name, param in model.named_parameters():
+            if excluded_regex.search(name):
+                excluded_params += param.numel()
+                continue
             spec = recipe.spec_for(name)
             bits = spec.bits_per_weight() if spec else float(KEEP_BITS)
 
@@ -144,6 +157,10 @@ def apply_recipe(
         "effective_bits_per_weight": total_bits / total_params if total_params else 0.0,
         "compression_vs_bf16": (total_params * 2) / total_bytes if total_bytes else 0.0,
         "groups": groups,
+        # Present in the saved checkpoint for vLLM compatibility, excluded from
+        # the score because a real submission drops them.
+        "excluded_params": excluded_params,
+        "excluded_gb_bf16": excluded_params * 2 / 1e9,
     }
 
 
@@ -172,6 +189,11 @@ def format_size_report(report: dict[str, Any]) -> str:
         f"{report['effective_bits_per_weight']:>7.2f}{report['total_gb']:>9.3f}"
     )
     lines.append(f"  compression vs bf16: {report['compression_vs_bf16']:.2f}x")
+    if report.get("excluded_params"):
+        lines.append(
+            f"  excluded (vision+MTP, present on disk but not scored): "
+            f"{report['excluded_params']:,} params / {report['excluded_gb_bf16']:.2f} GB"
+        )
     return "\n".join(lines)
 
 

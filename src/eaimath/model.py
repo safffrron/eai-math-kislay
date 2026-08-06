@@ -155,6 +155,7 @@ def load_model(
     device_map: str | None = "auto",
     cache_dir: str | None = None,
     device: str | None = None,
+    multimodal: bool = False,
 ):
     """Load the model, trying each plausible auto-class for this architecture.
 
@@ -192,6 +193,17 @@ def load_model(
         "AutoModelForVision2Seq",
         "AutoModel",
     ]
+    if multimodal:
+        # vLLM only registers Qwen3_5ForConditionalGeneration and rejects a
+        # text-only Qwen3_5TextConfig (vllm#39231). Any checkpoint we intend to
+        # evaluate with vLLM must therefore keep the multimodal wrapper, even
+        # though the vision tower is never executed for a math prompt.
+        candidates = [
+            "Qwen3_5ForConditionalGeneration",
+            "AutoModelForImageTextToText",
+            "AutoModelForVision2Seq",
+            "AutoModelForCausalLM",
+        ]
     errors: list[str] = []
     for class_name in candidates:
         auto_class = getattr(transformers, class_name, None)

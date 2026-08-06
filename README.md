@@ -109,6 +109,26 @@ Two consequences:
    MATH-500 while losing 11-20 points of AIME, and roughly doubles the truncation
    rate under a fixed token cap. GSM8K and perplexity are blind to this.
 
+### vLLM cannot load a text-only Qwen3.5 checkpoint
+
+vLLM registers only `Qwen3_5ForConditionalGeneration` and rejects a text-only
+`Qwen3_5TextConfig` ([vllm#39231](https://github.com/vllm-project/vllm/issues/39231)):
+
+```
+TypeError: Invalid type of HuggingFace config.
+Expected: Qwen3_5Config, found: Qwen3_5TextConfig
+```
+
+So quantized checkpoints are built with `load_model(..., multimodal=True)` — the
+vision tower and MTP head ride along on disk purely so vLLM will load the file.
+They are excluded from quantization *and* from the scored size, because a real
+submission drops them (llama.cpp's text-only conversion of this model does exactly
+that, landing at 8.42 GB against our computed 8.41 GB).
+
+Watch the pattern ordering here: the vision tower's blocks contain `.mlp.`
+submodules, so without an explicit exclusion they would be swallowed by the MLP
+rule and pollute the accounting.
+
 ## Results
 
 **[RESULTS.md](RESULTS.md)** is the ledger — one row per checkpoint, auto-generated

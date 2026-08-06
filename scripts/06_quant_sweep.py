@@ -93,7 +93,14 @@ def build_checkpoint(args, name: str, out_dir: Path) -> dict:
 
     # CPU-resident model, GPU-resident math: 8.4 GB of weights would otherwise
     # compete with the vLLM engine we start next.
-    model = load_model(args.model, dtype="bfloat16", device_map=None, cache_dir=args.cache_dir)
+    #
+    # multimodal=True keeps the Qwen3_5ForConditionalGeneration wrapper, because
+    # vLLM rejects a text-only Qwen3_5TextConfig (vllm#39231). The vision tower
+    # rides along on disk but is excluded from quantization and from the score.
+    model = load_model(
+        args.model, dtype="bfloat16", device_map=None,
+        cache_dir=args.cache_dir, multimodal=True,
+    )
     recipe = build_recipe(
         mlp_bits=mlp, linear_attn_bits=lin, full_attn_bits=attn,
         embed_bits=emb, group_size=args.group_size,
