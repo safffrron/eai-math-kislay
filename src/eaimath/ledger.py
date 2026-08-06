@@ -15,13 +15,33 @@ from typing import Any
 LEDGER_JSON = Path("experiments/ledger.json")
 RESULTS_MD = Path("RESULTS.md")
 
+# ledger.json is written by whichever machine ran the sweep. Curated commentary
+# lives here in code instead, so nobody has to hand-edit the generated JSON --
+# that is what made the two diverge and produced a merge conflict.
+CURATED_NOTES: dict[str, str] = {
+    "bf16": "reference; greedy + repetition_penalty=1.10",
+    "bf16-greedy-nopenalty": "same weights, no penalty — decoding alone cost 33 pts",
+    "w16": "identity check: quantize/save/eval path is lossless",
+    "mlp4": "Red Hat's recipe (GDN untouched). No loss vs w16.",
+    "mlp4_attn4": "full_attn@4 costs 21 pts for 0.44 GB — worst trade found",
+    "mlp4_lin8": "linear_attn@8 free on top of attn@4 — GDN survives INT8",
+    "all4_lin8": "embed@4 free (−3 pts = noise) for 0.94 GB",
+    "mlp4_lin4": "linear_attn@4 = cliff",
+    "all4": "acc|finished still 1.000 — the loss is pure truncation",
+    "mlp3_lin8": "mlp@3 = cliff",
+    "mlp3_lin4": "98% truncated, yet acc|finished still 1.000",
+    "all3": "collapsed",
+    "mlp2_lin8": "distinct failure: gibberish, stops at 1k tokens, 0% parse",
+}
+
 HEADER = """# Results ledger
 
 One row per **checkpoint**. Sweeps and ablations live in `experiments/`; this is
 only the milestone numbers.
 
-Auto-generated from `experiments/ledger.json` — edit that, or use
-`ledger.record(...)`, rather than editing this file.
+Auto-generated. `experiments/ledger.json` is written by whichever machine runs
+the sweep — **never hand-edit it**, or it will conflict on the next pull.
+Commentary is curated in `CURATED_NOTES` in `src/eaimath/ledger.py`.
 
 Eval protocol: `gate` (MATH-500 levels 4-5, n=100), 32,768-token cap, greedy with
 `repetition_penalty=1.10`. Size is the **analytic** compressed size from the
@@ -94,6 +114,8 @@ def render(rows: list[dict[str, Any]]) -> str:
             value = row.get(key)
             if value is None:
                 cells.append("—")
+            elif key == "notes":
+                cells.append(CURATED_NOTES.get(row["checkpoint"], str(value or "")) or "—")
             elif fmt == "s":
                 cells.append(str(value) or "—")
             else:
