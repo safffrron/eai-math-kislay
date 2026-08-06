@@ -16,49 +16,72 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 from pathlib import Path
 
 from eaimath.model import DEFAULT_MODEL, load_model, save_checkpoint
 from eaimath.quantize import apply_recipe, build_recipe, format_size_report
 
-# bits per component: (mlp, linear_attn, full_attn, embed)
+# Configs are named `m<MLP>l<LINEAR_ATTN>a<FULL_ATTN>e<EMBED>`, e.g. `m4l8a8e4`.
+# Any such name works without being listed here; the table below is just the
+# named ladder we have actually measured.
+CONFIG_RE = re.compile(r"^m(\d+)l(\d+)a(\d+)e(\d+)$")
+
 CONFIGS: dict[str, tuple[int, int, int, int]] = {
     "w16": (16, 16, 16, 16),  # identity — validates quantize/save/eval path
-    # --- how far can the MLP alone go (54% of params) ---
     "mlp4": (4, 16, 16, 16),  # RedHat's recipe: GDN untouched
     "mlp4_attn4": (4, 16, 4, 16),
-    "mlp3": (3, 16, 16, 16),
-    # --- the question every published recipe dodges: Gated DeltaNet ---
     "mlp4_lin8": (4, 8, 4, 16),
     "mlp4_lin4": (4, 4, 4, 16),
-    # --- the tied embedding, 1.27 GB nobody touches ---
     "all4_lin8": (4, 8, 4, 4),
     "all4": (4, 4, 4, 4),
-    "all4_emb8": (4, 4, 4, 8),
-    # --- pushing past 4-bit ---
     "mlp3_lin8": (3, 8, 4, 4),
     "mlp3_lin4": (3, 4, 4, 4),
     "all3": (3, 3, 3, 3),
     "mlp2_lin8": (2, 8, 4, 4),
 }
 
+
+def parse_config(name: str) -> tuple[int, int, int, int]:
+    """Bits for (mlp, linear_attn, full_attn, embed)."""
+    if name in CONFIGS:
+        return CONFIGS[name]
+    match = CONFIG_RE.match(name)
+    if match:
+        return tuple(int(g) for g in match.groups())  # type: ignore[return-value]
+    raise ValueError(
+        f"Unknown config {name!r}. Use a named config {sorted(CONFIGS)} "
+        f"or the pattern m<mlp>l<linear_attn>a<full_attn>e<embed>, e.g. m4l8a8e4."
+    )
+
+
 PRESETS: dict[str, list[str]] = {
-    # ~1.5 h — the single question that sets our ceiling
+    # ~1.5 h — the question that sets our ceiling
     "gdn": ["w16", "mlp4", "mlp4_lin8", "mlp4_lin4"],
-    # ~5-6 h — full ladder, safe to leave running
+    # ~5-6 h — the ladder we ran first
     "full": [
         "w16", "mlp4", "mlp4_attn4", "mlp4_lin8", "mlp4_lin4",
         "all4_lin8", "all4", "mlp3_lin8", "mlp3_lin4", "all3", "mlp2_lin8",
     ],
-    # ~2 h — only the aggressive end, once the ladder is understood
-    "low": ["all4", "mlp3_lin8", "mlp3_lin4", "all3", "mlp2_lin8"],
+    # ~3 h — round 2. The first ladder confounded full_attn with linear_attn:
+    # every config that quantized linear_attn also had full_attn at 4 bits, and
+    # full_attn@4 turned out to cost 21 points for only 0.44 GB. These hold
+    # full_attn at 8 and vary one component at a time.
+    "frontier": [
+        "m4l16a16e4",  # 4.11 GB — MLP+embed only; expect ~0.90
+        "m4l8a16e4",   # 3.11 GB — + linear_attn@8, full_attn untouched
+        "m4l8a8e4",    # 2.83 GB — predicted sweet spot
+        "m4l8a8e8",    # 3.14 GB — embed at 8 instead of 4
+        "m4l4a8e4",    # 2.33 GB — linear_attn@4 with a healthy full_attn
+        "m3l8a8e4",    # 2.11 GB — MLP@3 with a healthy full_attn
+    ],
 }
 
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", default=DEFAULT_MODEL)
-    parser.add_argument("--config", required=True, choices=list(CONFIGS))
+    parser.add_argument("--config", required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--group-size", type=int, default=128)
     parser.add_argument("--quant-device", default="cuda:0")
@@ -68,7 +91,7 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> None:
     args = parse_args()
-    mlp, lin, attn, emb = CONFIGS[args.config]
+    mlp, lin, attn, emb = parse_config(args.config)
     print(
         f"[quantize] {args.config}: mlp={mlp}b linear_attn={lin}b "
         f"full_attn={attn}b embed={emb}b g={args.group_size}"

@@ -45,10 +45,10 @@ def _load_configs():
     spec = importlib.util.spec_from_file_location("make_checkpoint", path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    return module.CONFIGS, module.PRESETS
+    return module.CONFIGS, module.PRESETS, module.parse_config
 
 
-CONFIGS, PRESETS = _load_configs()
+CONFIGS, PRESETS, parse_config = _load_configs()
 
 SCRIPTS = Path(__file__).resolve().parent
 
@@ -57,7 +57,10 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", default=DEFAULT_MODEL)
     group = parser.add_mutually_exclusive_group()
-    group.add_argument("--configs", nargs="+", choices=list(CONFIGS))
+    group.add_argument(
+        "--configs", nargs="+",
+        help="Named configs, or the pattern m<mlp>l<lin>a<attn>e<embed> e.g. m4l8a8e4",
+    )
     group.add_argument("--preset", choices=list(PRESETS), default="gdn")
     parser.add_argument(
         "--datasets", nargs="+", default=["gate"], choices=sorted(REGISTRY) + sorted(SUITES)
@@ -129,7 +132,7 @@ def main() -> None:
             (args.output_dir / run_name / "summary.json").read_text()
         )["overall"]
 
-        mlp, lin, attn, emb = CONFIGS[name]
+        mlp, lin, attn, emb = parse_config(name)
         ledger.record(
             name,
             size_gb=report["total_gb"],

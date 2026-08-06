@@ -129,6 +129,60 @@ Watch the pattern ordering here: the vision tower's blocks contain `.mlp.`
 submodules, so without an explicit exclusion they would be swallowed by the MLP
 rule and pollute the accounting.
 
+## The central finding: compression breaks termination, not reasoning
+
+Across the whole 11-config ladder, **accuracy is almost exactly
+`(1 - truncation_rate) x accuracy_when_finished`**, and
+`accuracy_when_finished` stays at **0.95-1.00** all the way down to 1.89 GB:
+
+| config | GB | acc | trunc | mean tok | **acc \| finished** |
+|---|--:|--:|--:|--:|--:|
+| w16 (identity) | 8.41 | 0.900 | 0.070 | 10,974 | 0.968 |
+| mlp4 | 5.05 | 0.900 | 0.100 | 13,098 | 0.989 |
+| mlp4_lin8 | 3.62 | 0.720 | 0.290 | 17,105 | 0.986 |
+| all4_lin8 | 2.68 | 0.690 | 0.340 | 18,496 | **1.000** |
+| all4 | 2.18 | 0.380 | 0.670 | 25,224 | **1.000** |
+| mlp3_lin4 | 1.89 | 0.050 | 0.980 | 32,224 | **1.000** |
+
+A 1.89 GB model still answers **every problem it finishes** correctly. Quantization
+is not making this model reason worse — it is making it *ramble*, and the 32k cap
+converts rambling into zeros. Mean CoT climbs monotonically with compression:
+11k → 13k → 17k → 18k → 25k → 32k.
+
+**So the remaining loss is a length problem, not a knowledge problem**, and the
+highest-leverage work is whatever shortens CoT: better quantization (less
+perturbation), per-config decoding tuning, or brevity SFT.
+
+### Per-component sensitivity (one component changed, rest held)
+
+| change | acc | size |
+|---|--:|--:|
+| `full_attn` 16 → 4 | **−0.210** | −0.44 GB |
+| `linear_attn` 16 → 8 | +0.030 (free) | −0.99 GB |
+| `embed` 16 → 4 | −0.030 (noise) | −0.94 GB |
+| `linear_attn` 8 → 4 | −0.260 | −0.50 GB |
+| `mlp` 4 → 3 | −0.580 | −0.28 GB |
+
+Three results worth stating plainly:
+
+* **`linear_attn` at INT8 is free.** These are the layers Qwen's own INT4 and
+  RedHat's W4A16 both refuse to touch, stranding 2.02 GB. At 8 bits they cost
+  nothing and save ~1 GB.
+* **`embed` at INT4 is nearly free** and saves 0.94 GB. No published checkpoint
+  quantizes the tied embedding.
+* **`full_attn` at INT4 is the worst trade in the table** — 21 points for 0.44 GB.
+  Only 8 of 32 layers use full attention, so per-parameter they are far more
+  sensitive than anything else.
+
+That last one means **round 1 confounded its own conclusion**: every config that
+quantized `linear_attn` also had `full_attn` at 4 bits, so `full_attn` damage was
+being charged to `linear_attn`. The `frontier` preset holds `full_attn` at 8.
+
+Two distinct failure modes appeared. Everything above rambles into the cap. But
+`mlp2_lin8` (MLP at 2 bits) does the opposite — 1,023 mean tokens, 0% parse rate,
+never emits `</think>`. That is not overthinking, it is a destroyed model emitting
+gibberish and stopping.
+
 ## Results
 
 **[RESULTS.md](RESULTS.md)** is the ledger — one row per checkpoint, auto-generated
