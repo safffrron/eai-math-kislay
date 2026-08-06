@@ -210,10 +210,25 @@ Consequences:
   perilous than the greedy baseline implied.
 * **`presence_penalty` is a vLLM/OpenAI concept — HF `generate` has no such
   argument.** The course harness uses HF, so the portable lever is
-  `repetition_penalty`; the sweep now includes `greedy_rp105/110/115` to find the
-  equivalent. Whatever we find should be shipped in the checkpoint's
-  `generation_config.json` (the base repo has none), so it applies unless the
-  grader explicitly overrides it.
+  `repetition_penalty`, and it works at least as well:
+
+| config | acc | trunc | mean tok |
+|---|---:|---:|---:|
+| greedy, no penalty | 0.620 | 0.460 | 20,353 |
+| greedy, `repetition_penalty=1.05` | 0.880 | 0.110 | 11,966 |
+| greedy, **`repetition_penalty=1.10`** | **0.950** | **0.050** | 11,128 |
+| greedy, `repetition_penalty=1.15` | 0.900 | 0.090 | 11,538 |
+| greedy, `presence_penalty=1.5` (vLLM-only) | 0.930 | 0.060 | 10,713 |
+
+  Read this carefully: the 1.05/1.10/1.15 spread is 7 points, inside the ±5 noise
+  floor. **The penalty existing is worth +26 to +33 points; its exact value is not
+  resolvable at n=100.** We use **1.10** as a reasonable midpoint and will confirm
+  on the larger `checkpoint` tier before committing.
+
+  This should ship in the restored checkpoint's `generation_config.json` — the
+  base repo has none, so it applies unless the grader passes kwargs explicitly.
+  The robust version is to bake brevity into the *weights* via SFT, which
+  survives any decoding config.
 
 ### Measurement noise floor
 
@@ -222,8 +237,26 @@ apart. vLLM's continuous batching is not bitwise reproducible: batch composition
 varies, changing reduction order, and under greedy a single flipped argmax
 cascades through a 20k-token generation.
 
-**Treat ±5 points on n=100 as noise.** Compression deltas smaller than that need
-a bigger set or repeated runs before we believe them.
+**Treat ±5 points on n=100 as noise** for *unpaired* comparisons.
+
+The fix is to compare **paired**, per example. Both runs saw the same problems, so
+pairing cancels the shared difficulty variance and we test only what matters: on
+how many problems did A win where B lost, versus the reverse. That is McNemar's
+test, and `scripts/05_compare_runs.py` computes it exactly (binomial, not
+chi-square, since discordant counts are small):
+
+```bash
+python scripts/05_compare_runs.py --a sampling_gate_greedy_t32768 \
+                                  --b sampling_gate_greedy_rp110_t32768
+```
+
+It roughly doubles our sensitivity: 0-vs-7 discordant pairs is significant
+(p=0.016) where an unpaired 7-point gap is not. It also reports the token-count
+and termination deltas, which are often the real story when accuracy ties.
+
+**Every compression comparison from here should use this**, not raw accuracy
+differences. Note it needs `generations.jsonl`, which is gitignored — run it on
+the machine that produced the runs.
 
 ## Reading the metrics
 
