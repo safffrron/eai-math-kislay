@@ -107,11 +107,20 @@ def record(
     summary: dict[str, Any],
     notes: str = "",
     run_name: str = "",
+    suite: str = "gate",
 ) -> None:
-    """Write one checkpoint's result to its own file."""
+    """Write one checkpoint's result to its own file.
+
+    ``suite`` is part of the identity, not decoration. The same recipe evaluated
+    on `gate` (n=100) and on `checkpoint` (n=560) produces two different numbers,
+    and without this they collide on one filename -- the second silently
+    replacing the first in a table whose header promises every row is `gate`.
+    Callers must fold the suite into ``checkpoint`` for anything but `gate`.
+    """
     RECORDS.mkdir(parents=True, exist_ok=True)
     row = {
         "checkpoint": checkpoint,
+        "suite": suite,
         "size_gb": size_gb,
         "bits_per_weight": bits_per_weight,
         "accuracy": summary.get("accuracy"),

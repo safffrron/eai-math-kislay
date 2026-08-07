@@ -25,12 +25,48 @@
 
 set -uo pipefail
 
+cd "$(dirname "$0")/.." || exit 1
+
+# GPU ids here are PHYSICAL ids. Each phase runs with CUDA_VISIBLE_DEVICES set to
+# one of them, which REPLACES whatever the calling shell had -- the masking does
+# not nest, because CUDA re-reads the variable against the full device list in
+# every new process. On a shared box that is how you take a labmate's GPU by
+# accident, so an inherited value is honoured rather than silently overridden.
+INHERITED="${CUDA_VISIBLE_DEVICES:-}"
 GPUS=("$@")
-if [ ${#GPUS[@]} -eq 0 ]; then GPUS=(0); fi
+
+if [ ${#GPUS[@]} -eq 0 ]; then
+    if [ -n "$INHERITED" ]; then
+        IFS=',' read -ra GPUS <<< "$INHERITED"
+        echo "[overnight] no GPU argument; using inherited CUDA_VISIBLE_DEVICES=$INHERITED"
+    else
+        GPUS=(0)
+    fi
+elif [ -n "$INHERITED" ]; then
+    for g in "${GPUS[@]}"; do
+        case ",$INHERITED," in
+            *",$g,"*) ;;
+            *)
+                echo "REFUSING: asked for physical GPU $g, but this shell has"
+                echo "  CUDA_VISIBLE_DEVICES=$INHERITED"
+                echo ""
+                echo "Setting CUDA_VISIBLE_DEVICES=$g would replace that, not narrow it,"
+                echo "so this would run on physical GPU $g -- which you may not own."
+                echo ""
+                echo "  to use the GPUs you already have:  bash $0"
+                echo "  to really use GPU $g:              CUDA_VISIBLE_DEVICES= bash $0 $g"
+                exit 2
+                ;;
+        esac
+    done
+fi
+
 PRIMARY="${GPUS[0]}"
 SECONDARY="${GPUS[1]:-}"
 
-cd "$(dirname "$0")/.." || exit 1
+echo "[overnight] physical GPUs: ${GPUS[*]}"
+nvidia-smi --query-gpu=index,name,memory.used,memory.total \
+    --format=csv,noheader -i "$(IFS=,; echo "${GPUS[*]}")" 2>/dev/null || true
 
 # Orphaned vLLM engines hold VRAM until killed. A bare Ctrl-C leaves them
 # because POSIX gives background commands in non-interactive shells SIGINT=ignore.

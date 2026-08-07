@@ -32,8 +32,17 @@ def main() -> None:
         print(ledger.render(rows))
     print(f"wrote {path}  ({len(rows)} checkpoints)")
 
-    print("\nBEST PER BUCKET (ceiling is the target — under-shooting earns nothing)")
-    print("-" * 72)
+    # Never rank across evaluation tiers: gate is n=100 and checkpoint is n=560,
+    # so the numbers are not comparable and the larger one is not "better".
+    suites = sorted({r.get("suite", "gate") for r in rows})
+    for suite in suites:
+        print(f"\nBEST PER BUCKET — {suite} tier "
+              "(ceiling is the target — under-shooting earns nothing)")
+        print("-" * 72)
+        _report_buckets([r for r in rows if r.get("suite", "gate") == suite])
+
+
+def _report_buckets(rows) -> None:
     for bucket in buckets.BUCKETS:
         inside = [
             r for r in rows

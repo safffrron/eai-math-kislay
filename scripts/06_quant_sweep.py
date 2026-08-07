@@ -235,15 +235,22 @@ def main() -> None:
             note += f", {args.share_mlp}x MLP sharing (no recovery training)"
         if args.vocab_size:
             note += f", vocab restricted to {args.vocab_size:,}"
+        if suite_tag != "gate":
+            note += f", {suite_tag} tier"
+        # The suite is part of the record's identity: the same recipe scores
+        # differently on gate (n=100) and checkpoint (n=560), and sharing one
+        # filename would let the second silently overwrite the first.
+        record_key = name + tag + ("" if suite_tag == "gate" else f"_{suite_tag}")
         ledger.record(
-            name + tag,
+            record_key,
             size_gb=report["total_gb"],
             bits_per_weight=report["effective_bits_per_weight"],
             summary=summary,
             notes=note,
             run_name=run_name,
+            suite=suite_tag,
         )
-        results.append((name + tag, report, summary))
+        results.append((record_key, report, summary))
         print(
             f"  -> {report['total_gb']:.2f} GB  acc {summary['accuracy']:.3f}  "
             f"trunc {summary['truncation_rate']:.3f}  "
