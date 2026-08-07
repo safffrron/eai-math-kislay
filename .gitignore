@@ -31,3 +31,5 @@ hf_cache/
 experiments/logs/
 checkpoints/
 data/
+RESULTS.md
+experiments/ledger.json

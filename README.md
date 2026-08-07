@@ -7,7 +7,7 @@ real CUDA speedup story).
 | | |
 |---|---|
 | **[CHECKPOINT-1.md](CHECKPOINT-1.md)** | full write-up of what we did and found |
-| **[RESULTS.md](RESULTS.md)** | one row per checkpoint, auto-generated |
+| **RESULTS.md** | one row per checkpoint — generated, run `python scripts/results.py` |
 | **[EXPERIMENTS.md](EXPERIMENTS.md)** | decision tree — what we tried and why |
 | **[PLAN.md](PLAN.md)** | workstreams, priorities, open questions, decision log |
 
@@ -127,6 +127,19 @@ prints free memory per GPU so you can pick idle ones.
 neither has Blackwell microscaling. To stay defensible on both boxes, keep the
 Track 2 core on **INT4 weight-only + INT8 + 2:4 sparsity**, with FP8 only as a
 secondary Ada-specific argument.
+
+## Results files
+
+`RESULTS.md` is a **build artifact and is not tracked**. Rebuild it any time:
+
+```bash
+python scripts/results.py
+```
+
+Source of truth is one small JSON file per checkpoint under
+`experiments/records/`. Two machines recording different results write different
+files, so git merges them without a conflict — verified. Nothing needs to be
+hand-edited, and neither side has to remember not to touch a shared file.
 
 ## Layout
 

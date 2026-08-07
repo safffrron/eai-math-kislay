@@ -1,0 +1,10 @@
+{
+  "checkpoint": "w16",
+  "size_gb": 8.41,
+  "bits_per_weight": 16.0,
+  "accuracy": 0.9,
+  "truncation_rate": 0.07,
+  "mean_generated_tokens": 10974,
+  "notes": "identity check: pipeline is lossless (0.900 vs bf16 0.950 = noise)",
+  "run_name": "quant_gate_w16"
+}

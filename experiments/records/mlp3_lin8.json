@@ -1,0 +1,10 @@
+{
+  "checkpoint": "mlp3_lin8",
+  "size_gb": 2.4,
+  "bits_per_weight": 4.56,
+  "accuracy": 0.11,
+  "truncation_rate": 0.94,
+  "mean_generated_tokens": 31033,
+  "notes": "mlp@3 = cliff",
+  "run_name": "quant_gate_mlp3_lin8"
+}

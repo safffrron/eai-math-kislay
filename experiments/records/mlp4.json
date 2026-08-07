@@ -1,0 +1,10 @@
+{
+  "checkpoint": "mlp4",
+  "size_gb": 5.05,
+  "bits_per_weight": 9.6,
+  "accuracy": 0.9,
+  "truncation_rate": 0.1,
+  "mean_generated_tokens": 13098,
+  "notes": "RedHat recipe (GDN untouched). No loss vs w16.",
+  "run_name": "quant_gate_mlp4"
+}

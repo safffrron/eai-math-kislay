@@ -1,0 +1,57 @@
+#!/usr/bin/env python3
+"""Rebuild and print RESULTS.md from the append-only ledgers.
+
+RESULTS.md is a build artifact, not a tracked file — it is fully derived from
+`experiments/ledger.jsonl` and `experiments/manual.jsonl`. Keeping it out of git
+is what stops it conflicting every time two machines both have results.
+
+    python scripts/results.py              # rebuild and print
+    python scripts/results.py --frontier   # just the size/accuracy frontier
+"""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
+
+from eaimath import ledger  # noqa: E402
+
+BUCKETS = (("A", 0.0, 0.84), ("B", 0.84, 1.68), ("C", 1.68, 3.36))
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--frontier", action="store_true", help="Only the frontier")
+    args = parser.parse_args()
+
+    rows = ledger.load()
+    path = ledger.write_results_md()
+
+    if not args.frontier:
+        print(ledger.render(rows))
+    print(f"wrote {path}  ({len(rows)} checkpoints)")
+
+    print("\nBEST PER BUCKET (ceiling is the target — under-shooting earns nothing)")
+    print("-" * 72)
+    for name, low, high in BUCKETS:
+        inside = [
+            r for r in rows
+            if r.get("accuracy") is not None and low < (r["size_gb"] or 0) <= high
+        ]
+        if not inside:
+            print(f"  {name}  ({low:.2f}-{high:.2f} GB)   EMPTY")
+            continue
+        best = max(inside, key=lambda r: r["accuracy"])
+        slack = high - best["size_gb"]
+        note = f"  [{slack:.2f} GB unspent]" if slack > 0.15 else ""
+        print(
+            f"  {name}  ({low:.2f}-{high:.2f} GB)   {best['checkpoint']:<18}"
+            f"{best['size_gb']:>6.2f} GB  acc {best['accuracy']:.3f}{note}"
+        )
+
+
+if __name__ == "__main__":
+    main()

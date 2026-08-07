@@ -1,0 +1,10 @@
+{
+  "checkpoint": "m4l8a8e8",
+  "size_gb": 3.144,
+  "bits_per_weight": 5.98,
+  "accuracy": 0.89,
+  "truncation_rate": 0.11,
+  "mean_generated_tokens": 13706,
+  "notes": "",
+  "run_name": "quant_gate_m4l8a8e8"
+}

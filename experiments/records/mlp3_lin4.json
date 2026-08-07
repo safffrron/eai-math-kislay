@@ -1,0 +1,10 @@
+{
+  "checkpoint": "mlp3_lin4",
+  "size_gb": 1.89,
+  "bits_per_weight": 3.6,
+  "accuracy": 0.05,
+  "truncation_rate": 0.98,
+  "mean_generated_tokens": 32224,
+  "notes": "94% truncated",
+  "run_name": "quant_gate_mlp3_lin4"
+}

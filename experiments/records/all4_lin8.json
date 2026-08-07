@@ -1,0 +1,10 @@
+{
+  "checkpoint": "all4_lin8",
+  "size_gb": 2.68,
+  "bits_per_weight": 5.1,
+  "accuracy": 0.69,
+  "truncation_rate": 0.34,
+  "mean_generated_tokens": 18496,
+  "notes": "embed@4 free (-3 pts = noise) for 0.94 GB",
+  "run_name": "quant_gate_all4_lin8"
+}
