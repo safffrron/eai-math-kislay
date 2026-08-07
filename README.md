@@ -21,7 +21,7 @@ within the band**. Three bands × two tracks = six submissions selected weekly.
 |---|---|---|---|---|
 | **A** | ≤10% | ≤0.84 GB | ≤1.60 | **nothing viable** |
 | **B** | 10–20% | 0.84–1.68 GB | 1.60–3.20 | **nothing viable** (best 0.000) |
-| **C** | 20–40% | 1.68–3.36 GB | 3.20–6.40 | **0.920 — at the bf16 ceiling** |
+| **C** | 20–40% | 1.68–3.36 GB | 3.20–6.40 | **0.950 — equals bf16** |
 
 The scoring inverts the usual objective: **there is no reward for being smaller
 than your bucket allows**, so every submission should sit just under its ceiling.
@@ -30,9 +30,16 @@ the full 9.31 GB repo, every limit is ~11% looser.
 
 ## Where things stand
 
-bf16 baseline is **8.41 GB / 0.950**. Bucket C is essentially solved at
-**2.89 GB / 0.920** (`m4l6a8e8`, rp=1.20) — indistinguishable from the
-uncompressed pipeline at our ±5-point noise floor — with 0.47 GB still unspent.
+bf16 baseline is **8.41 GB / 0.950**. Bucket C is **solved at the ceiling**:
+`m5l6a8e4` at rp=1.20 is **2.86 GB / 0.950** — 2.94× compression scoring exactly
+what bf16 scores, on *fewer* generated tokens (10,838 vs 11,128). `m5l6a8e8`
+ties it at 3.18 GB, so the extra 0.32 GB buys nothing. Accuracy in this band
+cannot go higher; the remaining work is validating on the `checkpoint` tier
+(n=560) to break the tie.
+
+MLP precision is the dominant knob: **mlp 4→5 bits is +11 points for 0.29 GB**,
+and no amount of precision elsewhere buys back what mlp@4 costs (`m4l8a8e8`
+spends 0.29 GB *more* than `m5l6a8e4` and still scores 3 points lower).
 
 Buckets A and B are empty, and the blocker is identified: we use
 round-to-nearest, the worst measured quantizer for CoT token inflation

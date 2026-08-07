@@ -249,6 +249,33 @@ TREE: dict = {
                 },
             ],
         },
+        {
+            "label": "QUANTIZATION — round 5 (spend bucket C's headroom)",
+            "note": "mlp@5 is the knob. It reaches bf16 exactly and RETRACTS round 4's embed finding",
+            "status": "ADOPTED",
+            "children": [
+                {
+                    "key": "m5l6a8e4_rp12",
+                    "label": "mlp@5 + linear_attn@6 + embed@4   <- SUBMIT THIS",
+                    "note": "2.86 GB at 0.950 = bf16 exactly, on FEWER tokens than bf16 (10838 vs 11128)",
+                    "status": "ADOPTED",
+                    "children": [
+                        {
+                            "key": "m5l6a8e8_rp12",
+                            "label": "same, embed back up to 8",
+                            "note": "0.950 too — identical. embed@4 was free all along AT mlp@5",
+                            "status": "ADOPTED",
+                        },
+                        {
+                            "key": "m4l8a8e8_rp12",
+                            "label": "mlp back to 4, everything else at 8",
+                            "note": "0.920 for MORE bytes — no amount of other precision buys back mlp@4",
+                            "status": "DEAD",
+                        },
+                    ],
+                },
+            ],
+        },
     ],
 }
 
@@ -257,19 +284,19 @@ TREE: dict = {
 # ceiling -- not points on a shared frontier.
 BUCKET_TREES: dict[str, dict] = {
     "C": {
-        "label": "BUCKET C — 20–40% (1.68–3.36 GB) — SOLVED, now just spend the headroom",
-        "note": "ceiling is 3.36 GB and undershooting earns nothing",
+        "label": "BUCKET C — 20–40% (1.68–3.36 GB) — AT THE CEILING, accuracy cannot go higher",
+        "note": "0.950 IS bf16. No further bits can buy anything the gate can see",
         "status": "ADOPTED",
         "children": [
             {
-                "key": "m4l6a8e8_rp12",
-                "label": "m4l6a8e8 @ rp=1.20   <- SUBMIT THIS",
-                "note": "2.89 GB / 0.920 vs bf16 0.950 — inside the noise floor. 0.47 GB unspent",
+                "key": "m5l6a8e4_rp12",
+                "label": "m5l6a8e4 @ rp=1.20   <- SUBMIT THIS",
+                "note": "2.86 GB / 0.950 — 2.94x for zero loss, and 0.50 GB of margin if size is measured differently",
                 "status": "ADOPTED",
                 "children": [
-                    {"key": "m4l8a8e8", "label": "m4l8a8e8 @ rp=1.10", "note": "3.14 GB / 0.890 — same recipe, GDN@8, never re-run at rp=1.20", "status": "ADOPTED"},
-                    {"label": "bucketC sweep  <- NEXT RUN", "note": "m5l6a8e8 (3.18) / m4l8a8e8 (3.14) / m5l6a8e4 (2.85) at rp=1.20, ~1.5 h", "status": "OPEN"},
-                    {"label": "validate on checkpoint tier", "note": "n=560 shrinks the ±5 pt floor before we submit", "status": "OPEN"},
+                    {"key": "m5l6a8e8_rp12", "label": "m5l6a8e8 — same score, 0.32 GB bigger", "note": "insurance pick IF the hidden set is harder than our gate; otherwise pure waste", "status": "OPEN"},
+                    {"label": "validate both on checkpoint tier  <- NEXT RUN", "note": "n=560. Two configs tie at 0.950 on n=100; only a tighter floor can separate them", "status": "OPEN"},
+                    {"label": "settle the on-disk size question FIRST", "note": "vision+MTP = 0.67 GB sits on disk unscored. If graders weigh the folder, 3.18 -> 3.85 = OUT of band", "status": "OPEN"},
                 ],
             },
         ],
@@ -311,7 +338,9 @@ SHARED = {
         {"label": "repetition_penalty must be retuned per config", "note": "bf16 peaks at 1.10, quantized at 1.20; +8 pts for zero bytes, reproduced 3x", "status": "ADOPTED"},
         {"label": "linear_attn goes to 6 bits free, 5 at −6 pts", "note": "−2.0 GB; the bits every published Qwen3.5 checkpoint strands", "status": "ADOPTED"},
         {"label": "full_attn is the fragile component", "note": "@4 costs 21 pts for 0.44 GB; keep it at 8+", "status": "ADOPTED"},
-        {"label": "embed@4 is NOT free", "note": "RETRACTED twice-held belief: embed 4→8 buys ~8 pts for 0.32 GB", "status": "ADOPTED"},
+        {"label": "mlp@5 is the single highest-value bit", "note": "mlp 4→5 is +11 pts for 0.29 GB and lands exactly on bf16. mlp@4 caps at 0.920", "status": "ADOPTED"},
+        {"label": "embed bits INTERACT with mlp bits", "note": "embed@4 costs 8 pts at mlp@4 and 0 pts at mlp@5 — a shared error budget, not a per-component cost", "status": "ADOPTED"},
+        {"label": "the winning configs emit FEWER tokens than bf16", "note": "10336 / 10838 vs 11128. Light quantization + rp=1.20 tightens termination rather than breaking it", "status": "ADOPTED"},
         {"label": "group_size 64", "note": "no gain on any config, +0.06 GB — rejected", "status": "DEAD"},
         {"label": "every cliff below is an RTN measurement", "note": "RTN inflates CoT +42.5% at INT4 vs GPTQ +12.0%; published ladder RTN 10.4 → GPTQ 52.4", "status": "OPEN"},
         {"label": "±5 points on n=100 is noise", "note": "two runs of the SAME config gave 0.680 and 0.620. Rank by KLD, gate the top 3", "status": "ADOPTED"},

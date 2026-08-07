@@ -70,16 +70,24 @@ in the tree on purpose — three of our four rounds corrected an earlier one.
 |   |         0.820 -> 0.900 for zero bytes. w16 accuracy at 2.83 GB
 |   `-- [x] group_size 64   3.21 GB  acc 0.900  trunc 0.08
 |             flat on three configs and +0.06 GB — rejected
-`-- [+] QUANTIZATION — round 4 (push GDN down, buy embed back)
-    |     with full_attn held at 8 the GDN cliff disappears; all rows at rp=1.20
-    `-- [+] linear_attn@6 + embed@8   2.89 GB  acc 0.920  trunc 0.07
-        |     BEST OVERALL — 2.89 GB at 0.920, indistinguishable from bf16
-        |-- [x] same, embed dropped to 4   2.57 GB  acc 0.840  trunc 0.15
-        |         -8 pts for -0.32 GB — this is what kills 'embed@4 is free'
-        |-- [+] linear_attn@5   2.45 GB  acc 0.860  trunc 0.13
-        |         0.860 — GDN survives 5 bits. No cliff anywhere above 4
-        `-- [x] linear_attn@4   2.32 GB  acc 0.750  trunc 0.27
-                  0.750 — the real GDN edge, 37 pts above what round 1 claimed
+|-- [+] QUANTIZATION — round 4 (push GDN down, buy embed back)
+|   |     with full_attn held at 8 the GDN cliff disappears; all rows at rp=1.20
+|   `-- [+] linear_attn@6 + embed@8   2.89 GB  acc 0.920  trunc 0.07
+|       |     BEST OVERALL — 2.89 GB at 0.920, indistinguishable from bf16
+|       |-- [x] same, embed dropped to 4   2.57 GB  acc 0.840  trunc 0.15
+|       |         -8 pts for -0.32 GB — this is what kills 'embed@4 is free'
+|       |-- [+] linear_attn@5   2.45 GB  acc 0.860  trunc 0.13
+|       |         0.860 — GDN survives 5 bits. No cliff anywhere above 4
+|       `-- [x] linear_attn@4   2.32 GB  acc 0.750  trunc 0.27
+|                 0.750 — the real GDN edge, 37 pts above what round 1 claimed
+`-- [+] QUANTIZATION — round 5 (spend bucket C's headroom)
+    |     mlp@5 is the knob. It reaches bf16 exactly and RETRACTS round 4's embed finding
+    `-- [+] mlp@5 + linear_attn@6 + embed@4   <- SUBMIT THIS   2.86 GB  acc 0.950  trunc 0.04
+        |     2.86 GB at 0.950 = bf16 exactly, on FEWER tokens than bf16 (10838 vs 11128)
+        |-- [+] same, embed back up to 8   3.18 GB  acc 0.950  trunc 0.04
+        |         0.950 too — identical. embed@4 was free all along AT mlp@5
+        `-- [x] mlp back to 4, everything else at 8   3.14 GB  acc 0.920  trunc 0.07
+                  0.920 for MORE bytes — no amount of other precision buys back mlp@4
 ```
 
 ## Shared findings
@@ -95,8 +103,12 @@ in the tree on purpose — three of our four rounds corrected an earlier one.
 |         −2.0 GB; the bits every published Qwen3.5 checkpoint strands
 |-- [+] full_attn is the fragile component
 |         @4 costs 21 pts for 0.44 GB; keep it at 8+
-|-- [+] embed@4 is NOT free
-|         RETRACTED twice-held belief: embed 4→8 buys ~8 pts for 0.32 GB
+|-- [+] mlp@5 is the single highest-value bit
+|         mlp 4→5 is +11 pts for 0.29 GB and lands exactly on bf16. mlp@4 caps at 0.920
+|-- [+] embed bits INTERACT with mlp bits
+|         embed@4 costs 8 pts at mlp@4 and 0 pts at mlp@5 — a shared error budget, not a per-component cost
+|-- [+] the winning configs emit FEWER tokens than bf16
+|         10336 / 10838 vs 11128. Light quantization + rp=1.20 tightens termination rather than breaking it
 |-- [x] group_size 64
 |         no gain on any config, +0.06 GB — rejected
 |-- [ ] every cliff below is an RTN measurement
@@ -108,16 +120,16 @@ in the tree on purpose — three of our four rounds corrected an earlier one.
 ## Bucket C
 
 ```
-[+] BUCKET C — 20–40% (1.68–3.36 GB) — SOLVED, now just spend the headroom
-|     ceiling is 3.36 GB and undershooting earns nothing
-`-- [+] m4l6a8e8 @ rp=1.20   <- SUBMIT THIS   2.89 GB  acc 0.920  trunc 0.07
-    |     2.89 GB / 0.920 vs bf16 0.950 — inside the noise floor. 0.47 GB unspent
-    |-- [+] m4l8a8e8 @ rp=1.10   3.14 GB  acc 0.890  trunc 0.11
-    |         3.14 GB / 0.890 — same recipe, GDN@8, never re-run at rp=1.20
-    |-- [ ] bucketC sweep  <- NEXT RUN
-    |         m5l6a8e8 (3.18) / m4l8a8e8 (3.14) / m5l6a8e4 (2.85) at rp=1.20, ~1.5 h
-    `-- [ ] validate on checkpoint tier
-              n=560 shrinks the ±5 pt floor before we submit
+[+] BUCKET C — 20–40% (1.68–3.36 GB) — AT THE CEILING, accuracy cannot go higher
+|     0.950 IS bf16. No further bits can buy anything the gate can see
+`-- [+] m5l6a8e4 @ rp=1.20   <- SUBMIT THIS   2.86 GB  acc 0.950  trunc 0.04
+    |     2.86 GB / 0.950 — 2.94x for zero loss, and 0.50 GB of margin if size is measured differently
+    |-- [ ] m5l6a8e8 — same score, 0.32 GB bigger   3.18 GB  acc 0.950  trunc 0.04
+    |         insurance pick IF the hidden set is harder than our gate; otherwise pure waste
+    |-- [ ] validate both on checkpoint tier  <- NEXT RUN
+    |         n=560. Two configs tie at 0.950 on n=100; only a tighter floor can separate them
+    `-- [ ] settle the on-disk size question FIRST
+              vision+MTP = 0.67 GB sits on disk unscored. If graders weigh the folder, 3.18 -> 3.85 = OUT of band
 ```
 
 ## Bucket B

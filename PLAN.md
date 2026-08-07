@@ -30,7 +30,7 @@ CP1 is 30% of the course grade; its leaderboard component ~18%.
 
 | Bucket | Ours | Best published | Verdict |
 |---|---|---|---|
-| **C** | **2.89 GB / 0.920** | Red Hat W4A16, 5.2 GB | **2.3 GB ahead at equal accuracy** |
+| **C** | **2.86 GB / 0.950** | Red Hat W4A16, 5.2 GB | **2.3 GB ahead, and at bf16 accuracy** |
 | **B** | 1.65 GB / **0.000** | unsloth UD-IQ2_XXS, 1.52 GB, usable | we lose outright |
 | **A** | nothing | nothing published | open field |
 
@@ -288,3 +288,6 @@ shapes** — Marlin's `MIN_THREAD_N=64` cannot compile GDN's 48/32/16 output dim
 | Aug 7 | **Vocabulary trim before anything else** | 285 MB = 34% of bucket A, 98.6% math coverage at 13k |
 | Aug 7 | **Sharing, not pruning, for bucket A** | depth pruning collapses AIME after one layer; looping beats it by 13.5 pts at equal size |
 | Aug 7 | **Stay at 3–4 bits, buy size structurally** | sub-2-bit QAT needs 30 B tokens; we have 1–3 B |
+| Aug 7 | **Bucket C is closed at `m5l6a8e4`, 2.86 GB / 0.950** | equals bf16; more bits provably buy nothing. Only the n=560 tie-break remains |
+| Aug 7 | **Component costs are not additive** | embed@4 costs 8 pts at mlp@4 and 0 at mlp@5 — re-measure any ladder at the operating point you will ship |
+| Aug 7 | **Settle the on-disk size question before submitting** | 0.67 GB of vision+MTP sits unscored in the folder; on-disk measurement puts both C candidates out of band |

@@ -44,13 +44,24 @@ def main() -> None:
         if not inside:
             print(f"{label}   EMPTY")
             continue
-        best = max(inside, key=lambda r: r["accuracy"])
+        top = max(r["accuracy"] for r in inside)
+        # Ties matter: the band scores accuracy only, so among equal scores the
+        # smallest is strictly safer -- it survives a stricter reading of "size".
+        tied = sorted((r for r in inside if r["accuracy"] == top),
+                      key=lambda r: r["size_gb"])
+        best = tied[0]
         slack = bucket.high_gb - best["size_gb"]
         note = f"  [{slack:.2f} GB unspent]" if slack > 0.15 else ""
         print(
             f"{label}   {best['checkpoint']:<18}"
             f"{best['size_gb']:>6.2f} GB  acc {best['accuracy']:.3f}{note}"
         )
+        for other in tied[1:]:
+            print(
+                f"{'':<{len(label)}}   {other['checkpoint']:<18}"
+                f"{other['size_gb']:>6.2f} GB  acc {other['accuracy']:.3f}"
+                f"  [ties — {other['size_gb'] - best['size_gb']:+.2f} GB for nothing]"
+            )
 
 
 if __name__ == "__main__":

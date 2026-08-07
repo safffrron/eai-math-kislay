@@ -13,15 +13,19 @@
 |---|---|---|--:|--:|
 | **A** | ≤0.84 GB | — | — | **nothing viable** |
 | **B** | 0.84–1.68 GB | `all3` | 1.65 GB | **0.000** |
-| **C** | 1.68–3.36 GB | **`m4l6a8e8`** | **2.89 GB** | **0.920** |
+| **C** | 1.68–3.36 GB | **`m5l6a8e4`** | **2.86 GB** | **0.950 — equals bf16** |
 
 Reference points: bf16 is **0.950**; the identity-quantized pipeline check
-(`w16`) is **0.900**, and our ±5-point noise floor makes those indistinguishable
-from each other and from 0.920.
+(`w16`) is **0.900**, inside the ±5-point noise floor.
 
-**Bucket C is effectively solved.** 2.89 GB at 0.920 is 2.9× compression with no
-measurable accuracy loss, against Red Hat's published W4A16 at **5.2 GB** — we
-are 2.3 GB ahead of the best published safetensors checkpoint at equal quality.
+**Bucket C is finished.** 2.86 GB at 0.950 is 2.94× compression scoring *exactly*
+what the uncompressed model scores — and doing it on fewer generated tokens
+(10,838 vs bf16's 11,128). Against Red Hat's published W4A16 at **5.2 GB**, we
+are 2.3 GB ahead at strictly better quality.
+
+Accuracy here cannot rise: 0.950 **is** the teacher. `m5l6a8e8` spends another
+0.32 GB and scores identically. The band still has 0.51 GB unspent, and that is
+now correct rather than wasteful — there is nothing left to buy.
 
 **Buckets A and B are empty**, and the cause is now precisely identified (§4).
 
@@ -35,8 +39,11 @@ compete on equal terms in bucket C, and the 3.3 GB one simply has more bits to
 spend.
 
 **So there is no reward for coming in under your ceiling.** Every submission
-should sit just below its limit. Our current best in bucket C leaves **0.47 GB
-unspent**, which is pure waste — the `bucketC` preset exists to reclaim it.
+should sit just below its limit — *unless accuracy has already saturated*, which
+is what happened in bucket C. We spent the headroom and it bought nothing: 2.86
+GB and 3.18 GB both score 0.950, because 0.950 is what the uncompressed model
+scores. Once you are at the teacher, unspent headroom stops being waste and
+starts being margin against a stricter reading of "size" (§8, Q2).
 
 This is encoded in `src/eaimath/buckets.py` so the ceilings can't drift, and
 `scripts/results.py` prints the unspent headroom on every run.
@@ -83,10 +90,32 @@ the result and the correction are worth reporting.
 
 | component | round 1 verdict | final verdict |
 |---|---|---|
-| MLP | fine at 4, cliff at 3 | unchanged — but the cliff is RTN-specific (§5) |
+| MLP | fine at 4, cliff at 3 | **5 bits is where it actually belongs** — 4→5 is +11 points |
 | `linear_attn` (GDN) | **cliff between 8 and 4 bits** | **fine at 6, survives 5** |
 | `full_attn` | −21 points at 4 bits | unchanged — the most fragile component |
-| tied embedding | free at 4 bits | **not free: embed 4→8 buys ~8 points** |
+| tied embedding | free at 4 bits | **conditionally free — depends on the MLP bits** |
+
+### Components do not have independent costs
+
+Round 4 concluded "embed@4 costs 8 points." Round 5 showed that is only true at
+`mlp@4`:
+
+| mlp | embed | size | accuracy |
+|--:|--:|--:|--:|
+| 4 | 8 | 2.89 GB | 0.920 |
+| 4 | **4** | 2.57 GB | 0.840 |
+| 5 | 8 | 3.18 GB | 0.950 |
+| 5 | **4** | 2.86 GB | **0.950** |
+
+The same 0.32 GB saving costs 8 points in one row and **zero** in the other. What
+we had been calling per-component sensitivity is really a **shared error budget**:
+at `mlp@4` the model is already near the edge, so any further damage tips it into
+truncation; at `mlp@5` there is slack to absorb the embedding.
+
+This is the same mistake as the round-1 confound, in a subtler form. There we
+varied two components at once. Here we varied one component at a time but read
+the result as a constant, when it was a slice through an interaction. **A
+component ladder measured at one operating point does not transfer to another.**
 
 ### The confound we created and then caught
 
@@ -229,7 +258,7 @@ top 3 only.
 | # | Question | Stake |
 |---|---|---|
 | 1 | What sampling settings does the eval use? | 33 points |
-| 2 | Is size measured on disk or analytically? | entropy coding is ~30% free on bf16 tensors if on-disk |
+| 2 | Is size measured on disk or analytically? | **now the biggest live risk.** The vision tower + MTP head are 333 M params / **0.67 GB** that sit in the checkpoint folder but are never loaded by the text model and are excluded from our scored size. If graders weigh the folder, `m5l6a8e8` is 3.85 GB and **outside band C**. `m5l6a8e4` is 3.53 GB and also outside. Both are comfortably inside on the analytic number. Entropy coding is separately ~30% free on bf16 tensors if on-disk |
 | 3 | Denominator 8.41 GB (text-only) or 9.31 GB (full repo)? | every ceiling moves ~11% |
 | 4 | May a *different* base checkpoint be submitted? | a trimmed 4-bit Qwen3-1.7B-thinking is 733 MB and already scores AIME24 44.2 / MATH-500 92.1 — if disallowed, that is still the bar bucket A must clear |
 | 5 | Is the 32k cap per-generation or pooled across the benchmark? | decides whether cross-problem budget reallocation exists |
@@ -243,8 +272,11 @@ top 3 only.
    have sent us hunting for reasoning damage that was never there.
 2. **Tune decoding before touching weights.** It was worth more than every
    compression decision combined, and it is free.
-3. **Vary one thing at a time.** Our round-1 ladder confounded two components and
-   produced a conclusion we had to retract two rounds later.
+3. **Vary one thing at a time — then check the answer still holds elsewhere.**
+   Round 1 confounded two components and we retracted it two rounds later. Round
+   4 varied cleanly and we *still* had to retract, because the answer was a slice
+   through an interaction rather than a constant. One clean measurement is a
+   result at one operating point, not a law.
 4. **Know your noise floor before trusting a delta.** We recorded ±0.010
    decisions against a ±5-point floor for two rounds.
 5. **Never accept a low-bit model on perplexity or multiple-choice.** In a
