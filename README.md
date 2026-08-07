@@ -10,11 +10,28 @@ real CUDA speedup story).
 | **[RESULTS.md](RESULTS.md)** | one row per checkpoint, auto-generated |
 | **[EXPERIMENTS.md](EXPERIMENTS.md)** | decision tree — what we tried and why |
 
+## Submission structure
+
+Three submissions per week, one per compression band, **scored on accuracy
+within the band**. Three bands × two tracks = six submissions selected weekly.
+
+| Bucket | Band | Size | bits/weight | Status |
+|---|---|---|---|---|
+| **A** | ≤10% | ≤0.84 GB | ≤1.60 | **nothing viable** |
+| **B** | 10–20% | 0.84–1.68 GB | 1.60–3.20 | **nothing viable** (best 0.000) |
+| **C** | 20–40% | 1.68–3.36 GB | 3.20–6.40 | **0.900 — at the w16 ceiling** |
+
+The scoring inverts the usual objective: **there is no reward for being smaller
+than your bucket allows**, so every submission should sit just under its ceiling.
+Denominator is 8.41 GB (text-only, conservative); if the graders measure against
+the full 9.31 GB repo, every limit is ~11% looser.
+
 ## Where things stand
 
-bf16 baseline is **8.41 GB / 0.950 accuracy**. Best measured is **2.68 GB /
-0.690**. The published reference to beat is Red Hat's 5.2 GB; the practical bar
-is llama.cpp's 1.52 GB.
+bf16 baseline is **8.41 GB / 0.950**. Bucket C is essentially solved at
+**2.83 GB / 0.900** — equal to the uncompressed pipeline (w16 = 0.900) — with
+0.5 GB of headroom still unspent. Buckets A and B need techniques we have not
+built yet: round-to-nearest quantization collapses below ~3.2 bits.
 
 The finding that shapes everything: **compression breaks termination, not
 reasoning.** `accuracy ≈ (1 − truncation) × accuracy_when_finished`, and

@@ -192,25 +192,66 @@ TREE: dict = {
                 },
             ],
         },
-        {
-            "label": "QUANTIZATION — round 3 (queued)",
-            "note": "m4l8a8e4 loses 8 pts purely to rambling; can finer groups stop it?",
-            "status": "OPEN",
-            "children": [
-                {"label": "group_size 64 on the frontier", "note": "+0.07 GB, less weight error, maybe less rambling", "status": "OPEN"},
-                {"key": "m4l6a8e4", "label": "m4l6a8e4", "note": "2.57 GB — is 6-bit MLP between the 4-bit plateau and the 3-bit cliff?", "status": "OPEN"},
-                {"label": "GPTQ instead of RTN", "note": "error compensation; typically 1-2 pts, more on sensitive layers", "status": "OPEN"},
-            ],
-        },
-        {
-            "label": "CoT SHORTENING",
-            "note": "acc|finished is ~1.0 everywhere, so all remaining loss is length",
-            "status": "OPEN",
-            "children": [
-                {"label": "per-config repetition_penalty  <- HIGHEST VALUE", "note": "1.10 tuned on bf16; m4l8a8e4 runs 14790 tok vs 11128 — try 1.15-1.30", "status": "OPEN"},
-                {"label": "brevity SFT", "note": "bake short CoT into weights; survives any decoding config", "status": "OPEN"},
-            ],
-        },
+    ],
+}
+
+# One tree per submission bucket. The leaderboard scores accuracy *within* a
+# band, so each of these is a separate optimization aimed at that band's
+# ceiling -- not points on a shared frontier.
+BUCKET_TREES: dict[str, dict] = {
+    "C": {
+        "label": "BUCKET C — 20–40% (1.68–3.36 GB) — essentially solved",
+        "note": "aim at 3.30 GB; we are already at the w16 accuracy ceiling",
+        "status": "ADOPTED",
+        "children": [
+            {
+                "key": "m4l8a8e4_rp12",
+                "label": "m4l8a8e4 @ rp=1.20",
+                "note": "0.900 = w16. 0.5 GB of unused headroom under the ceiling",
+                "status": "ADOPTED",
+                "children": [
+                    {"key": "m4l8a8e8_g64", "label": "m4l8a8e8 (g64)", "note": "0.900 at 3.21 GB — also at ceiling", "status": "ADOPTED"},
+                    {"label": "spend the spare 0.5 GB", "note": "m4l9a8e8 (3.26) / m5l8a8e4 (3.10) — but 0.90 may be the ceiling", "status": "OPEN"},
+                    {"label": "validate on checkpoint tier", "note": "n=560 shrinks the noise floor before we submit", "status": "OPEN"},
+                ],
+            },
+        ],
+    },
+    "B": {
+        "label": "BUCKET B — 10–20% (0.84–1.68 GB) — NOT SOLVED",
+        "note": "1.6–3.2 bpw. Best so far is all3 at 0.000. RTN is not enough here",
+        "status": "OPEN",
+        "children": [
+            {"key": "all3", "label": "all3 (RTN 3-bit)", "note": "1.65 GB, collapsed — 98% truncated", "status": "DEAD"},
+            {"label": "GPTQ instead of RTN  <- NEXT", "note": "error compensation; the single biggest untried lever", "status": "OPEN"},
+            {"label": "mixed precision by sensitivity", "note": "mlp@3 + lin@8 + attn@8 needs ~2.5 GB — too big; needs mlp@2-3 to work", "status": "OPEN"},
+            {"label": "QAT / healing", "note": "published work says mandatory below ~3 bits on SSM layers", "status": "OPEN"},
+        ],
+    },
+    "A": {
+        "label": "BUCKET A — ≤10% (≤0.84 GB) — RESEARCH TERRITORY",
+        "note": "≤1.6 bpw. Nothing we have tried is remotely close",
+        "status": "OPEN",
+        "children": [
+            {"label": "QTIP / trellis quantization", "note": "procedural codebook, ~0 bytes; the only credible sub-2-bit family", "status": "OPEN"},
+            {"label": "tiered embedding", "note": "636M params to ~55 MB via frequency tiering + low-rank backfill", "status": "OPEN"},
+            {"label": "QAT on top", "note": "sub-2-bit PTQ collapses on this model size; QAT is not optional", "status": "OPEN"},
+            {"label": "structural pruning + distillation", "note": "highest variance; only if the above stalls", "status": "OPEN"},
+        ],
+    },
+}
+
+SHARED = {
+    "label": "SHARED FINDINGS (apply to every bucket)",
+    "note": "measured once, reused everywhere",
+    "status": "ADOPTED",
+    "children": [
+        {"label": "repetition_penalty must be retuned per config", "note": "bf16 peaks at 1.10, quantized at 1.20; worth +8 pts for zero bytes", "status": "ADOPTED"},
+        {"label": "linear_attn@8 is free", "note": "−1.00 GB at no cost; the 2 GB every published checkpoint strands", "status": "ADOPTED"},
+        {"label": "embed@4 is free", "note": "−0.94 GB at noise-level cost", "status": "ADOPTED"},
+        {"label": "full_attn is the fragile component", "note": "@4 costs 21 pts for 0.44 GB; keep it at 8+", "status": "ADOPTED"},
+        {"label": "group_size 64", "note": "no gain on any config, +0.06 GB — rejected", "status": "DEAD"},
+        {"label": "accuracy ≈ (1−truncation) × acc|finished", "note": "compression breaks termination, not reasoning", "status": "ADOPTED"},
     ],
 }
 
@@ -250,7 +291,15 @@ def render(node: dict, metrics: dict, prefix: str = "", is_last: bool = True,
 
 def main() -> None:
     metrics = load_metrics()
-    body = "\n".join(render(TREE, metrics, is_root=True))
+    sections = [("Search so far", TREE), ("Shared findings", SHARED)]
+    sections += [
+        (f"Bucket {name}", tree) for name, tree in
+        sorted(BUCKET_TREES.items(), key=lambda kv: kv[0], reverse=True)
+    ]
+    body = "\n\n".join(
+        f"## {title}\n\n```\n" + "\n".join(render(tree, metrics, is_root=True)) + "\n```"
+        for title, tree in sections
+    )
 
     OUTPUT.write_text(
         "# Experiment tree\n\n"
@@ -260,7 +309,7 @@ def main() -> None:
         "numbers come from `experiments/ledger.json`.\n\n"
         "`[+]` on the path forward &nbsp; `[x]` measured and rejected &nbsp; "
         "`[ ]` queued\n\n"
-        "```\n" + body + "\n```\n\n"
+        + body + "\n\n"
         "## Open questions\n\n"
         "1. **What sampling settings does the grader use?** Plain greedy vs\n"
         "   greedy+penalty is a 33-point swing — larger than any compression effect\n"

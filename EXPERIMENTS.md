@@ -8,6 +8,8 @@ numbers come from `experiments/ledger.json`.
 
 `[+]` on the path forward &nbsp; `[x]` measured and rejected &nbsp; `[ ]` queued
 
+## Search so far
+
 ```
 [+] Qwen3.5-4B bf16   8.41 GB  acc 0.950  trunc 0.05
 |     reference model, 4.206B params text-only
@@ -45,34 +47,84 @@ numbers come from `experiments/ledger.json`.
 |       |         collapsed
 |       `-- [x] mlp@3 + linear_attn@4   1.89 GB  acc 0.050  trunc 0.98
 |                 98% truncated, yet acc|finished still 1.000
-|-- [+] QUANTIZATION — round 2 (frontier)
-|   |     round 1 charged full_attn damage to linear_attn; hold full_attn at 8
-|   `-- [+] m4l16a16e4 — mlp@4 + embed@4 only   4.11 GB  acc 0.870  trunc 0.12
-|       |     embed@4 confirmed free; attn and GDN untouched
-|       `-- [+] + linear_attn@8   3.12 GB  acc 0.880  trunc 0.11
-|           |     FREE AGAIN (+0.010) for -1.00 GB — GDN@8 confirmed twice
-|           |-- [+] + full_attn@8, embed@8   3.14 GB  acc 0.890  trunc 0.11
-|           |         3.14 GB at 0.890 — essentially w16 (0.900). Best accuracy
-|           `-- [+] + full_attn@8 (embed stays 4)   2.83 GB  acc 0.820  trunc 0.19
-|               |     2.83 GB at 0.820; acc|finished 0.988 — the 8 pts are ALL truncation
-|               |-- [x] + linear_attn@4   2.32 GB  acc 0.670  trunc 0.41
-|               |         -15 pts. GDN cliff confirmed between 8 and 4
-|               `-- [x] + mlp@3   2.54 GB  acc 0.220  trunc 0.85
-|                         -60 pts. MLP cliff confirmed between 4 and 3
-|-- [ ] QUANTIZATION — round 3 (queued)
-|   |     m4l8a8e4 loses 8 pts purely to rambling; can finer groups stop it?
-|   |-- [ ] group_size 64 on the frontier
-|   |         +0.07 GB, less weight error, maybe less rambling
-|   |-- [ ] m4l6a8e4
-|   |         2.57 GB — is 6-bit MLP between the 4-bit plateau and the 3-bit cliff?
-|   `-- [ ] GPTQ instead of RTN
-|             error compensation; typically 1-2 pts, more on sensitive layers
-`-- [ ] CoT SHORTENING
-    |     acc|finished is ~1.0 everywhere, so all remaining loss is length
-    |-- [ ] per-config repetition_penalty  <- HIGHEST VALUE
-    |         1.10 tuned on bf16; m4l8a8e4 runs 14790 tok vs 11128 — try 1.15-1.30
-    `-- [ ] brevity SFT
-              bake short CoT into weights; survives any decoding config
+`-- [+] QUANTIZATION — round 2 (frontier)
+    |     round 1 charged full_attn damage to linear_attn; hold full_attn at 8
+    `-- [+] m4l16a16e4 — mlp@4 + embed@4 only   4.11 GB  acc 0.870  trunc 0.12
+        |     embed@4 confirmed free; attn and GDN untouched
+        `-- [+] + linear_attn@8   3.12 GB  acc 0.880  trunc 0.11
+            |     FREE AGAIN (+0.010) for -1.00 GB — GDN@8 confirmed twice
+            |-- [+] + full_attn@8, embed@8   3.14 GB  acc 0.890  trunc 0.11
+            |         3.14 GB at 0.890 — essentially w16 (0.900). Best accuracy
+            `-- [+] + full_attn@8 (embed stays 4)   2.83 GB  acc 0.820  trunc 0.19
+                |     2.83 GB at 0.820; acc|finished 0.988 — the 8 pts are ALL truncation
+                |-- [x] + linear_attn@4   2.32 GB  acc 0.670  trunc 0.41
+                |         -15 pts. GDN cliff confirmed between 8 and 4
+                `-- [x] + mlp@3   2.54 GB  acc 0.220  trunc 0.85
+                          -60 pts. MLP cliff confirmed between 4 and 3
+```
+
+## Shared findings
+
+```
+[+] SHARED FINDINGS (apply to every bucket)
+|     measured once, reused everywhere
+|-- [+] repetition_penalty must be retuned per config
+|         bf16 peaks at 1.10, quantized at 1.20; worth +8 pts for zero bytes
+|-- [+] linear_attn@8 is free
+|         −1.00 GB at no cost; the 2 GB every published checkpoint strands
+|-- [+] embed@4 is free
+|         −0.94 GB at noise-level cost
+|-- [+] full_attn is the fragile component
+|         @4 costs 21 pts for 0.44 GB; keep it at 8+
+|-- [x] group_size 64
+|         no gain on any config, +0.06 GB — rejected
+`-- [+] accuracy ≈ (1−truncation) × acc|finished
+          compression breaks termination, not reasoning
+```
+
+## Bucket C
+
+```
+[+] BUCKET C — 20–40% (1.68–3.36 GB) — essentially solved
+|     aim at 3.30 GB; we are already at the w16 accuracy ceiling
+`-- [+] m4l8a8e4 @ rp=1.20   2.83 GB  acc 0.900  trunc 0.10
+    |     0.900 = w16. 0.5 GB of unused headroom under the ceiling
+    |-- [+] m4l8a8e8 (g64)   3.21 GB  acc 0.900  trunc 0.08
+    |         0.900 at 3.21 GB — also at ceiling
+    |-- [ ] spend the spare 0.5 GB
+    |         m4l9a8e8 (3.26) / m5l8a8e4 (3.10) — but 0.90 may be the ceiling
+    `-- [ ] validate on checkpoint tier
+              n=560 shrinks the noise floor before we submit
+```
+
+## Bucket B
+
+```
+[ ] BUCKET B — 10–20% (0.84–1.68 GB) — NOT SOLVED
+|     1.6–3.2 bpw. Best so far is all3 at 0.000. RTN is not enough here
+|-- [x] all3 (RTN 3-bit)   1.65 GB  acc 0.000  trunc 0.98
+|         1.65 GB, collapsed — 98% truncated
+|-- [ ] GPTQ instead of RTN  <- NEXT
+|         error compensation; the single biggest untried lever
+|-- [ ] mixed precision by sensitivity
+|         mlp@3 + lin@8 + attn@8 needs ~2.5 GB — too big; needs mlp@2-3 to work
+`-- [ ] QAT / healing
+          published work says mandatory below ~3 bits on SSM layers
+```
+
+## Bucket A
+
+```
+[ ] BUCKET A — ≤10% (≤0.84 GB) — RESEARCH TERRITORY
+|     ≤1.6 bpw. Nothing we have tried is remotely close
+|-- [ ] QTIP / trellis quantization
+|         procedural codebook, ~0 bytes; the only credible sub-2-bit family
+|-- [ ] tiered embedding
+|         636M params to ~55 MB via frequency tiering + low-rank backfill
+|-- [ ] QAT on top
+|         sub-2-bit PTQ collapses on this model size; QAT is not optional
+`-- [ ] structural pruning + distillation
+          highest variance; only if the above stalls
 ```
 
 ## Open questions

@@ -67,6 +67,7 @@ McNemar before believing a small delta.
 
 COLUMNS = [
     ("checkpoint", "checkpoint", "<28", "s"),
+    ("%", "pct", ">6", ".1f"),
     ("size GB", "size_gb", ">8", ".2f"),
     ("bpw", "bits_per_weight", ">6", ".2f"),
     ("acc", "accuracy", ">6", ".3f"),
@@ -113,6 +114,68 @@ def record(
 
 
 def render(rows: list[dict[str, Any]]) -> str:
+    """Group by submission bucket, best accuracy first inside each."""
+    from .buckets import BUCKETS, classify, describe, pct_of_original
+
+    for row in rows:
+        row["pct"] = pct_of_original(row["size_gb"]) if row.get("size_gb") else None
+
+    head = "| " + " | ".join(name for name, *_ in COLUMNS) + " |"
+    align = "|" + "|".join(
+        "--:" if fmt != "s" else ":--" for _, _, _, fmt in COLUMNS
+    ) + "|"
+
+    lines = [HEADER, "```", describe(), "```", ""]
+
+    for bucket in BUCKETS:
+        members = [r for r in rows if classify(r.get("size_gb")) is bucket]
+        members.sort(key=lambda r: -(r["accuracy"] if r["accuracy"] is not None else -1))
+        best = members[0] if members and members[0]["accuracy"] is not None else None
+        lines.append(
+            f"### Bucket {bucket.name} — {bucket.label} "
+            f"({bucket.low_gb:.2f}–{bucket.high_gb:.2f} GB)"
+        )
+        lines.append("")
+        if best:
+            lines.append(
+                f"**Current best: {best['accuracy']:.3f}** — `{best['checkpoint']}` "
+                f"at {best['size_gb']:.2f} GB. Ceiling is {bucket.high_gb:.2f} GB; "
+                f"there is no reward for coming in under it."
+            )
+        else:
+            lines.append("**No viable candidate yet.**")
+        lines.append("")
+        if members:
+            lines += [head, align]
+            lines += [_row_line(r) for r in members]
+        lines.append("")
+
+    oversize = [r for r in rows if classify(r.get("size_gb")) is None]
+    if oversize:
+        oversize.sort(key=lambda r: r["size_gb"] or 0)
+        lines += [
+            "### Too large to submit (>40%) — reference points only", "",
+            head, align, *[_row_line(r) for r in oversize], "",
+        ]
+    return "\n".join(lines) + "\n"
+
+
+def _row_line(row: dict[str, Any]) -> str:
+    cells = []
+    for _, key, _, fmt in COLUMNS:
+        value = row.get(key)
+        if value is None:
+            cells.append("—")
+        elif key == "notes":
+            cells.append(CURATED_NOTES.get(row["checkpoint"], str(value or "")) or "—")
+        elif fmt == "s":
+            cells.append(str(value) or "—")
+        else:
+            cells.append(f"{value:{fmt}}")
+    return "| " + " | ".join(cells) + " |"
+
+
+def _render_flat(rows: list[dict[str, Any]]) -> str:
     head = "| " + " | ".join(name for name, *_ in COLUMNS) + " |"
     align = "|" + "|".join(
         "--:" if fmt != "s" else ":--" for _, _, _, fmt in COLUMNS
