@@ -47,7 +47,7 @@ numbers come from `experiments/ledger.json`.
 |                 98% truncated, yet acc|finished still 1.000
 |-- [+] QUANTIZATION — round 2 (frontier)
 |   |     round 1 charged full_attn damage to linear_attn; hold full_attn at 8
-|   `-- [+] m4l16a16e4 — mlp@4 + embed@4 only
+|   `-- [+] m4l16a16e4 — mlp@4 + embed@4 only   4.11 GB  acc 0.870  trunc 0.12
 |       |     embed@4 confirmed free; attn and GDN untouched
 |       `-- [+] + linear_attn@8   3.12 GB  acc 0.880  trunc 0.11
 |           |     FREE AGAIN (+0.010) for -1.00 GB — GDN@8 confirmed twice
@@ -55,9 +55,9 @@ numbers come from `experiments/ledger.json`.
 |           |         3.14 GB at 0.890 — essentially w16 (0.900). Best accuracy
 |           `-- [+] + full_attn@8 (embed stays 4)   2.83 GB  acc 0.820  trunc 0.19
 |               |     2.83 GB at 0.820; acc|finished 0.988 — the 8 pts are ALL truncation
-|               |-- [x] + linear_attn@4
+|               |-- [x] + linear_attn@4   2.32 GB  acc 0.670  trunc 0.41
 |               |         -15 pts. GDN cliff confirmed between 8 and 4
-|               `-- [x] + mlp@3
+|               `-- [x] + mlp@3   2.54 GB  acc 0.220  trunc 0.85
 |                         -60 pts. MLP cliff confirmed between 4 and 3
 |-- [ ] QUANTIZATION — round 3 (queued)
 |   |     m4l8a8e4 loses 8 pts purely to rambling; can finer groups stop it?
