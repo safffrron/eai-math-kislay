@@ -6,7 +6,8 @@ real CUDA speedup story).
 
 | | |
 |---|---|
-| **[CHECKPOINT-1.md](CHECKPOINT-1.md)** | full write-up of what we did and found |
+| **[CHECKPOINT-1.md](CHECKPOINT-1.md)** | setup, methodology, first quantization ladder |
+| **[CHECKPOINT-2.md](CHECKPOINT-2.md)** | the frontier, corrections, and what blocks A and B |
 | **RESULTS.md** | one row per checkpoint — generated, run `python scripts/results.py` |
 | **[EXPERIMENTS.md](EXPERIMENTS.md)** | decision tree — what we tried and why |
 | **[PLAN.md](PLAN.md)** | workstreams, priorities, open questions, decision log |
@@ -20,7 +21,7 @@ within the band**. Three bands × two tracks = six submissions selected weekly.
 |---|---|---|---|---|
 | **A** | ≤10% | ≤0.84 GB | ≤1.60 | **nothing viable** |
 | **B** | 10–20% | 0.84–1.68 GB | 1.60–3.20 | **nothing viable** (best 0.000) |
-| **C** | 20–40% | 1.68–3.36 GB | 3.20–6.40 | **0.900 — at the w16 ceiling** |
+| **C** | 20–40% | 1.68–3.36 GB | 3.20–6.40 | **0.920 — at the bf16 ceiling** |
 
 The scoring inverts the usual objective: **there is no reward for being smaller
 than your bucket allows**, so every submission should sit just under its ceiling.
@@ -30,9 +31,13 @@ the full 9.31 GB repo, every limit is ~11% looser.
 ## Where things stand
 
 bf16 baseline is **8.41 GB / 0.950**. Bucket C is essentially solved at
-**2.83 GB / 0.900** — equal to the uncompressed pipeline (w16 = 0.900) — with
-0.5 GB of headroom still unspent. Buckets A and B need techniques we have not
-built yet: round-to-nearest quantization collapses below ~3.2 bits.
+**2.89 GB / 0.920** (`m4l6a8e8`, rp=1.20) — indistinguishable from the
+uncompressed pipeline at our ±5-point noise floor — with 0.47 GB still unspent.
+
+Buckets A and B are empty, and the blocker is identified: we use
+round-to-nearest, the worst measured quantizer for CoT token inflation
+(+42.5% at INT4 vs GPTQ's +12.0%). Our `all3` scoring 0.000 is the RTN row of a
+published ladder that reads RTN 10.41 → GPTQ 52.42 → +KD 56.45 → +GRPO 58.51.
 
 The finding that shapes everything: **compression breaks termination, not
 reasoning.** `accuracy ≈ (1 − truncation) × accuracy_when_finished`, and
@@ -102,7 +107,8 @@ python scripts/render_tree.py
 
 Configs are named `m<mlp>l<linear_attn>a<full_attn>e<embed>` — `m4l8a8e4` is MLP
 4-bit, Gated DeltaNet 8-bit, full attention 8-bit, embeddings 4-bit. Any such
-name works without being predeclared. Presets: `gdn`, `full`, `frontier`.
+name works without being predeclared. Presets: `gdn`, `full`, `frontier`,
+`frontier2`, `frontier3`, `bucketC`.
 
 Checkpoints go to `checkpoints/` and are **deleted after evaluation** unless you
 pass `--keep`. Each is ~9.3 GB and regenerates deterministically in ~3 minutes,
@@ -147,14 +153,18 @@ hand-edited, and neither side has to remember not to touch a shared file.
 src/eaimath/
   model.py         load / inspect / parameter budget / save checkpoints
   quantize.py      group-wise fake-quant + analytic size accounting
+  pack.py          real bit-packing — verified 0.0% vs the analytic sizes
+  buckets.py       the three submission bands and their ceilings
   data.py          benchmark registry (gate / checkpoint / holdout tiers)
   generate.py      HF batched generation with termination bookkeeping
   vllm_backend.py  vLLM generation (default for eval)
   evaluate.py      eval loop + the three metrics
   answers.py       \boxed{} extraction + math equivalence
-  ledger.py        RESULTS.md generation
+  ledger.py        per-checkpoint records -> RESULTS.md
 scripts/           numbered entry points, run in order
-experiments/       per-run summaries + ledger.json
+experiments/
+  records/         one JSON per checkpoint (source of truth, merge-safe)
+  <run_name>/      per-run summary.json (generations.jsonl gitignored)
 reference/         course starter template, unmodified
 ```
 

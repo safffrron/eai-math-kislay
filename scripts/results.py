@@ -17,9 +17,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-from eaimath import ledger  # noqa: E402
-
-BUCKETS = (("A", 0.0, 0.84), ("B", 0.84, 1.68), ("C", 1.68, 3.36))
+from eaimath import buckets, ledger  # noqa: E402
 
 
 def main() -> None:
@@ -36,19 +34,21 @@ def main() -> None:
 
     print("\nBEST PER BUCKET (ceiling is the target — under-shooting earns nothing)")
     print("-" * 72)
-    for name, low, high in BUCKETS:
+    for bucket in buckets.BUCKETS:
         inside = [
             r for r in rows
-            if r.get("accuracy") is not None and low < (r["size_gb"] or 0) <= high
+            if r.get("accuracy") is not None
+            and bucket.low_gb < (r["size_gb"] or 0) <= bucket.high_gb
         ]
+        label = f"  {bucket.name}  ({bucket.low_gb:.2f}-{bucket.high_gb:.2f} GB)"
         if not inside:
-            print(f"  {name}  ({low:.2f}-{high:.2f} GB)   EMPTY")
+            print(f"{label}   EMPTY")
             continue
         best = max(inside, key=lambda r: r["accuracy"])
-        slack = high - best["size_gb"]
+        slack = bucket.high_gb - best["size_gb"]
         note = f"  [{slack:.2f} GB unspent]" if slack > 0.15 else ""
         print(
-            f"  {name}  ({low:.2f}-{high:.2f} GB)   {best['checkpoint']:<18}"
+            f"{label}   {best['checkpoint']:<18}"
             f"{best['size_gb']:>6.2f} GB  acc {best['accuracy']:.3f}{note}"
         )
 
