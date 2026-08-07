@@ -1,0 +1,137 @@
+"""Real bit-packing — turning our analytic sizes into actual bytes on disk.
+
+Everything so far has used *simulated* quantization: weights rounded onto a
+coarse grid but stored back as bf16, with the compressed size computed
+analytically from the recipe. That is the right tool for research — it isolates
+accuracy effects without committing to a format — but a submission is scored on
+bytes that actually exist.
+
+This module closes that gap. `pack_tensor` stores an n-bit quantized tensor as
+a flat `uint8` buffer plus fp16 scales, so `numel * element_size` over the saved
+state dict equals the number we have been reporting. `unpack_tensor` inverts it.
+
+Sub-byte widths are packed densely (two 4-bit values per byte, eight 3-bit
+values per three bytes, and so on) rather than padded to a byte, because padding
+would silently inflate 3-bit to 4-bit and make our size claims wrong.
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+import numpy as np
+import torch
+
+# Packing 2.26B values at once would materialise a ~9 GB bit array, so the
+# general path works in chunks.
+CHUNK = 1 << 24
+
+
+def _pack_uint8_chunked(values: np.ndarray, bits: int) -> np.ndarray:
+    out = []
+    for start in range(0, values.size, CHUNK):
+        chunk = values[start : start + CHUNK]
+        bit_planes = ((chunk[:, None] >> np.arange(bits - 1, -1, -1)) & 1).astype(np.uint8)
+        out.append(np.packbits(bit_planes.reshape(-1)))
+    return np.concatenate(out) if out else np.zeros(0, dtype=np.uint8)
+
+
+def _unpack_uint8_chunked(packed: np.ndarray, bits: int, count: int) -> np.ndarray:
+    bit_stream = np.unpackbits(packed)[: count * bits].reshape(count, bits)
+    weights = (1 << np.arange(bits - 1, -1, -1)).astype(np.uint32)
+    return (bit_stream * weights).sum(axis=1).astype(np.uint32)
+
+
+def pack_bits(values: np.ndarray, bits: int) -> np.ndarray:
+    """Pack unsigned integers of width ``bits`` into a dense uint8 buffer."""
+    flat = np.ascontiguousarray(values.reshape(-1)).astype(np.uint32)
+    if bits == 8:
+        return flat.astype(np.uint8)
+    if bits == 4:
+        # Fast path: two nibbles per byte. Pad to even length.
+        padded = np.pad(flat, (0, flat.size % 2)).astype(np.uint8)
+        return (padded[0::2] << 4 | padded[1::2]).astype(np.uint8)
+    if bits == 16:
+        return flat.astype(np.uint16).view(np.uint8)
+    return _pack_uint8_chunked(flat.astype(np.uint8), bits)
+
+
+def unpack_bits(packed: np.ndarray, bits: int, count: int) -> np.ndarray:
+    if bits == 8:
+        return packed[:count].astype(np.uint32)
+    if bits == 4:
+        high, low = packed >> 4, packed & 0x0F
+        return np.stack([high, low], axis=1).reshape(-1)[:count].astype(np.uint32)
+    if bits == 16:
+        return packed.view(np.uint16)[:count].astype(np.uint32)
+    return _unpack_uint8_chunked(packed, bits, count)
+
+
+def pack_tensor(
+    weight: torch.Tensor, bits: int, group_size: int = 128, symmetric: bool = True
+) -> dict[str, Any]:
+    """Quantize and pack one tensor into buffers whose bytes are the real cost."""
+    if bits >= 16:
+        return {"kind": "raw", "data": weight.to(torch.bfloat16).cpu()}
+
+    shape = tuple(weight.shape)
+    group = group_size if group_size > 0 and shape[-1] % group_size == 0 else shape[-1]
+    flat = weight.detach().float().cpu().reshape(-1, group)
+
+    if symmetric:
+        qmax = 2 ** (bits - 1) - 1
+        scale = (flat.abs().amax(dim=1, keepdim=True) / qmax).clamp(min=1e-8)
+        q = torch.round(flat / scale).clamp(-qmax - 1, qmax)
+        codes = (q + (qmax + 1)).to(torch.int64)  # shift to unsigned for packing
+        zero = None
+    else:
+        qmax = 2**bits - 1
+        wmin, wmax = flat.amin(dim=1, keepdim=True), flat.amax(dim=1, keepdim=True)
+        scale = ((wmax - wmin) / qmax).clamp(min=1e-8)
+        zero = torch.round(-wmin / scale)
+        codes = torch.clamp(torch.round(flat / scale) + zero, 0, qmax).to(torch.int64)
+
+    packed = pack_bits(codes.numpy().astype(np.uint32), bits)
+    entry = {
+        "kind": "quant",
+        "packed": torch.from_numpy(packed),  # uint8 -> 1 byte each, honestly counted
+        "scale": scale.reshape(-1).to(torch.float16),
+        "shape": shape,
+        "bits": bits,
+        "group": group,
+        "symmetric": symmetric,
+        "dtype": str(weight.dtype),
+    }
+    if zero is not None:
+        entry["zero"] = zero.reshape(-1).to(torch.float16)
+    return entry
+
+
+def unpack_tensor(entry: dict[str, Any]) -> torch.Tensor:
+    if entry["kind"] == "raw":
+        return entry["data"]
+
+    bits, group, shape = entry["bits"], entry["group"], tuple(entry["shape"])
+    count = int(np.prod(shape))
+    codes = unpack_bits(entry["packed"].numpy(), bits, count)
+    codes = torch.from_numpy(codes.astype(np.int64)).reshape(-1, group)
+    scale = entry["scale"].float().reshape(-1, 1)
+
+    if entry["symmetric"]:
+        qmax = 2 ** (bits - 1) - 1
+        values = (codes - (qmax + 1)).float() * scale
+    else:
+        values = (codes.float() - entry["zero"].float().reshape(-1, 1)) * scale
+
+    dtype = getattr(torch, entry["dtype"].replace("torch.", ""))
+    return values.reshape(shape).to(dtype)
+
+
+def state_dict_bytes(packed: dict[str, dict[str, Any]]) -> int:
+    """Real bytes of a packed state dict — the number a submission is scored on."""
+    total = 0
+    for entry in packed.values():
+        for value in entry.values():
+            if isinstance(value, torch.Tensor):
+                total += value.numel() * value.element_size()
+    return total
