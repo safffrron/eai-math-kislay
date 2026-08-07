@@ -30,7 +30,7 @@ CP1 is 30% of the course grade; its leaderboard component ~18%.
 
 | Bucket | Ours | Best published | Verdict |
 |---|---|---|---|
-| **C** | **2.83 GB / 0.900** | Red Hat W4A16, 5.2 GB | **2.4 GB ahead at equal accuracy** |
+| **C** | **2.89 GB / 0.920** | Red Hat W4A16, 5.2 GB | **2.3 GB ahead at equal accuracy** |
 | **B** | 1.65 GB / **0.000** | unsloth UD-IQ2_XXS, 1.52 GB, usable | we lose outright |
 | **A** | nothing | nothing published | open field |
 

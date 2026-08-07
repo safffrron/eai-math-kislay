@@ -5,8 +5,13 @@ RESULTS.md answers "what did each checkpoint score". This answers "why did we
 try it, and what did we conclude" — the shape of the search, so dead ends are
 visible and we do not re-walk them.
 
-Topology is declared here; every number is pulled from experiments/ledger.json,
-so the tree cannot drift from the measurements.
+Topology is declared here; every number is pulled from the per-checkpoint records
+under experiments/records/, so the tree cannot drift from the measurements.
+
+The *notes* can still drift, and have: a later round can overturn an earlier
+round's conclusion. When that happens, correct the old note in place and say what
+overturned it — do not delete the node. A retracted conclusion we can see is
+worth more than a clean tree.
 
     python scripts/render_tree.py
 """
@@ -92,7 +97,7 @@ TREE: dict = {
                                                 {
                                                     "key": "all4_lin8",
                                                     "label": "+ embed@4",
-                                                    "note": "-3 pts (noise) for 0.94 GB — free",
+                                                    "note": "-3 pts read as noise; RETRACTED in round 4 — embed@4 costs ~8 pts",
                                                     "status": "ADOPTED",
                                                     "children": [
                                                         {
@@ -104,7 +109,7 @@ TREE: dict = {
                                                         {
                                                             "key": "all4",
                                                             "label": "+ linear_attn@4",
-                                                            "note": "-31 pts. GDN cliff is between 8 and 4",
+                                                            "note": "-31 pts read as a GDN cliff; RETRACTED — it was full_attn@4 above",
                                                             "status": "DEAD",
                                                         },
                                                     ],
@@ -151,7 +156,7 @@ TREE: dict = {
                 {
                     "key": "m4l16a16e4",
                     "label": "m4l16a16e4 — mlp@4 + embed@4 only",
-                    "note": "embed@4 confirmed free; attn and GDN untouched",
+                    "note": "embed@4 looked free a second time; still wrong (round 4)",
                     "status": "ADOPTED",
                     "children": [
                         {
@@ -175,7 +180,7 @@ TREE: dict = {
                                         {
                                             "key": "m4l4a8e4",
                                             "label": "+ linear_attn@4",
-                                            "note": "-15 pts. GDN cliff confirmed between 8 and 4",
+                                            "note": "-15 pts at rp=1.10; RETRACTED — rp=1.20 lifts it to 0.750",
                                             "status": "DEAD",
                                         },
                                         {
@@ -192,6 +197,58 @@ TREE: dict = {
                 },
             ],
         },
+        {
+            "label": "QUANTIZATION — round 3 (retune the penalty per config)",
+            "note": "the optimum RISES with compression — every earlier row is a lower bound",
+            "status": "ADOPTED",
+            "children": [
+                {
+                    "key": "m4l8a8e4_rp12",
+                    "label": "m4l8a8e4 @ rp=1.20",
+                    "note": "0.820 -> 0.900 for zero bytes. w16 accuracy at 2.83 GB",
+                    "status": "ADOPTED",
+                },
+                {
+                    "key": "m4l8a8e8_g64",
+                    "label": "group_size 64",
+                    "note": "flat on three configs and +0.06 GB — rejected",
+                    "status": "DEAD",
+                },
+            ],
+        },
+        {
+            "label": "QUANTIZATION — round 4 (push GDN down, buy embed back)",
+            "note": "with full_attn held at 8 the GDN cliff disappears; all rows at rp=1.20",
+            "status": "ADOPTED",
+            "children": [
+                {
+                    "key": "m4l6a8e8_rp12",
+                    "label": "linear_attn@6 + embed@8",
+                    "note": "BEST OVERALL — 2.89 GB at 0.920, indistinguishable from bf16",
+                    "status": "ADOPTED",
+                    "children": [
+                        {
+                            "key": "m4l6a8e4_rp12",
+                            "label": "same, embed dropped to 4",
+                            "note": "-8 pts for -0.32 GB — this is what kills 'embed@4 is free'",
+                            "status": "DEAD",
+                        },
+                        {
+                            "key": "m4l5a8e4_rp12",
+                            "label": "linear_attn@5",
+                            "note": "0.860 — GDN survives 5 bits. No cliff anywhere above 4",
+                            "status": "ADOPTED",
+                        },
+                        {
+                            "key": "m4l4a8e4_rp12",
+                            "label": "linear_attn@4",
+                            "note": "0.750 — the real GDN edge, 37 pts above what round 1 claimed",
+                            "status": "DEAD",
+                        },
+                    ],
+                },
+            ],
+        },
     ],
 }
 
@@ -200,44 +257,47 @@ TREE: dict = {
 # ceiling -- not points on a shared frontier.
 BUCKET_TREES: dict[str, dict] = {
     "C": {
-        "label": "BUCKET C — 20–40% (1.68–3.36 GB) — essentially solved",
-        "note": "aim at 3.30 GB; we are already at the w16 accuracy ceiling",
+        "label": "BUCKET C — 20–40% (1.68–3.36 GB) — SOLVED, now just spend the headroom",
+        "note": "ceiling is 3.36 GB and undershooting earns nothing",
         "status": "ADOPTED",
         "children": [
             {
-                "key": "m4l8a8e4_rp12",
-                "label": "m4l8a8e4 @ rp=1.20",
-                "note": "0.900 = w16. 0.5 GB of unused headroom under the ceiling",
+                "key": "m4l6a8e8_rp12",
+                "label": "m4l6a8e8 @ rp=1.20   <- SUBMIT THIS",
+                "note": "2.89 GB / 0.920 vs bf16 0.950 — inside the noise floor. 0.47 GB unspent",
                 "status": "ADOPTED",
                 "children": [
-                    {"key": "m4l8a8e8_g64", "label": "m4l8a8e8 (g64)", "note": "0.900 at 3.21 GB — also at ceiling", "status": "ADOPTED"},
-                    {"label": "spend the spare 0.5 GB", "note": "m4l9a8e8 (3.26) / m5l8a8e4 (3.10) — but 0.90 may be the ceiling", "status": "OPEN"},
-                    {"label": "validate on checkpoint tier", "note": "n=560 shrinks the noise floor before we submit", "status": "OPEN"},
+                    {"key": "m4l8a8e8", "label": "m4l8a8e8 @ rp=1.10", "note": "3.14 GB / 0.890 — same recipe, GDN@8, never re-run at rp=1.20", "status": "ADOPTED"},
+                    {"label": "bucketC sweep  <- NEXT RUN", "note": "m5l6a8e8 (3.18) / m4l8a8e8 (3.14) / m5l6a8e4 (2.85) at rp=1.20, ~1.5 h", "status": "OPEN"},
+                    {"label": "validate on checkpoint tier", "note": "n=560 shrinks the ±5 pt floor before we submit", "status": "OPEN"},
                 ],
             },
         ],
     },
     "B": {
-        "label": "BUCKET B — 10–20% (0.84–1.68 GB) — NOT SOLVED",
-        "note": "1.6–3.2 bpw. Best so far is all3 at 0.000. RTN is not enough here",
+        "label": "BUCKET B — 10–20% (0.84–1.68 GB) — NOT SOLVED, but not a research problem",
+        "note": "needs ~3.0–3.5 bpw on the body — proven PTQ/QAT territory. No architecture change",
         "status": "OPEN",
         "children": [
-            {"key": "all3", "label": "all3 (RTN 3-bit)", "note": "1.65 GB, collapsed — 98% truncated", "status": "DEAD"},
-            {"label": "brevity SFT  <- NEXT", "note": "acc|fin is 1.000 even at 1.89 GB: it answers all it finishes, finishes 2%", "status": "OPEN"},
-            {"label": "GPTQ instead of RTN", "note": "error compensation; the biggest untried pure-quantization lever", "status": "OPEN"},
-            {"label": "mixed precision by sensitivity", "note": "mlp@3 + lin@8 + attn@8 needs ~2.5 GB — too big; needs mlp@2-3 to work", "status": "OPEN"},
-            {"label": "QAT / healing", "note": "published work says mandatory below ~3 bits on SSM layers", "status": "OPEN"},
+            {"key": "all3", "label": "all3 (RTN 3-bit)", "note": "1.65 GB, collapsed — the RTN row of the published recovery ladder", "status": "DEAD"},
+            {"label": "1. trim vocab 248k -> 32k  <- DO FIRST", "note": "285 MB for near-zero risk; 13k vocab keeps 98.6% MATH-500/AIME coverage", "status": "OPEN"},
+            {"label": "2. EfficientQAT at 3–3.5 bit", "note": "~3 GPU-hours for 4B on one A100. Fallback: GPTQ w/ actorder=weight", "status": "OPEN"},
+            {"label": "3. B2 = 32k vocab + body@3.5", "note": "1605 MB — the default first attempt at the ceiling", "status": "OPEN"},
+            {"label": "4. B1 = 32k vocab + body@3.0", "note": "1438 MB, ~240 MB slack to raise GDN back up", "status": "OPEN"},
+            {"label": "5. re-run every RTN cliff", "note": "mlp@3, GDN@4, mlp@2 are RTN artifacts until a calibrated quantizer says otherwise", "status": "OPEN"},
+            {"label": "6. 2x MLP sharing @4-bit", "note": "~1590 MB — lands in B, so bucket A's risk gets paid down HERE", "status": "OPEN"},
         ],
     },
     "A": {
-        "label": "BUCKET A — ≤10% (≤0.84 GB) — RESEARCH TERRITORY",
-        "note": "≤1.6 bpw. Nothing we have tried is remotely close",
+        "label": "BUCKET A — ≤10% (≤0.84 GB) — buy size structurally, not with bits",
+        "note": "sub-2-bit QAT needs ~30 B tokens; our budget is 1–3 B. So stay at 3–4 bits",
         "status": "OPEN",
         "children": [
-            {"label": "QTIP / trellis quantization", "note": "procedural codebook, ~0 bytes; the only credible sub-2-bit family", "status": "OPEN"},
-            {"label": "tiered embedding", "note": "636M params to ~55 MB via frequency tiering + low-rank backfill", "status": "OPEN"},
-            {"label": "QAT on top", "note": "sub-2-bit PTQ collapses on this model size; QAT is not optional", "status": "OPEN"},
-            {"label": "structural pruning + distillation", "note": "highest variance; only if the above stalls", "status": "OPEN"},
+            {"label": "A1 = 4x MLP sharing + r64 LoRA + 3-bit + 32k vocab", "note": "831 MB. Body 3.57B -> 1.87B. Middle-Cycle: never tie layer 0, 1 or 31", "status": "OPEN"},
+            {"label": "loop-aware calibration (mandatory once anything is tied)", "note": "naive PTQ on a shared-weight model drops >50%; only ~5% of params need to be loop-specific", "status": "OPEN"},
+            {"label": "marker-penalty baked into the weights", "note": "untie head, store sparse delta on ~50 hesitation rows = 256 KB = 0.03% of the budget", "status": "OPEN"},
+            {"label": "structural depth pruning", "note": "DISQUALIFIED: GSM8K 79.3 -> 0.9 at 25% removal; AIME24 collapses after ONE layer", "status": "DEAD"},
+            {"label": "sub-2-bit PTQ (QTIP/trellis) as the primary lever", "note": "DEPRIORITIZED: breaks the grid, needs 30 B tokens to heal. Revisit only if A1 stalls", "status": "DEAD"},
         ],
     },
 }
@@ -247,12 +307,14 @@ SHARED = {
     "note": "measured once, reused everywhere",
     "status": "ADOPTED",
     "children": [
-        {"label": "repetition_penalty must be retuned per config", "note": "bf16 peaks at 1.10, quantized at 1.20; worth +8 pts for zero bytes", "status": "ADOPTED"},
-        {"label": "linear_attn@8 is free", "note": "−1.00 GB at no cost; the 2 GB every published checkpoint strands", "status": "ADOPTED"},
-        {"label": "embed@4 is free", "note": "−0.94 GB at noise-level cost", "status": "ADOPTED"},
+        {"label": "accuracy ≈ (1−truncation) × acc|finished", "note": "compression breaks termination, not reasoning. acc|fin stays ~1.0 to 1.89 GB", "status": "ADOPTED"},
+        {"label": "repetition_penalty must be retuned per config", "note": "bf16 peaks at 1.10, quantized at 1.20; +8 pts for zero bytes, reproduced 3x", "status": "ADOPTED"},
+        {"label": "linear_attn goes to 6 bits free, 5 at −6 pts", "note": "−2.0 GB; the bits every published Qwen3.5 checkpoint strands", "status": "ADOPTED"},
         {"label": "full_attn is the fragile component", "note": "@4 costs 21 pts for 0.44 GB; keep it at 8+", "status": "ADOPTED"},
+        {"label": "embed@4 is NOT free", "note": "RETRACTED twice-held belief: embed 4→8 buys ~8 pts for 0.32 GB", "status": "ADOPTED"},
         {"label": "group_size 64", "note": "no gain on any config, +0.06 GB — rejected", "status": "DEAD"},
-        {"label": "accuracy ≈ (1−truncation) × acc|finished", "note": "compression breaks termination, not reasoning", "status": "ADOPTED"},
+        {"label": "every cliff below is an RTN measurement", "note": "RTN inflates CoT +42.5% at INT4 vs GPTQ +12.0%; published ladder RTN 10.4 → GPTQ 52.4", "status": "OPEN"},
+        {"label": "±5 points on n=100 is noise", "note": "two runs of the SAME config gave 0.680 and 0.620. Rank by KLD, gate the top 3", "status": "ADOPTED"},
     ],
 }
 
@@ -307,18 +369,26 @@ def main() -> None:
         "What we tried, why, and what it settled. `RESULTS.md` has the scores;\n"
         "this has the *shape of the search*, so dead ends stay visible.\n\n"
         "Auto-generated by `scripts/render_tree.py` — topology is declared there,\n"
-        "numbers come from the append-only ledgers in `experiments/`.\n\n"
+        "numbers come from the per-checkpoint records in `experiments/records/`.\n\n"
         "`[+]` on the path forward &nbsp; `[x]` measured and rejected &nbsp; "
         "`[ ]` queued\n\n"
+        "Nodes marked RETRACTED are conclusions a later round overturned. They stay\n"
+        "in the tree on purpose — three of our four rounds corrected an earlier one.\n\n"
         + body + "\n\n"
-        "## Open questions\n\n"
-        "1. **What sampling settings does the grader use?** Plain greedy vs\n"
+        "## Open questions for the instructor\n\n"
+        "1. **What sampling settings does the eval use?** Plain greedy vs\n"
         "   greedy+penalty is a 33-point swing — larger than any compression effect\n"
         "   we have measured.\n"
-        "2. **Does the harness read `generation_config.json`?** Decides whether\n"
-        "   shipping decoding settings with the checkpoint is a real lever.\n"
-        "3. **Is the leaderboard score size-at-fixed-accuracy, accuracy-at-fixed-size,\n"
-        "   or composite?** Changes which point on the frontier we submit.\n"
+        "2. **Is size measured on disk or analytically?** If on-disk, entropy coding\n"
+        "   is ~30% free on bf16 tensors.\n"
+        "3. **Is the denominator 8.41 GB (text-only) or 9.31 GB (full repo)?**\n"
+        "   Every band ceiling moves ~11%.\n"
+        "4. **May a different base checkpoint be submitted?** A trimmed 4-bit\n"
+        "   Qwen3-1.7B-thinking is 733 MB and already scores AIME24 44.2 /\n"
+        "   MATH-500 92.1. If disallowed, that is still the bar bucket A must clear.\n"
+        "5. **Is the 32k token cap per-generation or pooled across the benchmark?**\n"
+        "   Decides whether cross-problem budget reallocation exists. Our data says\n"
+        "   per-generation.\n"
     )
     print(f"wrote {OUTPUT}")
     print(body)
