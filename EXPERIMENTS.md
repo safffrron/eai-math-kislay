@@ -45,26 +45,32 @@ numbers come from `experiments/ledger.json`.
 |       |         collapsed
 |       `-- [x] mlp@3 + linear_attn@4   1.89 GB  acc 0.050  trunc 0.98
 |                 98% truncated, yet acc|finished still 1.000
-|-- [ ] QUANTIZATION — round 2 (frontier)
+|-- [+] QUANTIZATION — round 2 (frontier)
 |   |     round 1 charged full_attn damage to linear_attn; hold full_attn at 8
-|   |-- [ ] m4l16a16e4
-|   |         4.11 GB — MLP+embed only
-|   |-- [ ] m4l8a16e4
-|   |         3.11 GB — + GDN@8
-|   |-- [ ] m4l8a8e4
-|   |         2.83 GB — predicted sweet spot
-|   |-- [ ] m4l8a8e8
-|   |         3.14 GB — embed 8 vs 4
-|   |-- [ ] m4l4a8e4
-|   |         2.32 GB — GDN@4 with healthy attn
-|   `-- [ ] m3l8a8e4
-|             2.54 GB — MLP@3 with healthy attn
+|   `-- [+] m4l16a16e4 — mlp@4 + embed@4 only
+|       |     embed@4 confirmed free; attn and GDN untouched
+|       `-- [+] + linear_attn@8
+|           |     FREE AGAIN (+0.010) for -1.00 GB — GDN@8 confirmed twice
+|           |-- [+] + full_attn@8, embed@8
+|           |         3.14 GB at 0.890 — essentially w16 (0.900). Best accuracy
+|           `-- [+] + full_attn@8 (embed stays 4)
+|               |     2.83 GB at 0.820; acc|finished 0.988 — the 8 pts are ALL truncation
+|               |-- [x] + linear_attn@4
+|               |         -15 pts. GDN cliff confirmed between 8 and 4
+|               `-- [x] + mlp@3
+|                         -60 pts. MLP cliff confirmed between 4 and 3
+|-- [ ] QUANTIZATION — round 3 (queued)
+|   |     m4l8a8e4 loses 8 pts purely to rambling; can finer groups stop it?
+|   |-- [ ] group_size 64 on the frontier
+|   |         +0.07 GB, less weight error, maybe less rambling
+|   |-- [ ] m4l6a8e4
+|   |         2.57 GB — is 6-bit MLP between the 4-bit plateau and the 3-bit cliff?
+|   `-- [ ] GPTQ instead of RTN
+|             error compensation; typically 1-2 pts, more on sensitive layers
 `-- [ ] CoT SHORTENING
     |     acc|finished is ~1.0 everywhere, so all remaining loss is length
-    |-- [ ] per-config repetition_penalty
-    |         1.10 was tuned on bf16; damaged models may need more
-    |-- [ ] GPTQ instead of RTN
-    |         less weight error -> less rambling
+    |-- [ ] per-config repetition_penalty  <- HIGHEST VALUE
+    |         1.10 tuned on bf16; m4l8a8e4 runs 14790 tok vs 11128 — try 1.15-1.30
     `-- [ ] brevity SFT
               bake short CoT into weights; survives any decoding config
 ```

@@ -302,14 +302,44 @@ frontier should be meaningfully better than what round 1 measured.
 
 ---
 
+## 6b. Round 2 — the corrected frontier
+
+Holding `full_attn` at 8 bits and varying one component at a time:
+
+| config | GB | acc | trunc | mean tok | acc \| finished |
+|---|--:|--:|--:|--:|--:|
+| m4l8a8e8 | 3.14 | **0.890** | 0.110 | 13,706 | 0.989 |
+| m4l8a16e4 | 3.11 | 0.880 | 0.110 | 13,990 | 0.978 |
+| m4l16a16e4 | 4.11 | 0.870 | 0.120 | 13,724 | 0.977 |
+| **m4l8a8e4** | **2.83** | 0.820 | 0.190 | 14,790 | 0.988 |
+| m4l4a8e4 | 2.32 | 0.670 | 0.410 | 19,976 | 0.983 |
+| m3l8a8e4 | 2.54 | 0.220 | 0.850 | 28,558 | 1.000 |
+
+The confound was real. Same recipe, only `full_attn` changed from 4 to 8 bits:
+
+| | GB | acc | trunc | mean tok |
+|---|--:|--:|--:|--:|
+| round 1 `all4_lin8` (4,8,**4**,4) | 2.68 | 0.690 | 0.34 | 18,496 |
+| round 2 `m4l8a8e4` (4,8,**8**,4) | 2.83 | **0.820** | 0.19 | 14,790 |
+
+**+13 accuracy points for +0.15 GB.** Round 1 had been blaming Gated DeltaNet for
+damage that full attention was causing.
+
+`linear_attn` at 8 bits came out free a second time, in a cleaner comparison
+(0.870 → 0.880 for −1.00 GB). That is now our most solid result.
+
+**Where the frontier sits: 3.11 GB at 0.880 — indistinguishable from the
+uncompressed pipeline (w16 = 0.900) within the ±5-point noise floor.** Against a
+published reference of 5.2 GB.
+
 ## 7. Where we stand
 
 | | size | accuracy |
 |---|--:|--:|
 | bf16 original | 8.41 GB | 0.950 |
 | Red Hat published reference | 5.2 GB | — |
-| **our best measured** (`all4_lin8`) | **2.68 GB** | 0.690 |
-| our predicted round-2 best (`m4l8a8e4`) | ~2.83 GB | ? |
+| **best at ~baseline accuracy** (`m4l8a16e4`) | **3.11 GB** | 0.880 |
+| **smallest still usable** (`m4l8a8e4`) | **2.83 GB** | 0.820 |
 | llama.cpp bar | 1.52 GB | ? |
 
 We are already well past the published reference on size. The open question is

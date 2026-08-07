@@ -67,6 +67,11 @@ PRESETS: dict[str, list[str]] = {
     # every config that quantized linear_attn also had full_attn at 4 bits, and
     # full_attn@4 turned out to cost 21 points for only 0.44 GB. These hold
     # full_attn at 8 and vary one component at a time.
+    # ~2 h — round 3. Round 2 left m4l8a8e4 (2.83 GB, 0.820) losing 8 points
+    # entirely to truncation (acc|finished 0.988). These probe whether finer
+    # quantization groups reduce the perturbation enough to stop the rambling;
+    # g=64 costs only ~0.06 GB over g=128.
+    "frontier2": ["m4l8a8e4", "m4l8a16e4", "m4l8a8e8", "m4l6a8e4"],
     "frontier": [
         "m4l16a16e4",  # 4.11 GB — MLP+embed only; expect ~0.90
         "m4l8a16e4",   # 3.11 GB — + linear_attn@8, full_attn untouched

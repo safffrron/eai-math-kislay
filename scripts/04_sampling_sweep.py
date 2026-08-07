@@ -56,6 +56,11 @@ CONFIGS: dict[str, dict[str, float]] = {
     "greedy_rp105": {"temperature": 0.0, "repetition_penalty": 1.05},
     "greedy_rp110": {"temperature": 0.0, "repetition_penalty": 1.10},
     "greedy_rp115": {"temperature": 0.0, "repetition_penalty": 1.15},
+    # A quantized model rambles more than the one 1.10 was tuned on, so its
+    # optimal penalty is probably higher. Cheapest available lever on truncation.
+    "greedy_rp120": {"temperature": 0.0, "repetition_penalty": 1.20},
+    "greedy_rp125": {"temperature": 0.0, "repetition_penalty": 1.25},
+    "greedy_rp130": {"temperature": 0.0, "repetition_penalty": 1.30},
 }
 
 

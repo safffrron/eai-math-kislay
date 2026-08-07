@@ -32,6 +32,13 @@ CURATED_NOTES: dict[str, str] = {
     "mlp3_lin4": "98% truncated, yet acc|finished still 1.000",
     "all3": "collapsed",
     "mlp2_lin8": "distinct failure: gibberish, stops at 1k tokens, 0% parse",
+    # round 2 — full_attn held at 8 to stop charging its damage to linear_attn
+    "m4l16a16e4": "embed@4 free; GDN and attention untouched",
+    "m4l8a16e4": "linear_attn@8 free AGAIN (+0.010) for −1.00 GB",
+    "m4l8a8e8": "**best accuracy** — 3.14 GB at 0.890, i.e. w16 within noise",
+    "m4l8a8e4": "**best size at usable accuracy**; acc|finished 0.988, loss is all truncation",
+    "m4l4a8e4": "GDN cliff confirmed between 8 and 4 bits",
+    "m3l8a8e4": "MLP cliff confirmed between 4 and 3 bits",
 }
 
 HEADER = """# Results ledger

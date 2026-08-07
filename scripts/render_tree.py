@@ -146,14 +146,60 @@ TREE: dict = {
         {
             "label": "QUANTIZATION — round 2 (frontier)",
             "note": "round 1 charged full_attn damage to linear_attn; hold full_attn at 8",
+            "status": "ADOPTED",
+            "children": [
+                {
+                    "key": "m4l16a16e4",
+                    "label": "m4l16a16e4 — mlp@4 + embed@4 only",
+                    "note": "embed@4 confirmed free; attn and GDN untouched",
+                    "status": "ADOPTED",
+                    "children": [
+                        {
+                            "key": "m4l8a16e4",
+                            "label": "+ linear_attn@8",
+                            "note": "FREE AGAIN (+0.010) for -1.00 GB — GDN@8 confirmed twice",
+                            "status": "ADOPTED",
+                            "children": [
+                                {
+                                    "key": "m4l8a8e8",
+                                    "label": "+ full_attn@8, embed@8",
+                                    "note": "3.14 GB at 0.890 — essentially w16 (0.900). Best accuracy",
+                                    "status": "ADOPTED",
+                                },
+                                {
+                                    "key": "m4l8a8e4",
+                                    "label": "+ full_attn@8 (embed stays 4)",
+                                    "note": "2.83 GB at 0.820; acc|finished 0.988 — the 8 pts are ALL truncation",
+                                    "status": "ADOPTED",
+                                    "children": [
+                                        {
+                                            "key": "m4l4a8e4",
+                                            "label": "+ linear_attn@4",
+                                            "note": "-15 pts. GDN cliff confirmed between 8 and 4",
+                                            "status": "DEAD",
+                                        },
+                                        {
+                                            "key": "m3l8a8e4",
+                                            "label": "+ mlp@3",
+                                            "note": "-60 pts. MLP cliff confirmed between 4 and 3",
+                                            "status": "DEAD",
+                                        },
+                                    ],
+                                },
+                            ],
+                        },
+                    ],
+                },
+            ],
+        },
+        {
+            "label": "QUANTIZATION — round 3 (queued)",
+            "note": "m4l8a8e4 loses 8 pts purely to rambling; can finer groups stop it?",
             "status": "OPEN",
             "children": [
-                {"key": "m4l16a16e4", "label": "m4l16a16e4", "note": "4.11 GB — MLP+embed only", "status": "OPEN"},
-                {"key": "m4l8a16e4", "label": "m4l8a16e4", "note": "3.11 GB — + GDN@8", "status": "OPEN"},
-                {"key": "m4l8a8e4", "label": "m4l8a8e4", "note": "2.83 GB — predicted sweet spot", "status": "OPEN"},
-                {"key": "m4l8a8e8", "label": "m4l8a8e8", "note": "3.14 GB — embed 8 vs 4", "status": "OPEN"},
-                {"key": "m4l4a8e4", "label": "m4l4a8e4", "note": "2.32 GB — GDN@4 with healthy attn", "status": "OPEN"},
-                {"key": "m3l8a8e4", "label": "m3l8a8e4", "note": "2.54 GB — MLP@3 with healthy attn", "status": "OPEN"},
+                {"label": "group_size 64 on the frontier", "note": "+0.07 GB, less weight error, maybe less rambling", "status": "OPEN"},
+                {"key": "m4l6a8e4", "label": "m4l6a8e4", "note": "2.57 GB — is 6-bit MLP between the 4-bit plateau and the 3-bit cliff?", "status": "OPEN"},
+                {"label": "GPTQ instead of RTN", "note": "error compensation; typically 1-2 pts, more on sensitive layers", "status": "OPEN"},
             ],
         },
         {
@@ -161,8 +207,7 @@ TREE: dict = {
             "note": "acc|finished is ~1.0 everywhere, so all remaining loss is length",
             "status": "OPEN",
             "children": [
-                {"label": "per-config repetition_penalty", "note": "1.10 was tuned on bf16; damaged models may need more", "status": "OPEN"},
-                {"label": "GPTQ instead of RTN", "note": "less weight error -> less rambling", "status": "OPEN"},
+                {"label": "per-config repetition_penalty  <- HIGHEST VALUE", "note": "1.10 tuned on bf16; m4l8a8e4 runs 14790 tok vs 11128 — try 1.15-1.30", "status": "OPEN"},
                 {"label": "brevity SFT", "note": "bake short CoT into weights; survives any decoding config", "status": "OPEN"},
             ],
         },
