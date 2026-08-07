@@ -45,6 +45,11 @@ CURATED_NOTES: dict[str, str] = {
     "m4l8a16e4_g64": "g=64 does not help (−0.080)",
     "m4l8a8e8_g64": "g=64 flat (+0.010) for +0.07 GB — finer groups rejected",
     "m4l6a8e4_g64": "linear_attn@6; promising at 2.64 GB, worth a g=128 + rp=1.20 rerun",
+    # round 4 — decoding retuned to rp=1.20 throughout
+    "m4l6a8e8_rp12": "**BEST OVERALL** 2.89 GB / 0.920 — within noise of bf16 (0.950)",
+    "m4l5a8e4_rp12": "2.45 GB / 0.860 — GDN survives 5 bits; best small point so far",
+    "m4l6a8e4_rp12": "2.57 GB / 0.840 — embed@4 costs ~8 pts here vs embed@8",
+    "m4l4a8e4_rp12": "0.670 -> 0.750 purely from retuning the penalty",
 }
 
 HEADER = """# Results ledger

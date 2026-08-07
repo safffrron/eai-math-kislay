@@ -77,6 +77,10 @@ PRESETS: dict[str, list[str]] = {
     # g=64 was rejected (no gain, +0.06 GB). So: g=128, rp=1.20, push smaller.
     # Run with --repetition-penalty 1.20.
     "frontier3": ["m4l6a8e4", "m4l5a8e4", "m4l4a8e4", "m4l6a8e8"],
+    # ~1.5 h — bucket C has a 3.36 GB ceiling and our best sits at 2.89 GB, so
+    # 0.47 GB is being left unspent for no reward. These fill it; MLP is the
+    # largest component so raising it 4 -> 5 bits is the natural place to spend.
+    "bucketC": ["m5l6a8e8", "m4l8a8e8", "m5l6a8e4"],
     "frontier": [
         "m4l16a16e4",  # 4.11 GB — MLP+embed only; expect ~0.90
         "m4l8a16e4",   # 3.11 GB — + linear_attn@8, full_attn untouched

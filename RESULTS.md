@@ -41,18 +41,22 @@ Denominator: 8.412 GB (text-only). If graders use the full repo (9.313 GB) every
 
 ### Bucket C — 20–40% (1.68–3.36 GB)
 
-**Current best: 0.900** — `m4l8a8e8_g64` at 3.21 GB. Ceiling is 3.36 GB; there is no reward for coming in under it.
+**Current best: 0.920** — `m4l6a8e8_rp12` at 2.89 GB. Ceiling is 3.36 GB; there is no reward for coming in under it.
 
 | checkpoint | % | size GB | bpw | acc | trunc | mean tok | notes |
 |:--|--:|--:|--:|--:|--:|--:|:--|
+| m4l6a8e8_rp12 | 34.4 | 2.89 | 5.50 | 0.920 | 0.070 | 12251 | — |
 | m4l8a8e8_g64 | 38.1 | 3.21 | 6.10 | 0.900 | 0.080 | 12752 | g=64 flat (+0.010) for +0.07 GB — finer groups rejected |
 | m4l8a8e4_rp12 | 33.6 | 2.83 | 5.38 | 0.900 | 0.100 | 12921 | **BEST**: 2.83 GB at w16 accuracy. rp=1.20 not 1.10 — zero bytes |
 | m4l8a8e8 | 37.4 | 3.14 | 5.98 | 0.890 | 0.110 | 13706 | **best accuracy** — 3.14 GB at 0.890, i.e. w16 within noise |
 | m4l8a16e4 | 37.0 | 3.12 | 5.93 | 0.880 | 0.110 | 13990 | linear_attn@8 free AGAIN (+0.010) for −1.00 GB |
 | m4l6a8e4_g64 | 31.4 | 2.64 | 5.02 | 0.870 | 0.130 | 15043 | linear_attn@6; promising at 2.64 GB, worth a g=128 + rp=1.20 rerun |
+| m4l5a8e4_rp12 | 29.1 | 2.45 | 4.66 | 0.860 | 0.130 | 13712 | — |
+| m4l6a8e4_rp12 | 30.6 | 2.57 | 4.90 | 0.840 | 0.150 | 13894 | — |
 | m4l8a8e4 | 33.6 | 2.83 | 5.38 | 0.820 | 0.190 | 14790 | **best size at usable accuracy**; acc|finished 0.988, loss is all truncation |
 | m4l8a16e4_g64 | 37.8 | 3.18 | 6.04 | 0.800 | 0.220 | 16174 | g=64 does not help (−0.080) |
 | m4l8a8e4_g64 | 34.4 | 2.89 | 5.50 | 0.790 | 0.200 | 15988 | g=64 does not help (−0.030) and costs +0.06 GB |
+| m4l4a8e4_rp12 | 27.6 | 2.32 | 4.42 | 0.750 | 0.270 | 17637 | — |
 | all4_lin8 | 31.9 | 2.68 | 5.10 | 0.690 | 0.340 | 18496 | embed@4 free (−3 pts = noise) for 0.94 GB |
 | m4l4a8e4 | 27.6 | 2.32 | 4.42 | 0.670 | 0.410 | 19976 | GDN cliff confirmed between 8 and 4 bits |
 | mlp4_lin4 | 37.1 | 3.12 | 5.93 | 0.460 | 0.600 | 23347 | linear_attn@4 = cliff |
