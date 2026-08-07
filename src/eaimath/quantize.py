@@ -12,9 +12,15 @@ can each layer group be pushed before long chain-of-thought breaks — without
 first committing to a packed format or a quantization toolchain.
 
 Round-to-nearest is deliberate as a starting point: it is the floor, needs no
-calibration data, and is enough to *rank* layer-group sensitivity. GPTQ-style
-error compensation buys roughly 1-2 points on top and comes later; it does not
-change which group breaks first.
+calibration data, and is enough to *rank* layer-group sensitivity.
+
+But it is a worse floor than we assumed. arXiv 2606.25519 measures CoT *token
+inflation* by quantizer on Qwen3-4B at group size 128, and RTN is the worst of
+the lot: +42.5% at INT4 against GPTQ's +12.0% and rotation-based ParoQuant's
++4.7%. At INT3 the spread across methods reaches 10x. Since our accuracy is
+gated by truncation, token inflation is the quantity that actually costs us
+points -- so moving off RTN is worth considerably more here than the "1-2
+points" that reconstruction-error framing would suggest.
 """
 
 from __future__ import annotations
