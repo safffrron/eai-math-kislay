@@ -9,6 +9,7 @@ real CUDA speedup story).
 | **[CHECKPOINT-1.md](CHECKPOINT-1.md)** | full write-up of what we did and found |
 | **[RESULTS.md](RESULTS.md)** | one row per checkpoint, auto-generated |
 | **[EXPERIMENTS.md](EXPERIMENTS.md)** | decision tree — what we tried and why |
+| **[PLAN.md](PLAN.md)** | workstreams, priorities, open questions, decision log |
 
 ## Submission structure
 
