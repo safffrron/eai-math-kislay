@@ -26,6 +26,8 @@ quant = [
     "gptqmodel>=7.4",
     "auto-round>=0.5",
 ]
+# Retraining: LoRA brevity SFT and (later) QAT.
+train = ["peft>=0.14", "trl>=0.13"]
 dev = ["ruff>=0.6", "pytest>=8.0"]
 
 [build-system]

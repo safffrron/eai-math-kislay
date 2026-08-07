@@ -38,6 +38,28 @@ reasoning.** `accuracy ≈ (1 − truncation) × accuracy_when_finished`, and
 `accuracy_when_finished` stays ~1.0 down to 1.89 GB. Quantization makes the model
 ramble past the 32k token cap; it does not make it reason worse.
 
+## Retraining is allowed — and it targets our exact bottleneck
+
+`accuracy | finished` is ~1.0 for **every** quantized config we have built, down
+to 1.89 GB. Those models answer correctly essentially everything they finish;
+they just run past the 32k cap. At 1.89 GB the model finishes 2% of problems and
+gets 100% of those right.
+
+So the plan is **brevity SFT**: sample k traces per problem from bf16, keep the
+shortest *correct* one, and fine-tune on those. Best-of-k shortest-correct
+rejection sampling gives a dataset that is on-distribution, verifiably correct,
+and systematically shorter than the model's default.
+
+Train the **bf16** model, not a quantized one. Brevity then becomes a property of
+the weights that every downstream quantization inherits, and it survives whatever
+decoding the graders use — unlike `repetition_penalty`, which they may override.
+No QAT machinery needed; the existing pipeline consumes the result unchanged.
+
+```bash
+python scripts/08_generate_traces.py --num-problems 1500 --k 4   # ~5.5 h
+python scripts/09_brevity_sft.py --traces data/traces.jsonl      # ~2 h
+```
+
 ## Setup
 
 ```bash

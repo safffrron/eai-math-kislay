@@ -104,8 +104,10 @@ numbers come from `experiments/ledger.json`.
 |     1.6–3.2 bpw. Best so far is all3 at 0.000. RTN is not enough here
 |-- [x] all3 (RTN 3-bit)   1.65 GB  acc 0.000  trunc 0.98
 |         1.65 GB, collapsed — 98% truncated
-|-- [ ] GPTQ instead of RTN  <- NEXT
-|         error compensation; the single biggest untried lever
+|-- [ ] brevity SFT  <- NEXT
+|         acc|fin is 1.000 even at 1.89 GB: it answers all it finishes, finishes 2%
+|-- [ ] GPTQ instead of RTN
+|         error compensation; the biggest untried pure-quantization lever
 |-- [ ] mixed precision by sensitivity
 |         mlp@3 + lin@8 + attn@8 needs ~2.5 GB — too big; needs mlp@2-3 to work
 `-- [ ] QAT / healing

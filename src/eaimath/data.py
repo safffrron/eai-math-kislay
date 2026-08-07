@@ -113,6 +113,34 @@ REGISTRY: dict[str, DatasetSpec] = {
     ),
 }
 
+# Training pools — problems with known answers, used to generate our own
+# reasoning traces. Disjoint from every eval set above: MATH-500 is drawn from
+# the MATH *test* split, so the MATH train split cannot leak into it.
+TRAIN_REGISTRY: dict[str, DatasetSpec] = {
+    "math_train": DatasetSpec(
+        name="math_train",
+        hf_id="EleutherAI/hendrycks_math",
+        split="train",
+        config="algebra",
+        answer_fields=("solution",),  # gold answer is the \boxed{} in the solution
+        tier="train",
+        note="MATH train split. Pass --config to pick a subject.",
+    ),
+    "openr1": DatasetSpec(
+        name="openr1",
+        hf_id="open-r1/OpenR1-Math-220k",
+        split="train",
+        answer_fields=("answer", "solution"),
+        tier="train",
+        note="220k competition problems with verified answers.",
+    ),
+}
+
+MATH_SUBJECTS = (
+    "algebra", "counting_and_probability", "geometry", "intermediate_algebra",
+    "number_theory", "prealgebra", "precalculus",
+)
+
 SUITES: dict[str, list[str]] = {
     "gate": ["math500_hard"],
     "checkpoint": ["math500", "aime25", "hmmt_feb25"],
@@ -176,9 +204,10 @@ def load_dataset_examples(
     from datasets import load_dataset
 
     if isinstance(spec, str):
-        if spec not in REGISTRY:
-            raise KeyError(f"Unknown dataset {spec!r}. Known: {sorted(REGISTRY)}")
-        spec = REGISTRY[spec]
+        table = {**REGISTRY, **TRAIN_REGISTRY}
+        if spec not in table:
+            raise KeyError(f"Unknown dataset {spec!r}. Known: {sorted(table)}")
+        spec = table[spec]
 
     kwargs: dict[str, Any] = {"split": spec.split}
     if spec.config:
@@ -200,6 +229,14 @@ def load_dataset_examples(
                 f"Available columns: {sorted(row)}. "
                 f"Tried problem={list(spec.problem_fields)}, answer={list(spec.answer_fields)}."
             )
+        if "\\boxed" in answer:
+            from .answers import extract_boxed
+
+            boxed = extract_boxed(answer)
+            if boxed is None:
+                continue  # unparseable gold: drop rather than train on it
+            answer = boxed
+
         examples.append(
             MathExample(
                 example_id=f"{spec.name}:{i}",

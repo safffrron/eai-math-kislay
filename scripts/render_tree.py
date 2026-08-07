@@ -223,7 +223,8 @@ BUCKET_TREES: dict[str, dict] = {
         "status": "OPEN",
         "children": [
             {"key": "all3", "label": "all3 (RTN 3-bit)", "note": "1.65 GB, collapsed — 98% truncated", "status": "DEAD"},
-            {"label": "GPTQ instead of RTN  <- NEXT", "note": "error compensation; the single biggest untried lever", "status": "OPEN"},
+            {"label": "brevity SFT  <- NEXT", "note": "acc|fin is 1.000 even at 1.89 GB: it answers all it finishes, finishes 2%", "status": "OPEN"},
+            {"label": "GPTQ instead of RTN", "note": "error compensation; the biggest untried pure-quantization lever", "status": "OPEN"},
             {"label": "mixed precision by sensitivity", "note": "mlp@3 + lin@8 + attn@8 needs ~2.5 GB — too big; needs mlp@2-3 to work", "status": "OPEN"},
             {"label": "QAT / healing", "note": "published work says mandatory below ~3 bits on SSM layers", "status": "OPEN"},
         ],
