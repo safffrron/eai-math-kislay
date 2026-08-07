@@ -81,6 +81,21 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
+def variant_tag(group_size: int, repetition_penalty: float) -> str:
+    """Suffix distinguishing runs of the same bit-config under different settings.
+
+    Without this, re-running a config at a different group size or penalty
+    silently overwrites the earlier result -- both its summary.json and its
+    ledger row. Defaults are unsuffixed so existing names stay stable.
+    """
+    parts = []
+    if group_size != 128:
+        parts.append(f"g{group_size}")
+    if abs(repetition_penalty - 1.10) > 1e-9:
+        parts.append(f"rp{repetition_penalty:g}".replace(".", ""))
+    return ("_" + "_".join(parts)) if parts else ""
+
+
 def run(cmd: list[str]) -> None:
     print(f"  $ {' '.join(cmd)}", flush=True)
     subprocess.run(cmd, check=True)
@@ -97,8 +112,9 @@ def main() -> None:
 
     for i, name in enumerate(configs, 1):
         print(f"{'=' * 68}\n[{i}/{len(configs)}] {name}\n{'=' * 68}", flush=True)
+        tag = variant_tag(args.group_size, args.repetition_penalty)
         out_dir = args.work_dir / name
-        run_name = f"quant_{suite_tag}_{name}"
+        run_name = f"quant_{suite_tag}_{name}{tag}"
         started = time.time()
 
         try:
@@ -134,7 +150,7 @@ def main() -> None:
 
         mlp, lin, attn, emb = parse_config(name)
         ledger.record(
-            name,
+            name + tag,
             size_gb=report["total_gb"],
             bits_per_weight=report["effective_bits_per_weight"],
             summary=summary,

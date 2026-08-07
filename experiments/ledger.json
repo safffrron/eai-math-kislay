@@ -70,24 +70,34 @@
     "run_name": "quant_gate_mlp4_lin8"
   },
   {
-    "checkpoint": "m4l8a8e8",
-    "size_gb": 3.209459712,
-    "bits_per_weight": 6.104896816038454,
+    "checkpoint": "m4l8a8e8_g64",
+    "size_gb": 3.209,
+    "bits_per_weight": 6.1,
     "accuracy": 0.9,
     "truncation_rate": 0.08,
-    "mean_generated_tokens": 12751.84,
-    "notes": "RTN g64: mlp4 lin8 attn8 emb8",
-    "run_name": "quant_gate_m4l8a8e8"
+    "mean_generated_tokens": 12752,
+    "notes": "",
+    "run_name": "quant_gate_m4l8a8e8_g64"
   },
   {
-    "checkpoint": "m4l8a16e4",
-    "size_gb": 3.176036352,
-    "bits_per_weight": 6.041320332033252,
+    "checkpoint": "m4l8a16e4_g64",
+    "size_gb": 3.176,
+    "bits_per_weight": 6.04,
     "accuracy": 0.8,
     "truncation_rate": 0.22,
-    "mean_generated_tokens": 16174.36,
-    "notes": "RTN g64: mlp4 lin8 attn16 emb4",
-    "run_name": "quant_gate_m4l8a16e4"
+    "mean_generated_tokens": 16174,
+    "notes": "",
+    "run_name": "quant_gate_m4l8a16e4_g64"
+  },
+  {
+    "checkpoint": "m4l8a8e8",
+    "size_gb": 3.144,
+    "bits_per_weight": 5.98,
+    "accuracy": 0.89,
+    "truncation_rate": 0.11,
+    "mean_generated_tokens": 13706,
+    "notes": "",
+    "run_name": "quant_gate_m4l8a8e8"
   },
   {
     "checkpoint": "mlp4_lin4",
@@ -100,14 +110,44 @@
     "run_name": "quant_gate_mlp4_lin4"
   },
   {
-    "checkpoint": "m4l8a8e4",
-    "size_gb": 2.891610112,
-    "bits_per_weight": 5.500296919126242,
+    "checkpoint": "m4l8a16e4",
+    "size_gb": 3.115,
+    "bits_per_weight": 5.93,
+    "accuracy": 0.88,
+    "truncation_rate": 0.11,
+    "mean_generated_tokens": 13990,
+    "notes": "",
+    "run_name": "quant_gate_m4l8a16e4"
+  },
+  {
+    "checkpoint": "m4l8a8e4_g64",
+    "size_gb": 2.892,
+    "bits_per_weight": 5.5,
     "accuracy": 0.79,
     "truncation_rate": 0.2,
-    "mean_generated_tokens": 15987.55,
-    "notes": "RTN g64: mlp4 lin8 attn8 emb4",
+    "mean_generated_tokens": 15988,
+    "notes": "",
+    "run_name": "quant_gate_m4l8a8e4_g64"
+  },
+  {
+    "checkpoint": "m4l8a8e4",
+    "size_gb": 2.826,
+    "bits_per_weight": 5.38,
+    "accuracy": 0.82,
+    "truncation_rate": 0.19,
+    "mean_generated_tokens": 14790,
+    "notes": "",
     "run_name": "quant_gate_m4l8a8e4"
+  },
+  {
+    "checkpoint": "m4l8a8e4_rp12",
+    "size_gb": 2.826,
+    "bits_per_weight": 5.38,
+    "accuracy": 0.9,
+    "truncation_rate": 0.1,
+    "mean_generated_tokens": 12921,
+    "notes": "",
+    "run_name": "quant_gate_m4l8a8e4_rp12"
   },
   {
     "checkpoint": "all4_lin8",
@@ -120,7 +160,7 @@
     "run_name": "quant_gate_all4_lin8"
   },
   {
-    "checkpoint": "m4l6a8e4",
+    "checkpoint": "m4l6a8e4_g64",
     "size_gb": 2.639951872,
     "bits_per_weight": 5.021603392498841,
     "accuracy": 0.87,

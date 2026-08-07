@@ -49,11 +49,11 @@ numbers come from `experiments/ledger.json`.
 |   |     round 1 charged full_attn damage to linear_attn; hold full_attn at 8
 |   `-- [+] m4l16a16e4 — mlp@4 + embed@4 only
 |       |     embed@4 confirmed free; attn and GDN untouched
-|       `-- [+] + linear_attn@8
+|       `-- [+] + linear_attn@8   3.12 GB  acc 0.880  trunc 0.11
 |           |     FREE AGAIN (+0.010) for -1.00 GB — GDN@8 confirmed twice
-|           |-- [+] + full_attn@8, embed@8
+|           |-- [+] + full_attn@8, embed@8   3.14 GB  acc 0.890  trunc 0.11
 |           |         3.14 GB at 0.890 — essentially w16 (0.900). Best accuracy
-|           `-- [+] + full_attn@8 (embed stays 4)
+|           `-- [+] + full_attn@8 (embed stays 4)   2.83 GB  acc 0.820  trunc 0.19
 |               |     2.83 GB at 0.820; acc|finished 0.988 — the 8 pts are ALL truncation
 |               |-- [x] + linear_attn@4
 |               |         -15 pts. GDN cliff confirmed between 8 and 4

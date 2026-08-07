@@ -72,6 +72,11 @@ PRESETS: dict[str, list[str]] = {
     # quantization groups reduce the perturbation enough to stop the rambling;
     # g=64 costs only ~0.06 GB over g=128.
     "frontier2": ["m4l8a8e4", "m4l8a16e4", "m4l8a8e8", "m4l6a8e4"],
+    # ~2 h — round 4. Two round-3 results drive this: rp=1.20 (not 1.10) is
+    # optimal for a quantized model and is worth +8 points for zero bytes, and
+    # g=64 was rejected (no gain, +0.06 GB). So: g=128, rp=1.20, push smaller.
+    # Run with --repetition-penalty 1.20.
+    "frontier3": ["m4l6a8e4", "m4l5a8e4", "m4l4a8e4", "m4l6a8e8"],
     "frontier": [
         "m4l16a16e4",  # 4.11 GB — MLP+embed only; expect ~0.90
         "m4l8a16e4",   # 3.11 GB — + linear_attn@8, full_attn untouched

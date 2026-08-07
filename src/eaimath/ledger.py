@@ -39,6 +39,12 @@ CURATED_NOTES: dict[str, str] = {
     "m4l8a8e4": "**best size at usable accuracy**; acc|finished 0.988, loss is all truncation",
     "m4l4a8e4": "GDN cliff confirmed between 8 and 4 bits",
     "m3l8a8e4": "MLP cliff confirmed between 4 and 3 bits",
+    # round 3 — decoding retuned per config, and finer groups tested
+    "m4l8a8e4_rp12": "**BEST**: 2.83 GB at w16 accuracy. rp=1.20 not 1.10 — zero bytes",
+    "m4l8a8e4_g64": "g=64 does not help (−0.030) and costs +0.06 GB",
+    "m4l8a16e4_g64": "g=64 does not help (−0.080)",
+    "m4l8a8e8_g64": "g=64 flat (+0.010) for +0.07 GB — finer groups rejected",
+    "m4l6a8e4_g64": "linear_attn@6; promising at 2.64 GB, worth a g=128 + rp=1.20 rerun",
 }
 
 HEADER = """# Results ledger

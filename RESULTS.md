@@ -24,12 +24,16 @@ McNemar before believing a small delta.
 | mlp4_attn4 | 4.61 | 8.78 | 0.690 | 0.300 | 17938 | full_attn@4 costs 21 pts for 0.44 GB — worst trade found |
 | m4l16a16e4 | 4.11 | 7.81 | 0.870 | 0.120 | 13724 | embed@4 free; GDN and attention untouched |
 | mlp4_lin8 | 3.62 | 6.89 | 0.720 | 0.290 | 17105 | linear_attn@8 free on top of attn@4 — GDN survives INT8 |
-| m4l8a8e8 | 3.21 | 6.10 | 0.900 | 0.080 | 12752 | **best accuracy** — 3.14 GB at 0.890, i.e. w16 within noise |
-| m4l8a16e4 | 3.18 | 6.04 | 0.800 | 0.220 | 16174 | linear_attn@8 free AGAIN (+0.010) for −1.00 GB |
+| m4l8a8e8_g64 | 3.21 | 6.10 | 0.900 | 0.080 | 12752 | g=64 flat (+0.010) for +0.07 GB — finer groups rejected |
+| m4l8a16e4_g64 | 3.18 | 6.04 | 0.800 | 0.220 | 16174 | g=64 does not help (−0.080) |
+| m4l8a8e8 | 3.14 | 5.98 | 0.890 | 0.110 | 13706 | **best accuracy** — 3.14 GB at 0.890, i.e. w16 within noise |
 | mlp4_lin4 | 3.12 | 5.93 | 0.460 | 0.600 | 23347 | linear_attn@4 = cliff |
-| m4l8a8e4 | 2.89 | 5.50 | 0.790 | 0.200 | 15988 | **best size at usable accuracy**; acc|finished 0.988, loss is all truncation |
+| m4l8a16e4 | 3.12 | 5.93 | 0.880 | 0.110 | 13990 | linear_attn@8 free AGAIN (+0.010) for −1.00 GB |
+| m4l8a8e4_g64 | 2.89 | 5.50 | 0.790 | 0.200 | 15988 | g=64 does not help (−0.030) and costs +0.06 GB |
+| m4l8a8e4 | 2.83 | 5.38 | 0.820 | 0.190 | 14790 | **best size at usable accuracy**; acc|finished 0.988, loss is all truncation |
+| m4l8a8e4_rp12 | 2.83 | 5.38 | 0.900 | 0.100 | 12921 | **BEST**: 2.83 GB at w16 accuracy. rp=1.20 not 1.10 — zero bytes |
 | all4_lin8 | 2.68 | 5.10 | 0.690 | 0.340 | 18496 | embed@4 free (−3 pts = noise) for 0.94 GB |
-| m4l6a8e4 | 2.64 | 5.02 | 0.870 | 0.130 | 15043 | RTN g64: mlp4 lin6 attn8 emb4 |
+| m4l6a8e4_g64 | 2.64 | 5.02 | 0.870 | 0.130 | 15043 | linear_attn@6; promising at 2.64 GB, worth a g=128 + rp=1.20 rerun |
 | m3l8a8e4 | 2.54 | 4.84 | 0.220 | 0.850 | 28558 | MLP cliff confirmed between 4 and 3 bits |
 | mlp3_lin8 | 2.40 | 4.56 | 0.110 | 0.940 | 31033 | mlp@3 = cliff |
 | m4l4a8e4 | 2.32 | 4.42 | 0.670 | 0.410 | 19976 | GDN cliff confirmed between 8 and 4 bits |
