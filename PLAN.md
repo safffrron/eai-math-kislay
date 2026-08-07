@@ -100,21 +100,50 @@ easiest domain to trim — far easier than code or multilingual.
 | 2.00 | 1220 MB | 936 MB | B |
 | 1.60 | 1042 MB | **757 MB** | **A** |
 
+### What bucket B's budget actually forces
+
+`python scripts/plan_configs.py --bucket B --min-attn 8` makes the constraint
+visible, and it is sharper than "needs ~3 bpw":
+
+| vocabulary | best recipe that fits | what it costs |
+|---|---|---|
+| 248,320 (full) | `m2l2a8e6` @ 1.66 GB | **MLP down to 2 bits** — our one total failure (gibberish, 0% parse) |
+| **32,768** | **`m3l3a8e8` @ 1.67 GB** | full_attn *and* embed stay at 8 |
+
+Without trimming, every recipe in the band spends either MLP or full_attn past
+the point we have measured as breaking. With trimming, the only untested
+ingredient left is 3-bit MLP. **Vocabulary trimming is therefore the enabling
+move for bucket B, not merely a saving** — and that is why the first overnight
+phase probes 3-bit MLP rather than anything in the band itself.
+
 **Bucket B is a pure quantization problem.** It needs ~3.0–3.5 bpw on the body —
 comfortably inside proven PTQ/QAT territory. No architecture change required.
 
-### Bucket A needs a second lever
+### Bucket A needs a second lever — and this arithmetic was wrong the first time
 
-4× MLP-only layer sharing (tie layers 2–30, Middle-Cycle) takes the body from
-3.57 B → 1.87 B:
+This section previously put 4× MLP sharing + 3-bit + 32k vocab at **831 MB**,
+inside bucket A, using a closed-form 29/32 shareable fraction. Computing it
+against what `eaimath/sharing.py` actually ties gives **855 MB** — *outside* the
+840 MB ceiling. The fraction missed two things: layers 0, 1 and 31 are protected,
+and a factor that does not divide the remaining 29 leaves a trailing singleton
+that shares with nobody and stays dense. At 4× that is **11 unique MLP blocks,
+not 10.25**.
 
-| | size | bucket |
+`scripts/plan_configs.py` now calls `sharing.sharing_groups` directly, so the
+plan and the implementation cannot drift apart again.
+
+| recipe | size | in A? |
 |---|--:|:--|
-| @4.12 bpw + r64 LoRA + 32k vocab | 1065 MB | B |
-| **@3.12 bpw + r64 LoRA + 32k vocab** | **831 MB** | **A** |
+| m3l3a3e3 + 4× share + 32k vocab | 855 MB | **no** |
+| m3l3a8e8 + 8× share + 32k vocab | 980 MB | no |
+| **m3l3a4e4 + 8× share + 32k vocab** | **791 MB** | **yes** |
+| m3l3a3e3 + 4× share + 16k vocab | 838 MB | yes, barely |
 
-So bucket A is reachable at **3-bit with sharing**, rather than 1.6-bit without.
-That matters enormously because of the token asymmetry below.
+Bucket A is still reachable at 3 bits rather than 1.6 — the token argument below
+holds — but only with **8× sharing** (7 unique MLP blocks doing the work of 29),
+or by pushing full_attn to 3–4 bits, the component measured at −21 points for
+0.44 GB. There is no comfortable recipe here, which is exactly why the sharing
+probe (W6 step 1) must run before anything else in this bucket.
 
 ### Why we buy compression structurally, not with bits
 
@@ -291,3 +320,6 @@ shapes** — Marlin's `MIN_THREAD_N=64` cannot compile GDN's 48/32/16 output dim
 | Aug 7 | **Bucket C is closed at `m5l6a8e4`, 2.86 GB / 0.950** | equals bf16; more bits provably buy nothing. Only the n=560 tie-break remains |
 | Aug 7 | **Component costs are not additive** | embed@4 costs 8 pts at mlp@4 and 0 at mlp@5 — re-measure any ladder at the operating point you will ship |
 | Aug 7 | **Settle the on-disk size question before submitting** | 0.67 GB of vision+MTP sits unscored in the folder; on-disk measurement puts both C candidates out of band |
+| Aug 7 | **Vocabulary trimming is bucket B's enabler, not a saving** | at full vocab every recipe in the band needs mlp@2 or attn@3, both measured as breaking |
+| Aug 7 | **A1 respecified: 8× sharing, not 4×** | 4× + 3-bit + 32k is 855 MB, outside the band. The 831 MB figure was a closed-form error |
+| Aug 7 | **Experiments live under `experiments/rounds/<round>/`** | a flat directory of 30+ runs carried no information about when or why |

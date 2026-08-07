@@ -42,6 +42,7 @@ def generate_vllm(
     gpu_memory_utilization: float = 0.90,
     max_model_len: int | None = None,
     seed: int = 0,
+    allowed_token_ids: Sequence[int] | None = None,
     llm=None,
 ) -> tuple[list[GenerationOutput], object]:
     """Generate with vLLM, returning the same records as the HF backend.
@@ -67,7 +68,7 @@ def generate_vllm(
             seed=seed,
         )
 
-    sampling = SamplingParams(
+    sampling_kwargs = dict(
         max_tokens=max_new_tokens,
         temperature=temperature,
         # vLLM ignores top_p/top_k at temperature 0, but passing them when
@@ -77,6 +78,23 @@ def generate_vllm(
         presence_penalty=presence_penalty,
         repetition_penalty=repetition_penalty,
     )
+    if allowed_token_ids:
+        # Restricting generation to a token subset is how we measure the cost of
+        # a trimmed vocabulary without rebuilding the tokenizer. Not every vLLM
+        # release accepts it, and an overnight sweep must not die at 3 a.m. over
+        # a kwarg -- so fail loudly here, before the engine is built.
+        try:
+            SamplingParams(**sampling_kwargs, allowed_token_ids=[0])
+        except TypeError as exc:
+            raise RuntimeError(
+                "This vLLM build does not accept SamplingParams(allowed_token_ids=...), "
+                "so the vocabulary-restriction probe cannot run here. Drop "
+                "--vocab-size to run everything else.\n"
+                f"  underlying error: {exc}"
+            ) from exc
+        sampling_kwargs["allowed_token_ids"] = list(allowed_token_ids)
+
+    sampling = SamplingParams(**sampling_kwargs)
 
     results: list[GenerationOutput] = []
     for request, chat_text in zip(llm.generate(list(chat_texts), sampling), chat_texts):

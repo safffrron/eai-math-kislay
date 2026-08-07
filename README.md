@@ -103,6 +103,16 @@ python scripts/06_quant_sweep.py --preset frontier
 ```
 
 ```bash
+# which recipes actually fit a band, before spending a GPU-hour finding out
+python scripts/plan_configs.py --bucket B --vocab 32768 --min-attn 8
+```
+
+```bash
+# the overnight sweep for buckets A and B (~11 h, resumable)
+bash scripts/run_overnight.sh 0
+```
+
+```bash
 # paired significance test between two runs
 python scripts/05_compare_runs.py --a quant_gate_mlp4 --b quant_gate_m4l8a8e4
 ```
@@ -114,8 +124,21 @@ python scripts/render_tree.py
 
 Configs are named `m<mlp>l<linear_attn>a<full_attn>e<embed>` — `m4l8a8e4` is MLP
 4-bit, Gated DeltaNet 8-bit, full attention 8-bit, embeddings 4-bit. Any such
-name works without being predeclared. Presets: `gdn`, `full`, `frontier`,
-`frontier2`, `frontier3`, `bucketC`.
+name works without being predeclared, space- or comma-separated:
+
+```bash
+python scripts/06_quant_sweep.py --configs m5l6a8e4,m5l6a8e8 --repetition-penalty 1.20
+```
+
+Presets: `gdn`, `full`, `frontier`, `frontier2`, `frontier3`, `bucketC`,
+`mlp3_probe`, `bucketB_decoding`, `groupsize3`, `sharing_probe`.
+
+Two knobs beyond bits, both new:
+
+| flag | what it does |
+|---|---|
+| `--share-mlp N` | ties each group of N MLP blocks (Middle-Cycle; layers 0, 1 and 31 never tied). Counted once in the size report, expanded on disk so vLLM loads it unchanged |
+| `--vocab-size N` | restricts generation to the N most useful tokens, measuring what trimming the vocabulary would cost — no tokenizer surgery |
 
 Checkpoints go to `checkpoints/` and are **deleted after evaluation** unless you
 pass `--keep`. Each is ~9.3 GB and regenerates deterministically in ~3 minutes,
@@ -161,6 +184,8 @@ src/eaimath/
   model.py         load / inspect / parameter budget / save checkpoints
   quantize.py      group-wise fake-quant + analytic size accounting
   pack.py          real bit-packing — verified 0.0% vs the analytic sizes
+  sharing.py       MLP layer tying — bucket A's structural lever
+  vocab.py         vocabulary trimming: keep-set selection + the masking probe
   buckets.py       the three submission bands and their ceilings
   data.py          benchmark registry (gate / checkpoint / holdout tiers)
   generate.py      HF batched generation with termination bookkeeping
@@ -171,9 +196,27 @@ src/eaimath/
 scripts/           numbered entry points, run in order
 experiments/
   records/         one JSON per checkpoint (source of truth, merge-safe)
-  <run_name>/      per-run summary.json (generations.jsonl gitignored)
+  rounds/
+    r05_gdn_depth/
+      ROUND.md         what was asked, what came back — tracked
+      logs/            raw subprocess output — gitignored
+      quant_*/         per-run summary.json (generations.jsonl gitignored)
 reference/         course starter template, unmodified
 ```
+
+Runs are filed by round. `06_quant_sweep.py` writes into
+`experiments/rounds/<round>/` — each preset declares its round in
+`07_make_checkpoint.py:PRESET_ROUND`, or pass `--round` explicitly. To sort an
+older flat `experiments/`:
+
+```bash
+python scripts/organize_experiments.py --apply
+```
+
+The console during a sweep shows results only; everything vLLM prints goes to
+`rounds/<round>/logs/<run>.log`. Sweeps are resumable — a run that already has a
+`summary.json` is skipped, so a night that dies at 3 a.m. picks up where it
+stopped.
 
 ## Gotchas
 

@@ -27,8 +27,10 @@ hf_cache/
 .idea/
 .ipynb_checkpoints/
 
-# Shard stdout/stderr
+# Raw subprocess output. A single overnight sweep writes tens of MB of vLLM
+# engine chatter here; the distilled ROUND.md beside it IS tracked.
 experiments/logs/
+experiments/rounds/**/logs/
 checkpoints/
 data/
 RESULTS.md

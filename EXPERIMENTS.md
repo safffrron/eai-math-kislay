@@ -137,20 +137,20 @@ in the tree on purpose — three of our four rounds corrected an earlier one.
 ```
 [ ] BUCKET B — 10–20% (0.84–1.68 GB) — NOT SOLVED, but not a research problem
 |     needs ~3.0–3.5 bpw on the body — proven PTQ/QAT territory. No architecture change
-|-- [x] all3 (RTN 3-bit)   1.65 GB  acc 0.000  trunc 0.98
-|         1.65 GB, collapsed — the RTN row of the published recovery ladder
-|-- [ ] 1. trim vocab 248k -> 32k  <- DO FIRST
-|         285 MB for near-zero risk; 13k vocab keeps 98.6% MATH-500/AIME coverage
-|-- [ ] 2. EfficientQAT at 3–3.5 bit
+|-- [x] all3 (RTN 3-bit, rp=1.10)   1.65 GB  acc 0.000  trunc 0.98
+|         1.65 GB, collapsed — but measured at the WRONG penalty; being re-run
+|-- [+] the band forces a broken component (plan_configs)
+|         at full vocab everything that fits needs mlp@2 (total failure) or attn@3 (-21 pts at 4)
+|-- [ ] 1. trim vocab 248k -> 32k  <- THE ENABLER
+|         not just 285 MB: it is what lets m3l3a8e8 fit at 1.67 GB with attn AND embed at 8
+|-- [ ] 2. is 3-bit MLP salvageable?  <- OVERNIGHT P1
+|         the one untested ingredient left. Every mlp@3 row we own used attn@4 and rp=1.10
+|-- [ ] 3. rp frontier at high damage  <- OVERNIGHT P2
+|         all3 scored 0.000 at rp=1.10; the optimum rises with damage and we never went past 1.20
+|-- [ ] 4. EfficientQAT at 3–3.5 bit
 |         ~3 GPU-hours for 4B on one A100. Fallback: GPTQ w/ actorder=weight
-|-- [ ] 3. B2 = 32k vocab + body@3.5
-|         1605 MB — the default first attempt at the ceiling
-|-- [ ] 4. B1 = 32k vocab + body@3.0
-|         1438 MB, ~240 MB slack to raise GDN back up
-|-- [ ] 5. re-run every RTN cliff
-|         mlp@3, GDN@4, mlp@2 are RTN artifacts until a calibrated quantizer says otherwise
-`-- [ ] 6. 2x MLP sharing @4-bit
-          ~1590 MB — lands in B, so bucket A's risk gets paid down HERE
+`-- [ ] 5. re-run every RTN cliff
+          mlp@3, GDN@4, mlp@2 are RTN artifacts until a calibrated quantizer says otherwise
 ```
 
 ## Bucket A
@@ -158,8 +158,12 @@ in the tree on purpose — three of our four rounds corrected an earlier one.
 ```
 [ ] BUCKET A — ≤10% (≤0.84 GB) — buy size structurally, not with bits
 |     sub-2-bit QAT needs ~30 B tokens; our budget is 1–3 B. So stay at 3–4 bits
-|-- [ ] A1 = 4x MLP sharing + r64 LoRA + 3-bit + 32k vocab
-|         831 MB. Body 3.57B -> 1.87B. Middle-Cycle: never tie layer 0, 1 or 31
+|-- [x] 4x sharing + 3-bit + 32k vocab = 855 MB
+|         RETRACTED as the plan: 831 MB was a closed-form error. 855 MB is OUTSIDE the band
+|-- [ ] A1 = m3l3a4e4 + 8x MLP sharing + 32k vocab
+|         791 MB — fits, but 7 unique MLP blocks do the work of 29 AND full_attn drops to 4
+|-- [ ] measure raw sharing damage  <- OVERNIGHT P5
+|         2x and 4x with no recovery training: the number the LoRA budget must be sized against
 |-- [ ] loop-aware calibration (mandatory once anything is tied)
 |         naive PTQ on a shared-weight model drops >50%; only ~5% of params need to be loop-specific
 |-- [ ] marker-penalty baked into the weights

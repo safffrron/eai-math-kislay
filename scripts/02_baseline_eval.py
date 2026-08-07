@@ -127,7 +127,56 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help="Run even when the VRAM preflight predicts OOM",
     )
+    parser.add_argument(
+        "--vocab-size",
+        type=int,
+        default=None,
+        help="Restrict generation to the N most useful tokens (vLLM only). "
+        "Measures what trimming the vocabulary would cost in accuracy, without "
+        "rebuilding the tokenizer -- see eaimath/vocab.py.",
+    )
     return parser.parse_args()
+
+
+def build_vocab_mask(tokenizer, target_size: int, examples, cache_dir):
+    """Token ids to keep, ranked over prompts + our own generated traces.
+
+    Frequencies come from the model's actual output, not a generic corpus: what
+    matters is the tokens a math CoT emits, and we have thousands of those on
+    disk from previous runs.
+    """
+    from eaimath.vocab import build_keep_set, embedding_savings, token_frequencies
+
+    corpus = [ex.problem for ex in examples] + [ex.answer for ex in examples]
+    traces = sorted(Path("experiments").rglob("generations.jsonl"))
+    kept_traces = 0
+    for path in traces[:20]:  # plenty; each holds ~100 full CoTs
+        with path.open() as handle:
+            for line in handle:
+                try:
+                    corpus.append(json.loads(line).get("generated_text", ""))
+                    kept_traces += 1
+                except json.JSONDecodeError:
+                    continue
+
+    counts = token_frequencies(corpus, tokenizer)
+    keep = build_keep_set(counts, tokenizer, target_size)
+    saving = embedding_savings(
+        keep["original_vocab"], keep["kept"], hidden_size=2560, bits_per_weight=4.125
+    )
+    print(
+        f"      vocabulary: {keep['original_vocab']:,} -> {keep['kept']:,} "
+        f"({kept_traces} traces, {len(corpus)} docs)\n"
+        f"      token coverage {keep.get('token_coverage', 0):.4f}  "
+        f"(mass lost {keep.get('dropped_token_mass', 0):.4f})\n"
+        f"      embedding saving at 4.125 bpw: {saving['saved_mb']:.0f} MB"
+    )
+    if kept_traces == 0:
+        print(
+            "      WARNING: no generations.jsonl found, so frequencies come from "
+            "problem text only. The kept set will under-represent CoT tokens."
+        )
+    return keep["keep_ids"]
 
 
 def main() -> None:
@@ -206,6 +255,14 @@ def main() -> None:
         f"temperature={args.temperature}, repetition_penalty={args.repetition_penalty}, "
         f"batch={args.batch_size}, backend={args.backend})"
     )
+    allowed_token_ids = None
+    if args.vocab_size:
+        if args.backend != "vllm":
+            raise SystemExit("--vocab-size requires --backend vllm")
+        allowed_token_ids = build_vocab_mask(
+            tokenizer, args.vocab_size, examples, args.cache_dir
+        )
+
     started = time.time()
     if args.backend == "vllm":
         predictions, _ = run_eval_vllm(
@@ -219,6 +276,7 @@ def main() -> None:
             presence_penalty=args.presence_penalty,
             repetition_penalty=args.repetition_penalty,
             gpu_memory_utilization=args.gpu_memory_utilization,
+            allowed_token_ids=allowed_token_ids,
         )
     else:
         predictions = run_eval(
@@ -246,6 +304,7 @@ def main() -> None:
         "top_k": args.top_k,
         "presence_penalty": args.presence_penalty,
         "repetition_penalty": args.repetition_penalty,
+        "vocab_size": args.vocab_size,
         "stripped_vision_mtp": not args.keep_vision,
         "device": args.device,
         "num_shards": args.num_shards,
