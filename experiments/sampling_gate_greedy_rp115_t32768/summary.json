@@ -1,7 +1,7 @@
 {
   "run_name": "sampling_gate_greedy_rp115_t32768",
   "config": {
-    "model": "Qwen/Qwen3.5-4B",
+    "model": "checkpoints/m4l8a8e4",
     "datasets": [
       "gate"
     ],
@@ -10,31 +10,31 @@
     "sampling_config": "greedy_rp115",
     "temperature": 0.0,
     "repetition_penalty": 1.15,
-    "elapsed_seconds": 952.6
+    "elapsed_seconds": 1012.4
   },
   "overall": {
     "num_examples": 100,
-    "accuracy": 0.9,
+    "accuracy": 0.89,
     "parse_rate": 0.92,
     "truncation_rate": 0.09,
-    "think_close_rate": 0.91,
-    "mean_generated_tokens": 11538.28,
-    "median_generated_tokens": 8731.0,
+    "think_close_rate": 0.92,
+    "mean_generated_tokens": 12612.47,
+    "median_generated_tokens": 10119.0,
     "max_generated_tokens": 32768,
-    "accuracy_when_finished": 0.989010989010989,
+    "accuracy_when_finished": 0.978021978021978,
     "accuracy_when_truncated": 0.0
   },
   "by_source": {
     "math500_hard": {
       "num_examples": 100,
-      "accuracy": 0.9,
+      "accuracy": 0.89,
       "parse_rate": 0.92,
       "truncation_rate": 0.09,
-      "think_close_rate": 0.91,
-      "mean_generated_tokens": 11538.28,
-      "median_generated_tokens": 8731.0,
+      "think_close_rate": 0.92,
+      "mean_generated_tokens": 12612.47,
+      "median_generated_tokens": 10119.0,
       "max_generated_tokens": 32768,
-      "accuracy_when_finished": 0.989010989010989,
+      "accuracy_when_finished": 0.978021978021978,
       "accuracy_when_truncated": 0.0
     }
   }

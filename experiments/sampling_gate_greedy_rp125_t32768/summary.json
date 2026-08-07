@@ -1,0 +1,41 @@
+{
+  "run_name": "sampling_gate_greedy_rp125_t32768",
+  "config": {
+    "model": "checkpoints/m4l8a8e4",
+    "datasets": [
+      "gate"
+    ],
+    "max_new_tokens": 32768,
+    "backend": "vllm",
+    "sampling_config": "greedy_rp125",
+    "temperature": 0.0,
+    "repetition_penalty": 1.25,
+    "elapsed_seconds": 1049.5
+  },
+  "overall": {
+    "num_examples": 100,
+    "accuracy": 0.86,
+    "parse_rate": 0.91,
+    "truncation_rate": 0.11,
+    "think_close_rate": 0.9,
+    "mean_generated_tokens": 13107.49,
+    "median_generated_tokens": 10046.0,
+    "max_generated_tokens": 32768,
+    "accuracy_when_finished": 0.9550561797752809,
+    "accuracy_when_truncated": 0.09090909090909091
+  },
+  "by_source": {
+    "math500_hard": {
+      "num_examples": 100,
+      "accuracy": 0.86,
+      "parse_rate": 0.91,
+      "truncation_rate": 0.11,
+      "think_close_rate": 0.9,
+      "mean_generated_tokens": 13107.49,
+      "median_generated_tokens": 10046.0,
+      "max_generated_tokens": 32768,
+      "accuracy_when_finished": 0.9550561797752809,
+      "accuracy_when_truncated": 0.09090909090909091
+    }
+  }
+}
