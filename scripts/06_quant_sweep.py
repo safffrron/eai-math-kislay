@@ -261,17 +261,25 @@ def main() -> None:
         if not args.keep:
             shutil.rmtree(out_dir, ignore_errors=True)
 
-    table = render_table(results, failures)
+    table = render_table(results, failures, suite_tag)
     print(f"\n{table}")
     write_round_log(round_dir, round_name, args, configs, table, started_all)
 
     print(f"\nledger updated -> RESULTS.md      round log -> {round_dir / 'ROUND.md'}")
 
 
-def render_table(results, failures) -> str:
+# bf16 reference, per suite. Printing the gate number under a checkpoint-tier
+# table invites exactly the wrong comparison -- 0.905 on 560 problems is not
+# "45 points below baseline" when the baseline was measured on a different 100.
+BF16_REFERENCE: dict[str, tuple[float, float, float, float, float]] = {
+    "gate": (8.41, 16.00, 0.950, 0.050, 11128),
+}
+
+
+def render_table(results, failures, suite: str = "gate") -> str:
     header = f"{'config':<22}{'GB':>8}{'bpw':>7}{'acc':>8}{'trunc':>8}{'mean tok':>10}"
     lines = [
-        "=" * 74, "QUANTIZATION SWEEP", "=" * 74, header, "-" * len(header),
+        "=" * 74, f"QUANTIZATION SWEEP — {suite}", "=" * 74, header, "-" * len(header),
     ]
     for name, report, summary in results:
         lines.append(
@@ -279,10 +287,14 @@ def render_table(results, failures) -> str:
             f"{report['effective_bits_per_weight']:>7.2f}{summary['accuracy']:>8.3f}"
             f"{summary['truncation_rate']:>8.3f}{summary['mean_generated_tokens']:>10.0f}"
         )
-    lines.append(
-        f"{'bf16 (ref)':<22}{8.41:>8.2f}{16.00:>7.2f}"
-        f"{0.950:>8.3f}{0.050:>8.3f}{11128:>10.0f}"
-    )
+    reference = BF16_REFERENCE.get(suite)
+    if reference:
+        gb, bpw, acc, trunc, tok = reference
+        lines.append(
+            f"{'bf16 (ref)':<22}{gb:>8.2f}{bpw:>7.2f}{acc:>8.3f}{trunc:>8.3f}{tok:>10.0f}"
+        )
+    else:
+        lines.append(f"{'bf16 (ref)':<22}{'— not measured on this suite —':>43}")
     if failures:
         lines.append("")
         for name, why in failures:
