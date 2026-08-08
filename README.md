@@ -8,6 +8,7 @@ real CUDA speedup story).
 |---|---|
 | **[CHECKPOINT-1.md](CHECKPOINT-1.md)** | setup, methodology, first quantization ladder |
 | **[CHECKPOINT-2.md](CHECKPOINT-2.md)** | the frontier, corrections, and what blocks A and B |
+| **[CHECKPOINT-3.md](CHECKPOINT-3.md)** | bucket C validated at n=560; buckets A and B mapped |
 | **RESULTS.md** | one row per checkpoint — generated, run `python scripts/results.py` |
 | **[EXPERIMENTS.md](EXPERIMENTS.md)** | decision tree — what we tried and why |
 | **[PLAN.md](PLAN.md)** | workstreams, priorities, open questions, decision log |
@@ -120,6 +121,11 @@ python scripts/05_compare_runs.py --a quant_gate_mlp4 --b quant_gate_m4l8a8e4
 ```bash
 # regenerate EXPERIMENTS.md after new results land
 python scripts/render_tree.py
+```
+
+```bash
+# did everything we meant to run actually run, and does the ledger agree?
+python scripts/status.py
 ```
 
 Configs are named `m<mlp>l<linear_attn>a<full_attn>e<embed>` — `m4l8a8e4` is MLP

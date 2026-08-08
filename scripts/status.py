@@ -1,0 +1,138 @@
+#!/usr/bin/env python3
+"""Inventory every run on disk and cross-check it against the ledger.
+
+Answers "did everything we meant to run actually run, and does the ledger agree
+with what is on disk" -- the question worth settling before pinning a
+checkpoint. It reads only the filesystem, so it needs no network and no GPU.
+
+    python scripts/status.py
+    python scripts/status.py --round r07
+
+Three failure modes it is built to catch, all of which have happened:
+
+* a run that produced no `summary.json` (killed mid-generation)
+* a run whose `summary.json` exists but has no ledger record, or whose record
+  disagrees -- which is what a suite-blind record key did to the bucket C
+  tie-break
+* a run scored on fewer examples than its suite contains
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
+
+from eaimath import ledger  # noqa: E402
+
+RUN_RE = re.compile(r"^quant_(?P<suite>[a-z0-9-]+)_(?P<config>.+)$")
+
+# How many examples each suite should score. A run reporting fewer either used
+# --limit or died partway.
+EXPECTED_N = {"gate": 100, "checkpoint": 560, "holdout": 63}
+
+# Runs whose numbers are known not to mean what they appear to mean. Keeping
+# them listed here beats deleting them: the run happened, and the reason it is
+# uninterpretable is itself worth remembering.
+INVALID = {
+    "quant_gate_m5l6a8e4_rp12_v32k":
+        "vocabulary probe read the wrong JSON key — kept ~4k tokens, not 32k",
+    "quant_gate_m5l6a8e4_rp12_v64k":
+        "vocabulary probe read the wrong JSON key — kept ~4k tokens, not 64k",
+}
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--round", default="", help="Only rounds starting with this")
+    parser.add_argument("--experiments", type=Path, default=Path("experiments"))
+    args = parser.parse_args()
+
+    rounds_dir = args.experiments / "rounds"
+    if not rounds_dir.exists():
+        raise SystemExit(
+            f"no {rounds_dir}/ — run `python scripts/organize_experiments.py --apply` first"
+        )
+
+    records = {r["checkpoint"]: r for r in ledger.load()}
+    seen_keys: set[str] = set()
+    problems: list[str] = []
+    total = 0
+
+    for round_dir in sorted(p for p in rounds_dir.iterdir() if p.is_dir()):
+        if args.round and not round_dir.name.startswith(args.round):
+            continue
+        runs = sorted(p for p in round_dir.iterdir() if p.is_dir() and p.name != "logs")
+        if not runs:
+            continue
+
+        print(f"\n{round_dir.name}")
+        print("-" * 92)
+        for run in runs:
+            summary_path = run / "summary.json"
+            if not summary_path.exists():
+                print(f"  {run.name:<44} NO SUMMARY — did not finish")
+                problems.append(f"{run.name}: no summary.json")
+                continue
+
+            total += 1
+            overall = json.loads(summary_path.read_text())["overall"]
+            match = RUN_RE.match(run.name)
+            suite = match["suite"] if match else "?"
+            key = (match["config"] if suite == "gate" else f"{match['config']}_{suite}") \
+                if match else None
+
+            flags = []
+            expected = EXPECTED_N.get(suite)
+            if expected and overall["num_examples"] != expected:
+                flags.append(f"n={overall['num_examples']} not {expected}")
+                problems.append(f"{run.name}: scored {overall['num_examples']} of {expected}")
+            if run.name in INVALID:
+                flags.append("INVALID")
+            if key:
+                seen_keys.add(key)
+                record = records.get(key)
+                if record is None:
+                    flags.append("NO RECORD")
+                    problems.append(f"{run.name}: no ledger record ({key})")
+                elif abs((record.get("accuracy") or -1) - overall["accuracy"]) > 1e-9:
+                    flags.append(f"RECORD SAYS {record['accuracy']:.3f}")
+                    problems.append(
+                        f"{run.name}: ledger says {record['accuracy']:.3f}, "
+                        f"run says {overall['accuracy']:.3f}"
+                    )
+
+            print(
+                f"  {run.name:<44}{suite:<11}"
+                f"n={overall['num_examples']:>4}  acc={overall['accuracy']:.3f}  "
+                f"trunc={overall['truncation_rate']:.3f}  {' '.join(flags)}"
+            )
+            if run.name in INVALID:
+                print(f"  {'':<44}   ^ {INVALID[run.name]}")
+
+    orphans = sorted(set(records) - seen_keys)
+
+    print(f"\n{'=' * 92}")
+    print(f"{total} scored runs on disk, {len(records)} ledger records")
+    if orphans:
+        print(f"\n{len(orphans)} records with no run directory on this machine")
+        print("  (expected for anything run elsewhere — generations are gitignored)")
+        for key in orphans:
+            print(f"    {key}")
+
+    if problems:
+        print(f"\n{len(problems)} PROBLEM(S):")
+        for line in problems:
+            print(f"    {line}")
+        print("\n  ledger disagreements are usually fixable: "
+              "python scripts/rebuild_records.py")
+    else:
+        print("\nno problems: every run finished, was scored, and matches the ledger.")
+
+
+if __name__ == "__main__":
+    main()
