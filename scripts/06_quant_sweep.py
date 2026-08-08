@@ -291,34 +291,50 @@ def render_table(results, failures) -> str:
 
 
 def write_round_log(round_dir: Path, round_name: str, args, configs, table, started) -> None:
-    """One readable file per round: what was asked, what came back, nothing else."""
-    lines = [
-        f"# Round `{round_name}`",
-        "",
-        f"- finished: {time.strftime('%Y-%m-%d %H:%M')}"
-        f"  ({(time.time() - started) / 3600:.1f} h)",
-        f"- suite: `{'-'.join(args.datasets)}`"
-        f"{f' (limit {args.limit}/set)' if args.limit else ''},"
-        f" max_new_tokens {args.max_new_tokens}",
-        f"- decoding: greedy, repetition_penalty {args.repetition_penalty}",
-        f"- quantizer: RTN, group size {args.group_size}",
+    """Append this sweep's result to the round's log.
+
+    Appends rather than overwrites: a round is usually several invocations (the
+    same preset at three penalties, say), and the first version of this
+    truncated the file each time. The overnight run lost four of its five
+    per-phase tables that way -- every ROUND.md held only whichever sweep
+    happened to finish last.
+    """
+    path = round_dir / "ROUND.md"
+    lines: list[str] = []
+    if not path.exists():
+        lines += [
+            f"# Round `{round_name}`",
+            "",
+            "One section per sweep. Raw subprocess logs are in `logs/`; per-run",
+            "generations and summaries are in the `quant_*` directories beside this file.",
+            "",
+        ]
+
+    settings = [
+        f"suite `{'-'.join(args.datasets)}`"
+        f"{f' (limit {args.limit}/set)' if args.limit else ''}",
+        f"max_new_tokens {args.max_new_tokens}",
+        f"rp {args.repetition_penalty}",
+        f"RTN g{args.group_size}",
     ]
     if args.share_mlp > 1:
-        lines.append(f"- MLP sharing: {args.share_mlp}x, mean init, **no recovery training**")
+        settings.append(f"**{args.share_mlp}x MLP sharing, mean init, no recovery training**")
     if args.vocab_size:
-        lines.append(f"- vocabulary restricted to {args.vocab_size:,} tokens")
+        settings.append(f"**vocabulary restricted to {args.vocab_size:,}**")
+
     lines += [
-        f"- configs: {', '.join(configs)}",
+        f"## {time.strftime('%Y-%m-%d %H:%M')} — {', '.join(configs)}",
+        "",
+        f"- {' · '.join(settings)}",
+        f"- took {(time.time() - started) / 3600:.1f} h",
         "",
         "```",
         table,
         "```",
         "",
-        "Raw subprocess logs are in `logs/`. Per-run generations and summaries are",
-        "in the `quant_*` directories beside this file.",
-        "",
     ]
-    (round_dir / "ROUND.md").write_text("\n".join(lines))
+    with path.open("a", encoding="utf-8") as handle:
+        handle.write("\n".join(lines))
 
 
 if __name__ == "__main__":

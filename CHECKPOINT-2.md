@@ -153,9 +153,40 @@ naming footgun. We quantize it and land 2.3 GB smaller at equal accuracy.
 
 ---
 
+## 4b. The law has a floor, and bucket B is under it
+
+Our most-cited finding is `accuracy ≈ (1 − truncation) × acc|finished`, with
+`acc|finished` at 0.95–1.00 all the way down to 1.89 GB. Round 7 found where that
+stops being true, and it stops hard.
+
+Driving `all3` (1.65 GB) with progressively stronger anti-repetition:
+
+| penalty | truncation | mean tokens | accuracy |
+|--:|--:|--:|--:|
+| 1.10 | 0.980 | 32,120 | 0.000 |
+| 1.30 | 1.000 | 32,768 | 0.000 |
+| 1.40 | 0.900 | 29,835 | 0.000 |
+| **1.50** | **0.660** | **24,786** | **0.000** |
+
+The decoding worked exactly as intended — truncation fell by a third, chains got
+23% shorter. **Accuracy did not move off zero.** A third of problems now run to
+completion and *none* of them are right, so `acc|finished` has gone from ~1.0 to
+**0.000**.
+
+That reverses the project's headline claim in this regime. Above ~2 GB,
+compression breaks termination and the reasoning underneath is intact — which is
+why decoding was worth 33 points. Below it, the reasoning itself is gone, and
+finishing sooner just produces a wrong answer sooner.
+
+**Consequence: decoding is exhausted as a lever for bucket B**, and so is the
+brevity-SFT plan that was premised on the same law. Nothing that makes the model
+terminate can help a model that has nothing correct to terminate with.
+
+---
+
 ## 5. What is actually blocking buckets A and B
 
-Not the architecture. **The quantizer.**
+Not the architecture. **The quantizer** — and round 7 closed every alternative.
 
 We use round-to-nearest, chosen in Checkpoint 1 as a deliberate floor because it
 needs no calibration data and is enough to *rank* components. That reasoning was
@@ -170,6 +201,32 @@ sound for ranking and wrong about the cost:
 
 **Our `all3` at 1.65 GB scoring 0.000 is the RTN row of that table.** It is not
 evidence that 3.14 bits is impossible; it is evidence that RTN at 3.14 bits is.
+
+Round 7 was designed to attack that claim from every direction that did not
+require a new quantizer, and every direction failed:
+
+| what we tried | result |
+|---|---|
+| 3-bit MLP with `lin@6 attn@8 embed@8` and a tuned penalty | **0.030** at 2.61 GB — vs 0.920 for the same recipe at mlp@4 |
+| group size 64 at 3 bits | **0.000** — finer groups do not help either |
+| repetition penalty up to 1.50 | **0.000** at every setting |
+| 4× MLP sharing, no recovery training | **0.000** at 1.81 GB |
+
+The MLP result is the decisive one. Round 1's `mlp@3` rows were confounded with
+`full_attn@4` and measured at the wrong penalty, so the cliff was always
+arguable. This one is not: everything else is healthy, the penalty is tuned, and
+dropping MLP from 4 bits to 3 costs **89 points for 0.28 GB**.
+
+So bucket B has exactly one route left, and it is the one the ladder above
+predicts: **a calibrated quantizer, then QAT.** That is no longer the preferred
+option among several — it is the only one that has not been measured and closed.
+
+The 4× sharing number deserves a note too. Truncation was only 0.46, so the
+model finished half the problems and got none of them right — the same signature
+as `all3`, and quite different from a model that rambles. Naive mean-merging of
+learned blocks destroys the function, exactly as the loop-aware-calibration
+literature predicts. It sets the bar for how much recovery training bucket A
+needs: everything.
 
 So every "cliff" in `EXPERIMENTS.md` is provisional. Independent support: another
 group shipped Qwen3.5-9B with SSM modules at IQ3_XXS — which our tree currently

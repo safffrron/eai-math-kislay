@@ -323,3 +323,7 @@ shapes** — Marlin's `MIN_THREAD_N=64` cannot compile GDN's 48/32/16 output dim
 | Aug 7 | **Vocabulary trimming is bucket B's enabler, not a saving** | at full vocab every recipe in the band needs mlp@2 or attn@3, both measured as breaking |
 | Aug 7 | **A1 respecified: 8× sharing, not 4×** | 4× + 3-bit + 32k is 855 MB, outside the band. The 831 MB figure was a closed-form error |
 | Aug 7 | **Experiments live under `experiments/rounds/<round>/`** | a flat directory of 30+ runs carried no information about when or why |
+| Aug 8 | **L1 holds only above ~2 GB** | rp=1.50 cut all3 truncation 0.98→0.66 for zero accuracy: below that, reasoning is gone, not termination |
+| Aug 8 | **Decoding and brevity SFT are dead levers for bucket B** | both assume a model that reasons correctly and fails to stop. At 3-bit RTN it does not reason correctly |
+| Aug 8 | **3-bit MLP under RTN is closed** | 0.030 unconfounded, with lin@6/attn@8/emb@8 and a tuned penalty |
+| Aug 8 | **GPTQ/QAT is the only remaining route to bucket B** | not preferred among several — the alternatives are now measured and closed |

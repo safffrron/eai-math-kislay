@@ -150,14 +150,33 @@ def build_vocab_mask(tokenizer, target_size: int, examples, cache_dir):
     corpus = [ex.problem for ex in examples] + [ex.answer for ex in examples]
     traces = sorted(Path("experiments").rglob("generations.jsonl"))
     kept_traces = 0
+    trace_chars = 0
     for path in traces[:20]:  # plenty; each holds ~100 full CoTs
         with path.open() as handle:
             for line in handle:
                 try:
-                    corpus.append(json.loads(line).get("generated_text", ""))
-                    kept_traces += 1
+                    row = json.loads(line)
                 except json.JSONDecodeError:
                     continue
+                # The field is `response` -- see evaluate.MathPrediction. Reading
+                # a key that does not exist here is what made the first probe
+                # measure a 4k vocabulary of problem-statement tokens instead of
+                # the CoT vocabulary it was supposed to measure.
+                text = row.get("response") or ""
+                if text:
+                    corpus.append(text)
+                    kept_traces += 1
+                    trace_chars += len(text)
+
+    if trace_chars < 1_000_000:
+        raise SystemExit(
+            f"ABORT: only {trace_chars:,} characters of generated traces found "
+            f"across {len(traces)} generations.jsonl files.\n"
+            "  The keep-set must be ranked over chain-of-thought text, not problem\n"
+            "  statements -- a vocabulary chosen from problems cannot express the\n"
+            "  reasoning and the probe measures nothing.\n"
+            "  -> run any eval without --vocab-size first to produce traces."
+        )
 
     counts = token_frequencies(corpus, tokenizer)
     keep = build_keep_set(counts, tokenizer, target_size)
@@ -166,15 +185,16 @@ def build_vocab_mask(tokenizer, target_size: int, examples, cache_dir):
     )
     print(
         f"      vocabulary: {keep['original_vocab']:,} -> {keep['kept']:,} "
-        f"({kept_traces} traces, {len(corpus)} docs)\n"
+        f"(from {kept_traces} traces / {trace_chars / 1e6:.1f} M chars, "
+        f"{keep['observed_distinct']:,} distinct tokens observed)\n"
         f"      token coverage {keep.get('token_coverage', 0):.4f}  "
         f"(mass lost {keep.get('dropped_token_mass', 0):.4f})\n"
         f"      embedding saving at 4.125 bpw: {saving['saved_mb']:.0f} MB"
     )
-    if kept_traces == 0:
+    if keep["filled_by_id_order"]:
         print(
-            "      WARNING: no generations.jsonl found, so frequencies come from "
-            "problem text only. The kept set will under-represent CoT tokens."
+            f"      NOTE: {keep['filled_by_id_order']:,} slots filled by token-id "
+            "order — the corpus had fewer distinct tokens than the budget"
         )
     return keep["keep_ids"]
 

@@ -57,6 +57,15 @@ CURATED_NOTES: dict[str, str] = {
     "m4l5a8e4_rp12": "2.45 GB / 0.860 — GDN survives 5 bits",
     "m4l6a8e4_rp12": "2.57 GB / 0.840 — embed@4 costs ~8 pts vs embed@8 here",
     "m4l4a8e4_rp12": "0.670 → 0.750 purely from retuning the penalty",
+    # Round 7 — the overnight sweep on buckets A and B.
+    "all3_rp13": "rp=1.30 made truncation WORSE (1.000) — past the useful range",
+    "all3_rp14": "trunc 0.900, still 0.000 — finishing more does not mean answering",
+    "all3_rp15": "trunc 0.660 and tokens −23%, accuracy STILL 0.000. Law 1 breaks here",
+    "m3l6a8e8_rp135": "mlp@3 with everything else healthy: 0.030. The cliff is real",
+    "m3l3a8e8_g64_rp12": "g=64 does not rescue 3-bit either — 0.000",
+    "m4l6a8e4_rp12_sh4": "4x MLP sharing, no recovery: 0.000 at trunc 0.46 — finishes, wrong",
+    "m5l6a8e4_rp12_v64k": "INVALID — probe read the wrong JSON key and kept only ~4k tokens",
+    "m5l6a8e4_rp12_v32k": "INVALID — same bug as the 64k row",
 }
 
 HEADER = """# Results ledger

@@ -88,11 +88,33 @@ def build_keep_set(
             keep.add(token_id)
             covered += count
 
+    if len(keep) < target_size:
+        # The corpus did not contain enough distinct tokens to fill the budget.
+        # Silently shipping the short set is what turned the first vocabulary
+        # probe into a measurement of "restrict the model to 4k tokens drawn
+        # from problem statements" -- which unsurprisingly scored 0.010, and
+        # said nothing at all about vocabulary trimming.
+        #
+        # BPE vocabularies are ordered by merge priority, so low ids are the
+        # most generally useful pieces. Filling from the bottom is a defensible
+        # completion, and the caller is told it happened.
+        filled = 0
+        for token_id in range(len(vocab)):
+            if len(keep) >= target_size:
+                break
+            if token_id not in keep:
+                keep.add(token_id)
+                filled += 1
+    else:
+        filled = 0
+
     result: dict[str, Any] = {
         "keep_ids": sorted(keep),
         "kept": len(keep),
         "original_vocab": len(vocab),
         "target_size": target_size,
+        "observed_distinct": len(counts),
+        "filled_by_id_order": filled,
     }
     if coverage_report and total:
         result["token_coverage"] = covered / total
