@@ -325,5 +325,8 @@ shapes** — Marlin's `MIN_THREAD_N=64` cannot compile GDN's 48/32/16 output dim
 | Aug 7 | **Experiments live under `experiments/rounds/<round>/`** | a flat directory of 30+ runs carried no information about when or why |
 | Aug 8 | **L1 holds only above ~2 GB** | rp=1.50 cut all3 truncation 0.98→0.66 for zero accuracy: below that, reasoning is gone, not termination |
 | Aug 8 | **Decoding and brevity SFT are dead levers for bucket B** | both assume a model that reasons correctly and fails to stop. At 3-bit RTN it does not reason correctly |
-| Aug 8 | **3-bit MLP under RTN is closed** | 0.030 unconfounded, with lin@6/attn@8/emb@8 and a tuned penalty |
+| Aug 8 | **3-bit MLP is damaged, not dead: 0.300** | 62 pts below mlp@4, but a live starting point for a quantizer whose published gain is 5x |
+| Aug 8 | **Protect GDN, not MLP, when bits get scarce** | m3l6a8e8 = 0.300, m3l3a8e8 = 0.000. Reverses the rounds 1–4 intuition |
+| Aug 8 | **L2 corrected: the penalty optimum is a peak** | same weights, 0.300 at rp=1.20 and 0.030 at 1.35. "Retune per config", not "raise as you compress" |
+| Aug 8 | **Sharing needs recovery training at any factor** | 2x and 4x both 0.000; there is no gentle setting that survives mean-merging |
 | Aug 8 | **GPTQ/QAT is the only remaining route to bucket B** | not preferred among several — the alternatives are now measured and closed |

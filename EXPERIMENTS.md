@@ -82,8 +82,12 @@ in the tree on purpose — three of our four rounds corrected an earlier one.
 |                 0.750 — the real GDN edge, 37 pts above what round 1 claimed
 |-- [+] QUANTIZATION — round 7 (buckets A and B, overnight)
 |   |     five phases, ~6 h. Closed every RTN route into bucket B and revised law 1
-|   |-- [x] mlp@3 with EVERYTHING else healthy, rp=1.35
-|   |         0.030 at 2.61 GB. vs m4l6a8e8 0.920 — mlp 4->3 costs 89 pts, unconfounded
+|   |-- [+] mlp@3 with EVERYTHING else healthy
+|   |   |     0.300 at 2.61 GB vs 0.920 at mlp@4 — badly damaged but NOT collapsed
+|   |   |-- [x] same weights, rp raised to 1.35
+|   |   |         0.300 -> 0.030. Over-penalising costs 27 pts: the optimum is a peak, not a ramp
+|   |   `-- [x] + GDN down to 3 as well
+|   |             0.000. mlp@3 survives; mlp@3 AND lin@3 together do not
 |   |-- [x] all3 @ rp=1.50
 |   |         trunc 0.98->0.66, tokens 32120->24786, accuracy STILL 0.000. Finishes 34%, gets 0
 |   |-- [x] 3-bit at group size 64
@@ -115,6 +119,8 @@ in the tree on purpose — three of our four rounds corrected an earlier one.
 |         3 penalties on all3, truncation monotonically better, accuracy 0.000 every time
 |-- [+] repetition_penalty must be retuned per config
 |         bf16 peaks at 1.10, quantized at 1.20; +8 pts for zero bytes, reproduced 3x
+|-- [+] ...but the optimum is a PEAK, not a ramp
+|         RETRACTED 'rises with compression': m3l6a8e8 gives 0.300 at 1.20 and 0.030 at 1.35
 |-- [+] linear_attn goes to 6 bits free, 5 at −6 pts
 |         −2.0 GB; the bits every published Qwen3.5 checkpoint strands
 |-- [+] full_attn is the fragile component
@@ -157,14 +163,16 @@ in the tree on purpose — three of our four rounds corrected an earlier one.
 |         0.000 at every penalty from 1.10 to 1.50 — decoding is exhausted here
 |-- [+] the band forces a broken component (plan_configs)
 |         at full vocab everything that fits needs mlp@2 (total failure) or attn@3 (-21 pts at 4)
-|-- [x] 3-bit MLP is dead under RTN
-|         ROUND 7: 0.030 even with lin@6 attn@8 emb@8 and a tuned penalty. Not a confound this time
+|-- [+] 3-bit MLP survives RTN at 0.300
+|         ROUND 7: not the zero we assumed. A quantizer that recovers HALF the gap clears the band
+|-- [x] 3-bit GDN on top of it does not
+|         ROUND 7: m3l3a8e8 = 0.000. GDN is the component to protect when bits get scarce
 |-- [x] finer quantization groups
 |         ROUND 7: g=64 at 3 bits scores 0.000. Rejected at 4-6 bits AND at 3
 |-- [x] better decoding
 |         ROUND 7: exhausted. Cuts truncation, buys no accuracy on a structurally broken model
 |-- [ ] 1. GPTQ instead of RTN  <- THE ONLY ROUTE LEFT
-|         every RTN path into this band is now measured and closed. Published ladder: RTN 10.4 -> GPTQ 52.4
+|         every RTN path is closed, but 0.300 is a live starting point. Ladder: RTN 10.4 -> GPTQ 52.4
 |-- [ ] 2. EfficientQAT at 3–3.5 bit
 |         ~3 GPU-hours for 4B on one A100. +KD 56.5 -> +GRPO 58.5 on the same ladder
 `-- [ ] 3. trim vocab 248k -> 32k

@@ -202,31 +202,55 @@ sound for ranking and wrong about the cost:
 **Our `all3` at 1.65 GB scoring 0.000 is the RTN row of that table.** It is not
 evidence that 3.14 bits is impossible; it is evidence that RTN at 3.14 bits is.
 
-Round 7 was designed to attack that claim from every direction that did not
-require a new quantizer, and every direction failed:
+Round 7 attacked that claim from every direction that did not require a new
+quantizer:
 
 | what we tried | result |
 |---|---|
-| 3-bit MLP with `lin@6 attn@8 embed@8` and a tuned penalty | **0.030** at 2.61 GB — vs 0.920 for the same recipe at mlp@4 |
-| group size 64 at 3 bits | **0.000** — finer groups do not help either |
-| repetition penalty up to 1.50 | **0.000** at every setting |
-| 4× MLP sharing, no recovery training | **0.000** at 1.81 GB |
+| **3-bit MLP with `lin@6 attn@8 embed@8`, rp=1.20** | **0.300** at 2.61 GB — vs 0.920 at mlp@4 |
+| the same weights at rp=1.35 | 0.030 — over-penalised |
+| 3-bit MLP **and** 3-bit GDN (`m3l3a8e8`) | 0.000 |
+| group size 64 at 3 bits | 0.000 — finer groups do not help |
+| repetition penalty up to 1.50 on `all3` | 0.000 at every setting |
+| 2× and 4× MLP sharing, no recovery training | 0.000 |
 
-The MLP result is the decisive one. Round 1's `mlp@3` rows were confounded with
-`full_attn@4` and measured at the wrong penalty, so the cliff was always
-arguable. This one is not: everything else is healthy, the penalty is tuned, and
-dropping MLP from 4 bits to 3 costs **89 points for 0.28 GB**.
+### 3-bit MLP is damaged, not dead — and that is the good news
 
-So bucket B has exactly one route left, and it is the one the ladder above
-predicts: **a calibrated quantizer, then QAT.** That is no longer the preferred
-option among several — it is the only one that has not been measured and closed.
+This is the number the whole bucket-B strategy turns on, so it is worth being
+exact. Holding everything else healthy and dropping MLP from 4 bits to 3 takes us
+from **0.920 to 0.300** — 62 points for 0.28 GB. Severe, but a long way from the
+collapse we had been assuming from round 1's confounded rows.
 
-The 4× sharing number deserves a note too. Truncation was only 0.46, so the
-model finished half the problems and got none of them right — the same signature
-as `all3`, and quite different from a model that rambles. Naive mean-merging of
-learned blocks destroys the function, exactly as the loop-aware-calibration
-literature predicts. It sets the bar for how much recovery training bucket A
-needs: everything.
+It matters because of where it sits on the published recovery ladder. RTN 10.41
+→ GPTQ 52.42 → +KD 56.45 → +GRPO 58.51 is a *fivefold* gain from changing the
+quantizer at fixed bits. A component sitting at 0.300 under RTN is a plausible
+candidate for that treatment. A component sitting at 0.000 would not have been.
+
+**GDN, not MLP, is the thing to protect when bits get scarce.** `m3l6a8e8` scores
+0.300; adding `lin@3` on top drops it to 0.000. That reverses the intuition we
+carried out of rounds 1–4, where GDN looked like the cheap component to spend.
+
+### The penalty optimum is a peak, not a ramp
+
+We recorded "the optimal repetition penalty rises with compression" as a law, on
+three configs that moved from 1.10 to 1.20. Round 7 shows it does not keep
+rising: the same `m3l6a8e8` weights score **0.300 at rp=1.20 and 0.030 at
+rp=1.35**. Over-penalising a damaged model costs 27 points.
+
+So the rule is "retune per config", full stop — not "raise it as you compress".
+The `all3` sweep is consistent: rp=1.30 made truncation *worse* than rp=1.10
+(1.000 vs 0.980) before 1.40 and 1.50 improved it.
+
+### Sharing needs recovery training, at any factor
+
+Both 2× and 4× scored 0.000, so there is no gentle setting that survives naive
+mean-merging. At 4× truncation was only 0.46 — the model finished half the
+problems and got none right, the same signature as `all3` and quite unlike a
+model that rambles. This sets the recovery-training bar for bucket A at
+everything, exactly as the loop-aware-calibration literature predicts.
+
+So bucket B still has one route, **a calibrated quantizer then QAT** — but it
+now starts from a measured 0.300 rather than from zero.
 
 So every "cliff" in `EXPERIMENTS.md` is provisional. Independent support: another
 group shipped Qwen3.5-9B with SSM modules at IQ3_XXS — which our tree currently
