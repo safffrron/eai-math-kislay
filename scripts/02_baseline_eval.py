@@ -101,6 +101,13 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument("--run-name", default=None)
     parser.add_argument("--output-dir", type=Path, default=Path("experiments"))
+    parser.add_argument(
+        "--round",
+        default=None,
+        help="File this run under experiments/rounds/<round>/, the same way "
+        "06_quant_sweep.py does. Without it the run lands in --output-dir "
+        "directly, which is how experiments/ became a flat pile.",
+    )
     parser.add_argument("--cache-dir", default=None)
     parser.add_argument(
         "--device",
@@ -134,6 +141,20 @@ def parse_args() -> argparse.Namespace:
         help="Restrict generation to the N most useful tokens (vLLM only). "
         "Measures what trimming the vocabulary would cost in accuracy, without "
         "rebuilding the tokenizer -- see eaimath/vocab.py.",
+    )
+    parser.add_argument(
+        "--record-as",
+        default=None,
+        help="Write a ledger record under this name. Only 06_quant_sweep.py did "
+        "this before, so a baseline measured here never reached RESULTS.md and "
+        "the bf16 row drifted away from any run that produced it.",
+    )
+    parser.add_argument(
+        "--record-size-gb",
+        type=float,
+        default=None,
+        help="Size for the ledger record. Defaults to the uncompressed model, "
+        "which is what --record-as is normally used for.",
     )
     return parser.parse_args()
 
@@ -333,8 +354,9 @@ def main() -> None:
     }
 
     print("[4/4] scoring")
+    output_dir = args.output_dir / "rounds" / args.round if args.round else args.output_dir
     out_dir = save_results(
-        args.output_dir, run_name=run_name, config=config, predictions=predictions
+        output_dir, run_name=run_name, config=config, predictions=predictions
     )
     summary = json.loads((out_dir / "summary.json").read_text())
 
@@ -342,6 +364,21 @@ def main() -> None:
     print(format_summary(summary))
     print(f"\n  wall clock          {elapsed / 60:.1f} min")
     print(f"\nwrote {out_dir}/summary.json")
+
+    if args.record_as:
+        from eaimath import buckets, ledger
+
+        suite = "-".join(args.datasets)
+        ledger.record(
+            args.record_as,
+            size_gb=args.record_size_gb or buckets.ORIGINAL_GB,
+            bits_per_weight=16.0 if args.record_size_gb is None else 0.0,
+            summary=summary["overall"],
+            notes=f"bf16 reference, greedy, repetition_penalty={args.repetition_penalty}",
+            run_name=run_name,
+            suite=suite if suite in ("gate", "checkpoint", "holdout") else "gate",
+        )
+        print(f"recorded as {args.record_as!r} — rebuild with scripts/results.py")
 
     if summary["overall"]["truncation_rate"] > 0.2:
         print(

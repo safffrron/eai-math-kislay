@@ -45,6 +45,9 @@ INVALID = {
         "vocabulary probe read the wrong JSON key — kept ~4k tokens, not 64k",
 }
 
+# Directories under rounds/ that are not evaluation runs and have no summary.
+NOT_A_RUN = {"00_model_inspection"}
+
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
@@ -73,6 +76,9 @@ def main() -> None:
         print(f"\n{round_dir.name}")
         print("-" * 92)
         for run in runs:
+            if run.name in NOT_A_RUN:
+                print(f"  {run.name:<44} (not an eval run — skipped)")
+                continue
             summary_path = run / "summary.json"
             if not summary_path.exists():
                 print(f"  {run.name:<44} NO SUMMARY — did not finish")

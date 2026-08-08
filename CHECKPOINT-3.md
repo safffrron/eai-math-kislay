@@ -291,14 +291,93 @@ comparisons between quantized configs, and against `w16`, which is traceable at
 0.900. What it does affect is every sentence that says "equals bf16", the
 headline size of the decoding win, and law L2.
 
-Two 15-minute gate runs settle it:
-
-```bash
-python scripts/02_baseline_eval.py --backend vllm --datasets gate \
-    --repetition-penalty 1.10 --run-name bf16_recheck_rp110
-python scripts/02_baseline_eval.py --backend vllm --datasets gate \
-    --repetition-penalty 1.20 --run-name bf16_recheck_rp120
-```
-
 Until then this document is accurate about compression and provisional about the
 baseline it is measured against.
+
+### How the baseline drifted in the first place
+
+`02_baseline_eval.py` scored runs but never wrote a ledger record — only
+`06_quant_sweep.py` did. So every baseline number reached `RESULTS.md` by some
+path other than the run that produced it, and nothing checked that the two
+agreed. It now takes `--record-as`, which closes that gap.
+
+---
+
+## 9. Runbook to pin this checkpoint
+
+Everything below is local except step 1. Run in order; step 6 is the gate.
+
+**1 — re-measure the baseline** (~15 min each). Both settings, because the
+disagreement is about *which* is optimal, not just what the number is. Try it
+offline first: the dataset and model are cached from previous runs, so the Hub
+call may not be needed.
+
+```bash
+HF_HUB_OFFLINE=1 HF_DATASETS_OFFLINE=1 python scripts/02_baseline_eval.py \
+    --backend vllm --datasets gate --repetition-penalty 1.10 \
+    --run-name bf16_recheck_rp110 --record-as bf16_rp110 --round r00_baseline
+```
+
+```bash
+HF_HUB_OFFLINE=1 HF_DATASETS_OFFLINE=1 python scripts/02_baseline_eval.py \
+    --backend vllm --datasets gate --repetition-penalty 1.20 \
+    --run-name bf16_recheck_rp120 --record-as bf16_rp120 --round r00_baseline
+```
+
+**2 — restore the records the tie-break overwrote.** Inspect, then apply.
+
+```bash
+python scripts/rebuild_records.py
+```
+
+```bash
+python scripts/rebuild_records.py --apply
+```
+
+**3 — relabel the four g=64 directories.** Inspect, then apply.
+
+```bash
+python scripts/fix_g64_dirs.py
+```
+
+```bash
+python scripts/fix_g64_dirs.py --apply
+```
+
+**4 — retire the invalid vocabulary probe rows**, which measure a bug rather
+than a vocabulary.
+
+```bash
+rm -rf experiments/records/m5l6a8e4_rp12_v32k.json experiments/records/m5l6a8e4_rp12_v64k.json
+```
+
+**5 — rebuild the generated documents.**
+
+```bash
+python scripts/results.py && python scripts/render_tree.py
+```
+
+**6 — confirm.** This must report no problems before the checkpoint is pinned.
+
+```bash
+python scripts/status.py
+```
+
+Expected afterwards: no problems; the vocabulary runs flagged `INVALID` (a note,
+not a problem); and a handful of records with no run directory on this machine,
+which is normal for anything whose generations were pruned.
+
+**7 — commit and push.**
+
+```bash
+git add -A && git commit -m "Pin checkpoint 3: bucket C validated, baseline re-measured" && git push
+```
+
+**8 — reconcile the laws with step 1.** If the recheck confirms bf16 peaks at
+1.20 rather than 1.10, L2 loses its anchor and must be restated as "retune per
+config" with no directional claim; the decoding win is then 0.620 → ~0.900
+(+28 points, not +33); and "bucket C equals bf16" becomes "bucket C exceeds the
+bf16 number we can reproduce", which needs saying carefully rather than
+celebrating. If it confirms 0.950 at rp=1.10, the ledger was right and the
+sampling-sweep directory is the stale artefact — in which case find out why
+before trusting anything else in `r01_decoding`.
