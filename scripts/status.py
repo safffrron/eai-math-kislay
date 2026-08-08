@@ -99,7 +99,13 @@ def main() -> None:
                 if record is None:
                     flags.append("NO RECORD")
                     problems.append(f"{run.name}: no ledger record ({key})")
-                elif abs((record.get("accuracy") or -1) - overall["accuracy"]) > 1e-9:
+                # `or -1` here would turn a genuine 0.000 into -1, because 0.0 is
+                # falsy -- which flagged all nine of our collapsed runs as
+                # mismatches against themselves.
+                elif record.get("accuracy") is None:
+                    flags.append("RECORD HAS NO ACCURACY")
+                    problems.append(f"{run.name}: record exists but has no accuracy")
+                elif abs(record["accuracy"] - overall["accuracy"]) > 1e-9:
                     flags.append(f"RECORD SAYS {record['accuracy']:.3f}")
                     problems.append(
                         f"{run.name}: ledger says {record['accuracy']:.3f}, "

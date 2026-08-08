@@ -67,7 +67,7 @@ def main() -> None:
     if not runs:
         raise SystemExit(f"no quant_*/summary.json under {args.experiments}/")
 
-    repaired, created, unchanged, orphaned = [], [], [], []
+    repaired, created, unchanged, orphaned, ambiguous = [], [], [], [], []
     for run in runs:
         key, overall = run["record_key"], run["overall"]
         current = existing.get(key)
@@ -80,26 +80,56 @@ def main() -> None:
             orphaned.append(run)
             continue
 
-        if current and abs((current.get("accuracy") or -1) - overall["accuracy"]) < 1e-9 \
-                and current.get("suite", "gate") == run["suite"]:
+        if current is None:
+            created.append((run, None, size_source))
+            continue
+
+        same_score = current.get("accuracy") is not None and \
+            abs(current["accuracy"] - overall["accuracy"]) < 1e-9
+        if same_score and current.get("suite", "gate") == run["suite"]:
             unchanged.append(run)
             continue
 
-        (repaired if current else created).append((run, current, size_source))
+        # Which artefact is stale? Each record stores the run_name that wrote
+        # it, and that settles it:
+        #
+        #   record.run_name != this directory  ->  some OTHER run wrote over this
+        #       record's filename. The directory owns the key; repair from it.
+        #       (The checkpoint-tier sweep writing to the gate key.)
+        #
+        #   record.run_name == this directory  ->  the record came from here, so
+        #       a later run must have overwritten the DIRECTORY. The ledger is
+        #       the survivor; do not touch it. (The g=64 sweeps, which predate
+        #       variant_tag and wrote into the g=128 directories.)
+        wrote_by = current.get("run_name", "")
+        if wrote_by and wrote_by != run["run_name"]:
+            repaired.append((run, current, size_source))
+        else:
+            ambiguous.append((run, current))
 
     print(f"scanned {len(runs)} runs, {len(existing)} existing records\n")
 
     for run, current, _ in repaired:
-        was = f"{current.get('accuracy'):.3f}" if current.get("accuracy") is not None else "—"
-        print(f"  REPAIR  {run['record_key']:<34} {was} (suite "
+        print(f"  REPAIR  {run['record_key']:<34} {current['accuracy']:.3f} (suite "
               f"{current.get('suite', 'gate')}) -> {run['overall']['accuracy']:.3f} "
               f"(suite {run['suite']})")
     for run, _, _ in created:
         print(f"  CREATE  {run['record_key']:<34} {run['overall']['accuracy']:.3f} "
               f"(suite {run['suite']})")
+    for run, current in ambiguous:
+        print(f"  AMBIGUOUS  {run['record_key']:<31} ledger {current['accuracy']:.3f}  "
+              f"run dir {run['overall']['accuracy']:.3f}  — NOT touched")
     for run in orphaned:
         print(f"  SKIP    {run['record_key']:<34} no size on record for this recipe")
     print(f"\n  {len(unchanged)} already correct")
+
+    if ambiguous:
+        print(
+            f"\n  {len(ambiguous)} ambiguous. These are same-suite disagreements, where\n"
+            "  the run directory may hold a different recipe's result rather than a\n"
+            "  stale copy of this one. Resolve by hand -- check whether a `_g64` or\n"
+            "  other variant record exists whose value matches the directory."
+        )
 
     if not args.apply:
         print("\n(dry run — nothing written. Re-run with --apply)")

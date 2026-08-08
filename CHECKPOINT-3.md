@@ -6,6 +6,16 @@
 > first quantization ladder, [CHECKPOINT-2.md](CHECKPOINT-2.md) the frontier and
 > the corrections up to round 5. This covers rounds 6 and 7.
 
+> **NOT PINNED — one open item.** `scripts/status.py` found that the ledger's
+> bf16 baseline (0.950 at `repetition_penalty=1.10`) cannot be matched to any run
+> directory, and the traceable run at that setting
+> (`sampling_gate_greedy_rp110_t32768`) reports **0.820 / truncation 0.190**
+> instead. Every relative claim in this document is unaffected — quantized
+> configs are compared to each other, and to `w16`, which is traceable. But three
+> statements that reference bf16 directly are on hold until it is re-measured:
+> "equals bf16", the size of the decoding win, and the claim that bf16's optimal
+> penalty is 1.10. See §8.
+
 ---
 
 ## 0. Terms used here
@@ -234,3 +244,61 @@ weigh the directory, `m5l6a8e4` is 3.53 GB and outside band C.
 | 3 | Denominator 8.41 GB (text-only) or 9.31 GB (full repo)? | every ceiling moves ~11% |
 | 4 | May a different base checkpoint be submitted? | a trimmed 4-bit Qwen3-1.7B-thinking is 733 MB at AIME24 44.2 / MATH-500 92.1 |
 | 5 | Is the 32k cap per-generation or pooled? | decides whether budget reallocation across problems exists |
+
+---
+
+## 8. The one thing blocking this checkpoint
+
+Running `scripts/status.py` over all 51 runs surfaced three classes of
+inconsistency. Two are understood and harmless; the third is not.
+
+**Understood — the g=64 directories.** Three round-3 run directories
+(`quant_gate_m4l8a16e4`, `_m4l8a8e4`, `_m4l8a8e8`) contain the *g=64* results,
+because those sweeps ran before `variant_tag` existed and wrote into the g=128
+directories. The ledger holds the correct g=128 values; the directories are
+mislabelled. `rebuild_records.py` now detects this via each record's stored
+`run_name` and refuses to "repair" from them — reading the directory as truth
+would have destroyed three correct measurements.
+
+**Understood — the bucket C clobber.** The checkpoint-tier tie-break ran on an
+old checkout and overwrote the gate records for `m5l6a8e4`/`m5l6a8e8`.
+Recoverable from the run directories, which survive.
+
+**Not understood — the bf16 baseline.** The ledger's reference row is 0.950 /
+truncation 0.050 / 11,128 tokens at `repetition_penalty=1.10`, and it has **no
+run directory**. The traceable run at that setting reports 0.820 / 0.190. Nor is
+this a lone outlier — the whole decoding sweep disagrees with our stated
+optimum:
+
+| setting | run directory says |
+|---|--:|
+| greedy, no penalty | 0.620 |
+| rp = 1.05 | 0.880 |
+| **rp = 1.10** | **0.820** |
+| rp = 1.15 | 0.890 |
+| **rp = 1.20** | **0.900** |
+| rp = 1.25 | 0.860 |
+| presence_penalty 1.5 | 0.930 |
+
+Read from disk, bf16 peaks at **1.20** — the same place the quantized models
+peak. That is precisely the anchor for "the optimal penalty rises with
+compression," which would then have no support at all: we corrected its upper end
+this round (over-penalising costs 27 points), and this would remove its lower end
+too.
+
+**Nothing about the compression results depends on resolving this** — those are
+comparisons between quantized configs, and against `w16`, which is traceable at
+0.900. What it does affect is every sentence that says "equals bf16", the
+headline size of the decoding win, and law L2.
+
+Two 15-minute gate runs settle it:
+
+```bash
+python scripts/02_baseline_eval.py --backend vllm --datasets gate \
+    --repetition-penalty 1.10 --run-name bf16_recheck_rp110
+python scripts/02_baseline_eval.py --backend vllm --datasets gate \
+    --repetition-penalty 1.20 --run-name bf16_recheck_rp120
+```
+
+Until then this document is accurate about compression and provisional about the
+baseline it is measured against.
