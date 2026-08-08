@@ -4,10 +4,15 @@
 #
 #   bash scripts/run_overnight.sh 0            # GPU 0
 #   bash scripts/run_overnight.sh 0 1          # split phases across two GPUs
+#   bash scripts/run_overnight.sh              # the GPUs CUDA_VISIBLE_DEVICES already gives us
+#
+# Survives a dead terminal:
+#   nohup bash scripts/run_overnight.sh > /dev/null 2>&1 &
 #
 # Every phase is skipped if its runs already have a summary.json, so re-running
 # after a crash picks up where it stopped. Console shows results only; the full
-# subprocess output goes to experiments/rounds/<round>/logs/.
+# subprocess output goes to experiments/rounds/<round>/logs/, and the console
+# transcript is teed to experiments/rounds/overnight_<timestamp>.log.
 #
 # WHY THESE PHASES
 #
@@ -63,6 +68,14 @@ fi
 
 PRIMARY="${GPUS[0]}"
 SECONDARY="${GPUS[1]:-}"
+
+# Tee the console to disk. A tmux server that dies takes its scrollback with it,
+# and an 11-hour run is not something to watch live -- so the transcript has to
+# survive the terminal that started it.
+mkdir -p experiments/rounds
+CONSOLE_LOG="experiments/rounds/overnight_$(date +%Y%m%d_%H%M).log"
+exec > >(tee -a "$CONSOLE_LOG") 2>&1
+echo "[overnight] console transcript -> $CONSOLE_LOG"
 
 echo "[overnight] physical GPUs: ${GPUS[*]}"
 nvidia-smi --query-gpu=index,name,memory.used,memory.total \
