@@ -16,9 +16,35 @@ Optional dependency: ``pip install -e '.[vllm]'``. The HF backend in
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
 from typing import Sequence
 
 from .generate import GenerationOutput, build_chat_prompts
+
+
+def _checkpoint_dtype(model_path: str) -> str:
+    """Use FP16 activations for GPTQ; retain BF16 for the established RTN path."""
+    root = Path(model_path)
+    quantize_config = root / "quantize_config.json"
+    if quantize_config.is_file():
+        try:
+            config = json.loads(quantize_config.read_text())
+            if config.get("bits") in (2, 3, 4, 8):
+                return "float16"
+        except (OSError, json.JSONDecodeError):
+            pass
+
+    model_config = root / "config.json"
+    if model_config.is_file():
+        try:
+            config = json.loads(model_config.read_text())
+            quantization = config.get("quantization_config") or {}
+            if str(quantization.get("quant_method", "")).lower() == "gptq":
+                return "float16"
+        except (OSError, json.JSONDecodeError):
+            pass
+    return "bfloat16"
 
 
 def is_available() -> bool:
@@ -61,7 +87,9 @@ def generate_vllm(
             max_model_len = max_new_tokens + longest_prompt + 256
         llm = LLM(
             model=model_path,
-            dtype="bfloat16",
+            # vLLM 0.19 GPTQ kernels support FP16 activations. The dense base
+            # model and our RTN-value checkpoints remain on their proven BF16 path.
+            dtype=_checkpoint_dtype(model_path),
             gpu_memory_utilization=gpu_memory_utilization,
             max_model_len=max_model_len,
             trust_remote_code=True,

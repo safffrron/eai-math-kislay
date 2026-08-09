@@ -13,13 +13,17 @@ import subprocess
 import sys
 from pathlib import Path
 
-EXACT_VERSIONS = {
+EXPECTED_VERSIONS = {
     "gptqmodel": "7.3.2",
     "vllm": "0.19.1",
     "torch": "2.10.0",
     "transformers": "5.14.1",
-    "protobuf": "7.35.1",
+    "protobuf": "6.33.6",
     "compressed-tensors": "0.15.0.1",
+    "nvidia-cutlass-dsl": "4.7.0",
+    "nvidia-cutlass-dsl-libs-base": "4.7.0",
+    "nvidia-cutlass-dsl-libs-core": "4.7.0",
+    "nvidia-cutlass-dsl-libs-cu12": "4.7.0",
 }
 MIN_FREE_DISK_GB = 60
 RECOMMENDED_FREE_DISK_GB = 100
@@ -29,7 +33,11 @@ MIN_FREE_VRAM_FRACTION = 0.91
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--gpus", required=True, help="Physical ids, for example 2,3")
-    parser.add_argument("--calibration", type=Path, required=True)
+    parser.add_argument(
+        "--calibration",
+        type=Path,
+        help="Omit only for the environment/GPU check before trace generation",
+    )
     return parser.parse_args()
 
 
@@ -38,7 +46,7 @@ def abort(problems: list[str]) -> None:
     print("\nROUND 8 PREFLIGHT FAILED:", file=sys.stderr)
     for problem in problems:
         print(f"  - {problem}", file=sys.stderr)
-    print("\nFix these before starting the long campaign.", file=sys.stderr)
+    print("\nRun ./scripts/setup_round8.sh, then retry.", file=sys.stderr)
     raise SystemExit(1)
 
 
@@ -49,18 +57,17 @@ def version_tuple(raw: str) -> tuple[int, ...]:
 
 
 def check_packages(problems: list[str]) -> None:
-    for package, expected in EXACT_VERSIONS.items():
+    print(f"  Python: {sys.executable}")
+    for package, wanted in EXPECTED_VERSIONS.items():
         try:
-            installed = importlib.metadata.version(package)
+            found = importlib.metadata.version(package)
         except importlib.metadata.PackageNotFoundError:
-            problems.append(
-                f"{package} is missing (run: python -m pip install -e '.[round8]')"
-            )
+            problems.append(f"{package} is missing (expected {wanted})")
             continue
-        if version_tuple(installed) != version_tuple(expected):
-            problems.append(f"{package}=={installed}, expected exactly {expected}")
+        if version_tuple(found) != version_tuple(wanted):
+            problems.append(f"{package}=={found}, expected {wanted}")
         else:
-            print(f"  {package}=={installed}")
+            print(f"  {package}=={found}")
 
     check = subprocess.run(
         [sys.executable, "-m", "pip", "check"],
@@ -69,10 +76,32 @@ def check_packages(problems: list[str]) -> None:
         stderr=subprocess.STDOUT,
         check=False,
     )
-    if check.returncode:
-        problems.append("pip dependency check failed:\n      " + check.stdout.strip())
+    unexpected = []
+    accepted_override = False
+    for line in check.stdout.splitlines():
+        normalized = line.lower().strip()
+        if not normalized or normalized == "no broken requirements found.":
+            continue
+        # GPTQModel 7.3.2 declares protobuf>=7.34 even though its quantize/save
+        # path does not import protobuf. CUTLASS 4.7, used by vLLM, requires
+        # protobuf<7. setup_round8.sh intentionally keeps the latter runtime and
+        # installs GPTQModel --no-deps. This is the one audited metadata override.
+        if (
+            "gptqmodel 7.3.2" in normalized
+            and "protobuf>=7.34" in normalized
+            and "protobuf 6.33.6" in normalized
+        ):
+            accepted_override = True
+        else:
+            unexpected.append(line)
+    if unexpected:
+        problems.append("dependency check failed:\n      " + "\n      ".join(unexpected))
+    elif accepted_override:
+        print("  dependency graph: consistent except audited GPTQ/protobuf metadata override")
+    elif check.returncode:
+        problems.append(f"pip check failed without a recognized diagnostic: {check.stdout.strip()}")
     else:
-        print("  pip dependency graph: consistent")
+        print("  dependency graph: consistent")
 
 
 def check_apis(problems: list[str]) -> None:
@@ -85,28 +114,21 @@ def check_apis(problems: list[str]) -> None:
             sym=True,
             desc_act=False,
             act_group_aware=True,
-            dynamic={
-                "-:.*\\.linear_attn\\..*": {},
-                "-:.*\\.self_attn\\..*": {},
-            },
             device="cuda:0",
         )
-        for method in ("load",):
-            if not callable(getattr(GPTQModel, method, None)):
-                raise TypeError(f"GPTQModel.{method} is unavailable")
-        print("  GPTQModel Round 8 configuration API: compatible")
-    except Exception as exc:  # noqa: BLE001 - surface third-party import/API failures
-        problems.append(f"GPTQModel import/configuration smoke check failed: {exc!r}")
+        if not callable(GPTQModel.load):
+            raise TypeError("GPTQModel.load is not callable")
+        print("  GPTQModel quantize/save API: compatible")
+    except Exception as exc:  # noqa: BLE001
+        problems.append(f"GPTQModel API smoke check failed: {exc!r}")
 
     try:
         from vllm import SamplingParams
 
         SamplingParams(max_tokens=1, allowed_token_ids=[0])
-        print("  vLLM allowed-token vocabulary API: compatible")
+        print("  vLLM generation API: compatible")
     except Exception as exc:  # noqa: BLE001
-        problems.append(
-            f"vLLM import/vocabulary API smoke check failed: {exc!r}"
-        )
+        problems.append(f"vLLM API smoke check failed: {exc!r}")
 
 
 def parse_gpu_ids(raw: str, problems: list[str]) -> list[int]:
@@ -146,19 +168,21 @@ def check_cuda(gpu_ids: list[int], problems: list[str]) -> None:
             problems.append(f"GPU {gpu_id} has unsupported compute capability")
         if free_fraction < MIN_FREE_VRAM_FRACTION:
             problems.append(
-                f"GPU {gpu_id} is not idle enough for vLLM: "
-                f"{free_fraction:.0%} free, need at least {MIN_FREE_VRAM_FRACTION:.0%}"
+                f"GPU {gpu_id} is not idle enough: {free_fraction:.0%} free, "
+                f"need at least {MIN_FREE_VRAM_FRACTION:.0%}"
             )
     if not torch.cuda.is_bf16_supported():
         problems.append("selected CUDA environment does not support BF16")
 
     compiler = shutil.which("nvcc")
     if compiler:
-        print(f"  CUDA JIT compiler: {compiler}")
+        print(f"  CUDA compiler: {compiler}")
     else:
-        print("  WARNING: nvcc not found; GPTQModel may select a compiler-free fallback kernel")
-    if not shutil.which("ninja"):
-        problems.append("ninja executable is missing (required by GPTQModel JIT kernels)")
+        print("  WARNING: nvcc not found; GPTQModel will use its compiler-free path")
+    if shutil.which("ninja"):
+        print(f"  Ninja: {shutil.which('ninja')}")
+    else:
+        print("  WARNING: ninja not found; Torch 2.10 disables GPTQModel C++ extensions anyway")
 
 
 def check_calibration(path: Path, problems: list[str]) -> None:
@@ -197,10 +221,7 @@ def check_disk(problems: list[str]) -> None:
             f"only {free_gb:.1f} GB disk free; Round 8 needs at least {MIN_FREE_DISK_GB} GB"
         )
     elif free_gb < RECOMMENDED_FREE_DISK_GB:
-        print(
-            f"  WARNING: below the recommended {RECOMMENDED_FREE_DISK_GB} GB; "
-            "watch checkpoint usage"
-        )
+        print(f"  WARNING: below the recommended {RECOMMENDED_FREE_DISK_GB} GB")
 
 
 def main() -> None:
@@ -211,10 +232,15 @@ def main() -> None:
     check_packages(problems)
     check_apis(problems)
     check_cuda(gpu_ids, problems)
-    check_calibration(args.calibration, problems)
+    if args.calibration is not None:
+        check_calibration(args.calibration, problems)
     check_disk(problems)
     if problems:
         abort(problems)
+    print(
+        "  NOTE: GPTQModel C++ extensions are disabled under Torch 2.10; "
+        "saved GPTQ checkpoints are evaluated through vLLM."
+    )
     print("ROUND 8 PREFLIGHT PASSED\n")
 
 

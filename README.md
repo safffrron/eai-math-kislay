@@ -106,6 +106,21 @@ python scripts/00_env_check.py
 Must print `environment OK`. It catches `transformers < 5`, which cannot load the
 `qwen3_5` architecture at all.
 
+Round 8 stays in this same `eai` environment. Its setup script repairs the
+vLLM/CUTLASS pins, installs GPTQModel without letting pip replace that runtime,
+and smoke-tests both APIs:
+
+```bash
+./scripts/setup_round8.sh
+unset CUDA_VISIBLE_DEVICES
+./scripts/run_round8.sh 2,3 data/traces.jsonl
+```
+
+Do not install `gptqmodel` through a combined pip extra: GPTQModel 7.3.2 declares
+`protobuf>=7.34`, while vLLM's CUTLASS 4.7 libraries require `protobuf<7`.
+`setup_round8.sh` is the audited one-environment installation path. If
+`data/traces.jsonl` is absent, the runner generates it on the selected GPUs.
+
 ## Running
 
 ```bash

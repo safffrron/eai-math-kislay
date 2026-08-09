@@ -12,6 +12,7 @@ set -euo pipefail
 GPU_IDS="${1:?usage: run_round8.sh <gpu-ids, e.g. 0,1,2,3> [calibration.jsonl]}"
 CALIBRATION="${2:-data/traces.jsonl}"
 QUANT_GPU="${GPU_IDS%%,*}"
+PYTHON="${ROUND8_PYTHON:-$(command -v python)}"
 ROUND="r08_extensive_ab"
 ROUND_DIR="experiments/rounds/${ROUND}"
 RUNNER_LOG="experiments/logs/${ROUND}_runner.log"
@@ -24,19 +25,28 @@ fi
 mkdir -p experiments/logs
 exec > >(tee -a "$RUNNER_LOG") 2>&1
 
-if [[ ! -f "$CALIBRATION" ]]; then
-  echo "ERROR: calibration traces not found: $CALIBRATION" >&2
-  echo "Expected verified MATH-train output from scripts/08_generate_traces.py." >&2
+if ! "$PYTHON" -c "import gptqmodel, vllm" >/dev/null 2>&1; then
+  echo "ERROR: the current environment is not ready for Round 8." >&2
+  echo "Run once: ./scripts/setup_round8.sh" >&2
   exit 1
 fi
 
-python scripts/12_round8_preflight.py \
+# Do not spend an hour generating traces before discovering a damaged package
+# set, a filtered CUDA view, or a busy/invalid GPU selection.
+"$PYTHON" scripts/12_round8_preflight.py --gpus "$GPU_IDS"
+
+if [[ ! -f "$CALIBRATION" ]]; then
+  echo "Calibration traces not found; generating the Round 8 calibration pool first."
+  ROUND8_PYTHON="$PYTHON" ./scripts/prepare_round8_traces.sh "$GPU_IDS" "$CALIBRATION"
+fi
+
+"$PYTHON" scripts/12_round8_preflight.py \
   --gpus "$GPU_IDS" \
   --calibration "$CALIBRATION"
 
 mkdir -p "$ROUND_DIR"
 echo "Round 8 may retain roughly 75-90 GB of checkpoints for resume safety."
-echo "Expected two-GPU wall time: roughly 18-30 h on RTX 6000 Ada; see phase timing below."
+echo "Expected two-GPU wall time: roughly 19-32 h on RTX 6000 Ada including trace generation."
 echo "Selected physical GPUs: $GPU_IDS (checkpoint builds use physical GPU $QUANT_GPU)."
 echo "Complete runner log: $RUNNER_LOG"
 nvidia-smi -i "$GPU_IDS" --query-gpu=index,name,memory.used,memory.total \
@@ -51,7 +61,7 @@ build_rtn() {
     echo "[resume] RTN checkpoint exists: $out"
     return
   fi
-  CUDA_VISIBLE_DEVICES="$QUANT_GPU" python scripts/07_make_checkpoint.py \
+  CUDA_VISIBLE_DEVICES="$QUANT_GPU" "$PYTHON" scripts/07_make_checkpoint.py \
     --config "$config" \
     --out "$out" \
     --quant-device cuda:0 \
@@ -71,7 +81,7 @@ build_gptq() {
   fi
   # Word splitting is intentional for the space-separated component list.
   # shellcheck disable=SC2086
-  CUDA_VISIBLE_DEVICES="$QUANT_GPU" python scripts/10_build_gptq.py \
+  CUDA_VISIBLE_DEVICES="$QUANT_GPU" "$PYTHON" scripts/10_build_gptq.py \
     --model "$source" \
     --config "$config" \
     --gptq-components $components \
@@ -102,7 +112,7 @@ eval_sharded() {
     --round "$ROUND" \
     --run-name "$run_name" \
     "$@"
-  python scripts/03_merge_shards.py \
+  "$PYTHON" scripts/03_merge_shards.py \
     --experiments-dir "$ROUND_DIR" \
     --prefix "$run_name"
   echo "Diagnostics captured for $run_name:"
@@ -116,8 +126,8 @@ smoke_gptq() {
   if [[ -f "$ROUND_DIR/smoke_${tag}_n2_t512/summary.json" ]]; then
     return
   fi
-  CUDA_VISIBLE_DEVICES="$QUANT_GPU" python scripts/02_baseline_eval.py \
-    --backend gptqmodel \
+  CUDA_VISIBLE_DEVICES="$QUANT_GPU" "$PYTHON" scripts/02_baseline_eval.py \
+    --backend vllm \
     --model "$model" \
     --datasets gate \
     --limit 2 \
@@ -153,15 +163,15 @@ echo "Phase 1 wall time: $(((SECONDS - PHASE_STARTED) / 60)) min"
 echo ""
 echo "ROUND 8 / PHASE 2: calibrated GPTQ gate evaluations"
 PHASE_STARTED=$SECONDS
-eval_sharded gptqmodel checkpoints/r08_gptq_mlp3_gar \
+eval_sharded vllm checkpoints/r08_gptq_mlp3_gar \
   gptq_mlp3_mathcot_gar_gate_t32768_rp12
-eval_sharded gptqmodel checkpoints/r08_gptq_mlp3_descact \
+eval_sharded vllm checkpoints/r08_gptq_mlp3_descact \
   gptq_mlp3_mathcot_descact_gate_t32768_rp12
-eval_sharded gptqmodel checkpoints/r08_gptq_m3l4a8e8 \
+eval_sharded vllm checkpoints/r08_gptq_m3l4a8e8 \
   gptq_m3l4a8e8_mathcot_gar_gate_t32768_rp12
-eval_sharded gptqmodel checkpoints/r08_gptq_m3l4a6e4 \
+eval_sharded vllm checkpoints/r08_gptq_m3l4a6e4 \
   gptq_m3l4a6e4_mathcot_gar_gate_t32768_rp12
-eval_sharded gptqmodel checkpoints/r08_gptq_m3l3a8e8 \
+eval_sharded vllm checkpoints/r08_gptq_m3l3a8e8 \
   gptq_m3l3a8e8_mathcot_gar_gate_t32768_rp12
 echo "Phase 2 wall time: $(((SECONDS - PHASE_STARTED) / 60)) min"
 
@@ -194,7 +204,7 @@ echo "Phase 4 wall time: $(((SECONDS - PHASE_STARTED) / 60)) min"
 echo ""
 echo "ROUND 8 COMPLETE"
 echo "Total runner wall time: $((SECONDS / 3600))h $(((SECONDS % 3600) / 60))m"
-python scripts/11_summarize_round.py "$ROUND_DIR" \
+"$PYTHON" scripts/11_summarize_round.py "$ROUND_DIR" \
   gptq_mlp3_mathcot_gar_gate_t32768_rp12 \
   gptq_mlp3_mathcot_descact_gate_t32768_rp12 \
   gptq_m3l4a8e8_mathcot_gar_gate_t32768_rp12 \
