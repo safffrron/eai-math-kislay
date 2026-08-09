@@ -104,7 +104,7 @@ TREE: dict = {
                                                 {
                                                     "key": "all4_lin8",
                                                     "label": "+ embed@4",
-                                                    "note": "-3 pts read as noise; RETRACTED in round 4 — embed@4 costs ~8 pts",
+                                                    "note": "-3 pts read as noise. Round 4 called this wrong; round 5 showed it depends on the MLP bits",
                                                     "status": "ADOPTED",
                                                     "children": [
                                                         {
@@ -206,7 +206,7 @@ TREE: dict = {
         },
         {
             "label": "QUANTIZATION — round 3 (retune the penalty per config)",
-            "note": "the optimum RISES with compression — every earlier row is a lower bound",
+            "note": "rp=1.20 beats 1.10 on every config INCLUDING bf16 — 1.10 was just a bad default",
             "status": "ADOPTED",
             "children": [
                 {
@@ -231,7 +231,7 @@ TREE: dict = {
                 {
                     "key": "m4l6a8e8_rp12",
                     "label": "linear_attn@6 + embed@8",
-                    "note": "BEST OVERALL — 2.89 GB at 0.920, indistinguishable from bf16",
+                    "note": "2.89 GB at 0.920 — best at the time; round 5 beat it on both axes",
                     "status": "ADOPTED",
                     "children": [
                         {
@@ -382,7 +382,7 @@ BUCKET_TREES: dict[str, dict] = {
         "children": [
             {"label": "4x sharing + 3-bit + 32k vocab = 855 MB", "note": "RETRACTED as the plan: 831 MB was a closed-form error. 855 MB is OUTSIDE the band", "status": "DEAD"},
             {"label": "A1 = m3l3a4e4 + 8x MLP sharing + 32k vocab", "note": "791 MB — fits, but 7 unique MLP blocks do the work of 29 AND full_attn drops to 4", "status": "OPEN"},
-            {"label": "measure raw sharing damage  <- OVERNIGHT P5", "note": "2x and 4x with no recovery training: the number the LoRA budget must be sized against", "status": "OPEN"},
+            {"label": "raw sharing damage — MEASURED, and it is total", "note": "ROUND 7: 2x and 4x both 0.000. No gentle factor survives naive mean-merging; recovery training is the whole problem", "status": "DEAD"},
             {"label": "loop-aware calibration (mandatory once anything is tied)", "note": "naive PTQ on a shared-weight model drops >50%; only ~5% of params need to be loop-specific", "status": "OPEN"},
             {"label": "marker-penalty baked into the weights", "note": "untie head, store sparse delta on ~50 hesitation rows = 256 KB = 0.03% of the budget", "status": "OPEN"},
             {"label": "structural depth pruning", "note": "DISQUALIFIED: GSM8K 79.3 -> 0.9 at 25% removal; AIME24 collapses after ONE layer", "status": "DEAD"},

@@ -136,10 +136,20 @@ def main() -> None:
     print(f"\n{'=' * 92}")
     print(f"{total} scored runs on disk, {len(records)} ledger records")
     if orphans:
-        print(f"\n{len(orphans)} records with no run directory on this machine")
-        print("  (expected for anything run elsewhere — generations are gitignored)")
+        # These are UNVERIFIABLE, not merely absent: nothing on this machine can
+        # confirm the number. The bf16 reference sat here for weeks claiming
+        # 0.950 while the only runs at that setting said 0.820 and 0.900, and
+        # the per-run cross-check above could not see it. Treat with suspicion,
+        # not as routine.
+        print(f"\n{len(orphans)} records with NO run directory — unverifiable here")
         for key in orphans:
-            print(f"    {key}")
+            marker = "  <- THIS IS THE BASELINE" if key == ledger.BASELINE else ""
+            print(f"    {key}{marker}")
+        if ledger.BASELINE in orphans:
+            problems.append(
+                f"the baseline record ({ledger.BASELINE}) has no run directory — "
+                "every result is quoted against a number nothing can reproduce"
+            )
 
     if problems:
         print(f"\n{len(problems)} PROBLEM(S):")
