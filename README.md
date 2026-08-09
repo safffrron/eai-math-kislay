@@ -244,6 +244,14 @@ Source of truth is one small JSON file per checkpoint under
 files, so git merges them without a conflict — verified. Nothing needs to be
 hand-edited, and neither side has to remember not to touch a shared file.
 
+Live per-run `summary.json` files are also **not tracked**. They are resumable
+machine-local outputs, just like generations and logs; tracking them makes a
+later pull collide with the file that the GPU server already produced. When a
+round is recorded, any raw summary worth retaining is committed beside the run
+as `archived-summary.json`. The archive, compact record, and `ROUND.md` are the
+durable evidence; the live `summary.json` remains untouched on the machine that
+ran the experiment.
+
 ## Layout
 
 ```
@@ -267,7 +275,9 @@ experiments/
     r05_gdn_depth/
       ROUND.md         what was asked, what came back — tracked
       logs/            raw subprocess output — gitignored
-      quant_*/         per-run summary.json (generations.jsonl gitignored)
+      quant_*/
+        summary.json          live/resumable output — gitignored
+        archived-summary.json tracked evidence snapshot, when retained
 reference/         course starter template, unmodified
 ```
 
@@ -283,7 +293,8 @@ python scripts/organize_experiments.py --apply
 The console during a sweep shows results only; everything vLLM prints goes to
 `rounds/<round>/logs/<run>.log`. Sweeps are resumable — a run that already has a
 `summary.json` is skipped, so a night that dies at 3 a.m. picks up where it
-stopped.
+stopped. Never force-add that live file; copy it to `archived-summary.json` when
+filing durable evidence.
 
 ## Gotchas
 

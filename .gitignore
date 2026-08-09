@@ -16,7 +16,10 @@ checkpoints/
 *.bin
 *.gguf
 
-# Experiment outputs: keep summaries, drop bulky raw generations
+# Machine-local experiment outputs.  Durable evidence is copied to
+# archived-summary.json before it is committed; tracking the live summary path
+# makes a later `git pull` collide with the same file produced on the GPU box.
+experiments/rounds/**/summary.json
 experiments/**/generations.jsonl
 experiments/**/*.raw.jsonl
 hf_cache/

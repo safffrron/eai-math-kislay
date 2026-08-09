@@ -10,8 +10,8 @@ checkpoint. It reads only the filesystem, so it needs no network and no GPU.
 
 Three failure modes it is built to catch, all of which have happened:
 
-* a run that produced no `summary.json` (killed mid-generation)
-* a run whose `summary.json` exists but has no ledger record, or whose record
+* a run that produced no live or archived summary (killed mid-generation)
+* a run whose summary exists but has no ledger record, or whose record
   disagrees -- which is what a suite-blind record key did to the bucket C
   tie-break
 * a run scored on fewer examples than its suite contains
@@ -85,10 +85,14 @@ def main() -> None:
             if run.name in NOT_A_RUN:
                 print(f"  {run.name:<44} (not an eval run — skipped)")
                 continue
+            # Live summaries are machine-local and preferred. A fresh clone
+            # validates against the tracked evidence snapshot instead.
             summary_path = run / "summary.json"
             if not summary_path.exists():
+                summary_path = run / "archived-summary.json"
+            if not summary_path.exists():
                 print(f"  {run.name:<44} NO SUMMARY — did not finish")
-                problems.append(f"{run.name}: no summary.json")
+                problems.append(f"{run.name}: no live or archived summary")
                 continue
 
             total += 1

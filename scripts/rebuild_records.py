@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Rebuild experiments/records/ from the run directories that produced them.
 
-Records are a cache. The authoritative data is each run's `summary.json`, which
-is written once and never rewritten, so anything lost or clobbered in
-`records/` can be reconstructed as long as the run directory survives.
+Records are the repository source of truth. They can also be checked or rebuilt
+from a GPU machine's live `summary.json`, or from a tracked
+`archived-summary.json` evidence snapshot. Live summaries are intentionally
+gitignored because the same path is produced independently on the GPU machine.
 
 This exists because it happened: before records were keyed by evaluation suite,
 a `--datasets checkpoint` sweep wrote to the same filename as the earlier `gate`
@@ -37,7 +38,15 @@ RUN_RE = re.compile(r"^quant_(?P<suite>[a-z0-9-]+)_(?P<config>.+)$")
 def scan_runs(experiments: Path) -> list[dict]:
     """Every quant run on disk, with the suite it was evaluated on."""
     found = []
-    for summary_path in sorted(experiments.rglob("quant_*/summary.json")):
+    run_dirs = sorted(p for p in experiments.rglob("quant_*") if p.is_dir())
+    for run_dir in run_dirs:
+        # Prefer the live output when both exist: it is what this machine most
+        # recently evaluated. Fresh clones have only the archived snapshot.
+        summary_path = run_dir / "summary.json"
+        if not summary_path.exists():
+            summary_path = run_dir / "archived-summary.json"
+        if not summary_path.exists():
+            continue
         match = RUN_RE.match(summary_path.parent.name)
         if not match:
             continue
@@ -65,7 +74,9 @@ def main() -> None:
     existing = {r["checkpoint"]: r for r in ledger.load()}
     runs = scan_runs(args.experiments)
     if not runs:
-        raise SystemExit(f"no quant_*/summary.json under {args.experiments}/")
+        raise SystemExit(
+            f"no quant_*/summary.json or archived-summary.json under {args.experiments}/"
+        )
 
     repaired, created, unchanged, orphaned, ambiguous = [], [], [], [], []
     for run in runs:
