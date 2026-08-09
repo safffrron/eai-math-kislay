@@ -102,7 +102,12 @@ def main() -> None:
             if key:
                 seen_keys.add(key)
                 record = records.get(key)
-                if record is None:
+                if run.name in INVALID:
+                    # An invalid run SHOULD have no record. Keeping the directory
+                    # while dropping the row is the point: the run happened, and
+                    # why it is uninterpretable is worth remembering.
+                    pass
+                elif record is None:
                     flags.append("NO RECORD")
                     problems.append(f"{run.name}: no ledger record ({key})")
                 # `or -1` here would turn a genuine 0.000 into -1, because 0.0 is

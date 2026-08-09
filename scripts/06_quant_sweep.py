@@ -272,7 +272,9 @@ def main() -> None:
 # table invites exactly the wrong comparison -- 0.905 on 560 problems is not
 # "45 points below baseline" when the baseline was measured on a different 100.
 BF16_REFERENCE: dict[str, tuple[float, float, float, float, float]] = {
-    "gate": (8.41, 16.00, 0.950, 0.050, 11128),
+    # Measured at rp=1.20, bf16's actual optimum, and traceable to
+    # experiments/rounds/r00_baseline/bf16_recheck_rp120/.
+    "gate": (8.41, 16.00, 0.940, 0.060, 10491),
 }
 
 

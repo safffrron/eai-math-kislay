@@ -15,15 +15,16 @@
 | **B** | 0.84–1.68 GB | `all3` | 1.65 GB | **0.000** |
 | **C** | 1.68–3.36 GB | **`m5l6a8e4`** | **2.86 GB** | **0.950 — equals bf16** |
 
-Reference points: bf16 is **0.950**; the identity-quantized pipeline check
-(`w16`) is **0.900**, inside the ±5-point noise floor.
+Reference points: bf16 is **0.940** (re-measured at rp=1.20 in checkpoint 3);
+the identity-quantized pipeline check (`w16`) is **0.900**, which is exactly what
+bf16 itself scores at rp=1.10 — the quantize/save/load path is lossless.
 
 **Bucket C is finished.** 2.86 GB at 0.950 is 2.94× compression scoring *exactly*
 what the uncompressed model scores — and doing it on fewer generated tokens
 (10,838 vs bf16's 11,128). Against Red Hat's published W4A16 at **5.2 GB**, we
 are 2.3 GB ahead at strictly better quality.
 
-Accuracy here cannot rise: 0.950 **is** the teacher. `m5l6a8e8` spends another
+Accuracy here cannot rise: 0.950 is at or above the teacher's 0.940. `m5l6a8e8` spends another
 0.32 GB and scores identically. The band still has 0.51 GB unspent, and that is
 now correct rather than wasteful — there is nothing left to buy.
 
@@ -41,8 +42,8 @@ spend.
 **So there is no reward for coming in under your ceiling.** Every submission
 should sit just below its limit — *unless accuracy has already saturated*, which
 is what happened in bucket C. We spent the headroom and it bought nothing: 2.86
-GB and 3.18 GB both score 0.950, because 0.950 is what the uncompressed model
-scores. Once you are at the teacher, unspent headroom stops being waste and
+GB and 3.18 GB both score 0.950, which is the uncompressed model's 0.940 within
+noise. Once you are at the teacher, unspent headroom stops being waste and
 starts being margin against a stricter reading of "size" (§8, Q2).
 
 This is encoded in `src/eaimath/buckets.py` so the ceilings can't drift, and
@@ -54,32 +55,43 @@ This is encoded in `src/eaimath/buckets.py` so the ceilings can't drift, and
 
 Establishing this took two sweeps and it reframed everything after.
 
+> **Revised in checkpoint 3.** The bf16 rows here were re-measured and the
+> original reference retired. The corrected numbers are below; the paragraph
+> about the optimum "rising with compression" was wrong and is struck.
+
 | setting | accuracy | truncation | mean tokens |
 |---|--:|--:|--:|
 | greedy, no penalty | 0.620 | 0.460 | 20,353 |
-| greedy + `repetition_penalty=1.10` | **0.950** | 0.050 | 11,128 |
+| greedy + `repetition_penalty=1.10` | 0.900 | 0.070 | 10,974 |
+| greedy + `repetition_penalty=1.20` | **0.940** | 0.060 | 10,491 |
 
-**+33 points for zero bytes.** The 46% truncation was a repetition artifact, not
-problem difficulty.
+**About +30 points for zero bytes.** The 46% truncation was a repetition
+artifact, not problem difficulty — and this remains larger than any compression
+decision we have made.
 
-Then a second, subtler result: **the optimal penalty rises with compression.**
+We originally reported +33 against a bf16 row of 0.950 at rp=1.10 that could not
+be traced to any run. Two later measurements at that setting gave 0.820 and
+0.900, so it has been replaced by `bf16_rp120`.
 
-| model | best rp | accuracy at rp=1.10 | at rp=1.20 |
+### ~~The optimal penalty rises with compression~~ — retracted
+
+We claimed bf16 peaked at 1.10 and quantized models at 1.20, and read that as
+damage requiring more anti-repetition pressure. Re-measuring bf16 shows it peaks
+at **1.20** as well:
+
+| model | at rp=1.10 | at rp=1.20 | best |
 |---|--:|--:|--:|
-| bf16 | 1.10 | 0.950 | 0.900 |
-| `m4l8a8e4` (2.83 GB) | **1.20** | 0.820 | **0.900** |
-| `m4l4a8e4` (2.32 GB) | **1.20** | 0.670 | **0.750** |
+| bf16 | 0.900 | **0.940** | 1.20 |
+| `m4l8a8e4` (2.83 GB) | 0.820 | **0.900** | 1.20 |
+| `m4l4a8e4` (2.32 GB) | 0.670 | **0.750** | 1.20 |
 
-+8 points on each, reproduced three times. The mechanism is documented: quantization
-error concentrates on high-entropy branch tokens (correlation ρ = 0.92 between
-position-level KL and next-token entropy), so a damaged model hesitates more and
-needs more anti-repetition pressure.
+Nothing rises. The real finding is simpler and better supported: **rp ≈ 1.20 is
+this model's optimum at every compression level we have measured**, 1.10 was
+merely a bad default, and going past ~1.2 is expensive — `m3l6a8e8` drops from
+0.300 to 0.030 at rp=1.35.
 
-**Consequence:** every measurement we took at a fixed penalty *understates* its
-config. All of round 1 and 2 is a lower bound.
-
-**We have not seen this reported anywhere**, and it is a clean, cheap result for
-the write-up.
+**Consequence, unchanged:** every measurement taken at rp=1.10 understates its
+config, so all of rounds 1 and 2 is a lower bound.
 
 ---
 
@@ -175,7 +187,7 @@ completion and *none* of them are right, so `acc|finished` has gone from ~1.0 to
 
 That reverses the project's headline claim in this regime. Above ~2 GB,
 compression breaks termination and the reasoning underneath is intact — which is
-why decoding was worth 33 points. Below it, the reasoning itself is gone, and
+why decoding was worth ~30 points. Below it, the reasoning itself is gone, and
 finishing sooner just produces a wrong answer sooner.
 
 **Consequence: decoding is exhausted as a lever for bucket B**, and so is the
@@ -338,7 +350,7 @@ top 3 only.
 
 | # | Question | Stake |
 |---|---|---|
-| 1 | What sampling settings does the eval use? | 33 points |
+| 1 | What sampling settings does the eval use? | ~30 points |
 | 2 | Is size measured on disk or analytically? | **now the biggest live risk.** The vision tower + MTP head are 333 M params / **0.67 GB** that sit in the checkpoint folder but are never loaded by the text model and are excluded from our scored size. If graders weigh the folder, `m5l6a8e8` is 3.85 GB and **outside band C**. `m5l6a8e4` is 3.53 GB and also outside. Both are comfortably inside on the analytic number. Entropy coding is separately ~30% free on bf16 tensors if on-disk |
 | 3 | Denominator 8.41 GB (text-only) or 9.31 GB (full repo)? | every ceiling moves ~11% |
 | 4 | May a *different* base checkpoint be submitted? | a trimmed 4-bit Qwen3-1.7B-thinking is 733 MB and already scores AIME24 44.2 / MATH-500 92.1 — if disallowed, that is still the bar bucket A must clear |

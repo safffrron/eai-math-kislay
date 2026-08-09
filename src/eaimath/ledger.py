@@ -25,9 +25,16 @@ RECORDS = Path("experiments/records")  # one JSON file per checkpoint
 RESULTS_MD = Path("RESULTS.md")        # derived, gitignored
 
 # Commentary lives in code so nobody has to hand-edit a generated file.
+# The reference every result is quoted against. It must be a row that a run
+# directory can produce: the previous reference claimed 0.950 at rp=1.10, matched
+# no run on any machine, and disagreed with both measurements that did exist.
+BASELINE = "bf16_rp120"
+
 CURATED_NOTES: dict[str, str] = {
-    "bf16": "reference; greedy + repetition_penalty=1.10",
-    "bf16-greedy-nopenalty": "same weights, no penalty — decoding alone cost 33 pts",
+    "bf16_rp120": "**REFERENCE** bf16 at its actual optimum, rp=1.20. acc|finished 1.000",
+    "bf16_rp110": "bf16 at rp=1.10 — identical to w16 on all three metrics, so the "
+                  "quantize/save/load path is exactly lossless",
+    "bf16-greedy-nopenalty": "same weights, no penalty — decoding is worth ~+30 pts",
     "w16": "identity check: quantize/save/eval path is lossless",
     "mlp4": "Red Hat's recipe (GDN untouched). No loss vs w16.",
     "mlp4_attn4": "full_attn@4 costs 21 pts for 0.44 GB — worst trade found",
@@ -163,14 +170,15 @@ def render(rows: list[dict[str, Any]]) -> str:
                 cells.append(f"{value:{fmt}}")
         lines.append("| " + " | ".join(cells) + " |")
 
-    baseline = next((r for r in rows if r["checkpoint"] == "bf16"), None)
+    baseline = next((r for r in rows if r["checkpoint"] == BASELINE), None)
     if baseline and baseline.get("accuracy") is not None:
         lines += [
             "",
             f"Baseline: **bf16 = {baseline['accuracy']:.3f} acc, "
             f"{baseline['truncation_rate']:.3f} trunc, "
             f"{baseline['mean_generated_tokens']:.0f} tokens, "
-            f"{baseline['size_gb']:.2f} GB**.",
+            f"{baseline['size_gb']:.2f} GB** "
+            f"(`{BASELINE}`, greedy + repetition_penalty=1.20 — bf16's actual optimum).",
         ]
     return "\n".join(lines) + "\n"
 

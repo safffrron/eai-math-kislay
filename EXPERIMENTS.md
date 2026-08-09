@@ -14,14 +14,16 @@ in the tree on purpose — three of our four rounds corrected an earlier one.
 ## Search so far
 
 ```
-[+] Qwen3.5-4B bf16   8.41 GB  acc 0.950  trunc 0.05
-|     reference model, 4.206B params text-only
+[+] Qwen3.5-4B bf16
+|     reference model, 4.206B params text-only. Every row below is quoted against this
 |-- [+] DECODING (zero bytes)
 |   |     how we sample, before touching any weight
 |   |-- [x] greedy, no penalty   8.41 GB  acc 0.620  trunc 0.46
 |   |         46% truncation was a repetition artifact, not difficulty
-|   `-- [+] greedy + repetition_penalty=1.10   8.41 GB  acc 0.950  trunc 0.05
-|       |     +33 pts, halves CoT. HF-portable, ships in generation_config
+|   |-- [x] greedy + repetition_penalty=1.10
+|   |         0.900, and EXACTLY equal to w16 on acc/trunc/tokens — the quantize/save/load path is lossless to 4 figures
+|   `-- [+] greedy + repetition_penalty=1.20   <- bf16's actual optimum
+|       |     0.940, acc|finished 1.000. ~+30 pts over greedy for zero bytes
 |       |-- [x] presence_penalty=1.5
 |       |         0.930 — equivalent, but vLLM-only, no HF analogue
 |       `-- [x] temperature=1.0 sampled
@@ -117,10 +119,10 @@ in the tree on purpose — three of our four rounds corrected an earlier one.
 |         round 7 reversal: rp=1.50 cut all3 truncation 0.98->0.66 and bought exactly 0 accuracy
 |-- [x] decoding cannot rescue a broken model
 |         3 penalties on all3, truncation monotonically better, accuracy 0.000 every time
-|-- [+] repetition_penalty must be retuned per config
-|         bf16 peaks at 1.10, quantized at 1.20; +8 pts for zero bytes, reproduced 3x
-|-- [+] ...but the optimum is a PEAK, not a ramp
-|         RETRACTED 'rises with compression': m3l6a8e8 gives 0.300 at 1.20 and 0.030 at 1.35
+|-- [+] rp=1.20 is the optimum, and it does NOT move with compression
+|         RETRACTED 'rises with compression': bf16 re-measured peaks at 1.20 too (0.940 vs 0.900). 1.10 was simply the wrong default
+|-- [+] over-penalising past ~1.2 is expensive
+|         m3l6a8e8: 0.300 at 1.20, 0.030 at 1.35. all3: rp=1.30 truncates WORSE than rp=1.10
 |-- [+] linear_attn goes to 6 bits free, 5 at −6 pts
 |         −2.0 GB; the bits every published Qwen3.5 checkpoint strands
 |-- [+] full_attn is the fragile component
@@ -142,16 +144,18 @@ in the tree on purpose — three of our four rounds corrected an earlier one.
 ## Bucket C
 
 ```
-[+] BUCKET C — 20–40% (1.68–3.36 GB) — AT THE CEILING, accuracy cannot go higher
-|     0.950 IS bf16. No further bits can buy anything the gate can see
+[+] BUCKET C — 20–40% (1.68–3.36 GB) — AT THE CEILING, validated on n=560
+|     bf16 is 0.940 (re-measured). Nothing here can go higher
 `-- [+] m5l6a8e4 @ rp=1.20   <- SUBMIT THIS   2.86 GB  acc 0.950  trunc 0.04
-    |     2.86 GB / 0.950 — 2.94x for zero loss, and 0.50 GB of margin if size is measured differently
-    |-- [ ] m5l6a8e8 — same score, 0.32 GB bigger   3.18 GB  acc 0.950  trunc 0.04
-    |         insurance pick IF the hidden set is harder than our gate; otherwise pure waste
-    |-- [ ] validate both on checkpoint tier  <- NEXT RUN
-    |         n=560. Two configs tie at 0.950 on n=100; only a tighter floor can separate them
+    |     2.86 GB / 0.950 gate, 0.905 on n=560. 2.94x, and 0.50 GB of margin on the size question
+    |-- [+] the same, on 560 problems
+    |         aime25 0.633 / hmmt 0.500 / math500 0.946. acc|finished 1.000 on AIME — pure budget loss
+    |-- [x] m5l6a8e8 on 560 problems
+    |         0.912 overall but LOSES the hard tail by 5 of 60 — the aggregate is 89% MATH-500
+    |-- [ ] budget-forced </think> at ~28k  <- NEXT, zero bytes
+    |         37-47% truncation on the contest sets, and every finished AIME problem was correct
     `-- [ ] settle the on-disk size question FIRST
-              vision+MTP = 0.67 GB sits on disk unscored. If graders weigh the folder, 3.18 -> 3.85 = OUT of band
+              vision+MTP = 0.67 GB sits on disk unscored. If graders weigh the folder, 2.86 -> 3.53 = OUT of band
 ```
 
 ## Bucket B

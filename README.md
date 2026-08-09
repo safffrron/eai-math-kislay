@@ -31,12 +31,19 @@ the full 9.31 GB repo, every limit is ~11% looser.
 
 ## Where things stand
 
-bf16 baseline is **8.41 GB / 0.950**. Bucket C is **solved at the ceiling**:
-`m5l6a8e4` at rp=1.20 is **2.86 GB / 0.950** — 2.94× compression scoring exactly
-what bf16 scores, on *fewer* generated tokens (10,838 vs 11,128). `m5l6a8e8`
-ties it at 3.18 GB, so the extra 0.32 GB buys nothing. Accuracy in this band
-cannot go higher; the remaining work is validating on the `checkpoint` tier
-(n=560) to break the tie.
+bf16 baseline is **8.41 GB / 0.940** (`bf16_rp120`, greedy + rp=1.20 — bf16's
+actual optimum; the earlier 0.950 at rp=1.10 matched no run and was retired).
+
+Bucket C is **solved and validated**: `m5l6a8e4` at rp=1.20 is **2.86 GB /
+0.950** on the gate and **0.905 on the 560-problem checkpoint tier** — 2.94×
+compression at or above bf16, on *fewer* generated tokens. `m5l6a8e8` ties it on
+the gate and scores 0.912 overall at n=560, but **loses the hard tail**: AIME25
+0.533 vs 0.633, HMMT 0.433 vs 0.500. Its aggregate edge is entirely MATH-500,
+which is 89% of that tier. Submit the smaller one.
+
+The next gain in bucket C costs no bytes. On AIME25 the model answered **19 of
+19 finished problems correctly** — every loss is truncation, so the score there
+is set by the 32k token cap rather than by its mathematics.
 
 MLP precision is the dominant knob: **mlp 4→5 bits is +11 points for 0.29 GB**,
 and no amount of precision elsewhere buys back what mlp@4 costs (`m4l8a8e8`

@@ -29,9 +29,9 @@ OUTPUT = Path("EXPERIMENTS.md")
 
 # status: ADOPTED (on the path forward) / DEAD (measured, rejected) / OPEN (queued)
 TREE: dict = {
-    "key": "bf16",
+    "key": "bf16_rp120",
     "label": "Qwen3.5-4B bf16",
-    "note": "reference model, 4.206B params text-only",
+    "note": "reference model, 4.206B params text-only. Every row below is quoted against this",
     "status": "ADOPTED",
     "children": [
         {
@@ -46,9 +46,16 @@ TREE: dict = {
                     "status": "DEAD",
                 },
                 {
-                    "key": "bf16",
+                    "key": "bf16_rp110",
                     "label": "greedy + repetition_penalty=1.10",
-                    "note": "+33 pts, halves CoT. HF-portable, ships in generation_config",
+                    "note": "0.900, and EXACTLY equal to w16 on acc/trunc/tokens — the "
+                            "quantize/save/load path is lossless to 4 figures",
+                    "status": "DEAD",
+                },
+                {
+                    "key": "bf16_rp120",
+                    "label": "greedy + repetition_penalty=1.20   <- bf16's actual optimum",
+                    "note": "0.940, acc|finished 1.000. ~+30 pts over greedy for zero bytes",
                     "status": "ADOPTED",
                     "children": [
                         {
@@ -334,19 +341,20 @@ TREE: dict = {
 # ceiling -- not points on a shared frontier.
 BUCKET_TREES: dict[str, dict] = {
     "C": {
-        "label": "BUCKET C — 20–40% (1.68–3.36 GB) — AT THE CEILING, accuracy cannot go higher",
-        "note": "0.950 IS bf16. No further bits can buy anything the gate can see",
+        "label": "BUCKET C — 20–40% (1.68–3.36 GB) — AT THE CEILING, validated on n=560",
+        "note": "bf16 is 0.940 (re-measured). Nothing here can go higher",
         "status": "ADOPTED",
         "children": [
             {
                 "key": "m5l6a8e4_rp12",
                 "label": "m5l6a8e4 @ rp=1.20   <- SUBMIT THIS",
-                "note": "2.86 GB / 0.950 — 2.94x for zero loss, and 0.50 GB of margin if size is measured differently",
+                "note": "2.86 GB / 0.950 gate, 0.905 on n=560. 2.94x, and 0.50 GB of margin on the size question",
                 "status": "ADOPTED",
                 "children": [
-                    {"key": "m5l6a8e8_rp12", "label": "m5l6a8e8 — same score, 0.32 GB bigger", "note": "insurance pick IF the hidden set is harder than our gate; otherwise pure waste", "status": "OPEN"},
-                    {"label": "validate both on checkpoint tier  <- NEXT RUN", "note": "n=560. Two configs tie at 0.950 on n=100; only a tighter floor can separate them", "status": "OPEN"},
-                    {"label": "settle the on-disk size question FIRST", "note": "vision+MTP = 0.67 GB sits on disk unscored. If graders weigh the folder, 3.18 -> 3.85 = OUT of band", "status": "OPEN"},
+                    {"key": "m5l6a8e4_rp12_checkpoint", "label": "the same, on 560 problems", "note": "aime25 0.633 / hmmt 0.500 / math500 0.946. acc|finished 1.000 on AIME — pure budget loss", "status": "ADOPTED"},
+                    {"key": "m5l6a8e8_rp12_checkpoint", "label": "m5l6a8e8 on 560 problems", "note": "0.912 overall but LOSES the hard tail by 5 of 60 — the aggregate is 89% MATH-500", "status": "DEAD"},
+                    {"label": "budget-forced </think> at ~28k  <- NEXT, zero bytes", "note": "37-47% truncation on the contest sets, and every finished AIME problem was correct", "status": "OPEN"},
+                    {"label": "settle the on-disk size question FIRST", "note": "vision+MTP = 0.67 GB sits on disk unscored. If graders weigh the folder, 2.86 -> 3.53 = OUT of band", "status": "OPEN"},
                 ],
             },
         ],
@@ -391,8 +399,8 @@ SHARED = {
         {"label": "accuracy ≈ (1−truncation) × acc|finished — ONLY above ~2 GB", "note": "acc|fin ~1.0 down to 1.89 GB, then falls off a cliff: all3 finishes 34% and gets 0% of them", "status": "ADOPTED"},
         {"label": "below ~2 GB compression breaks REASONING, not termination", "note": "round 7 reversal: rp=1.50 cut all3 truncation 0.98->0.66 and bought exactly 0 accuracy", "status": "ADOPTED"},
         {"label": "decoding cannot rescue a broken model", "note": "3 penalties on all3, truncation monotonically better, accuracy 0.000 every time", "status": "DEAD"},
-        {"label": "repetition_penalty must be retuned per config", "note": "bf16 peaks at 1.10, quantized at 1.20; +8 pts for zero bytes, reproduced 3x", "status": "ADOPTED"},
-        {"label": "...but the optimum is a PEAK, not a ramp", "note": "RETRACTED 'rises with compression': m3l6a8e8 gives 0.300 at 1.20 and 0.030 at 1.35", "status": "ADOPTED"},
+        {"label": "rp=1.20 is the optimum, and it does NOT move with compression", "note": "RETRACTED 'rises with compression': bf16 re-measured peaks at 1.20 too (0.940 vs 0.900). 1.10 was simply the wrong default", "status": "ADOPTED"},
+        {"label": "over-penalising past ~1.2 is expensive", "note": "m3l6a8e8: 0.300 at 1.20, 0.030 at 1.35. all3: rp=1.30 truncates WORSE than rp=1.10", "status": "ADOPTED"},
         {"label": "linear_attn goes to 6 bits free, 5 at −6 pts", "note": "−2.0 GB; the bits every published Qwen3.5 checkpoint strands", "status": "ADOPTED"},
         {"label": "full_attn is the fragile component", "note": "@4 costs 21 pts for 0.44 GB; keep it at 8+", "status": "ADOPTED"},
         {"label": "mlp@5 is the single highest-value bit", "note": "mlp 4→5 is +11 pts for 0.29 GB and lands exactly on bf16. mlp@4 caps at 0.920", "status": "ADOPTED"},

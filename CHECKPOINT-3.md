@@ -6,15 +6,9 @@
 > first quantization ladder, [CHECKPOINT-2.md](CHECKPOINT-2.md) the frontier and
 > the corrections up to round 5. This covers rounds 6 and 7.
 
-> **NOT PINNED — one open item.** `scripts/status.py` found that the ledger's
-> bf16 baseline (0.950 at `repetition_penalty=1.10`) cannot be matched to any run
-> directory, and the traceable run at that setting
-> (`sampling_gate_greedy_rp110_t32768`) reports **0.820 / truncation 0.190**
-> instead. Every relative claim in this document is unaffected — quantized
-> configs are compared to each other, and to `w16`, which is traceable. But three
-> statements that reference bf16 directly are on hold until it is re-measured:
-> "equals bf16", the size of the decoding win, and the claim that bf16's optimal
-> penalty is 1.10. See §8.
+> **PINNED.** The baseline was re-measured (§8) and the ledger's old reference
+> retired: bf16 is **0.940 at `repetition_penalty=1.20`**, not 0.950 at 1.10.
+> Every number below is now traceable to a run directory.
 
 ---
 
@@ -170,7 +164,7 @@ chains — and bought **nothing**. A third of problems now finish and none are
 right, so `acc | finished` has gone from ~1.0 to zero.
 
 Above ~2 GB the reasoning survives and only termination breaks, which is why
-decoding was worth 33 points. Below it the reasoning itself is gone. **This kills
+decoding was worth ~30 points. Below it the reasoning itself is gone. **This kills
 decoding and brevity training as levers for bucket B**, since both assume a model
 that reasons correctly and fails to stop. Both remain valid for bucket C.
 
@@ -239,7 +233,7 @@ weigh the directory, `m5l6a8e4` is 3.53 GB and outside band C.
 
 | # | Question | Stake |
 |---|---|---|
-| 1 | What sampling settings does the eval use? | 33 points |
+| 1 | What sampling settings does the eval use? | ~30 points |
 | 2 | **Is size measured on disk or analytically?** | **0.67 GB — decides whether our bucket C entry is even in the band** |
 | 3 | Denominator 8.41 GB (text-only) or 9.31 GB (full repo)? | every ceiling moves ~11% |
 | 4 | May a different base checkpoint be submitted? | a trimmed 4-bit Qwen3-1.7B-thinking is 733 MB at AIME24 44.2 / MATH-500 92.1 |
@@ -264,32 +258,37 @@ would have destroyed three correct measurements.
 old checkout and overwrote the gate records for `m5l6a8e4`/`m5l6a8e8`.
 Recoverable from the run directories, which survive.
 
-**Not understood — the bf16 baseline.** The ledger's reference row is 0.950 /
-truncation 0.050 / 11,128 tokens at `repetition_penalty=1.10`, and it has **no
-run directory**. The traceable run at that setting reports 0.820 / 0.190. Nor is
-this a lone outlier — the whole decoding sweep disagrees with our stated
-optimum:
+**Was not understood — the bf16 baseline. Now resolved, and the ledger was
+wrong.** The old reference row claimed 0.950 / truncation 0.050 at
+`repetition_penalty=1.10` and had **no run directory**. Re-measuring both
+settings settled it:
 
-| setting | run directory says |
-|---|--:|
-| greedy, no penalty | 0.620 |
-| rp = 1.05 | 0.880 |
-| **rp = 1.10** | **0.820** |
-| rp = 1.15 | 0.890 |
-| **rp = 1.20** | **0.900** |
-| rp = 1.25 | 0.860 |
-| presence_penalty 1.5 | 0.930 |
+| setting | old ledger | decoding sweep | **re-measured** |
+|---|--:|--:|--:|
+| greedy, no penalty | 0.620 | 0.620 | — |
+| rp = 1.10 | **0.950** | 0.820 | **0.900** |
+| rp = 1.20 | — | 0.900 | **0.940** |
 
-Read from disk, bf16 peaks at **1.20** — the same place the quantized models
-peak. That is precisely the anchor for "the optimal penalty rises with
-compression," which would then have no support at all: we corrected its upper end
-this round (over-penalising costs 27 points), and this would remove its lower end
-too.
+**bf16 peaks at 1.20, not 1.10.** The untraceable 0.950 was the outlier of three
+measurements at that setting, and it has been retired in favour of
+`bf16_rp120`, which a run directory produces.
 
-**Nothing about the compression results depends on resolving this** — those are
-comparisons between quantized configs, and against `w16`, which is traceable at
-0.900. What it does affect is every sentence that says "equals bf16", the
-headline size of the decoding win, and law L2.
+Three consequences:
+
+1. **L2 is restated, not merely corrected.** "The optimal penalty rises with
+   compression" was anchored on bf16 = 1.10 against quantized = 1.20. bf16 also
+   peaks at 1.20, so nothing rises. The finding is simpler and better supported:
+   **rp ≈ 1.20 is this model's optimum at every compression level we have
+   measured**, 1.10 was a bad default, and pushing past ~1.2 is expensive
+   (m3l6a8e8 loses 27 points at 1.35).
+2. **The decoding win is ~+30 points, not +33** — greedy 0.620–0.680 against
+   0.940. Still larger than any compression decision we have made.
+3. **"Bucket C equals bf16" survives, and is now traceable**: 0.950 against
+   0.940, inside the noise floor.
+
+One unplanned confirmation: `bf16_rp110` returned **0.900 / 0.070 / 10,974
+tokens** — identical to `w16` on all three metrics. The quantize → save → reload
+path is lossless to four figures, which is a stronger check than we had before.
 
 Until then this document is accurate about compression and provisional about the
 baseline it is measured against.

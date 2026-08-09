@@ -47,11 +47,16 @@ down to 1.89 GB. Red Hat's own table confirms it independently: the *same* 4-bit
 weights lose **0.8 points on MATH-500 and 8.9 on AIME 2025** — damage scales with
 required CoT length.
 
-**L2 — Decoding is worth more than compression.** Same weights: greedy 0.620,
-greedy + `repetition_penalty=1.10` **0.950**. The optimum *rises* with
-compression (bf16 1.10, quantized 1.20) — unreported elsewhere, and a direct
-consequence of quantization error concentrating on high-entropy branch tokens
-(ρ = 0.92, arXiv 2606.00206).
+**L2 — Decoding is worth more than compression, and rp ≈ 1.20 is the optimum
+everywhere.** Same weights: greedy 0.620, greedy + `repetition_penalty=1.20`
+**0.940** — about +30 points for zero bytes.
+
+*Restated in checkpoint 3.* This law previously read "the optimum *rises* with
+compression (bf16 1.10, quantized 1.20)". Re-measuring bf16 shows it peaks at
+1.20 as well (0.900 → 0.940), so nothing rises: **1.10 was simply a bad default**.
+Going past ~1.2 is expensive — `m3l6a8e8` drops 0.300 → 0.030 at rp=1.35, and
+`all3` truncates *worse* at 1.30 than at 1.10. Retune per config; do not
+extrapolate upward with damage.
 
 **L3 — RTN is the problem, and the fix is large.** RTN is the worst measured
 quantizer for CoT token inflation (**+42.5% at INT4** vs GPTQ +12.0% vs
@@ -295,7 +300,7 @@ shapes** — Marlin's `MIN_THREAD_N=64` cannot compile GDN's 48/32/16 output dim
 
 | # | Question | Why it matters | Status |
 |---|---|---|---|
-| 1 | Grader's sampling settings? | 33-point swing | **ask** — W4 makes it mostly moot |
+| 1 | Grader's sampling settings? | ~30-point swing | **ask** — W4 makes it mostly moot |
 | 2 | Size = bytes on disk or analytic? | If on-disk, entropy coding is ~30% free on bf16 tensors | **ask** |
 | 3 | Denominator 8.41 GB or 9.31 GB? | Every ceiling moves ~11% | **ask** |
 | 4 | May we submit a *different* base checkpoint? | Qwen3-1.7B-thinking trimmed + 4-bit = 733 MB, already AIME24 44.2 / MATH-500 92.1 | **ask** — if disallowed, it is still the accuracy bar bucket A must clear |
