@@ -63,6 +63,12 @@ def main() -> None:
 
     records = {r["checkpoint"]: r for r in ledger.load()}
     seen_keys: set[str] = set()
+    # Every run directory on disk, whatever it is called. Records are matched
+    # back to runs through the run_name they store, not through the quant_*
+    # naming convention -- baselines are written by 02_baseline_eval.py under
+    # names like `bf16_recheck_rp120`, and matching on the convention alone
+    # reported the baseline as having no run at all.
+    seen_run_names: set[str] = set()
     problems: list[str] = []
     total = 0
 
@@ -86,6 +92,7 @@ def main() -> None:
                 continue
 
             total += 1
+            seen_run_names.add(run.name)
             overall = json.loads(summary_path.read_text())["overall"]
             match = RUN_RE.match(run.name)
             suite = match["suite"] if match else "?"
@@ -131,7 +138,10 @@ def main() -> None:
             if run.name in INVALID:
                 print(f"  {'':<44}   ^ {INVALID[run.name]}")
 
-    orphans = sorted(set(records) - seen_keys)
+    orphans = sorted(
+        key for key, record in records.items()
+        if key not in seen_keys and record.get("run_name") not in seen_run_names
+    )
 
     print(f"\n{'=' * 92}")
     print(f"{total} scored runs on disk, {len(records)} ledger records")
