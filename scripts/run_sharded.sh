@@ -15,6 +15,19 @@ set -euo pipefail
 
 GPUS="${1:?usage: run_sharded.sh <gpu-ids, e.g. 0,1> [args for 02_baseline_eval.py]}"
 shift
+PASSTHRU_ARGS=("$@")
+
+# Keep logs from successive configs distinct. The old fixed shard log names
+# meant every call erased the warnings from the preceding experiment.
+RUN_TAG="eval"
+for ((arg_i = 0; arg_i < ${#PASSTHRU_ARGS[@]}; arg_i++)); do
+  if [[ "${PASSTHRU_ARGS[$arg_i]}" == "--run-name" ]] \
+    && ((arg_i + 1 < ${#PASSTHRU_ARGS[@]})); then
+    RUN_TAG="${PASSTHRU_ARGS[$((arg_i + 1))]}"
+    break
+  fi
+done
+RUN_TAG="${RUN_TAG//\//_}"
 
 if [[ -n "${CUDA_VISIBLE_DEVICES:-}" ]]; then
   echo "ERROR: CUDA_VISIBLE_DEVICES is already set to '${CUDA_VISIBLE_DEVICES}'." >&2
@@ -57,7 +70,7 @@ trap cleanup INT TERM EXIT
 
 for i in "${!GPU_LIST[@]}"; do
   gpu="${GPU_LIST[$i]}"
-  log="experiments/logs/shard${i}of${NUM_SHARDS}_gpu${gpu}.log"
+  log="experiments/logs/${RUN_TAG}_shard${i}of${NUM_SHARDS}_gpu${gpu}.log"
   echo "launching shard $i on physical GPU $gpu -> $log"
   CUDA_VISIBLE_DEVICES="$gpu" python scripts/02_baseline_eval.py \
     --device cuda:0 \

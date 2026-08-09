@@ -1,0 +1,204 @@
+#!/usr/bin/env bash
+# Extensive Round 8 campaign: calibrated GPTQ for bucket B, a corrected
+# vocabulary curve, and clean high-precision sharing controls for bucket A.
+#
+#   ./scripts/run_round8.sh 0,1,2,3 data/traces.jsonl
+#
+# The first physical GPU builds checkpoints. All listed GPUs evaluate disjoint
+# shards in parallel. Any inherited CUDA_VISIBLE_DEVICES is deliberately unset
+# so the ids above always mean physical nvidia-smi ids.
+set -euo pipefail
+
+GPU_IDS="${1:?usage: run_round8.sh <gpu-ids, e.g. 0,1,2,3> [calibration.jsonl]}"
+CALIBRATION="${2:-data/traces.jsonl}"
+QUANT_GPU="${GPU_IDS%%,*}"
+ROUND="r08_extensive_ab"
+ROUND_DIR="experiments/rounds/${ROUND}"
+RUNNER_LOG="experiments/logs/${ROUND}_runner.log"
+
+if [[ -n "${CUDA_VISIBLE_DEVICES:-}" ]]; then
+  echo "Clearing inherited CUDA_VISIBLE_DEVICES='${CUDA_VISIBLE_DEVICES}'."
+  unset CUDA_VISIBLE_DEVICES
+fi
+
+mkdir -p experiments/logs
+exec > >(tee -a "$RUNNER_LOG") 2>&1
+
+if [[ ! -f "$CALIBRATION" ]]; then
+  echo "ERROR: calibration traces not found: $CALIBRATION" >&2
+  echo "Expected verified MATH-train output from scripts/08_generate_traces.py." >&2
+  exit 1
+fi
+
+if ! python -c "import gptqmodel, vllm" 2>/dev/null; then
+  echo "ERROR: gptqmodel and/or vllm is not installed in this environment." >&2
+  echo "Run: pip install -e '.[quant,vllm]'" >&2
+  exit 1
+fi
+
+mkdir -p "$ROUND_DIR"
+echo "Round 8 may retain roughly 75-90 GB of checkpoints for resume safety."
+echo "Selected physical GPUs: $GPU_IDS (checkpoint builds use physical GPU $QUANT_GPU)."
+echo "Complete runner log: $RUNNER_LOG"
+nvidia-smi -i "$GPU_IDS" --query-gpu=index,name,memory.used,memory.total \
+  --format=csv,noheader || true
+
+build_rtn() {
+  local config="$1"
+  local out="$2"
+  local share="${3:-1}"
+  local init="${4:-mean}"
+  if [[ -f "$out/size_report.json" ]]; then
+    echo "[resume] RTN checkpoint exists: $out"
+    return
+  fi
+  CUDA_VISIBLE_DEVICES="$QUANT_GPU" python scripts/07_make_checkpoint.py \
+    --config "$config" \
+    --out "$out" \
+    --quant-device cuda:0 \
+    --share-mlp "$share" \
+    --share-init "$init"
+}
+
+build_gptq() {
+  local source="$1"
+  local config="$2"
+  local components="$3"
+  local activation_order="$4"
+  local out="$5"
+  if [[ -f "$out/experiment_config.json" ]]; then
+    echo "[resume] GPTQ checkpoint exists: $out"
+    return
+  fi
+  # Word splitting is intentional for the space-separated component list.
+  # shellcheck disable=SC2086
+  CUDA_VISIBLE_DEVICES="$QUANT_GPU" python scripts/10_build_gptq.py \
+    --model "$source" \
+    --config "$config" \
+    --gptq-components $components \
+    --calibration "$CALIBRATION" \
+    --out "$out" \
+    --num-samples 128 \
+    --max-calibration-tokens 4096 \
+    --activation-order "$activation_order" \
+    --device cuda:0
+}
+
+eval_sharded() {
+  local backend="$1"
+  local model="$2"
+  local run_name="$3"
+  shift 3
+  if [[ -f "$ROUND_DIR/$run_name/summary.json" ]]; then
+    echo "[resume] merged evaluation exists: $run_name"
+    return
+  fi
+  ./scripts/run_sharded.sh "$GPU_IDS" \
+    --backend "$backend" \
+    --model "$model" \
+    --datasets gate \
+    --max-new-tokens 32768 \
+    --batch-size 2 \
+    --repetition-penalty 1.20 \
+    --round "$ROUND" \
+    --run-name "$run_name" \
+    "$@"
+  python scripts/03_merge_shards.py \
+    --experiments-dir "$ROUND_DIR" \
+    --prefix "$run_name"
+  echo "Diagnostics captured for $run_name:"
+  rg -n "WARNING|ERROR|fallback|Fallback|Traceback" \
+    experiments/logs/"${run_name}"_shard*.log || true
+}
+
+smoke_gptq() {
+  local model="$1"
+  local tag="$2"
+  if [[ -f "$ROUND_DIR/smoke_${tag}_n2_t512/summary.json" ]]; then
+    return
+  fi
+  CUDA_VISIBLE_DEVICES="$QUANT_GPU" python scripts/02_baseline_eval.py \
+    --backend gptqmodel \
+    --model "$model" \
+    --datasets gate \
+    --limit 2 \
+    --max-new-tokens 512 \
+    --batch-size 1 \
+    --repetition-penalty 1.20 \
+    --round "$ROUND" \
+    --run-name "smoke_${tag}_n2_t512"
+}
+
+echo ""
+echo "ROUND 8 / PHASE 1: Math-CoT GPTQ builds and immediate loader checks"
+build_gptq Qwen/Qwen3.5-4B m3l16a16e16 "mlp" gar \
+  checkpoints/r08_gptq_mlp3_gar
+smoke_gptq checkpoints/r08_gptq_mlp3_gar gptq_mlp3_gar
+build_gptq Qwen/Qwen3.5-4B m3l16a16e16 "mlp" desc_act \
+  checkpoints/r08_gptq_mlp3_descact
+smoke_gptq checkpoints/r08_gptq_mlp3_descact gptq_mlp3_descact
+build_rtn m16l16a8e8 checkpoints/r08_source_a8e8
+build_gptq checkpoints/r08_source_a8e8 m3l4a8e8 "mlp linear_attn" gar \
+  checkpoints/r08_gptq_m3l4a8e8
+smoke_gptq checkpoints/r08_gptq_m3l4a8e8 gptq_m3l4a8e8
+build_rtn m16l16a6e4 checkpoints/r08_source_a6e4
+build_gptq checkpoints/r08_source_a6e4 m3l4a6e4 "mlp linear_attn" gar \
+  checkpoints/r08_gptq_m3l4a6e4
+smoke_gptq checkpoints/r08_gptq_m3l4a6e4 gptq_m3l4a6e4
+build_gptq checkpoints/r08_source_a8e8 m3l3a8e8 "mlp linear_attn" gar \
+  checkpoints/r08_gptq_m3l3a8e8
+smoke_gptq checkpoints/r08_gptq_m3l3a8e8 gptq_m3l3a8e8
+
+echo ""
+echo "ROUND 8 / PHASE 2: calibrated GPTQ gate evaluations"
+eval_sharded gptqmodel checkpoints/r08_gptq_mlp3_gar \
+  gptq_mlp3_mathcot_gar_gate_t32768_rp12
+eval_sharded gptqmodel checkpoints/r08_gptq_mlp3_descact \
+  gptq_mlp3_mathcot_descact_gate_t32768_rp12
+eval_sharded gptqmodel checkpoints/r08_gptq_m3l4a8e8 \
+  gptq_m3l4a8e8_mathcot_gar_gate_t32768_rp12
+eval_sharded gptqmodel checkpoints/r08_gptq_m3l4a6e4 \
+  gptq_m3l4a6e4_mathcot_gar_gate_t32768_rp12
+eval_sharded gptqmodel checkpoints/r08_gptq_m3l3a8e8 \
+  gptq_m3l3a8e8_mathcot_gar_gate_t32768_rp12
+
+echo ""
+echo "ROUND 8 / PHASE 3: corrected vocabulary curve on healthy C"
+build_rtn m5l6a8e4 checkpoints/r08_vocab_healthy_c
+for vocab in 65536 49152 32768 30000; do
+  eval_sharded vllm checkpoints/r08_vocab_healthy_c \
+    "vocab_c_${vocab}_gate_t32768_rp12" \
+    --vocab-size "$vocab" \
+    --vocab-corpus "$CALIBRATION"
+done
+
+echo ""
+echo "ROUND 8 / PHASE 4: clean BF16 sharing controls for bucket A"
+build_rtn w16 checkpoints/r08_share2_mean 2 mean
+build_rtn w16 checkpoints/r08_share2_first 2 first
+build_rtn w16 checkpoints/r08_share4_mean 4 mean
+eval_sharded vllm checkpoints/r08_share2_mean \
+  share_bf16_sh2_mean_gate_t32768_rp12
+eval_sharded vllm checkpoints/r08_share2_first \
+  share_bf16_sh2_first_gate_t32768_rp12
+eval_sharded vllm checkpoints/r08_share4_mean \
+  share_bf16_sh4_mean_gate_t32768_rp12
+
+echo ""
+echo "ROUND 8 COMPLETE"
+python scripts/11_summarize_round.py "$ROUND_DIR" \
+  gptq_mlp3_mathcot_gar_gate_t32768_rp12 \
+  gptq_mlp3_mathcot_descact_gate_t32768_rp12 \
+  gptq_m3l4a8e8_mathcot_gar_gate_t32768_rp12 \
+  gptq_m3l4a6e4_mathcot_gar_gate_t32768_rp12 \
+  gptq_m3l3a8e8_mathcot_gar_gate_t32768_rp12 \
+  vocab_c_65536_gate_t32768_rp12 \
+  vocab_c_49152_gate_t32768_rp12 \
+  vocab_c_32768_gate_t32768_rp12 \
+  vocab_c_30000_gate_t32768_rp12 \
+  share_bf16_sh2_mean_gate_t32768_rp12 \
+  share_bf16_sh2_first_gate_t32768_rp12 \
+  share_bf16_sh4_mean_gate_t32768_rp12
+
+echo ""
+echo "Paste the final table plus all ERROR/WARNING/fallback lines back into Codex."

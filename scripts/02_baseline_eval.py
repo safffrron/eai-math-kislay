@@ -49,8 +49,7 @@ def parse_args() -> argparse.Namespace:
         nargs="+",
         default=["gate"],
         choices=sorted(REGISTRY) + sorted(SUITES),
-        help="Benchmarks or a tier name (gate/checkpoint/holdout). "
-        "--limit applies per dataset.",
+        help="Benchmarks or a tier name (gate/checkpoint/holdout). --limit applies per dataset.",
     )
     parser.add_argument(
         "--limit", type=int, default=None, help="Cap examples per dataset (default: all)"
@@ -66,9 +65,9 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--backend",
         default="hf",
-        choices=["hf", "vllm"],
-        help="vllm uses continuous batching: finished sequences retire instead of "
-        "pinning the whole batch, which is ~10x faster when output lengths vary.",
+        choices=["hf", "vllm", "gptqmodel"],
+        help="vllm uses continuous batching for dense checkpoints. gptqmodel loads "
+        "packed mixed-precision GPTQ diagnostics through its native runtime.",
     )
     parser.add_argument(
         "--gpu-memory-utilization",
@@ -143,6 +142,15 @@ def parse_args() -> argparse.Namespace:
         "rebuilding the tokenizer -- see eaimath/vocab.py.",
     )
     parser.add_argument(
+        "--vocab-corpus",
+        type=Path,
+        nargs="+",
+        default=None,
+        help="Training-trace JSONL files used to rank a restricted vocabulary. "
+        "Records may contain `completion` (preferred) or `response`. If omitted, "
+        "previous experiment generations are used for backward compatibility.",
+    )
+    parser.add_argument(
         "--record-as",
         default=None,
         help="Write a ledger record under this name. Only 06_quant_sweep.py did "
@@ -159,7 +167,7 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
-def build_vocab_mask(tokenizer, target_size: int, examples, cache_dir):
+def build_vocab_mask(tokenizer, target_size: int, examples, cache_dir, corpus_paths=None):
     """Token ids to keep, ranked over prompts + our own generated traces.
 
     Frequencies come from the model's actual output, not a generic corpus: what
@@ -169,10 +177,16 @@ def build_vocab_mask(tokenizer, target_size: int, examples, cache_dir):
     from eaimath.vocab import build_keep_set, embedding_savings, token_frequencies
 
     corpus = [ex.problem for ex in examples] + [ex.answer for ex in examples]
-    traces = sorted(Path("experiments").rglob("generations.jsonl"))
+    traces = (
+        [Path(path) for path in corpus_paths]
+        if corpus_paths
+        else sorted(Path("experiments").rglob("generations.jsonl"))[:20]
+    )
     kept_traces = 0
     trace_chars = 0
-    for path in traces[:20]:  # plenty; each holds ~100 full CoTs
+    for path in traces:
+        if not path.is_file():
+            raise SystemExit(f"ABORT: vocabulary corpus does not exist: {path}")
         with path.open() as handle:
             for line in handle:
                 try:
@@ -183,7 +197,7 @@ def build_vocab_mask(tokenizer, target_size: int, examples, cache_dir):
                 # a key that does not exist here is what made the first probe
                 # measure a 4k vocabulary of problem-statement tokens instead of
                 # the CoT vocabulary it was supposed to measure.
-                text = row.get("response") or ""
+                text = row.get("completion") or row.get("response") or ""
                 if text:
                     corpus.append(text)
                     kept_traces += 1
@@ -192,7 +206,7 @@ def build_vocab_mask(tokenizer, target_size: int, examples, cache_dir):
     if trace_chars < 1_000_000:
         raise SystemExit(
             f"ABORT: only {trace_chars:,} characters of generated traces found "
-            f"across {len(traces)} generations.jsonl files.\n"
+            f"across {len(traces)} trace files.\n"
             "  The keep-set must be ranked over chain-of-thought text, not problem\n"
             "  statements -- a vocabulary chosen from problems cannot express the\n"
             "  reasoning and the probe measures nothing.\n"
@@ -244,6 +258,10 @@ def main() -> None:
         model = load_model(
             args.model, dtype="bfloat16", device=args.device, cache_dir=args.cache_dir
         )
+    elif args.backend == "gptqmodel":
+        from eaimath.gptq_backend import load_gptq_for_generation
+
+        model = load_gptq_for_generation(args.model, args.device)
 
     if args.backend == "hf":
         if not args.keep_vision:
@@ -269,11 +287,7 @@ def main() -> None:
             safe_batch = int(
                 (free_gb * 0.8 - estimate["weights_gb"] - estimate["ssm_state_gb"])
                 * 1e9
-                / (
-                    estimate["kv_bytes_per_token"]
-                    * args.max_new_tokens
-                    * estimate["growth_factor"]
-                )
+                / (estimate["kv_bytes_per_token"] * args.max_new_tokens * estimate["growth_factor"])
             )
             message = (
                 f"Not enough free VRAM on {model.device}: need "
@@ -290,6 +304,11 @@ def main() -> None:
             if not args.force:
                 raise SystemExit(f"\nABORT: {message}")
             print(f"      WARNING: {message}")
+    elif args.backend == "gptqmodel":
+        print(
+            "      packed GPTQModel checkpoint; using native quantized generation "
+            "without the dense-HF memory preflight"
+        )
 
     print(
         f"[3/4] generating (max_new_tokens={args.max_new_tokens}, "
@@ -301,7 +320,11 @@ def main() -> None:
         if args.backend != "vllm":
             raise SystemExit("--vocab-size requires --backend vllm")
         allowed_token_ids = build_vocab_mask(
-            tokenizer, args.vocab_size, examples, args.cache_dir
+            tokenizer,
+            args.vocab_size,
+            examples,
+            args.cache_dir,
+            args.vocab_corpus,
         )
 
     started = time.time()
@@ -346,7 +369,8 @@ def main() -> None:
         "presence_penalty": args.presence_penalty,
         "repetition_penalty": args.repetition_penalty,
         "vocab_size": args.vocab_size,
-        "stripped_vision_mtp": not args.keep_vision,
+        "vocab_corpus": ([str(path) for path in args.vocab_corpus] if args.vocab_corpus else None),
+        "stripped_vision_mtp": args.backend == "hf" and not args.keep_vision,
         "device": args.device,
         "num_shards": args.num_shards,
         "shard_index": args.shard_index,
@@ -355,9 +379,7 @@ def main() -> None:
 
     print("[4/4] scoring")
     output_dir = args.output_dir / "rounds" / args.round if args.round else args.output_dir
-    out_dir = save_results(
-        output_dir, run_name=run_name, config=config, predictions=predictions
-    )
+    out_dir = save_results(output_dir, run_name=run_name, config=config, predictions=predictions)
     summary = json.loads((out_dir / "summary.json").read_text())
 
     print(f"\n=== {run_name} ===")
