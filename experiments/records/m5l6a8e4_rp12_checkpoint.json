@@ -1,0 +1,11 @@
+{
+  "checkpoint": "m5l6a8e4_rp12_checkpoint",
+  "suite": "checkpoint",
+  "size_gb": 2.857428992,
+  "bits_per_weight": 5.435279056500825,
+  "accuracy": 0.9053571428571429,
+  "truncation_rate": 0.08214285714285714,
+  "mean_generated_tokens": 9967.726785714285,
+  "notes": "RTN g128: mlp5 lin6 attn8 emb4",
+  "run_name": "quant_checkpoint_m5l6a8e4_rp12"
+}

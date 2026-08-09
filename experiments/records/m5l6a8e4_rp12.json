@@ -1,5 +1,6 @@
 {
   "checkpoint": "m5l6a8e4_rp12",
+  "suite": "gate",
   "size_gb": 2.857428992,
   "bits_per_weight": 5.435279056500825,
   "accuracy": 0.95,

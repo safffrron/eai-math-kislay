@@ -1,0 +1,11 @@
+{
+  "checkpoint": "all3_rp15",
+  "suite": "gate",
+  "size_gb": 1.650747392,
+  "bits_per_weight": 3.139980994254207,
+  "accuracy": 0.0,
+  "truncation_rate": 0.66,
+  "mean_generated_tokens": 24786.44,
+  "notes": "RTN g128: mlp3 lin3 attn3 emb3",
+  "run_name": "quant_gate_all3_rp15"
+}

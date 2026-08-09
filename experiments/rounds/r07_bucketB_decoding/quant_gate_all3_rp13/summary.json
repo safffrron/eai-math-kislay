@@ -1,0 +1,50 @@
+{
+  "run_name": "quant_gate_all3_rp13",
+  "config": {
+    "model": "checkpoints/all3",
+    "datasets": [
+      "gate"
+    ],
+    "limit": null,
+    "max_new_tokens": 32768,
+    "temperature": 0.0,
+    "batch_size": 8,
+    "backend": "vllm",
+    "top_p": 0.95,
+    "top_k": 20,
+    "presence_penalty": 0.0,
+    "repetition_penalty": 1.3,
+    "vocab_size": null,
+    "stripped_vision_mtp": true,
+    "device": "cuda:0",
+    "num_shards": 1,
+    "shard_index": 0,
+    "elapsed_seconds": 3628.3
+  },
+  "overall": {
+    "num_examples": 100,
+    "accuracy": 0.0,
+    "parse_rate": 0.27,
+    "truncation_rate": 1.0,
+    "think_close_rate": 0.73,
+    "mean_generated_tokens": 32768,
+    "median_generated_tokens": 32768.0,
+    "max_generated_tokens": 32768,
+    "accuracy_when_finished": null,
+    "accuracy_when_truncated": 0.0
+  },
+  "by_source": {
+    "math500_hard": {
+      "num_examples": 100,
+      "accuracy": 0.0,
+      "parse_rate": 0.27,
+      "truncation_rate": 1.0,
+      "think_close_rate": 0.73,
+      "mean_generated_tokens": 32768,
+      "median_generated_tokens": 32768.0,
+      "max_generated_tokens": 32768,
+      "accuracy_when_finished": null,
+      "accuracy_when_truncated": 0.0
+    }
+  }
+}

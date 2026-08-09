@@ -1,0 +1,74 @@
+{
+  "run_name": "quant_checkpoint_m5l6a8e8_rp12",
+  "config": {
+    "model": "checkpoints/m5l6a8e8",
+    "datasets": [
+      "checkpoint"
+    ],
+    "limit": null,
+    "max_new_tokens": 32768,
+    "temperature": 0.0,
+    "batch_size": 8,
+    "backend": "vllm",
+    "top_p": 0.95,
+    "top_k": 20,
+    "presence_penalty": 0.0,
+    "repetition_penalty": 1.2,
+    "vocab_size": null,
+    "stripped_vision_mtp": true,
+    "device": "cuda:0",
+    "num_shards": 1,
+    "shard_index": 0,
+    "elapsed_seconds": 4184.4
+  },
+  "overall": {
+    "num_examples": 560,
+    "accuracy": 0.9125,
+    "parse_rate": 0.9285714285714286,
+    "truncation_rate": 0.075,
+    "think_close_rate": 0.9267857142857143,
+    "mean_generated_tokens": 9477.530357142858,
+    "median_generated_tokens": 5641.5,
+    "max_generated_tokens": 32768,
+    "accuracy_when_finished": 0.9864864864864865,
+    "accuracy_when_truncated": 0.0
+  },
+  "by_source": {
+    "aime25": {
+      "num_examples": 30,
+      "accuracy": 0.5333333333333333,
+      "parse_rate": 0.5333333333333333,
+      "truncation_rate": 0.4666666666666667,
+      "think_close_rate": 0.5333333333333333,
+      "mean_generated_tokens": 23611.2,
+      "median_generated_tokens": 27122.5,
+      "max_generated_tokens": 32768,
+      "accuracy_when_finished": 1.0,
+      "accuracy_when_truncated": 0.0
+    },
+    "hmmt_feb25": {
+      "num_examples": 30,
+      "accuracy": 0.43333333333333335,
+      "parse_rate": 0.5333333333333333,
+      "truncation_rate": 0.5333333333333333,
+      "think_close_rate": 0.5,
+      "mean_generated_tokens": 27098.933333333334,
+      "median_generated_tokens": 32768.0,
+      "max_generated_tokens": 32768,
+      "accuracy_when_finished": 0.9285714285714286,
+      "accuracy_when_truncated": 0.0
+    },
+    "math500": {
+      "num_examples": 500,
+      "accuracy": 0.964,
+      "parse_rate": 0.976,
+      "truncation_rate": 0.024,
+      "think_close_rate": 0.976,
+      "mean_generated_tokens": 7572.226,
+      "median_generated_tokens": 5006.0,
+      "max_generated_tokens": 32768,
+      "accuracy_when_finished": 0.9877049180327869,
+      "accuracy_when_truncated": 0.0
+    }
+  }
+}

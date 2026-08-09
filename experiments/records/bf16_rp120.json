@@ -1,0 +1,11 @@
+{
+  "checkpoint": "bf16_rp120",
+  "suite": "gate",
+  "size_gb": 8.412,
+  "bits_per_weight": 16.0,
+  "accuracy": 0.94,
+  "truncation_rate": 0.06,
+  "mean_generated_tokens": 10491.02,
+  "notes": "bf16 reference, greedy, repetition_penalty=1.2",
+  "run_name": "bf16_recheck_rp120"
+}

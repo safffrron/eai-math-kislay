@@ -1,0 +1,11 @@
+{
+  "checkpoint": "m3l3a8e8_rp12",
+  "suite": "gate",
+  "size_gb": 2.231560192,
+  "bits_per_weight": 4.244778228560285,
+  "accuracy": 0.0,
+  "truncation_rate": 0.99,
+  "mean_generated_tokens": 32445.5,
+  "notes": "RTN g128: mlp3 lin3 attn8 emb8",
+  "run_name": "quant_gate_m3l3a8e8_rp12"
+}

@@ -1,0 +1,11 @@
+{
+  "checkpoint": "m4l6a8e4_rp12_sh2",
+  "suite": "gate",
+  "size_gb": 2.063378432,
+  "bits_per_weight": 5.134623072025186,
+  "accuracy": 0.0,
+  "truncation_rate": 0.88,
+  "mean_generated_tokens": 30264.04,
+  "notes": "RTN g128: mlp4 lin6 attn8 emb4, 2x MLP sharing (no recovery training)",
+  "run_name": "quant_gate_m4l6a8e4_rp12_sh2"
+}
