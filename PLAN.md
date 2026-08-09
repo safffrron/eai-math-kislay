@@ -31,11 +31,13 @@ CP1 is 30% of the course grade; its leaderboard component ~18%.
 | Bucket | Ours | Best published | Verdict |
 |---|---|---|---|
 | **C** | **2.86 GB / 0.950** | Red Hat W4A16, 5.2 GB | **2.3 GB ahead, and at bf16 accuracy** |
-| **B** | 1.65 GB / **0.000** | unsloth UD-IQ2_XXS, 1.52 GB, usable | we lose outright |
+| **B** | GPTQ precursor **2.23 GB / 0.860**; +30k vocab projects to **1.664 GB** | unsloth UD-IQ2_XXS, 1.52 GB, usable | **mechanism solved; shipping artifact pending** |
 | **A** | nothing | nothing published | open field |
 
-**Our entire deficit is below 3.2 bpw**, and it has one dominant cause: we use
-round-to-nearest.
+Round 8 removed the central uncertainty below 3.2 bpw: exact recipe
+`m3l3a8e8` rose **0.000 RTN → 0.860 GPTQ**. Bucket B now needs engineering and
+joint validation, not a new compression hypothesis. Bucket A remains a recovery-
+training problem after BF16 sharing controls also scored zero.
 
 ---
 
@@ -58,13 +60,13 @@ Going past ~1.2 is expensive — `m3l6a8e8` drops 0.300 → 0.030 at rp=1.35, an
 `all3` truncates *worse* at 1.30 than at 1.10. Retune per config; do not
 extrapolate upward with damage.
 
-**L3 — RTN is the problem, and the fix is large.** RTN is the worst measured
+**L3 — RTN was the problem, and the measured fix is enormous.** RTN is the worst measured
 quantizer for CoT token inflation (**+42.5% at INT4** vs GPTQ +12.0% vs
 rotation-based +4.7%; 10× spread at INT3). The recovery ladder at W3G128 on a
 1.5B reasoner is **RTN 10.41 → GPTQ 52.42 → +KD 56.45 → +GRPO 58.51**
-(arXiv 2601.14888). **Our `all3` at 0.000 is the RTN row.** Every "cliff" in
-`EXPERIMENTS.md` is an RTN measurement and is suspect — kaitchup shipped
-Qwen3.5-9B with SSM modules at IQ3_XXS, which our tree currently calls impossible.
+(arXiv 2601.14888). Round 8 now supplies the within-model control: exact
+`m3l3a8e8` is **0.000 with RTN and 0.860 with GPTQ**. The 3-bit MLP/GDN cliffs
+were quantizer artifacts, not architectural limits.
 
 **L4 — Our measurement is too noisy for the decisions we make.** Gate is n=100
 with a ±5-point floor, yet the tree records ±0.010 decisions. Mean KL to the bf16
@@ -116,10 +118,12 @@ visible, and it is sharper than "needs ~3 bpw":
 | **32,768** | **`m3l3a8e8` @ 1.67 GB** | full_attn *and* embed stay at 8 |
 
 Without trimming, every recipe in the band spends either MLP or full_attn past
-the point we have measured as breaking. With trimming, the only untested
-ingredient left is 3-bit MLP. **Vocabulary trimming is therefore the enabling
-move for bucket B, not merely a saving** — and that is why the first overnight
-phase probes 3-bit MLP rather than anything in the band itself.
+the point RTN had measured as breaking. Round 8 tested the intended ingredient:
+GPTQ `m3l3a8e8` scores **0.860**, and a corrected mask curve shows no measurable
+loss at 30k vocabulary. Their projected composition is **1.663928 GB**, 18.5 MB
+inside the conservative B ceiling. **Vocabulary trimming is the enabling move
+for bucket B, not merely a saving.** The remaining risk is interaction and the
+physical artifact, not component quality.
 
 **Bucket B is a pure quantization problem.** It needs ~3.0–3.5 bpw on the body —
 comfortably inside proven PTQ/QAT territory. No architecture change required.
@@ -176,9 +180,14 @@ exactly the axis a math-only target needs.
 
 ## 5. Workstreams, in execution order
 
-### W1 — Trim the vocabulary *(~2 days, do first)*
+### W1 — Physically trim the vocabulary *(mask validated; artifact next)*
 
-285 MB for near-zero risk. Keep the trimmed vocabulary **closed under the
+The accuracy question is answered: masks at 65k/49k/32k/30k score
+0.920/0.920/0.930/0.950, an unresolved spread inside gate noise and therefore
+**no detectable loss down to 30k**. The probe did not slice the tokenizer or
+embedding, so 285 MB is not yet reclaimed on disk.
+
+Keep the physical vocabulary **closed under the
 tokenizer's merge rules** and validate round-tripping on the full eval set
 (LaTeX, Unicode operators, the CoT scaffolding). Doing it this way dissolves the
 zero-logit trap entirely — there are no pruned rows left in the matrix, so
@@ -187,14 +196,18 @@ nothing can win an argmax with logit 0.
 Keep the EOS and `</think>` rows at high precision regardless: termination is our
 failure mode and those rows are the obvious mechanism.
 
-### W2 — Replace RTN *(~3 days, the largest single accuracy move)*
+### W2 — Replace RTN *(GPTQ validated; QAT is now an improvement path)*
 
-EfficientQAT is the highest-ROI item in the whole plan: **2-bit Llama-2-70B on a
+GPTQ delivered the largest move in the project: exact `m3l3a8e8` improved
+**+86 points**. GAR and desc_act tied at 0.870 on MLP-only GPTQ, so GAR remains
+the simpler default. The best probe, `m3l4a8e8`, scores 0.910.
+
+EfficientQAT is now an improvement path rather than a prerequisite for B:
+**2-bit Llama-2-70B on a
 single A100-80GB in 41 h; 7B in 4.8 h → our 4B is ≈3 GPU-hours.** Block-wise
 train-all-params, then train only quantization params end-to-end.
 
-Fall back to GPTQ via `llm-compressor` (`actorder="weight"`, free +2 points) if
-QAT stalls. Calibration: **75% general / 25% math** — pure task data wins on
+For any QAT follow-up, calibration should mix general and math data — pure task data wins on
 trace alignment but loses via an ill-conditioned Hessian. Include **full
 reasoning traces**, not problem statements alone: statements-only calibration is
 documented to *induce* repetition loops, which is precisely our failure.
@@ -222,22 +235,30 @@ the decisions currently sitting inside noise (`g=64`, `linear_attn@8`, the
 - **Budget-forced `</think>`** at ~26–28k tokens: turns a guaranteed zero into a
   guess. Pair with the penalty so we exit from a healthy state, not mid-loop.
 
-### W5 — Bucket B *(target: beat unsloth's 1.52 GB)*
+### W5 — Bucket B *(next: compose and ship)*
 
-**B2 (default first attempt):** 32k vocab + **3.5-bit body** = 1605 MB.
-**B1 (if 3.5 is comfortable):** 32k vocab + 3.0-bit body = 1438 MB, ~240 MB slack
-to raise GDN a bit.
+**B0 (first attempt):** GPTQ `m3l3a8e8` + physical 30k vocabulary =
+**1.663928 GB**, with 18.5 MB ceiling slack. Its two separately measured inputs
+are 0.860 and 0.950; build and evaluate the joint artifact before attributing an
+accuracy to it.
 
-No architecture change. This is a pure W1 + W2 composition.
+`m3l4a6e4` + 30k is the backup at 1.677957 GB, but it has the same 0.860 score,
+worse truncation, and only 4.4 MB slack. Do not lead with it.
+
+If B0 loses materially after composition, measure whether the loss comes from
+tokenizer remapping or embedding slicing before changing quantization. If it
+holds, validate on the 560-problem checkpoint tier and only then pursue QAT.
 
 ### W6 — Bucket A *(after B lands)*
 
-**Step 1 — de-risk cheaply.** 2× MLP sharing at 4-bit with full vocab lands in
-bucket B (~1590 MB). Run it there first: if sharing + LoRA recovery is going to
-fail, it fails here at a forgiving bit-width instead of at 3-bit.
+**Step 1 — raw sharing is closed.** Round 8 tested 2× sharing at BF16 with mean
+and first-layer initialization and both scored 0.000; 4× BF16 also scored 0.000.
+No more untrained sharing probes. Any new sharing checkpoint must be trained
+before its first gate evaluation.
 
-**Step 2 — A1:** 4× MLP sharing (layers 2–30, Middle-Cycle; never tie layer 0, 1
-or 31) + rank-64 layer-wise LoRA + 3-bit body + 32k vocab = **831 MB**.
+**Step 2 — A1, only if recovery works:** 8× MLP sharing (layers 2–30,
+Middle-Cycle; never tie layer 0, 1 or 31) + rank-64 layer-wise LoRA +
+`m3l3a4e4` + 32k vocab = **791 MB**.
 Initialize the shared block by permutation-aligned merging, not naive averaging.
 
 **Mandatory when we tie anything: loop-aware calibration.** Naive PTQ on a
@@ -246,10 +267,12 @@ statistics at each loop position, and error compounds multiplicatively along the
 recurrence. Only ~5% of transform parameters need to be loop-specific, so the
 storage cost is negligible; skipping it is not an option.
 
-### W7 — Brevity training *(built, not yet run)*
+### W7 — Brevity training *(685-trace dataset built; SFT not yet run)*
 
-`08_generate_traces.py` + `09_brevity_sft.py`, already corrected for concise
-few-shot conditioning and difficulty-adaptive selection.
+Round 8 retained 685/763 verified traces (89.8%), mean 4,976 tokens and about
+3.41 M tokens total. Selected traces are 60% as long as the longest candidate,
+i.e. 40% shorter. The pool is sufficient for GPTQ and a first SFT/recovery
+pilot; no additional trace generation is currently justified.
 
 Sequencing correction: **train the quantized model too, not only bf16.** Brevity
 in bf16 transfers as a general verbosity prior, but quantization-*induced*
@@ -287,14 +310,16 @@ shapes** — Marlin's `MIN_THREAD_N=64` cannot compile GDN's 48/32/16 output dim
 
 ## 7. Order of operations
 
-1. **Trim vocabulary to ~32k.** 285 MB, a third of bucket A, near-zero risk.
-2. **EfficientQAT at 3-bit and 2-bit.** ~3 GPU-hours; likely settles bucket B.
-3. **Switch candidate ranking to KLD-per-byte**; gate the top 3 only.
-4. **Marker penalty, baked into weights.**
-5. **B2 → B1** for bucket B.
-6. **2× MLP sharing at 4-bit in bucket B** as the sharing feasibility probe.
-7. If it holds, **A1** for bucket A.
-8. Brevity/CRISP late, as insurance against termination failure.
+1. **Build the real 30k tokenizer + sliced tied embedding** and prove exact
+   round-tripping/coverage on math text.
+2. **Compose it with GPTQ `m3l3a8e8`**, build the real submission
+   compress/decompress representation, and verify ≤1.6824 GB.
+3. Gate B0; if it holds, run the 560-problem checkpoint tier.
+4. Switch candidate ranking to KLD-per-byte; gate only finalists.
+5. Improve B with QAT/KD only after the shipping composition is sound.
+6. For A, start a trained 2× sharing recovery pilot; never evaluate another raw
+   merge. Escalate sharing factor only if recovery is measurable.
+7. Marker penalty and brevity SFT are later accuracy levers, not B blockers.
 
 ## 8. Open questions
 
@@ -335,3 +360,8 @@ shapes** — Marlin's `MIN_THREAD_N=64` cannot compile GDN's 48/32/16 output dim
 | Aug 8 | **L2 corrected: the penalty optimum is a peak** | same weights, 0.300 at rp=1.20 and 0.030 at 1.35. "Retune per config", not "raise as you compress" |
 | Aug 8 | **Sharing needs recovery training at any factor** | 2x and 4x both 0.000; there is no gentle setting that survives mean-merging |
 | Aug 8 | **GPTQ/QAT is the only remaining route to bucket B** | not preferred among several — the alternatives are now measured and closed |
+| Aug 9 | **The 3-bit cliff was an RTN artifact** | exact `m3l3a8e8`: 0.000 RTN → 0.860 GPTQ; the largest controlled gain in the project |
+| Aug 9 | **Bucket B is mechanism-solved, artifact-pending** | GPTQ `m3l3a8e8` + validated 30k mask projects to 1.663928 GB, 18.5 MB under the ceiling |
+| Aug 9 | **30k vocabulary has no detectable accuracy cost** | corrected curve spans 0.920–0.950, entirely within n=100 noise; do not claim that smaller is better |
+| Aug 9 | **Reject every untrained sharing path** | 2× and 4× controls score 0.000 even at BF16; quantization was not the cause |
+| Aug 9 | **Do not regenerate calibration traces** | 685 verified traces / ~3.41 M tokens / 89.8% yield are already sufficient for the next work |

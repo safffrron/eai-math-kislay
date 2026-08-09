@@ -1,0 +1,11 @@
+{
+  "checkpoint": "gptq_m3l4a6e4_gar_rp12",
+  "suite": "gate",
+  "size_gb": 1.966139392,
+  "bits_per_weight": 3.739906149695448,
+  "accuracy": 0.86,
+  "truncation_rate": 0.13,
+  "mean_generated_tokens": 13965.0,
+  "notes": "GPTQ g128: mlp3 lin4; RTN-value attn6 emb4 source; GAR diagnostic",
+  "run_name": "gptq_m3l4a6e4_mathcot_gar_gate_t32768_rp12"
+}

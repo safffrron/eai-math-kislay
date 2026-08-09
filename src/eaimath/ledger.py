@@ -76,6 +76,15 @@ CURATED_NOTES: dict[str, str] = {
     "m4l6a8e4_rp12_sh4": "4x MLP sharing, no recovery: 0.000 at trunc 0.46 — finishes, wrong",
     "m5l6a8e4_rp12_v64k": "INVALID — probe read the wrong JSON key and kept only ~4k tokens",
     "m5l6a8e4_rp12_v32k": "INVALID — same bug as the 64k row",
+    # Round 8 — calibrated GPTQ and clean BF16 sharing controls.
+    "gptq_mlp3_gar_rp12": "GPTQ MLP@3 with GAR: 0.870; 3-bit weights are healthy under calibration",
+    "gptq_mlp3_descact_rp12": "GPTQ MLP@3 with desc_act: ties GAR at 0.870",
+    "gptq_m3l4a8e8_gar_rp12": "**BEST GPTQ PROBE** 2.36 GB / 0.910; only 3 pts below re-measured bf16",
+    "gptq_m3l4a6e4_gar_rp12": "1.97 GB / 0.860; +30k vocab projects to 1.678 GB but leaves only 4 MB slack",
+    "gptq_m3l3a8e8_gar_rp12": "**B PRECURSOR** exact RTN recipe rose 0.000→0.860; +30k vocab projects to 1.664 GB",
+    "w16_sh2_mean_rp12": "BF16 2x MLP sharing, mean init: 0.000. Quantization was not the cause",
+    "w16_sh2_first_rp12": "BF16 2x MLP sharing, first init: finishes 77%, still 0.000",
+    "w16_sh4_mean_rp12": "BF16 4x MLP sharing, mean init: 0.000; untrained sharing closed",
 }
 
 HEADER = """# Results ledger

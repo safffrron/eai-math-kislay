@@ -1,0 +1,11 @@
+{
+  "checkpoint": "w16_sh2_mean_rp12",
+  "suite": "gate",
+  "size_gb": 6.429693952,
+  "bits_per_weight": 16.0,
+  "accuracy": 0.0,
+  "truncation_rate": 0.76,
+  "mean_generated_tokens": 27216.0,
+  "notes": "BF16 2x MLP sharing, mean init, no recovery training",
+  "run_name": "share_bf16_sh2_mean_gate_t32768_rp12"
+}

@@ -1,0 +1,11 @@
+{
+  "checkpoint": "gptq_mlp3_gar_rp12",
+  "suite": "gate",
+  "size_gb": 4.766390272,
+  "bits_per_weight": 9.066423450256247,
+  "accuracy": 0.87,
+  "truncation_rate": 0.09,
+  "mean_generated_tokens": 11716.0,
+  "notes": "GPTQ g128: MLP3, other components BF16, GAR, diagnostic packed checkpoint",
+  "run_name": "gptq_mlp3_mathcot_gar_gate_t32768_rp12"
+}

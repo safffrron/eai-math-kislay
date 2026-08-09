@@ -216,7 +216,10 @@ def main() -> None:
               f"  median {statistics.median(stats['lengths']):.0f}")
         print(f"  longest sample        mean {statistics.mean(stats['defaults']):.0f}")
         ratio = statistics.mean(stats["lengths"]) / statistics.mean(stats["defaults"])
-        print(f"  brevity ratio         {ratio:.2f}x shorter than the model's longest")
+        print(
+            f"  kept / longest ratio  {ratio:.2f} "
+            f"({100 * (1 - ratio):.0f}% fewer tokens)"
+        )
     print(f"  wall clock            {elapsed:.1f} min")
     print(f"\nwrote {args.out}")
     print("\nNext: python scripts/09_brevity_sft.py --traces " + str(args.out))

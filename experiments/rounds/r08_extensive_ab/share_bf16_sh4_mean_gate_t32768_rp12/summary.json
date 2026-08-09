@@ -1,0 +1,43 @@
+{
+  "run_name": "share_bf16_sh4_mean_gate_t32768_rp12",
+  "config": {
+    "model": "checkpoints/r08_share4_mean",
+    "datasets": [
+      "gate"
+    ],
+    "limit": null,
+    "max_new_tokens": 32768,
+    "temperature": 0,
+    "backend": "vllm",
+    "repetition_penalty": 1.2,
+    "vocab_size": null,
+    "num_shards": 2
+  },
+  "overall": {
+    "num_examples": 100,
+    "accuracy": 0,
+    "parse_rate": 0,
+    "truncation_rate": 0.3,
+    "think_close_rate": 0,
+    "mean_generated_tokens": 26120,
+    "median_generated_tokens": 28762,
+    "max_generated_tokens": 32768,
+    "accuracy_when_finished": 0,
+    "accuracy_when_truncated": 0
+  },
+  "by_source": {
+    "math500_hard": {
+      "num_examples": 100,
+      "accuracy": 0,
+      "parse_rate": 0,
+      "truncation_rate": 0.3,
+      "think_close_rate": 0,
+      "mean_generated_tokens": 26120,
+      "median_generated_tokens": 28762,
+      "max_generated_tokens": 32768,
+      "accuracy_when_finished": 0,
+      "accuracy_when_truncated": 0
+    }
+  },
+  "provenance": "Transcribed from the completed Pandu Round 8 merged summary output supplied 2026-08-09."
+}

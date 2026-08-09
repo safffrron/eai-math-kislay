@@ -116,8 +116,13 @@ eval_sharded() {
     --experiments-dir "$ROUND_DIR" \
     --prefix "$run_name"
   echo "Diagnostics captured for $run_name:"
-  rg -n "WARNING|ERROR|fallback|Fallback|Traceback" \
-    experiments/logs/"${run_name}"_shard*.log || true
+  if command -v rg >/dev/null 2>&1; then
+    rg -n "WARNING|ERROR|fallback|Fallback|Traceback" \
+      experiments/logs/"${run_name}"_shard*.log || true
+  else
+    grep -nE "WARNING|ERROR|fallback|Fallback|Traceback" \
+      experiments/logs/"${run_name}"_shard*.log || true
+  fi
 }
 
 smoke_gptq() {

@@ -20,8 +20,8 @@ within the band**. Three bands × two tracks = six submissions selected weekly.
 
 | Bucket | Band | Size | bits/weight | Status |
 |---|---|---|---|---|
-| **A** | ≤10% | ≤0.84 GB | ≤1.60 | **nothing viable** |
-| **B** | 10–20% | 0.84–1.68 GB | 1.60–3.20 | **nothing viable** (best 0.000) |
+| **A** | ≤10% | ≤0.84 GB | ≤1.60 | **nothing viable; untrained sharing rejected** |
+| **B** | 10–20% | 0.84–1.68 GB | 1.60–3.20 | **0.860 precursor; composed artifact pending** |
 | **C** | 20–40% | 1.68–3.36 GB | 3.20–6.40 | **0.950 — equals bf16** |
 
 The scoring inverts the usual objective: **there is no reward for being smaller
@@ -49,10 +49,15 @@ MLP precision is the dominant knob: **mlp 4→5 bits is +11 points for 0.29 GB**
 and no amount of precision elsewhere buys back what mlp@4 costs (`m4l8a8e8`
 spends 0.29 GB *more* than `m5l6a8e4` and still scores 3 points lower).
 
-Buckets A and B are empty, and the blocker is identified: we use
-round-to-nearest, the worst measured quantizer for CoT token inflation
-(+42.5% at INT4 vs GPTQ's +12.0%). Our `all3` scoring 0.000 is the RTN row of a
-published ladder that reads RTN 10.41 → GPTQ 52.42 → +KD 56.45 → +GRPO 58.51.
+Round 8 confirmed that round-to-nearest was the bucket-B blocker. Exact recipe
+`m3l3a8e8` moved from **0.000 RTN to 0.860 GPTQ**. Separately, a corrected
+vocabulary curve found no measurable loss down to 30,000 tokens. Composing the
+two projects to **1.664 GB**, inside B by 18.5 MB; the physical tokenizer,
+embedding and submission representation still have to be built and evaluated.
+
+Bucket A remains empty. Clean BF16 controls put both 2× and 4× naive MLP
+sharing at **0.000**, proving quantization was not responsible. Any future
+sharing route starts with recovery training rather than another raw merge.
 
 The finding that shaped everything, **and the floor we later found under it**:
 above ~2 GB, compression breaks termination rather than reasoning —
@@ -64,25 +69,25 @@ Below ~2 GB that reverses. Pushing `all3` with `repetition_penalty=1.50` cut
 truncation from 0.98 to 0.66 and bought **zero** accuracy — a third of problems
 finish and none are right. There, the reasoning itself is gone.
 
-## Retraining targets bucket C's bottleneck, not bucket B's
+## Retraining data is now available
 
 `accuracy | finished` is 0.94–1.00 for every config **above ~2 GB**, including
 the contest sets: on AIME 2025 our bucket C entry answered 19 of 19 finished
 problems correctly, losing 11 purely to the token cap. Shortening chains is worth
 real points there.
 
-So the plan is **brevity SFT**: sample k traces per problem from bf16, keep the
-shortest *correct* one, and fine-tune on those. Best-of-k shortest-correct
-rejection sampling gives a dataset that is on-distribution, verifiably correct,
-and systematically shorter than the model's default.
+Round 8 generated 685 verified MATH-training traces from 763 problems. The
+selected traces average 4,976 tokens and are 40% shorter than each problem's
+longest sampled response. This is enough for GPTQ calibration and a first
+brevity-SFT or structural-recovery pilot.
 
 Train the **bf16** model, not a quantized one. Brevity then becomes a property of
 the weights that every downstream quantization inherits, and it survives whatever
 decoding the graders use — unlike `repetition_penalty`, which they may override.
 
-**This does not help bucket B.** Both brevity training and decoding assume a
-model that reasons correctly and fails to stop, and at 3-bit RTN it does not
-reason correctly. That bucket needs a better quantizer, not shorter chains.
+Bucket B no longer needs brevity training to establish viability: calibrated
+GPTQ already restored 3-bit reasoning. Brevity remains a later accuracy lever,
+not the next artifact gate.
 
 ```bash
 python scripts/08_generate_traces.py --num-problems 1500 --k 4   # ~5.5 h

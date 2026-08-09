@@ -18,7 +18,6 @@ worth more than a clean tree.
 
 from __future__ import annotations
 
-import json
 import sys
 from pathlib import Path
 
@@ -300,9 +299,9 @@ TREE: dict = {
                     "status": "DEAD",
                 },
                 {
-                    "label": "vocabulary probe — INVALID, rerun pending",
-                    "note": "read the wrong JSON key, so it restricted the model to 4k problem-statement tokens",
-                    "status": "OPEN",
+                    "label": "vocabulary probe — first run invalid; corrected in round 8",
+                    "note": "new curve uses 685 verified CoT traces: no detectable loss from 65k down to 30k",
+                    "status": "ADOPTED",
                 },
             ],
         },
@@ -360,8 +359,8 @@ BUCKET_TREES: dict[str, dict] = {
         ],
     },
     "B": {
-        "label": "BUCKET B — 10–20% (0.84–1.68 GB) — NOT SOLVED, but not a research problem",
-        "note": "needs ~3.0–3.5 bpw on the body — proven PTQ/QAT territory. No architecture change",
+        "label": "BUCKET B — 10–20% (0.84–1.68 GB) — MECHANISM SOLVED, ARTIFACT PENDING",
+        "note": "round 8: GPTQ m3l3a8e8 + physical 30k vocab projects to 1.664 GB",
         "status": "OPEN",
         "children": [
             {"key": "all3", "label": "all3 (RTN 3-bit)", "note": "0.000 at every penalty from 1.10 to 1.50 — decoding is exhausted here", "status": "DEAD"},
@@ -370,9 +369,11 @@ BUCKET_TREES: dict[str, dict] = {
             {"label": "3-bit GDN on top of it does not", "note": "ROUND 7: m3l3a8e8 = 0.000. GDN is the component to protect when bits get scarce", "status": "DEAD"},
             {"label": "finer quantization groups", "note": "ROUND 7: g=64 at 3 bits scores 0.000. Rejected at 4-6 bits AND at 3", "status": "DEAD"},
             {"label": "better decoding", "note": "ROUND 7: exhausted. Cuts truncation, buys no accuracy on a structurally broken model", "status": "DEAD"},
-            {"label": "1. GPTQ instead of RTN  <- THE ONLY ROUTE LEFT", "note": "every RTN path is closed, but 0.300 is a live starting point. Ladder: RTN 10.4 -> GPTQ 52.4", "status": "OPEN"},
-            {"label": "2. EfficientQAT at 3–3.5 bit", "note": "~3 GPU-hours for 4B on one A100. +KD 56.5 -> +GRPO 58.5 on the same ladder", "status": "OPEN"},
-            {"label": "3. trim vocab 248k -> 32k", "note": "still needed to keep attn AND embed at 8 once the quantizer can hold 3-bit MLP", "status": "OPEN"},
+            {"key": "gptq_m3l3a8e8_gar_rp12", "label": "GPTQ m3l3a8e8 — exact RTN control recovered", "note": "2.23 GB / 0.860 vs exact RTN recipe 0.000. The 3-bit cliff was method-induced", "status": "ADOPTED"},
+            {"key": "gptq_m3l4a8e8_gar_rp12", "label": "best GPTQ quality probe", "note": "2.36 GB / 0.910, only 3 points below re-measured bf16", "status": "ADOPTED"},
+            {"label": "corrected vocabulary curve", "note": "65k/49k/32k/30k = 0.920/0.920/0.930/0.950; no detectable loss, not evidence that smaller is better", "status": "ADOPTED"},
+            {"label": "B0: GPTQ m3l3a8e8 + physical 30k vocab", "note": "projects to 1.663928 GB, 18.5 MB under ceiling. BUILD + JOINT EVAL NEXT", "status": "OPEN"},
+            {"label": "EfficientQAT / KD", "note": "now an improvement path after B0 ships, not a prerequisite for viability", "status": "OPEN"},
         ],
     },
     "A": {
@@ -382,7 +383,7 @@ BUCKET_TREES: dict[str, dict] = {
         "children": [
             {"label": "4x sharing + 3-bit + 32k vocab = 855 MB", "note": "RETRACTED as the plan: 831 MB was a closed-form error. 855 MB is OUTSIDE the band", "status": "DEAD"},
             {"label": "A1 = m3l3a4e4 + 8x MLP sharing + 32k vocab", "note": "791 MB — fits, but 7 unique MLP blocks do the work of 29 AND full_attn drops to 4", "status": "OPEN"},
-            {"label": "raw sharing damage — MEASURED, and it is total", "note": "ROUND 7: 2x and 4x both 0.000. No gentle factor survives naive mean-merging; recovery training is the whole problem", "status": "DEAD"},
+            {"key": "w16_sh2_mean_rp12", "label": "raw sharing damage — independently isolated at BF16", "note": "ROUND 8: 2x mean, 2x first, and 4x mean all 0.000 before quantization. Recovery training is the whole problem", "status": "DEAD"},
             {"label": "loop-aware calibration (mandatory once anything is tied)", "note": "naive PTQ on a shared-weight model drops >50%; only ~5% of params need to be loop-specific", "status": "OPEN"},
             {"label": "marker-penalty baked into the weights", "note": "untie head, store sparse delta on ~50 hesitation rows = 256 KB = 0.03% of the budget", "status": "OPEN"},
             {"label": "structural depth pruning", "note": "DISQUALIFIED: GSM8K 79.3 -> 0.9 at 25% removal; AIME24 collapses after ONE layer", "status": "DEAD"},
@@ -407,7 +408,7 @@ SHARED = {
         {"label": "embed bits INTERACT with mlp bits", "note": "embed@4 costs 8 pts at mlp@4 and 0 pts at mlp@5 — a shared error budget, not a per-component cost", "status": "ADOPTED"},
         {"label": "the winning configs emit FEWER tokens than bf16", "note": "10336 / 10838 vs 11128. Light quantization + rp=1.20 tightens termination rather than breaking it", "status": "ADOPTED"},
         {"label": "group_size 64", "note": "no gain on any config, +0.06 GB — rejected", "status": "DEAD"},
-        {"label": "every cliff below is an RTN measurement", "note": "RTN inflates CoT +42.5% at INT4 vs GPTQ +12.0%; published ladder RTN 10.4 → GPTQ 52.4", "status": "OPEN"},
+        {"label": "3-bit cliffs were RTN artifacts", "note": "ROUND 8 exact control: m3l3a8e8 0.000 RTN → 0.860 GPTQ", "status": "ADOPTED"},
         {"label": "±5 points on n=100 is noise", "note": "two runs of the SAME config gave 0.680 and 0.620. Rank by KLD, gate the top 3", "status": "ADOPTED"},
     ],
 }
