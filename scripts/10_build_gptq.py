@@ -277,7 +277,7 @@ def main() -> None:
         from gptqmodel import GPTQConfig, GPTQModel
     except ImportError as exc:
         raise SystemExit(
-            "gptqmodel is not installed. Run `pip install -e '.[quant]'` first."
+            "gptqmodel is not installed. Run `pip install -e '.[round8]'` first."
         ) from exc
 
     print(f"[1/5] loading tokenizer and {args.num_samples} Math-CoT calibration traces")

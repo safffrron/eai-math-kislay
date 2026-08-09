@@ -33,7 +33,7 @@ def load_gptq_for_generation(model_path: str, device: str) -> GPTQGenerationAdap
     except ImportError as exc:
         raise RuntimeError(
             "The gptqmodel backend is not installed. Run "
-            "`pip install -e '.[quant]'` in the project environment."
+            "`pip install -e '.[round8]'` in the project environment."
         ) from exc
 
     wrapped = GPTQModel.load(model_path, device=device)

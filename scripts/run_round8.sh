@@ -30,14 +30,13 @@ if [[ ! -f "$CALIBRATION" ]]; then
   exit 1
 fi
 
-if ! python -c "import gptqmodel, vllm" 2>/dev/null; then
-  echo "ERROR: gptqmodel and/or vllm is not installed in this environment." >&2
-  echo "Run: pip install -e '.[quant,vllm]'" >&2
-  exit 1
-fi
+python scripts/12_round8_preflight.py \
+  --gpus "$GPU_IDS" \
+  --calibration "$CALIBRATION"
 
 mkdir -p "$ROUND_DIR"
 echo "Round 8 may retain roughly 75-90 GB of checkpoints for resume safety."
+echo "Expected two-GPU wall time: roughly 18-30 h on RTX 6000 Ada; see phase timing below."
 echo "Selected physical GPUs: $GPU_IDS (checkpoint builds use physical GPU $QUANT_GPU)."
 echo "Complete runner log: $RUNNER_LOG"
 nvidia-smi -i "$GPU_IDS" --query-gpu=index,name,memory.used,memory.total \
@@ -131,6 +130,7 @@ smoke_gptq() {
 
 echo ""
 echo "ROUND 8 / PHASE 1: Math-CoT GPTQ builds and immediate loader checks"
+PHASE_STARTED=$SECONDS
 build_gptq Qwen/Qwen3.5-4B m3l16a16e16 "mlp" gar \
   checkpoints/r08_gptq_mlp3_gar
 smoke_gptq checkpoints/r08_gptq_mlp3_gar gptq_mlp3_gar
@@ -148,9 +148,11 @@ smoke_gptq checkpoints/r08_gptq_m3l4a6e4 gptq_m3l4a6e4
 build_gptq checkpoints/r08_source_a8e8 m3l3a8e8 "mlp linear_attn" gar \
   checkpoints/r08_gptq_m3l3a8e8
 smoke_gptq checkpoints/r08_gptq_m3l3a8e8 gptq_m3l3a8e8
+echo "Phase 1 wall time: $(((SECONDS - PHASE_STARTED) / 60)) min"
 
 echo ""
 echo "ROUND 8 / PHASE 2: calibrated GPTQ gate evaluations"
+PHASE_STARTED=$SECONDS
 eval_sharded gptqmodel checkpoints/r08_gptq_mlp3_gar \
   gptq_mlp3_mathcot_gar_gate_t32768_rp12
 eval_sharded gptqmodel checkpoints/r08_gptq_mlp3_descact \
@@ -161,9 +163,11 @@ eval_sharded gptqmodel checkpoints/r08_gptq_m3l4a6e4 \
   gptq_m3l4a6e4_mathcot_gar_gate_t32768_rp12
 eval_sharded gptqmodel checkpoints/r08_gptq_m3l3a8e8 \
   gptq_m3l3a8e8_mathcot_gar_gate_t32768_rp12
+echo "Phase 2 wall time: $(((SECONDS - PHASE_STARTED) / 60)) min"
 
 echo ""
 echo "ROUND 8 / PHASE 3: corrected vocabulary curve on healthy C"
+PHASE_STARTED=$SECONDS
 build_rtn m5l6a8e4 checkpoints/r08_vocab_healthy_c
 for vocab in 65536 49152 32768 30000; do
   eval_sharded vllm checkpoints/r08_vocab_healthy_c \
@@ -171,9 +175,11 @@ for vocab in 65536 49152 32768 30000; do
     --vocab-size "$vocab" \
     --vocab-corpus "$CALIBRATION"
 done
+echo "Phase 3 wall time: $(((SECONDS - PHASE_STARTED) / 60)) min"
 
 echo ""
 echo "ROUND 8 / PHASE 4: clean BF16 sharing controls for bucket A"
+PHASE_STARTED=$SECONDS
 build_rtn w16 checkpoints/r08_share2_mean 2 mean
 build_rtn w16 checkpoints/r08_share2_first 2 first
 build_rtn w16 checkpoints/r08_share4_mean 4 mean
@@ -183,9 +189,11 @@ eval_sharded vllm checkpoints/r08_share2_first \
   share_bf16_sh2_first_gate_t32768_rp12
 eval_sharded vllm checkpoints/r08_share4_mean \
   share_bf16_sh4_mean_gate_t32768_rp12
+echo "Phase 4 wall time: $(((SECONDS - PHASE_STARTED) / 60)) min"
 
 echo ""
 echo "ROUND 8 COMPLETE"
+echo "Total runner wall time: $((SECONDS / 3600))h $(((SECONDS % 3600) / 60))m"
 python scripts/11_summarize_round.py "$ROUND_DIR" \
   gptq_mlp3_mathcot_gar_gate_t32768_rp12 \
   gptq_mlp3_mathcot_descact_gate_t32768_rp12 \
