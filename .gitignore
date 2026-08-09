@@ -33,5 +33,11 @@ experiments/logs/
 experiments/rounds/**/logs/
 checkpoints/
 data/
+
+# Generated documents. Both are fully derived -- RESULTS.md from the records,
+# EXPERIMENTS.md from render_tree.py plus the records -- and both were being
+# regenerated on two machines, so every pull collided on them. Tracking a build
+# artifact buys nothing that `python scripts/render_tree.py` does not.
 RESULTS.md
+EXPERIMENTS.md
 experiments/ledger.json

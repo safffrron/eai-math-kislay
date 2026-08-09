@@ -10,7 +10,7 @@ real CUDA speedup story).
 | **[CHECKPOINT-2.md](CHECKPOINT-2.md)** | the frontier, corrections, and what blocks A and B |
 | **[CHECKPOINT-3.md](CHECKPOINT-3.md)** | bucket C validated at n=560; buckets A and B mapped |
 | **RESULTS.md** | one row per checkpoint — generated, run `python scripts/results.py` |
-| **[EXPERIMENTS.md](EXPERIMENTS.md)** | decision tree — what we tried and why |
+| **EXPERIMENTS.md** | decision tree — generated, run `python scripts/render_tree.py` |
 | **[PLAN.md](PLAN.md)** | workstreams, priorities, open questions, decision log |
 
 ## Submission structure
@@ -54,17 +54,22 @@ round-to-nearest, the worst measured quantizer for CoT token inflation
 (+42.5% at INT4 vs GPTQ's +12.0%). Our `all3` scoring 0.000 is the RTN row of a
 published ladder that reads RTN 10.41 → GPTQ 52.42 → +KD 56.45 → +GRPO 58.51.
 
-The finding that shapes everything: **compression breaks termination, not
-reasoning.** `accuracy ≈ (1 − truncation) × accuracy_when_finished`, and
-`accuracy_when_finished` stays ~1.0 down to 1.89 GB. Quantization makes the model
-ramble past the 32k token cap; it does not make it reason worse.
+The finding that shaped everything, **and the floor we later found under it**:
+above ~2 GB, compression breaks termination rather than reasoning —
+`accuracy ≈ (1 − truncation) × accuracy_when_finished` with
+`accuracy_when_finished` ~1.0 down to 1.89 GB. Quantization makes the model
+ramble past the 32k cap; it does not make it reason worse.
 
-## Retraining is allowed — and it targets our exact bottleneck
+Below ~2 GB that reverses. Pushing `all3` with `repetition_penalty=1.50` cut
+truncation from 0.98 to 0.66 and bought **zero** accuracy — a third of problems
+finish and none are right. There, the reasoning itself is gone.
 
-`accuracy | finished` is ~1.0 for **every** quantized config we have built, down
-to 1.89 GB. Those models answer correctly essentially everything they finish;
-they just run past the 32k cap. At 1.89 GB the model finishes 2% of problems and
-gets 100% of those right.
+## Retraining targets bucket C's bottleneck, not bucket B's
+
+`accuracy | finished` is 0.94–1.00 for every config **above ~2 GB**, including
+the contest sets: on AIME 2025 our bucket C entry answered 19 of 19 finished
+problems correctly, losing 11 purely to the token cap. Shortening chains is worth
+real points there.
 
 So the plan is **brevity SFT**: sample k traces per problem from bf16, keep the
 shortest *correct* one, and fine-tune on those. Best-of-k shortest-correct
@@ -74,7 +79,10 @@ and systematically shorter than the model's default.
 Train the **bf16** model, not a quantized one. Brevity then becomes a property of
 the weights that every downstream quantization inherits, and it survives whatever
 decoding the graders use — unlike `repetition_penalty`, which they may override.
-No QAT machinery needed; the existing pipeline consumes the result unchanged.
+
+**This does not help bucket B.** Both brevity training and decoding assume a
+model that reasons correctly and fails to stop, and at 3-bit RTN it does not
+reason correctly. That bucket needs a better quantizer, not shorter chains.
 
 ```bash
 python scripts/08_generate_traces.py --num-problems 1500 --k 4   # ~5.5 h
@@ -179,10 +187,12 @@ secondary Ada-specific argument.
 
 ## Results files
 
-`RESULTS.md` is a **build artifact and is not tracked**. Rebuild it any time:
+`RESULTS.md` and `EXPERIMENTS.md` are **build artifacts and are not tracked** —
+both are fully derived, and both used to collide on every pull because two
+machines regenerated them. Rebuild either any time:
 
 ```bash
-python scripts/results.py
+python scripts/results.py && python scripts/render_tree.py
 ```
 
 Source of truth is one small JSON file per checkpoint under
