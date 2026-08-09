@@ -96,6 +96,63 @@ def read_trace_texts(paths: Iterable[Path]) -> tuple[list[str], dict[str, int]]:
     return texts, stats
 
 
+def _decode_gptq_qzeros(module) -> torch.Tensor:
+    """Decode GPTQ v2 zero points without relying on a kernel-private helper.
+
+    Three-bit GPTQ does not have an integer ``pack_factor``: 32 values span
+    three 32-bit words, with values 10 and 21 crossing word boundaries.
+    GPTQModel's TorchLinear streaming helper uses the ordinary pack-factor path
+    and therefore cannot decode this layout.  Its reference dequantizer has the
+    special case reproduced here.
+    """
+    qzeros = module.qzeros.detach().cpu()
+    bits = int(module.bits)
+    word_bits = int(module.pack_dtype_bits)
+    maxq = int(module.maxq)
+
+    if bits in {2, 4, 8}:
+        shifts = torch.arange(0, word_bits, bits, dtype=torch.int32).reshape(1, 1, -1)
+        zeros = torch.bitwise_right_shift(qzeros.unsqueeze(2), shifts)
+        zeros = torch.bitwise_and(zeros, maxq)
+    elif bits == 3:
+        if word_bits != 32 or qzeros.shape[1] % 3:
+            raise RuntimeError(
+                "unsupported 3-bit GPTQ zero layout: "
+                f"word_bits={word_bits}, qzeros={tuple(qzeros.shape)}"
+            )
+        shifts = torch.tensor(
+            [
+                [0, 3, 6, 9, 12, 15, 18, 21, 24, 27, 30, 0],
+                [0, 1, 4, 7, 10, 13, 16, 19, 22, 25, 28, 31],
+                [0, 2, 5, 8, 11, 14, 17, 20, 23, 26, 29, 0],
+            ],
+            dtype=torch.int32,
+        ).reshape(1, 1, 3, 12)
+        zeros = qzeros.reshape(qzeros.shape[0], qzeros.shape[1] // 3, 3, 1)
+        zeros = torch.bitwise_right_shift(zeros.expand(-1, -1, -1, 12), shifts)
+        zeros[:, :, 0, 10] = (zeros[:, :, 0, 10] & 0x3) | (
+            (zeros[:, :, 1, 0] << 2) & 0x4
+        )
+        zeros[:, :, 1, 11] = (zeros[:, :, 1, 11] & 0x1) | (
+            (zeros[:, :, 2, 0] << 1) & 0x6
+        )
+        zeros = torch.bitwise_and(zeros, maxq)
+        zeros = torch.cat(
+            [zeros[:, :, 0, :11], zeros[:, :, 1, 1:12], zeros[:, :, 2, 1:11]],
+            dim=2,
+        )
+    else:
+        raise RuntimeError(f"unsupported GPTQ zero-point width: {bits}")
+
+    expected = int(module.scales.numel())
+    if zeros.numel() != expected:
+        raise RuntimeError(
+            "decoded GPTQ zero-point count does not match scales: "
+            f"zeros={zeros.numel()}, scales={expected}"
+        )
+    return zeros.reshape(module.scales.shape).to(torch.int64)
+
+
 def _capture_gptq_entry(module) -> tuple[dict[str, Any], float, torch.Tensor]:
     """Store GPTQ's exact codes/scales instead of re-quantizing its values."""
     dequantized = module.dequantize_weight().detach().cpu()
@@ -108,7 +165,7 @@ def _capture_gptq_entry(module) -> tuple[dict[str, Any], float, torch.Tensor]:
             f"weight={tuple(dequantized.shape)}, g_idx={g_idx.numel()}, "
             f"expected={expected_shape}"
         )
-    zeros = module._stream_decode_qzeros().detach().cpu().to(torch.int64)  # noqa: SLF001
+    zeros = _decode_gptq_qzeros(module)
     scale_rows = scales.float().index_select(0, g_idx)
     zero_rows = zeros.index_select(0, g_idx)
     codes = torch.round(dequantized.float() / scale_rows + zero_rows.float()).to(torch.int64)

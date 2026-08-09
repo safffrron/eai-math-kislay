@@ -3,7 +3,7 @@ from __future__ import annotations
 import numpy as np
 import torch
 
-from eaimath.artifact import pack_model_state, unpack_gptq_entry
+from eaimath.artifact import _decode_gptq_qzeros, pack_model_state, unpack_gptq_entry
 from eaimath.pack import pack_bits, pack_rows, unpack_rows
 
 
@@ -63,6 +63,34 @@ def test_unpack_gptq_codes_with_stored_zeros_and_group_map() -> None:
     restored = unpack_gptq_entry(entry)
     expected = torch.tensor([[-6.0, 2.0], [6.0, -0.75]], dtype=torch.bfloat16)
     assert torch.equal(restored, expected)
+
+
+def test_decode_three_bit_gptq_zeros_across_word_boundaries() -> None:
+    # GPTQ lays 32 consecutive 3-bit values across three int32 words. Values
+    # 10 and 21 straddle word boundaries, which is the case the generic
+    # floor(32 / 3) == 10 pack-factor decoder cannot represent.
+    expected = np.stack(
+        [np.arange(64, dtype=np.uint32) % 8, np.arange(63, -1, -1, dtype=np.uint32) % 8]
+    )
+    packed = np.zeros((2, 6), dtype=np.uint32)
+    for row in range(expected.shape[0]):
+        for block in range(2):
+            stream = 0
+            for index, value in enumerate(expected[row, block * 32 : (block + 1) * 32]):
+                stream |= int(value) << (3 * index)
+            packed[row, block * 3 : block * 3 + 3] = [
+                (stream >> (32 * word)) & 0xFFFFFFFF for word in range(3)
+            ]
+
+    class ThreeBitModule:
+        bits = 3
+        pack_dtype_bits = 32
+        maxq = 7
+        qzeros = torch.from_numpy(packed.view(np.int32))
+        scales = torch.ones(expected.shape, dtype=torch.float16)
+
+    decoded = _decode_gptq_qzeros(ThreeBitModule())
+    assert torch.equal(decoded, torch.from_numpy(expected.astype(np.int64)))
 
 
 def test_pack_model_state_deduplicates_alias_and_sparse_embedding() -> None:
