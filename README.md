@@ -13,6 +13,10 @@ real CUDA speedup story).
 | **EXPERIMENTS.md** | decision tree — generated, run `python scripts/render_tree.py` |
 | **[PLAN.md](PLAN.md)** | workstreams, priorities, open questions, decision log |
 
+Checkpoint documents are frozen snapshots. The next checkpoint will be written
+after Round 10; Round 8–10 evidence stays in each round report, the ledger, this
+README, the plan, and the generated experiment tree until then.
+
 ## Submission structure
 
 Three submissions per week, one per compression band, **scored on accuracy
@@ -52,8 +56,18 @@ spends 0.29 GB *more* than `m5l6a8e4` and still scores 3 points lower).
 Round 8 confirmed that round-to-nearest was the bucket-B blocker. Exact recipe
 `m3l3a8e8` moved from **0.000 RTN to 0.860 GPTQ**. Separately, a corrected
 vocabulary curve found no measurable loss down to 30,000 tokens. Composing the
-two projects to **1.664 GB**, inside B by 18.5 MB; the physical tokenizer,
-embedding and submission representation still have to be built and evaluated.
+two projected to **1.664 GB**, inside B by 18.5 MB; at the end of that round the
+physical embedding and submission representation still had to be built and
+evaluated.
+
+Round 9 is now built to close exactly that gap. It preserves GPTQ's calibrated
+integer codes and scales, stores 30,000 embedding rows under their original
+token ids, measures the actual `.pt` bytes, expands to the full BF16 shape, and
+runs the 100-problem gate plus a conditional 560-problem evaluation. Zero-,
+mean-, and base-filled omitted-row controls separate representation loss from
+input-embedding loss; base fill is diagnostic only and cannot support a size
+claim. A no-explicit-mask control tests whether vLLM honors the restored Hugging
+Face suppression configuration or requires settings to be passed by the grader.
 
 Bucket A remains empty. Clean BF16 controls put both 2× and 4× naive MLP
 sharing at **0.000**, proving quantization was not responsible. Any future
@@ -120,6 +134,16 @@ and smoke-tests both APIs:
 unset CUDA_VISIBLE_DEVICES
 ./scripts/run_round8.sh 2,3 data/traces.jsonl
 ```
+
+Round 9 reuses the surviving Round 8 GPTQ checkpoint and trace pool:
+
+```bash
+unset CUDA_VISIBLE_DEVICES
+./scripts/run_round9.sh 2,3 data/traces.jsonl
+```
+
+It rebuilds only the exact `m3l3a8e8` GPTQ source if that checkpoint was removed.
+The runner is resumable and will not regenerate the 685-trace corpus.
 
 Do not install `gptqmodel` through a combined pip extra: GPTQModel 7.3.2 declares
 `protobuf>=7.34`, while vLLM's CUTLASS 4.7 libraries require `protobuf<7`.

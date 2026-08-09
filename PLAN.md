@@ -180,18 +180,20 @@ exactly the axis a math-only target needs.
 
 ## 5. Workstreams, in execution order
 
-### W1 — Physically trim the vocabulary *(mask validated; artifact next)*
+### W1 — Physically store the useful vocabulary rows *(Round 9 built)*
 
 The accuracy question is answered: masks at 65k/49k/32k/30k score
 0.920/0.920/0.930/0.950, an unresolved spread inside gate noise and therefore
-**no detectable loss down to 30k**. The probe did not slice the tokenizer or
-embedding, so 285 MB is not yet reclaimed on disk.
+**no detectable loss down to 30k**. Round 9 now stores those rows physically and
+scatters them back to their original ids during BF16 restoration.
 
-Keep the physical vocabulary **closed under the
-tokenizer's merge rules** and validate round-tripping on the full eval set
-(LaTeX, Unicode operators, the CoT scaffolding). Doing it this way dissolves the
-zero-logit trap entirely — there are no pruned rows left in the matrix, so
-nothing can win an argmax with logit 0.
+The supplied evaluator copies the original tokenizer after decompression, so a
+dense 30k id remap would be overwritten. B0 therefore preserves original ids,
+fills omitted input rows deterministically, and suppresses omitted output ids.
+The keep-set is ranked only on disjoint MATH-training traces; it is not rebuilt
+from the evaluation prompts. Zero and mean fills are valid representations.
+Base fill is an isolation control only because it recovers omitted information
+from the original checkpoint.
 
 Keep the EOS and `</think>` rows at high precision regardless: termination is our
 failure mode and those rows are the obvious mechanism.
@@ -235,7 +237,7 @@ the decisions currently sitting inside noise (`g=64`, `linear_attn@8`, the
 - **Budget-forced `</think>`** at ~26–28k tokens: turns a guaranteed zero into a
   guess. Pair with the penalty so we exit from a healthy state, not mid-loop.
 
-### W5 — Bucket B *(next: compose and ship)*
+### W5 — Bucket B *(Round 9 composition built; results pending)*
 
 **B0 (first attempt):** GPTQ `m3l3a8e8` + physical 30k vocabulary =
 **1.663928 GB**, with 18.5 MB ceiling slack. Its two separately measured inputs
@@ -246,8 +248,12 @@ accuracy to it.
 worse truncation, and only 4.4 MB slack. Do not lead with it.
 
 If B0 loses materially after composition, measure whether the loss comes from
-tokenizer remapping or embedding slicing before changing quantization. If it
-holds, validate on the 560-problem checkpoint tier and only then pursue QAT.
+embedding-row omission or body repacking before changing quantization. Round 9
+does this with exact GPTQ code/scale preservation plus zero/mean/base fill
+controls. If the valid zero-fill gate clears 0.78 accuracy, 0.85 parse rate and
+0.90 accuracy-when-finished, the runner automatically starts the 560-problem
+checkpoint tier. A separate no-explicit-mask control measures the deployment
+risk if a backend ignores the stored Hugging Face `suppress_tokens` setting.
 
 ### W6 — Bucket A *(after B lands)*
 
@@ -310,16 +316,18 @@ shapes** — Marlin's `MIN_THREAD_N=64` cannot compile GDN's 48/32/16 output dim
 
 ## 7. Order of operations
 
-1. **Build the real 30k tokenizer + sliced tied embedding** and prove exact
-   round-tripping/coverage on math text.
-2. **Compose it with GPTQ `m3l3a8e8`**, build the real submission
-   compress/decompress representation, and verify ≤1.6824 GB.
-3. Gate B0; if it holds, run the 560-problem checkpoint tier.
+1. **Run Round 9's self-contained artifact build** and verify exact GPTQ-code
+   capture, reconstruction error, prompt coverage and actual bytes ≤1.6824 GB.
+2. Gate the valid zero-fill B0 and compare the mean/base omitted-row controls.
+3. If B0 clears the fixed quality threshold, run the 560-problem checkpoint tier.
 4. Switch candidate ranking to KLD-per-byte; gate only finalists.
 5. Improve B with QAT/KD only after the shipping composition is sound.
 6. For A, start a trained 2× sharing recovery pilot; never evaluate another raw
    merge. Escalate sharing factor only if recovery is measurable.
 7. Marker penalty and brevity SFT are later accuracy levers, not B blockers.
+
+Checkpoint 4 is intentionally deferred until Round 10 is complete. Round 9
+results update the live documents and ledger, not a checkpoint snapshot.
 
 ## 8. Open questions
 
@@ -365,3 +373,6 @@ shapes** — Marlin's `MIN_THREAD_N=64` cannot compile GDN's 48/32/16 output dim
 | Aug 9 | **30k vocabulary has no detectable accuracy cost** | corrected curve spans 0.920–0.950, entirely within n=100 noise; do not claim that smaller is better |
 | Aug 9 | **Reject every untrained sharing path** | 2× and 4× controls score 0.000 even at BF16; quantization was not the cause |
 | Aug 9 | **Do not regenerate calibration traces** | 685 verified traces / ~3.41 M tokens / 89.8% yield are already sufficient for the next work |
+| Aug 9 | **Round 9 preserves exact GPTQ codes** | repacking dequantized GPTQ values with RTN would confound the composition test; the artifact stores GPTQ codes/scales/group maps directly |
+| Aug 9 | **Preserve original vocabulary ids** | the supplied evaluator restores the original tokenizer; B0 stores selected rows and suppresses omitted outputs instead of shipping an incompatible dense remap |
+| Aug 9 | **Next checkpoint after Round 10** | rounds 8–10 remain live experiment records until the next checkpoint snapshot |

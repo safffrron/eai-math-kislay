@@ -372,7 +372,17 @@ BUCKET_TREES: dict[str, dict] = {
             {"key": "gptq_m3l3a8e8_gar_rp12", "label": "GPTQ m3l3a8e8 — exact RTN control recovered", "note": "2.23 GB / 0.860 vs exact RTN recipe 0.000. The 3-bit cliff was method-induced", "status": "ADOPTED"},
             {"key": "gptq_m3l4a8e8_gar_rp12", "label": "best GPTQ quality probe", "note": "2.36 GB / 0.910, only 3 points below re-measured bf16", "status": "ADOPTED"},
             {"label": "corrected vocabulary curve", "note": "65k/49k/32k/30k = 0.920/0.920/0.930/0.950; no detectable loss, not evidence that smaller is better", "status": "ADOPTED"},
-            {"label": "B0: GPTQ m3l3a8e8 + physical 30k vocab", "note": "projects to 1.663928 GB, 18.5 MB under ceiling. BUILD + JOINT EVAL NEXT", "status": "OPEN"},
+            {
+                "label": "B0: exact-code GPTQ m3l3a8e8 + stored 30k embedding rows",
+                "note": "ROUND 9 BUILT: original ids, real bytes, BF16 restore, zero/mean/base row controls; awaiting Pandu",
+                "status": "OPEN",
+                "children": [
+                    {"label": "zero omitted-row fill", "note": "submission-valid primary; n=100 then conditional n=560", "status": "OPEN"},
+                    {"label": "zero fill without explicit vLLM mask", "note": "n=30 deployment control: does the backend honor stored HF suppress_tokens?", "status": "OPEN"},
+                    {"label": "mean omitted-row fill", "note": "submission-valid n=30 control; costs no stored bytes", "status": "OPEN"},
+                    {"label": "base omitted-row fill", "note": "diagnostic only; isolates input-row loss and cannot support a size claim", "status": "OPEN"},
+                ],
+            },
             {"label": "EfficientQAT / KD", "note": "now an improvement path after B0 ships, not a prerequisite for viability", "status": "OPEN"},
         ],
     },

@@ -1,0 +1,438 @@
+"""Submission-shaped packing and restoration for the Round 9 Bucket-B artifact.
+
+The calibrated GPTQ checkpoint is an inference diagnostic, not the object the
+course grades: modules skipped by GPTQ are still BF16 in that directory.  This
+module dequantizes the diagnostic values once, repacks every text parameter at
+the target mixed precision, stores only selected embedding rows, and restores a
+normal BF16 Hugging Face checkpoint.
+
+The artifact deliberately preserves original tokenizer ids.  The supplied
+evaluator copies the original tokenizer into the restored directory, so a dense
+id remap would be overwritten and would make prompts invalid.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import time
+from pathlib import Path
+from typing import Any, Iterable
+
+import numpy as np
+import torch
+
+from .model import DEFAULT_MODEL, load_model, save_checkpoint
+from .pack import (
+    pack_bits,
+    pack_rows,
+    pack_tensor,
+    state_dict_bytes,
+    unpack_bits,
+    unpack_rows,
+    unpack_tensor,
+)
+
+FORMAT = "eaimath-r09-v1"
+EXCLUDED = re.compile(r"visual|vision_tower|(^|\.)mtp\.")
+PROTECTED = re.compile(r"A_log|dt_bias|conv1d|in_proj_a|in_proj_b|norm|bias")
+EMBED = re.compile(r"embed_tokens|lm_head")
+LINEAR_ATTN = re.compile(r"linear_attn")
+FULL_ATTN = re.compile(r"self_attn")
+MLP = re.compile(r"\.mlp\.")
+
+
+def component_and_bits(name: str) -> tuple[str, int]:
+    """Round 9's exact ``m3l3a8e8`` storage recipe; first match wins."""
+    if PROTECTED.search(name):
+        return "protected", 16
+    if EMBED.search(name):
+        return "embed", 8
+    if LINEAR_ATTN.search(name):
+        return "linear_attn", 3
+    if FULL_ATTN.search(name):
+        return "full_attn", 8
+    if MLP.search(name):
+        return "mlp", 3
+    return "other", 16
+
+
+def _tensor_error(original: torch.Tensor, restored: torch.Tensor) -> tuple[float, float]:
+    if original.numel() == 0:
+        return 0.0, 0.0
+    delta = original.detach().float().cpu() - restored.detach().float().cpu()
+    return float(delta.abs().max()), float(delta.square().mean().sqrt())
+
+
+def read_trace_texts(paths: Iterable[Path]) -> tuple[list[str], dict[str, int]]:
+    """Read disjoint training problems and verified completions for vocab ranking."""
+    texts: list[str] = []
+    stats = {"rows": 0, "usable": 0, "bad_json": 0, "characters": 0}
+    for path in paths:
+        if not path.is_file():
+            raise FileNotFoundError(f"vocabulary corpus does not exist: {path}")
+        with path.open(encoding="utf-8") as handle:
+            for line in handle:
+                stats["rows"] += 1
+                try:
+                    row = json.loads(line)
+                except json.JSONDecodeError:
+                    stats["bad_json"] += 1
+                    continue
+                problem = str(row.get("problem") or "").strip()
+                completion = str(row.get("completion") or row.get("response") or "").strip()
+                if not problem or not completion:
+                    continue
+                if row.get("correct") is False or row.get("finished") is False:
+                    continue
+                texts.extend((problem, completion))
+                stats["usable"] += 1
+                stats["characters"] += len(problem) + len(completion)
+    if stats["usable"] < 128 or stats["characters"] < 1_000_000:
+        raise ValueError(
+            "vocabulary ranking needs at least 128 verified traces and 1M characters; "
+            f"found {stats['usable']} traces / {stats['characters']:,} characters"
+        )
+    return texts, stats
+
+
+def _capture_gptq_entry(module) -> tuple[dict[str, Any], float, torch.Tensor]:
+    """Store GPTQ's exact codes/scales instead of re-quantizing its values."""
+    dequantized = module.dequantize_weight().detach().cpu()
+    scales = module.scales.detach().cpu().contiguous()
+    g_idx = module.g_idx.detach().cpu().long()
+    expected_shape = (module.in_features, module.out_features)
+    if tuple(dequantized.shape) != expected_shape or g_idx.numel() != module.in_features:
+        raise RuntimeError(
+            "GPTQ auto-padding was not removed by dequantization: "
+            f"weight={tuple(dequantized.shape)}, g_idx={g_idx.numel()}, "
+            f"expected={expected_shape}"
+        )
+    zeros = module._stream_decode_qzeros().detach().cpu().to(torch.int64)  # noqa: SLF001
+    scale_rows = scales.float().index_select(0, g_idx)
+    zero_rows = zeros.index_select(0, g_idx)
+    codes = torch.round(dequantized.float() / scale_rows + zero_rows.float()).to(torch.int64)
+    codes.clamp_(0, 2**module.bits - 1)
+    reconstructed = scales.index_select(0, g_idx) * (
+        codes - zero_rows
+    ).to(scales.dtype)
+    target = dequantized.to(torch.bfloat16)
+    max_error = float((reconstructed.to(torch.bfloat16) - target).float().abs().max())
+
+    sequential = torch.div(
+        torch.arange(module.in_features, dtype=torch.int64),
+        module.group_size,
+        rounding_mode="floor",
+    ).clamp_max(scales.shape[0] - 1)
+    zero_flat = zeros.reshape(-1)
+    uniform_zero = bool(torch.all(zero_flat == zero_flat[0]))
+    entry: dict[str, Any] = {
+        "kind": "gptq_codes",
+        "packed": torch.from_numpy(pack_bits(codes.numpy().astype(np.uint32), module.bits)),
+        "scale": scales,
+        "shape": (module.out_features, module.in_features),
+        "code_shape": tuple(codes.shape),
+        "bits": int(module.bits),
+        "group": int(module.group_size),
+        "sym": bool(module.sym),
+        "dtype": "torch.bfloat16",
+        "zero_value": int(zero_flat[0]) if uniform_zero else None,
+    }
+    if not uniform_zero:
+        entry["zero_packed"] = torch.from_numpy(
+            pack_bits(zeros.numpy().astype(np.uint32), module.bits)
+        )
+        entry["zero_shape"] = tuple(zeros.shape)
+    if not torch.equal(g_idx, sequential):
+        entry["g_idx"] = g_idx.to(torch.int32)
+    return entry, max_error, target.T.contiguous()
+
+
+def unpack_gptq_entry(entry: dict[str, Any]) -> torch.Tensor:
+    """Expand an exact code/scale GPTQ entry to its BF16 linear weight."""
+    in_features, out_features = tuple(entry["code_shape"])
+    count = in_features * out_features
+    codes = unpack_bits(entry["packed"].numpy(), entry["bits"], count)
+    codes_tensor = torch.from_numpy(codes.astype(np.int16)).reshape(in_features, out_features)
+    scales = entry["scale"]
+    if entry.get("g_idx") is None:
+        g_idx = torch.div(
+            torch.arange(in_features, dtype=torch.int64),
+            entry["group"],
+            rounding_mode="floor",
+        ).clamp_max(scales.shape[0] - 1)
+    else:
+        g_idx = entry["g_idx"].long()
+    if entry.get("zero_value") is not None:
+        zero_rows = int(entry["zero_value"])
+    else:
+        zero_shape = tuple(entry["zero_shape"])
+        zero_count = int(np.prod(zero_shape))
+        zeros = unpack_bits(entry["zero_packed"].numpy(), entry["bits"], zero_count)
+        zero_tensor = torch.from_numpy(zeros.astype(np.int16)).reshape(zero_shape)
+        zero_rows = zero_tensor.index_select(0, g_idx)
+    values = scales.index_select(0, g_idx) * (
+        codes_tensor - zero_rows
+    ).to(scales.dtype)
+    return values.T.contiguous().to(torch.bfloat16)
+
+
+def dequantize_gptq_model(checkpoint: str | Path):
+    """Capture exact GPTQ entries, then replace linears for a normal state dict."""
+    import torch.nn as nn
+    from gptqmodel import GPTQModel
+    from gptqmodel.nn_modules.qlinear import BaseQuantLinear
+    from gptqmodel.nn_modules.qlinear.torch import TorchLinear
+    from gptqmodel.utils.backend import BACKEND
+
+    loaded = GPTQModel.load(
+        str(checkpoint),
+        backend=BACKEND.GPTQ_TORCH,
+        device="cpu",
+        trust_remote_code=True,
+    )
+    model = loaded.model
+    named = dict(model.named_modules())
+    replaced = 0
+    exact_weights: dict[str, dict[str, Any]] = {}
+    capture_error = 0.0
+    for name, module in list(model.named_modules()):
+        if isinstance(module, BaseQuantLinear) and not isinstance(module, TorchLinear):
+            raise TypeError(
+                f"{name} loaded as {type(module).__name__}; the submission packer "
+                "requires BACKEND.GPTQ_TORCH"
+            )
+        if not isinstance(module, TorchLinear):
+            continue
+        exact_entry, error, weight = _capture_gptq_entry(module)
+        exact_weights[f"{name}.weight"] = exact_entry
+        capture_error = max(capture_error, error)
+        replacement = nn.Linear(
+            module.in_features,
+            module.out_features,
+            bias=module.bias is not None,
+            device="cpu",
+            dtype=torch.bfloat16,
+        )
+        replacement.weight = nn.Parameter(weight)
+        if module.bias is not None:
+            replacement.bias = nn.Parameter(module.bias.detach().cpu().to(torch.bfloat16))
+        parent_name, child_name = name.rsplit(".", 1)
+        setattr(named[parent_name], child_name, replacement)
+        named[name] = replacement
+        replaced += 1
+    if replaced == 0:
+        raise RuntimeError("no GPTQ TorchLinear modules were found in the source checkpoint")
+    return loaded, model, replaced, exact_weights, capture_error
+
+
+def pack_model_state(
+    state_dict: dict[str, torch.Tensor],
+    keep_ids: list[int],
+    *,
+    group_size: int = 128,
+    exact_entries: dict[str, dict[str, Any]] | None = None,
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Pack unique text tensors and validate every local round trip."""
+    packed: dict[str, dict[str, Any]] = {}
+    aliases: dict[str, str] = {}
+    seen: dict[int, str] = {}
+    groups: dict[str, dict[str, float | int]] = {}
+    max_abs_error = 0.0
+    max_rmse = 0.0
+    worst_tensor = ""
+    keep_tensor = torch.tensor(keep_ids, dtype=torch.int64)
+    exact_entries = exact_entries or {}
+
+    for index, (name, tensor) in enumerate(state_dict.items(), 1):
+        if EXCLUDED.search(name) or not isinstance(tensor, torch.Tensor):
+            continue
+        pointer = tensor.data_ptr()
+        if pointer and pointer in seen:
+            aliases[name] = seen[pointer]
+            continue
+        if pointer:
+            seen[pointer] = name
+
+        component, bits = component_and_bits(name)
+        if name in exact_entries:
+            entry = exact_entries[name]
+            restored = unpack_gptq_entry(entry)
+            original = tensor.detach().cpu()
+        elif component == "embed" and tensor.ndim == 2 and tensor.shape[0] > len(keep_ids):
+            entry = pack_rows(tensor, keep_tensor, bits, group_size=group_size)
+            restored = unpack_rows(entry, fill="zero").index_select(0, keep_tensor)
+            original = tensor.detach().cpu().index_select(0, keep_tensor)
+        else:
+            entry = pack_tensor(tensor, bits, group_size=group_size)
+            restored = unpack_tensor(entry)
+            original = tensor.detach().cpu()
+        abs_error, rmse = _tensor_error(original, restored)
+        if abs_error > max_abs_error:
+            max_abs_error = abs_error
+            worst_tensor = name
+        max_rmse = max(max_rmse, rmse)
+        packed[name] = entry
+
+        group = groups.setdefault(
+            component,
+            {"tensors": 0, "source_parameters": 0, "stored_bytes": 0, "bits": bits},
+        )
+        group["tensors"] = int(group["tensors"]) + 1
+        group["source_parameters"] = int(group["source_parameters"]) + tensor.numel()
+        group["stored_bytes"] = int(group["stored_bytes"]) + state_dict_bytes({name: entry})
+        if index % 100 == 0:
+            print(f"  packed through state tensor {index}/{len(state_dict)}: {name}")
+
+    if not packed:
+        raise RuntimeError("source state dict yielded no text tensors")
+    if not any(entry["kind"].endswith("_rows") for entry in packed.values()):
+        raise RuntimeError("embedding row packing was not applied")
+    missing_exact = sorted(set(exact_entries) - set(packed))
+    if missing_exact:
+        raise RuntimeError(f"{len(missing_exact)} captured GPTQ weights were not packed: {missing_exact[:3]}")
+
+    report = {
+        "format": FORMAT,
+        "recipe": "m3l3a8e8",
+        "group_size": group_size,
+        "vocab_size": len(keep_ids),
+        "packed_tensors": len(packed),
+        "aliases": len(aliases),
+        "tensor_bytes": state_dict_bytes(packed),
+        "groups": groups,
+        "max_abs_repack_error": max_abs_error,
+        "max_repack_rmse": max_rmse,
+        "worst_tensor": worst_tensor,
+    }
+    payload = {
+        "format": FORMAT,
+        "recipe": "m3l3a8e8",
+        "group_size": group_size,
+        "keep_ids": keep_tensor.to(torch.int32),
+        "state_dict": packed,
+        "aliases": aliases,
+        "report": report,
+    }
+    return payload, report
+
+
+def save_artifact(payload: dict[str, Any], output_path: Path) -> dict[str, Any]:
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    if output_path.exists():
+        raise FileExistsError(f"refusing to overwrite existing artifact: {output_path}")
+    torch.save(payload, output_path)
+    disk_bytes = output_path.stat().st_size
+    report = {**payload["report"], "artifact_path": str(output_path), "disk_bytes": disk_bytes}
+    output_path.with_suffix(output_path.suffix + ".json").write_text(json.dumps(report, indent=2))
+    return report
+
+
+def load_artifact(path: str | Path) -> dict[str, Any]:
+    payload = torch.load(path, map_location="cpu", weights_only=False)
+    if not isinstance(payload, dict) or payload.get("format") != FORMAT:
+        raise ValueError(f"unsupported artifact format in {path}")
+    return payload
+
+
+def restore_artifact(
+    model_name: str,
+    artifact_path: str | Path,
+    output_path: str | Path,
+    *,
+    embedding_fill: str = "zero",
+    cache_dir: str | None = None,
+) -> dict[str, Any]:
+    """Expand the artifact into the evaluator's required full BF16 checkpoint."""
+    if embedding_fill not in {"zero", "mean", "base"}:
+        raise ValueError("embedding_fill must be zero, mean, or base")
+    out = Path(output_path)
+    if out.exists():
+        if not out.is_dir() or any(out.iterdir()):
+            raise FileExistsError(f"refusing to overwrite restore target: {out}")
+
+    payload = load_artifact(artifact_path)
+    started = time.time()
+    model = load_model(
+        model_name,
+        dtype="bfloat16",
+        device_map=None,
+        cache_dir=cache_dir,
+        multimodal=True,
+    )
+    targets = model.state_dict()
+    restored_names: set[str] = set()
+
+    with torch.no_grad():
+        for name, entry in payload["state_dict"].items():
+            if name not in targets:
+                raise KeyError(f"artifact tensor is absent from base architecture: {name}")
+            if entry["kind"] == "gptq_codes":
+                value = unpack_gptq_entry(entry)
+            elif entry["kind"] in {"quant_rows", "raw_rows"}:
+                if embedding_fill == "base":
+                    selected_entry = {
+                        **entry,
+                        "kind": "quant" if entry["kind"] == "quant_rows" else "raw",
+                    }
+                    selected = unpack_tensor(selected_entry)
+                    value = targets[name].detach().cpu().clone()
+                    value.index_copy_(0, entry["row_ids"].long(), selected)
+                else:
+                    value = unpack_rows(entry, fill=embedding_fill)
+            else:
+                value = unpack_tensor(entry)
+            targets[name].copy_(value.to(dtype=targets[name].dtype))
+            restored_names.add(name)
+
+        for alias, canonical in payload["aliases"].items():
+            if alias not in targets or canonical not in targets:
+                raise KeyError(f"artifact alias cannot be resolved: {alias} -> {canonical}")
+            if targets[alias].data_ptr() != targets[canonical].data_ptr():
+                targets[alias].copy_(targets[canonical])
+            restored_names.add(alias)
+
+    missing_text = [
+        name
+        for name in targets
+        if not EXCLUDED.search(name) and name not in restored_names
+    ]
+    if missing_text:
+        preview = ", ".join(missing_text[:8])
+        raise RuntimeError(f"artifact did not restore {len(missing_text)} text tensors: {preview}")
+
+    copied = save_checkpoint(model, out, source_model=model_name, cache_dir=cache_dir)
+    keep = set(int(token_id) for token_id in payload["keep_ids"].tolist())
+    original_vocab = max(
+        int(entry["full_shape"][0])
+        for entry in payload["state_dict"].values()
+        if entry["kind"] in {"quant_rows", "raw_rows"}
+    )
+    suppressed = [token_id for token_id in range(original_vocab) if token_id not in keep]
+    try:
+        generation_config = model.generation_config
+        generation_config.suppress_tokens = suppressed
+        generation_config.save_pretrained(out)
+    except Exception as exc:  # noqa: BLE001 - explicit manifest still records the failure
+        raise RuntimeError(f"could not save suppress_tokens generation config: {exc}") from exc
+
+    report = {
+        "format": FORMAT,
+        "artifact": str(artifact_path),
+        "model_name": model_name,
+        "embedding_fill": embedding_fill,
+        "submission_valid": embedding_fill in {"zero", "mean"},
+        "restored_text_tensors": len(restored_names),
+        "suppressed_tokens": len(suppressed),
+        "kept_tokens": len(keep),
+        "auxiliary_files": copied,
+        "restore_seconds": round(time.time() - started, 1),
+    }
+    (out / "artifact_restore.json").write_text(json.dumps(report, indent=2))
+    (out / "keep_ids.json").write_text(json.dumps(sorted(keep)))
+    return report
+
+
+def default_model() -> str:
+    """Small indirection retained for the standalone submission wrapper."""
+    return DEFAULT_MODEL

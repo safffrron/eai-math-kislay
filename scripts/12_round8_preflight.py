@@ -38,6 +38,10 @@ def parse_args() -> argparse.Namespace:
         type=Path,
         help="Omit only for the environment/GPU check before trace generation",
     )
+    parser.add_argument("--min-free-disk-gb", type=float, default=MIN_FREE_DISK_GB)
+    parser.add_argument(
+        "--recommended-free-disk-gb", type=float, default=RECOMMENDED_FREE_DISK_GB
+    )
     return parser.parse_args()
 
 
@@ -213,15 +217,15 @@ def check_calibration(path: Path, problems: list[str]) -> None:
         print(f"  calibration: {len(usable)} usable unique traces ({malformed} malformed)")
 
 
-def check_disk(problems: list[str]) -> None:
+def check_disk(problems: list[str], minimum_gb: float, recommended_gb: float) -> None:
     free_gb = shutil.disk_usage(Path.cwd()).free / 1e9
     print(f"  workspace disk: {free_gb:.1f} GB free")
-    if free_gb < MIN_FREE_DISK_GB:
+    if free_gb < minimum_gb:
         problems.append(
-            f"only {free_gb:.1f} GB disk free; Round 8 needs at least {MIN_FREE_DISK_GB} GB"
+            f"only {free_gb:.1f} GB disk free; this run needs at least {minimum_gb:g} GB"
         )
-    elif free_gb < RECOMMENDED_FREE_DISK_GB:
-        print(f"  WARNING: below the recommended {RECOMMENDED_FREE_DISK_GB} GB")
+    elif free_gb < recommended_gb:
+        print(f"  WARNING: below the recommended {recommended_gb:g} GB")
 
 
 def main() -> None:
@@ -234,7 +238,7 @@ def main() -> None:
     check_cuda(gpu_ids, problems)
     if args.calibration is not None:
         check_calibration(args.calibration, problems)
-    check_disk(problems)
+    check_disk(problems, args.min_free_disk_gb, args.recommended_free_disk_gb)
     if problems:
         abort(problems)
     print(

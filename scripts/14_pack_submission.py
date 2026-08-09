@@ -1,0 +1,133 @@
+#!/usr/bin/env python3
+"""Pack Round 8's calibrated GPTQ checkpoint into the real Bucket-B artifact."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import time
+from pathlib import Path
+
+import torch
+
+from eaimath.artifact import (
+    dequantize_gptq_model,
+    pack_model_state,
+    read_trace_texts,
+    save_artifact,
+)
+from eaimath.buckets import BY_NAME
+from eaimath.model import load_tokenizer
+from eaimath.vocab import build_keep_set, token_frequencies
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--gptq-model", type=Path, required=True)
+    parser.add_argument("--vocab-corpus", type=Path, nargs="+", required=True)
+    parser.add_argument("--vocab-size", type=int, default=30_000)
+    parser.add_argument("--group-size", type=int, default=128)
+    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--cache-dir", default=None)
+    return parser.parse_args()
+
+
+def validate_source(path: Path) -> dict:
+    config_path = path / "experiment_config.json"
+    if not config_path.is_file():
+        raise SystemExit(f"GPTQ source has no experiment_config.json: {path}")
+    config = json.loads(config_path.read_text())
+    expected_bits = {"mlp": 3, "linear_attn": 3, "full_attn": 8, "embed": 8}
+    if config.get("bits") != expected_bits:
+        raise SystemExit(f"expected m3l3a8e8 source, found bits={config.get('bits')}")
+    if set(config.get("gptq_components", [])) != {"mlp", "linear_attn"}:
+        raise SystemExit(
+            "source must have calibrated GPTQ for both MLP and linear attention; "
+            f"found {config.get('gptq_components')}"
+        )
+    if config.get("activation_order") != "gar":
+        raise SystemExit(f"Round 9 requires the validated GAR source, found {config.get('activation_order')}")
+    return config
+
+
+def main() -> None:
+    args = parse_args()
+    if args.vocab_size < 1_000:
+        raise SystemExit("--vocab-size is implausibly small")
+    if args.out.exists():
+        raise SystemExit(f"refusing to overwrite existing artifact: {args.out}")
+    source_config = validate_source(args.gptq_model)
+    ceiling = int(BY_NAME["B"].high_gb * 1e9)
+
+    print("[1/5] building a train-only vocabulary keep-set")
+    texts, corpus_stats = read_trace_texts(args.vocab_corpus)
+    tokenizer = load_tokenizer(str(args.gptq_model), cache_dir=args.cache_dir)
+    counts = token_frequencies(texts, tokenizer)
+    keep = build_keep_set(counts, tokenizer, args.vocab_size)
+    keep_path = args.out.with_suffix(args.out.suffix + ".keep_ids.json")
+    keep_path.parent.mkdir(parents=True, exist_ok=True)
+    keep_path.write_text(json.dumps(keep["keep_ids"]))
+    print(
+        f"      {keep['original_vocab']:,} -> {keep['kept']:,}; "
+        f"training-token coverage={keep.get('token_coverage', 0):.6f}; "
+        f"{corpus_stats['usable']} verified traces"
+    )
+
+    print("[2/5] loading and dequantizing the portable GPTQ Torch backend")
+    started = time.time()
+    loaded, model, replaced, exact_weights, capture_error = dequantize_gptq_model(
+        args.gptq_model
+    )
+    print(
+        f"      captured {replaced} GPTQ linear modules in "
+        f"{(time.time() - started) / 60:.1f} min; exact-code error={capture_error:.8g}"
+    )
+    if capture_error != 0.0:
+        raise SystemExit("ABORT: GPTQ code extraction did not exactly reproduce a source weight")
+
+    print("[3/5] densely packing m3l3a8e8 plus selected embedding rows")
+    payload, report = pack_model_state(
+        model.state_dict(),
+        keep["keep_ids"],
+        group_size=args.group_size,
+        exact_entries=exact_weights,
+    )
+    payload["source"] = {
+        "gptq_model": str(args.gptq_model),
+        "experiment_config": source_config,
+        "vocab_corpus": [str(path) for path in args.vocab_corpus],
+        "corpus_stats": corpus_stats,
+        "keep_set": {key: value for key, value in keep.items() if key != "keep_ids"},
+    }
+    payload["report"]["source_gptq_linears"] = replaced
+    payload["report"]["gptq_code_capture_error"] = capture_error
+    payload["report"]["training_token_coverage"] = keep.get("token_coverage")
+
+    print("[4/5] writing the compressed artifact and measuring actual disk bytes")
+    final = save_artifact(payload, args.out)
+    print(
+        f"      tensor bytes={report['tensor_bytes']:,}\n"
+        f"      file bytes={final['disk_bytes']:,} ({final['disk_bytes'] / 1e9:.6f} GB)\n"
+        f"      Bucket B ceiling={ceiling:,}; margin={ceiling - final['disk_bytes']:,} bytes"
+    )
+    if final["disk_bytes"] >= ceiling:
+        raise SystemExit("ABORT: real artifact is outside the conservative Bucket B ceiling")
+
+    print("[5/5] validating repack error")
+    print(
+        f"      max abs={report['max_abs_repack_error']:.8g}; "
+        f"max RMSE={report['max_repack_rmse']:.8g}; worst={report['worst_tensor']}"
+    )
+    if report["max_abs_repack_error"] > 0.02:
+        raise SystemExit(
+            "ABORT: repacking materially changed the calibrated weights; "
+            "do not interpret a downstream accuracy result"
+        )
+    del model, loaded
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache()
+    print(f"Round 9 artifact ready: {args.out}")
+
+
+if __name__ == "__main__":
+    main()

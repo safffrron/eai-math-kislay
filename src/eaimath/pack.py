@@ -127,6 +127,58 @@ def unpack_tensor(entry: dict[str, Any]) -> torch.Tensor:
     return values.reshape(shape).to(dtype)
 
 
+def pack_rows(
+    weight: torch.Tensor,
+    row_ids: torch.Tensor,
+    bits: int,
+    group_size: int = 128,
+    symmetric: bool = True,
+) -> dict[str, Any]:
+    """Pack selected rows while retaining the full tensor shape in metadata.
+
+    The original token ids are preserved.  This matters for the course evaluator,
+    which restores the original tokenizer after decompression.  At restore time the
+    omitted rows can be filled deterministically and the selected rows scattered
+    back to their original ids.
+    """
+    if weight.ndim != 2:
+        raise ValueError(f"row packing requires a matrix, got shape {tuple(weight.shape)}")
+    ids = row_ids.detach().to(device="cpu", dtype=torch.int64).sort().values
+    if ids.numel() == 0:
+        raise ValueError("row_ids must not be empty")
+    if int(ids[0]) < 0 or int(ids[-1]) >= weight.shape[0]:
+        raise ValueError(
+            f"row ids [{int(ids[0])}, {int(ids[-1])}] outside 0..{weight.shape[0] - 1}"
+        )
+    if torch.unique_consecutive(ids).numel() != ids.numel():
+        raise ValueError("row_ids contains duplicates")
+
+    selected = weight.detach().cpu().index_select(0, ids)
+    entry = pack_tensor(selected, bits, group_size=group_size, symmetric=symmetric)
+    entry["kind"] = "quant_rows" if entry["kind"] == "quant" else "raw_rows"
+    entry["full_shape"] = tuple(weight.shape)
+    entry["row_ids"] = ids.to(torch.int32)
+    return entry
+
+
+def unpack_rows(entry: dict[str, Any], fill: str = "zero") -> torch.Tensor:
+    """Expand a row-packed matrix with a deterministic omitted-row fill."""
+    if entry["kind"] not in {"quant_rows", "raw_rows"}:
+        raise ValueError(f"not a row-packed entry: {entry.get('kind')!r}")
+    dense_entry = {**entry, "kind": "quant" if entry["kind"] == "quant_rows" else "raw"}
+    selected = unpack_tensor(dense_entry)
+    full_shape = tuple(entry["full_shape"])
+    if fill == "zero":
+        restored = torch.zeros(full_shape, dtype=selected.dtype)
+    elif fill == "mean":
+        mean_row = selected.float().mean(dim=0).to(selected.dtype)
+        restored = mean_row.expand(full_shape[0], -1).clone()
+    else:
+        raise ValueError(f"unsupported row fill {fill!r}; expected zero or mean")
+    restored.index_copy_(0, entry["row_ids"].long(), selected)
+    return restored
+
+
 def state_dict_bytes(packed: dict[str, dict[str, Any]]) -> int:
     """Real bytes of a packed state dict — the number a submission is scored on."""
     total = 0

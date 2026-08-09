@@ -1,0 +1,55 @@
+#!/usr/bin/env python3
+"""Fail fast on a resumed or newly written Round 9 artifact."""
+
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+from eaimath.artifact import FORMAT, load_artifact
+from eaimath.buckets import BY_NAME
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--artifact", type=Path, required=True)
+    parser.add_argument("--keep-ids", type=Path, required=True)
+    return parser.parse_args()
+
+
+def main() -> None:
+    args = parse_args()
+    payload = load_artifact(args.artifact)
+    disk_bytes = args.artifact.stat().st_size
+    ceiling = int(BY_NAME["B"].high_gb * 1e9)
+    keep = [int(value) for value in payload["keep_ids"].tolist()]
+    problems = []
+    if payload.get("format") != FORMAT or payload.get("recipe") != "m3l3a8e8":
+        problems.append(f"wrong format/recipe: {payload.get('format')} / {payload.get('recipe')}")
+    if len(keep) != 30_000 or len(keep) != len(set(keep)):
+        problems.append(f"expected 30,000 unique keep ids, found {len(keep)}")
+    kinds = {entry.get("kind") for entry in payload.get("state_dict", {}).values()}
+    if "gptq_codes" not in kinds or not ({"quant_rows", "raw_rows"} & kinds):
+        problems.append(f"artifact is missing GPTQ codes or row-packed embedding: {sorted(kinds)}")
+    if disk_bytes >= ceiling:
+        problems.append(f"artifact {disk_bytes:,} bytes is not below B ceiling {ceiling:,}")
+    report = payload.get("report", {})
+    if report.get("gptq_code_capture_error", 0.0) != 0.0:
+        problems.append(f"GPTQ code capture error is {report.get('gptq_code_capture_error')}")
+    if report.get("max_abs_repack_error", 1.0) > 0.02:
+        problems.append(f"repack error is {report.get('max_abs_repack_error')}")
+    if problems:
+        print("ROUND 9 ARTIFACT VALIDATION FAILED")
+        for problem in problems:
+            print(f"  - {problem}")
+        raise SystemExit(1)
+    args.keep_ids.write_text(json.dumps(keep))
+    print(
+        f"artifact validated: {disk_bytes:,} bytes ({disk_bytes / 1e9:.6f} GB), "
+        f"margin {ceiling - disk_bytes:,} bytes, {len(keep):,} tokens"
+    )
+
+
+if __name__ == "__main__":
+    main()

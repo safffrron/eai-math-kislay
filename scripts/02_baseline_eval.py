@@ -151,6 +151,13 @@ def parse_args() -> argparse.Namespace:
         "previous experiment generations are used for backward compatibility.",
     )
     parser.add_argument(
+        "--vocab-keep-file",
+        type=Path,
+        default=None,
+        help="JSON list of exact original token ids stored by a physical artifact. "
+        "Unlike --vocab-size this does not rank a new set using evaluation prompts.",
+    )
+    parser.add_argument(
         "--record-as",
         default=None,
         help="Write a ledger record under this name. Only 06_quant_sweep.py did "
@@ -316,16 +323,29 @@ def main() -> None:
         f"batch={args.batch_size}, backend={args.backend})"
     )
     allowed_token_ids = None
-    if args.vocab_size:
+    if args.vocab_size and args.vocab_keep_file:
+        raise SystemExit("use either --vocab-size or --vocab-keep-file, not both")
+    if args.vocab_size or args.vocab_keep_file:
         if args.backend != "vllm":
-            raise SystemExit("--vocab-size requires --backend vllm")
-        allowed_token_ids = build_vocab_mask(
-            tokenizer,
-            args.vocab_size,
-            examples,
-            args.cache_dir,
-            args.vocab_corpus,
-        )
+            raise SystemExit("vocabulary restriction requires --backend vllm")
+        if args.vocab_keep_file:
+            if not args.vocab_keep_file.is_file():
+                raise SystemExit(f"vocabulary keep file does not exist: {args.vocab_keep_file}")
+            allowed_token_ids = [int(value) for value in json.loads(args.vocab_keep_file.read_text())]
+            if not allowed_token_ids or len(allowed_token_ids) != len(set(allowed_token_ids)):
+                raise SystemExit("--vocab-keep-file must contain a non-empty unique JSON id list")
+            print(
+                f"      vocabulary: using {len(allowed_token_ids):,} fixed original ids "
+                f"from {args.vocab_keep_file}"
+            )
+        else:
+            allowed_token_ids = build_vocab_mask(
+                tokenizer,
+                args.vocab_size,
+                examples,
+                args.cache_dir,
+                args.vocab_corpus,
+            )
 
     started = time.time()
     if args.backend == "vllm":
@@ -370,6 +390,7 @@ def main() -> None:
         "repetition_penalty": args.repetition_penalty,
         "vocab_size": args.vocab_size,
         "vocab_corpus": ([str(path) for path in args.vocab_corpus] if args.vocab_corpus else None),
+        "vocab_keep_file": str(args.vocab_keep_file) if args.vocab_keep_file else None,
         "stripped_vision_mtp": args.backend == "hf" and not args.keep_vision,
         "device": args.device,
         "num_shards": args.num_shards,
