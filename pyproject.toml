@@ -23,7 +23,9 @@ vllm = ["vllm>=0.17"]
 # Quantization toolchains — added in phase 2, kept optional so phase 1 installs clean.
 quant = [
     "llmcompressor>=0.12",
-    "gptqmodel>=7.4",
+    # Round 8 is validated against the latest published GPTQModel release.
+    # Pin exactly: its quantization API is fast-moving and 7.4 is not on PyPI.
+    "gptqmodel==7.3.2",
     "auto-round>=0.5",
 ]
 # Retraining: LoRA brevity SFT and (later) QAT.
