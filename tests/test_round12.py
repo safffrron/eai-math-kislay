@@ -4,6 +4,8 @@ import importlib.util
 import json
 from pathlib import Path
 
+from eaimath.peft_compat import is_runtime_quantized, prepare_dense_lora_dispatch
+
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -93,6 +95,30 @@ def test_recovery_dataset_masks_completion_tokens_outside_physical_vocab() -> No
     item = dataset[0]
     assert item["input_ids"].tolist() == [10, 11, 20, 99, 2]
     assert item["labels"].tolist() == [trainer.IGNORE, trainer.IGNORE, 20, trainer.IGNORE, 2]
+
+
+def test_dense_lora_bypasses_only_the_irrelevant_gptq_dispatcher() -> None:
+    class Dispatcher:
+        @staticmethod
+        def is_gptqmodel_available() -> bool:
+            raise AssertionError("unpatched GPTQ availability probe was called")
+
+    class Config:
+        quantization_config = None
+
+    class Dense:
+        config = Config()
+
+    assert is_runtime_quantized(Dense()) is False
+    assert prepare_dense_lora_dispatch(Dense(), dispatcher=Dispatcher) is True
+    assert Dispatcher.is_gptqmodel_available() is False
+
+    class Quantized(Dense):
+        is_quantized = True
+
+    original = Dispatcher.is_gptqmodel_available
+    assert prepare_dense_lora_dispatch(Quantized(), dispatcher=Dispatcher) is False
+    assert Dispatcher.is_gptqmodel_available is original
 
 
 def test_round12_pruner_keeps_only_same_suite_b_and_c_winners(tmp_path) -> None:

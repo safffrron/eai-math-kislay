@@ -33,11 +33,36 @@ fi
 import importlib.metadata as metadata
 import peft
 import paroquant
+import torch
+
+from eaimath.peft_compat import prepare_dense_lora_dispatch
+
+
+class DenseSmoke(torch.nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.proj = torch.nn.Linear(4, 4, bias=False)
+
+
+# GPTQModel must coexist with dense LoRA without forcing an unrelated Optimum
+# dependency. This is the exact dispatch boundary used by the Round-12 trainer.
+from peft import LoraConfig, get_peft_model
+
+dense = DenseSmoke()
+if not prepare_dense_lora_dispatch(dense):
+    raise SystemExit("dense PEFT smoke was incorrectly classified as runtime-quantized")
+adapted = get_peft_model(
+    dense,
+    LoraConfig(r=2, lora_alpha=4, target_modules=["proj"], bias="none"),
+)
+if not any("lora_" in name for name, _ in adapted.named_parameters()):
+    raise SystemExit("PEFT dense-LoRA smoke did not inject adapter parameters")
 
 entrypoints = metadata.entry_points(group="vllm.general_plugins")
 if not any(point.name == "paroquant" for point in entrypoints):
     raise SystemExit("paroquant installed without its vLLM plugin entry point")
 print(f"peft=={peft.__version__}")
 print(f"paroquant=={metadata.version('paroquant')} (vLLM plugin registered)")
+print("PEFT dense-LoRA dispatch smoke: passed with GPTQModel installed")
 print("Round 12 setup passed; the verified core environment is unchanged.")
 PY

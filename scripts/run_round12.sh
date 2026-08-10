@@ -179,22 +179,27 @@ if [[ "${ROUND12_SKIP_TRANSFORM:-0}" == "1" ]]; then
   echo "skipped by ROUND12_SKIP_TRANSFORM=1"
 else
   TRANSFORM_MODEL="checkpoints/r12_hadamard_c_m5l6a8e4"
-  if [[ ! -f "$TRANSFORM_MODEL/transform_codec_report.json" ]]; then
+  TRANSFORM_CHECKPOINT="$ROUND_DIR/hadamard_c_m5l6a8e4_checkpoint_t32768_rp120/summary.json"
+  if [[ -f "$TRANSFORM_CHECKPOINT" ]]; then
+    echo "[resume] completed fixed-transform checkpoint evaluation exists"
+  else
+    if [[ ! -f "$TRANSFORM_MODEL/transform_codec_report.json" ]]; then
+      clean_path "$TRANSFORM_MODEL"
+      CUDA_VISIBLE_DEVICES="$BUILD_GPU" "$PYTHON" scripts/27_build_transform_codec.py \
+        --model Qwen/Qwen3.5-4B \
+        --config m5l6a8e4 \
+        --group-size 128 \
+        --device cuda:0 \
+        --out "$TRANSFORM_MODEL"
+    fi
+    cp "$TRANSFORM_MODEL/transform_codec_report.json" "$ROUND_DIR/live-hadamard-c-build.json"
+    if ! run_band_tiers "$TRANSFORM_MODEL" "hadamard_c_m5l6a8e4" C none; then
+      echo "WARNING: transform-codec evaluation failed; learned branches continue."
+    fi
+    # This is a representation kill gate, not a checkpoint candidate: its source
+    # is fixed and it must beat the already-recorded C anchor before refinement.
     clean_path "$TRANSFORM_MODEL"
-    CUDA_VISIBLE_DEVICES="$BUILD_GPU" "$PYTHON" scripts/27_build_transform_codec.py \
-      --model Qwen/Qwen3.5-4B \
-      --config m5l6a8e4 \
-      --group-size 128 \
-      --device cuda:0 \
-      --out "$TRANSFORM_MODEL"
   fi
-  cp "$TRANSFORM_MODEL/transform_codec_report.json" "$ROUND_DIR/live-hadamard-c-build.json"
-  if ! run_band_tiers "$TRANSFORM_MODEL" "hadamard_c_m5l6a8e4" C none; then
-    echo "WARNING: transform-codec evaluation failed; learned branches continue."
-  fi
-  # This is a representation kill gate, not a checkpoint candidate: its source
-  # is fixed and it must beat the already-recorded C anchor before refinement.
-  clean_path "$TRANSFORM_MODEL"
 fi
 
 train_and_fan_out() {

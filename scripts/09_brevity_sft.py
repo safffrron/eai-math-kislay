@@ -36,6 +36,7 @@ from torch.utils.data import DataLoader, Dataset  # noqa: E402
 
 from eaimath.data import MATH_PROMPT  # noqa: E402
 from eaimath.model import DEFAULT_MODEL, load_model, load_tokenizer, save_checkpoint  # noqa: E402
+from eaimath.peft_compat import prepare_dense_lora_dispatch  # noqa: E402
 
 IGNORE = -100
 
@@ -211,6 +212,11 @@ def main() -> None:
         )
     # Target the projections that carry the reasoning. Vision and MTP are
     # excluded — they never run for a math prompt.
+    if prepare_dense_lora_dispatch(model):
+        print(
+            "      PEFT dense-LoRA dispatch: GPTQ probe bypassed "
+            "(GPTQModel remains installed for later quantization)"
+        )
     peft_model = get_peft_model(model, LoraConfig(
         r=args.lora_rank, lora_alpha=args.lora_alpha, lora_dropout=0.05,
         bias="none", task_type="CAUSAL_LM",
