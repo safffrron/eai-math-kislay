@@ -47,6 +47,8 @@ eval_sharded() {
   local vocab_args=()
   if [[ "$vocab_mode" == "math30k" ]]; then
     vocab_args=(--vocab-size 30000 --vocab-corpus "$TRACES")
+  elif [[ "$vocab_mode" == fixed:* ]]; then
+    vocab_args=(--vocab-keep-file "${vocab_mode#fixed:}")
   fi
   ./scripts/run_sharded.sh "$GPU_IDS" \
     --backend vllm \
@@ -76,6 +78,17 @@ clean_path() {
   if [[ -e "$target" ]]; then
     "$PYTHON" -c 'import pathlib,shutil,sys; p=pathlib.Path(sys.argv[1]); shutil.rmtree(p) if p.is_dir() and not p.is_symlink() else p.unlink()' "$target"
     echo "deleted reproducible intermediate: $target"
+  fi
+}
+
+clean_losing_c_checkpoint() {
+  local model="$1"
+  local tag="$2"
+  local winner_summary="$ROUND_DIR/${tag}_checkpoint_t32768_rp120/summary.json"
+  if [[ ! -f "$winner_summary" ]] || ! metric_at_least "$winner_summary" accuracy .905001; then
+    clean_path "$model"
+  else
+    echo "retaining measured C improvement: $model"
   fi
 }
 
@@ -116,14 +129,15 @@ run_band_tiers() {
 run_a_tiers() {
   local model="$1"
   local tag="$2"
+  local keep_file="$3"
   local screen_name="${tag}_screen_n12_t32768_rp120"
-  eval_sharded "$model" "$screen_name" gate 12 math30k || return 1
+  eval_sharded "$model" "$screen_name" gate 12 "fixed:$keep_file" || return 1
   local screen="$ROUND_DIR/$screen_name/summary.json"
   if ! "$PYTHON" -c 'import json,sys; m=json.load(open(sys.argv[1]))["overall"]; ok=m["accuracy"]>=.08 or (m["parse_rate"]>=.65 and m["truncation_rate"]<=.85); raise SystemExit(0 if ok else 1)' "$screen"; then
     echo "$tag stopped at n=12: no coherent Bucket-A signal."
     return
   fi
-  run_band_tiers "$model" "$tag" A math30k
+  run_band_tiers "$model" "$tag" A "fixed:$keep_file"
 }
 
 echo ""
@@ -149,6 +163,30 @@ elif "$PYTHON" -c 'import paroquant' >/dev/null 2>&1; then
   fi
 else
   echo "WARNING: paroquant is absent; run ./scripts/setup_round12.sh to enable this isolated control."
+fi
+
+echo ""
+echo "ROUND 12 / PHASE 1B: fixed-transform codec kill gate"
+if [[ "${ROUND12_SKIP_TRANSFORM:-0}" == "1" ]]; then
+  echo "skipped by ROUND12_SKIP_TRANSFORM=1"
+else
+  TRANSFORM_MODEL="checkpoints/r12_hadamard_c_m5l6a8e4"
+  if [[ ! -f "$TRANSFORM_MODEL/transform_codec_report.json" ]]; then
+    clean_path "$TRANSFORM_MODEL"
+    CUDA_VISIBLE_DEVICES="$BUILD_GPU" "$PYTHON" scripts/27_build_transform_codec.py \
+      --model Qwen/Qwen3.5-4B \
+      --config m5l6a8e4 \
+      --group-size 128 \
+      --device cuda:0 \
+      --out "$TRANSFORM_MODEL"
+  fi
+  cp "$TRANSFORM_MODEL/transform_codec_report.json" "$ROUND_DIR/live-hadamard-c-build.json"
+  if ! run_band_tiers "$TRANSFORM_MODEL" "hadamard_c_m5l6a8e4" C none; then
+    echo "WARNING: transform-codec evaluation failed; learned branches continue."
+  fi
+  # This is a representation kill gate, not a checkpoint candidate: its source
+  # is fixed and it must beat the already-recorded C anchor before refinement.
+  clean_path "$TRANSFORM_MODEL"
 fi
 
 train_and_fan_out() {
@@ -203,16 +241,60 @@ train_and_fan_out() {
       --out "$c_model"
   fi
   cp "$c_model/size_report.json" "$ROUND_DIR/live-${tag}-c-build.json"
+  local c_failed=0
   if ! run_band_tiers "$c_model" "${tag}_c_m5l6a8e4" C none; then
     echo "WARNING: $tag Bucket-C evaluation failed; continuing."
     branch_failed=1
+    c_failed=1
   fi
+  if [[ "$c_failed" == "0" ]]; then
+    clean_losing_c_checkpoint "$c_model" "${tag}_c_m5l6a8e4"
+  fi
+
+  echo "[$tag] Bucket C: zero-byte exact MLP gauge preconditioner"
+  local gauge_source="checkpoints/r12_${tag}_gauge_source"
+  local gauge_c_model="checkpoints/r12_${tag}_gauge_c_m5l6a8e4"
+  if [[ ! -f "$gauge_source/gauge_report.json" ]]; then
+    clean_path "$gauge_source"
+    CUDA_VISIBLE_DEVICES="$BUILD_GPU" "$PYTHON" scripts/28_gauge_precondition.py \
+      --model "$trained" \
+      --device cuda:0 \
+      --out "$gauge_source"
+  fi
+  cp "$gauge_source/gauge_report.json" "$ROUND_DIR/live-${tag}-gauge-build.json"
+  if [[ ! -f "$gauge_c_model/size_report.json" ]]; then
+    clean_path "$gauge_c_model"
+    CUDA_VISIBLE_DEVICES="$BUILD_GPU" "$PYTHON" scripts/07_make_checkpoint.py \
+      --model "$gauge_source" \
+      --config m5l6a8e4 \
+      --group-size 128 \
+      --quant-device cuda:0 \
+      --out "$gauge_c_model"
+  fi
+  cp "$gauge_c_model/size_report.json" "$ROUND_DIR/live-${tag}-gauge-c-build.json"
+  local gauge_c_failed=0
+  if ! run_band_tiers "$gauge_c_model" "${tag}_gauge_c_m5l6a8e4" C none; then
+    echo "WARNING: $tag gauge-C evaluation failed; continuing."
+    branch_failed=1
+    gauge_c_failed=1
+  fi
+  if [[ "$gauge_c_failed" == "0" ]]; then
+    clean_losing_c_checkpoint "$gauge_c_model" "${tag}_gauge_c_m5l6a8e4"
+  fi
+  clean_path "$gauge_source"
 
   echo "[$tag] Bucket B: physical m3l3a8e8 + 30k-row artifact"
   local b_source="checkpoints/r12_${tag}_b_source_a8e8"
   local b_gptq="checkpoints/r12_${tag}_b_gptq_m3l3a8e8"
   local b_artifact="checkpoints/r12_${tag}_b_v30000.pt"
   local b_restore="checkpoints/r12_${tag}_b_zero_hf"
+  local b_token_restore="checkpoints/r12_${tag}_b_token_hf"
+  if [[ -f "$b_artifact" ]] && ! "$PYTHON" -c 'import sys,torch; p=torch.load(sys.argv[1],map_location="cpu",weights_only=False); raise SystemExit(0 if p.get("embedding_predictor") else 1)' "$b_artifact"; then
+    echo "legacy artifact has no token predictor; rebuilding it"
+    clean_path "$b_artifact"
+    clean_path "${b_artifact}.json"
+    clean_path "${b_artifact}.keep_ids.json"
+  fi
   if [[ ! -f "$b_artifact" || ! -f "${b_artifact}.json" || ! -f "${b_artifact}.keep_ids.json" ]]; then
     clean_path "$b_artifact"
     clean_path "${b_artifact}.json"
@@ -240,15 +322,22 @@ train_and_fan_out() {
         --device cuda:0 \
         --out "$b_gptq"
     fi
-    "$PYTHON" scripts/14_pack_submission.py \
+    CUDA_VISIBLE_DEVICES="$BUILD_GPU" "$PYTHON" scripts/14_pack_submission.py \
       --gptq-model "$b_gptq" \
       --vocab-corpus "$TRACES" \
       --vocab-size 30000 \
       --vocab-strategy problem-first \
       --group-size 128 \
+      --embedding-predictor token272 \
+      --predictor-device cuda:0 \
       --out "$b_artifact"
   fi
   cp "$b_artifact.json" "$ROUND_DIR/live-${tag}-b-artifact.json"
+  if [[ ! -f "$ROUND_DIR/live-${tag}-b-entropy.json" ]]; then
+    "$PYTHON" scripts/29_entropy_audit.py \
+      --artifact "$b_artifact" \
+      --out "$ROUND_DIR/live-${tag}-b-entropy.json"
+  fi
   clean_path "$b_restore"
   "$PYTHON" scripts/15_restore_submission.py \
     --model "$trained" \
@@ -260,6 +349,19 @@ train_and_fan_out() {
     branch_failed=1
   fi
   clean_path "$b_restore"
+
+  echo "[$tag] Bucket B: tokenizer-predictive omitted-row fill"
+  clean_path "$b_token_restore"
+  "$PYTHON" scripts/15_restore_submission.py \
+    --model "$trained" \
+    --artifact "$b_artifact" \
+    --embedding-fill token \
+    --out "$b_token_restore"
+  if ! run_band_tiers "$b_token_restore" "${tag}_b_m3l3a8e8_v30_token" B none; then
+    echo "WARNING: $tag predictive Bucket-B evaluation failed; continuing."
+    branch_failed=1
+  fi
+  clean_path "$b_token_restore"
   clean_path "$b_gptq"
   clean_path "$b_source"
 
@@ -267,12 +369,13 @@ train_and_fan_out() {
   local preset
   for preset in "${A_PRESETS[@]}"; do
     local a_model="checkpoints/r12_${tag}_a_${preset}"
-    if [[ ! -f "$a_model/extreme_report.json" ]]; then
+    if [[ ! -f "$a_model/extreme_report.json" || ! -f "$a_model/keep_ids.json" ]]; then
       clean_path "$a_model"
       if ! CUDA_VISIBLE_DEVICES="$BUILD_GPU" "$PYTHON" scripts/22_build_extreme.py \
         --model "$trained" \
         --preset "$preset" \
         --stored-vocab-rows 30000 \
+        --vocab-corpus "$TRACES" \
         --device cuda:0 \
         --out "$a_model"; then
         echo "WARNING: $tag/$preset build failed; continuing."
@@ -282,11 +385,42 @@ train_and_fan_out() {
       fi
     fi
     cp "$a_model/extreme_report.json" "$ROUND_DIR/live-${tag}-a-${preset}-build.json"
-    if ! run_a_tiers "$a_model" "${tag}_a_${preset}"; then
+    if ! run_a_tiers "$a_model" "${tag}_a_${preset}" "$a_model/keep_ids.json"; then
       echo "WARNING: $tag/$preset evaluation failed; continuing."
       branch_failed=1
     fi
     clean_path "$a_model"
+  done
+
+  echo "[$tag] Bucket A: fixed-transform coefficient controls"
+  local transform_preset
+  for transform_preset in hadamard_ternary_protect_attn hadamard_sparse2_protect_attn; do
+    local transform_a_model="checkpoints/r12_${tag}_a_${transform_preset}"
+    if [[ ! -f "$transform_a_model/extreme_report.json" || ! -f "$transform_a_model/keep_ids.json" ]]; then
+      clean_path "$transform_a_model"
+      if ! CUDA_VISIBLE_DEVICES="$BUILD_GPU" "$PYTHON" scripts/22_build_extreme.py \
+        --model "$trained" \
+        --preset "$transform_preset" \
+        --stored-vocab-rows 30000 \
+        --vocab-corpus "$TRACES" \
+        --device cuda:0 \
+        --out "$transform_a_model"; then
+        echo "WARNING: $tag/$transform_preset build failed; continuing."
+        branch_failed=1
+        clean_path "$transform_a_model"
+        continue
+      fi
+    fi
+    cp "$transform_a_model/extreme_report.json" \
+      "$ROUND_DIR/live-${tag}-a-${transform_preset}-build.json"
+    if ! run_a_tiers \
+      "$transform_a_model" \
+      "${tag}_a_${transform_preset}" \
+      "$transform_a_model/keep_ids.json"; then
+      echo "WARNING: $tag/$transform_preset evaluation failed; continuing."
+      branch_failed=1
+    fi
+    clean_path "$transform_a_model"
   done
 
   if [[ "$branch_failed" == "0" ]]; then

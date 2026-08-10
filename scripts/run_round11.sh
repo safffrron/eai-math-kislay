@@ -52,6 +52,8 @@ eval_sharded() {
   local vocab_args=()
   if [[ "$vocab_mode" == "math30k" ]]; then
     vocab_args=(--vocab-size 30000 --vocab-corpus "$TRACES")
+  elif [[ "$vocab_mode" == fixed:* ]]; then
+    vocab_args=(--vocab-keep-file "${vocab_mode#fixed:}")
   fi
   ./scripts/run_sharded.sh "$GPU_IDS" \
     --backend vllm \
@@ -201,11 +203,12 @@ build_extreme_candidate() {
     clean_checkpoint "$out"
     return
   fi
-  if [[ ! -f "$out/extreme_report.json" ]]; then
+  if [[ ! -f "$out/extreme_report.json" || ! -f "$out/keep_ids.json" ]]; then
     clean_checkpoint "$out"
     if ! CUDA_VISIBLE_DEVICES="$QUANT_GPU" "$PYTHON" scripts/22_build_extreme.py \
       --preset "$preset" \
       --stored-vocab-rows 30000 \
+      --vocab-corpus "$TRACES" \
       --device cuda:0 \
       --out "$out"; then
       echo "FAILED: $tag build; continuing to the next candidate."
@@ -218,7 +221,7 @@ build_extreme_candidate() {
     clean_checkpoint "$out"
     return 0
   fi
-  if ! run_tiers "$out" "$tag" math30k yes; then
+  if ! run_tiers "$out" "$tag" "fixed:$out/keep_ids.json" yes; then
     echo "WARNING: $tag stopped because one evaluation command failed."
   fi
   clean_checkpoint "$out"

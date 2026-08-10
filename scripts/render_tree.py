@@ -356,6 +356,7 @@ BUCKET_TREES: dict[str, dict] = {
                     {"label": "settle the on-disk size question FIRST", "note": "vision+MTP = 0.67 GB sits on disk unscored. If graders weigh the folder, 2.86 -> 3.53 = OUT of band", "status": "OPEN"},
                     {"label": "Round 12: short vs balanced learned prior", "note": "hold m5l6a8e4 fixed and test whether completion-only brevity survives C compression; retain only above 0.905 on n=560", "status": "OPEN"},
                     {"label": "Round 12: official Qwen3.5 PARO INT4 control", "note": "pairwise rotation accuracy control first; public 3.82 GB repo needs a later text-only repack before it is a C artifact", "status": "OPEN"},
+                    {"label": "Round 12: exact SwiGLU gauge + Hadamard codec", "note": "zero-byte up/down balancing is paired against ordinary m5l6a8e4; the fixed-transform control is killed at n=30 unless it preserves generation", "status": "OPEN"},
                 ],
             },
         ],
@@ -396,6 +397,8 @@ BUCKET_TREES: dict[str, dict] = {
                     {"key": "r10_b2_pf36_rp125", "label": "rp=1.25 over-penalty control", "note": "truncation 0.18→0.14, but acc|finished 0.988→0.860; shorter and worse", "status": "DEAD"},
                     {"label": "future: 36k input rows + 30k output set", "note": "decouple the two effects before abandoning stored-row recovery entirely; not part of the A-only Round 11", "status": "OPEN"},
                     {"label": "Round 12: physical GPTQ after learned brevity", "note": "train short/balanced priors once, then rebuild exact-code m3l3a8e8 + 30k artifacts; retain only at >=0.790 on n=560", "status": "OPEN"},
+                    {"label": "Round 12: tokenizer-predictive omitted rows", "note": "~0.702 MB INT8 dictionary from token strings; zero vs predicted fill on the same artifact while omitted outputs stay suppressed", "status": "OPEN"},
+                    {"label": "Round 12: exact entropy audit", "note": "zlib round-trip and zero-order bound on real integer streams; rANS/reinvestment only if measured savings exceed 16 MB", "status": "OPEN"},
                 ],
             },
             {"label": "EfficientQAT / KD", "note": "now an improvement path after B0 ships, not a prerequisite for viability", "status": "OPEN"},
@@ -422,7 +425,7 @@ BUCKET_TREES: dict[str, dict] = {
             },
             {
                 "label": "Round 11: extensive extreme-low-bit funnel (BUILT)",
-                "note": "2 GPTQ controls + 3 ternary + 2 sparse-residual + 5 vector-codebook allocations; 523–829 MB; n=12→30→100→560 promotion",
+                "note": "2 GPTQ controls + 3 ternary + 2 sparse-residual + 5 vector-codebook allocations; n=12→30→100→560. VALIDITY NOTE: original A builds masked outputs but retained uncharged input rows, so treat results as representation screens until physical rerun",
                 "status": "OPEN",
                 "children": [
                     {"label": "calibrated MLP@2 and full-body@2 controls", "note": "retest the old RTN 2-bit collapse before asking QAT to recover it", "status": "OPEN"},
@@ -432,6 +435,7 @@ BUCKET_TREES: dict[str, dict] = {
                 ],
             },
             {"label": "Round 12: learned-prior projection onto top-3 A families", "note": "evidence-adaptive scalar/sparse/vector selection; same short and balanced priors as B/C, with the Round-11 funnel and physical A accounting", "status": "OPEN"},
+            {"label": "Round 12: Hadamard coefficient-codec kill gates", "note": "ternary and sparse-binary budgets with a fixed zero-byte orthonormal transform; n=12 must show coherent generation", "status": "OPEN"},
             {"label": "trained sharing fallback", "note": "only factor 2, progressive replacement, and changed initialization; factor 8 is forbidden until recovery is measured", "status": "OPEN"},
             {"label": "loop-aware calibration (mandatory once anything is tied)", "note": "naive PTQ on a shared-weight model drops >50%; only ~5% of params need to be loop-specific", "status": "OPEN"},
             {"label": "marker-penalty baked into the weights", "note": "untie head, store sparse delta on ~50 hesitation rows = 256 KB = 0.03% of the budget", "status": "OPEN"},

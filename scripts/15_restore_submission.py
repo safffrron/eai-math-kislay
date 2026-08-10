@@ -16,7 +16,9 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--model", default=DEFAULT_MODEL)
     parser.add_argument("--artifact", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--embedding-fill", choices=("zero", "mean", "base"), default="zero")
+    parser.add_argument(
+        "--embedding-fill", choices=("zero", "mean", "token", "base"), default="zero"
+    )
     parser.add_argument("--cache-dir", default=None)
     return parser.parse_args()
 

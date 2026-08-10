@@ -1,5 +1,11 @@
 # Round `r11_extensive_a`
 
+> Validity note added 2026-08-10: the original runner charged 30,000 embedding
+> rows and restricted generated output IDs, but its expanded checkpoint still
+> contained all 248,320 input rows. Those results are representation screens,
+> not yet physical Bucket-A evidence. The corrected builder now zeros omitted
+> rows and evaluates against the exact saved keep set; Round 12 uses that path.
+
 - built: 2026-08-10
 - target: Bucket A only, conservative physical ceiling 840,000,000 bytes
 - hardware: one RTX 6000 Ada for construction; two Ada GPUs for data-parallel evaluation

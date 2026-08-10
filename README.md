@@ -164,9 +164,11 @@ unset CUDA_VISIBLE_DEVICES
 Round 12 is staged but should start only after Round 11 prints its evidence. It
 trains short-chain and balanced-chain priors once each, then fans the same
 learned source into the physical B path, established C recipe, and three
-evidence-selected A representations. An official Qwen3.5 ParoQuant checkpoint
-is an isolated INT4 control. Setup adds only PEFT and ParoQuant with `--no-deps`
-and verifies that the pinned core environment did not change:
+evidence-selected A representations. Cross-domain controls add zero-byte SwiGLU
+gauge balancing, tokenizer-predictive omitted-row reconstruction, exact entropy
+headroom, and fixed Hadamard coefficient codecs. An official Qwen3.5 ParoQuant
+checkpoint is an isolated INT4 control. Setup adds only PEFT and ParoQuant with
+`--no-deps` and verifies that the pinned core environment did not change:
 
 ```bash
 git pull
@@ -175,7 +177,7 @@ unset CUDA_VISIBLE_DEVICES
 ./scripts/run_round12.sh 2,3 data/traces.jsonl
 ```
 
-Expect roughly 40–100 hours depending on promotion. The finalizer deletes all
+Expect roughly 60–150 hours depending on promotion. The finalizer deletes all
 reproducible intermediates and retains B/C weights only for a same-suite n=560
 improvement. See
 [`experiments/rounds/r12_learned_cross_band/ROUND.md`](experiments/rounds/r12_learned_cross_band/ROUND.md).

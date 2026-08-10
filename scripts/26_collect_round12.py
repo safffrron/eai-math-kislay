@@ -88,8 +88,12 @@ def candidates(kind: str) -> list[tuple[str, tuple[str, dict]]]:
 def retained_winners() -> tuple[str | None, str | None]:
     # The previous n=560 anchors are B=.787 and C=.905. Expanded checkpoints
     # are valuable only if Round 12 clears those anchors on the same suite.
-    b_rows = [row for row in candidates("b_m3l3a8e8_v30") if row[1][0] == "n=560"]
-    c_rows = [row for row in candidates("c_m5l6a8e4") if row[1][0] == "n=560"]
+    b_rows = []
+    for kind in ("b_m3l3a8e8_v30", "b_m3l3a8e8_v30_token"):
+        b_rows.extend(row for row in candidates(kind) if row[1][0] == "n=560")
+    c_rows = []
+    for kind in ("c_m5l6a8e4", "gauge_c_m5l6a8e4"):
+        c_rows.extend(row for row in candidates(kind) if row[1][0] == "n=560")
     best_b = max(b_rows, key=lambda row: score_key(row[1])) if b_rows else None
     best_c = max(c_rows, key=lambda row: score_key(row[1])) if c_rows else None
     keep_b = best_b[0] if best_b and best_b[1][1]["accuracy"] >= 0.790 else None
@@ -128,9 +132,12 @@ def prune() -> None:
                 f"r12_{branch}_b_source_a8e8",
                 f"r12_{branch}_b_gptq_m3l3a8e8",
                 f"r12_{branch}_b_zero_hf",
+                f"r12_{branch}_b_token_hf",
                 f"r12_{branch}_b_v30000.pt",
                 f"r12_{branch}_b_v30000.pt.json",
                 f"r12_{branch}_b_v30000.pt.keep_ids.json",
+                f"r12_{branch}_gauge_source",
+                f"r12_{branch}_gauge_c_m5l6a8e4",
             }
         )
     known.update(path.name for path in CHECKPOINTS.glob("r12_*_a_*"))
@@ -145,7 +152,14 @@ def prune() -> None:
             }
         )
     if keep_c:
-        keep.add(f"r12_{keep_c}_c_m5l6a8e4")
+        ordinary = deepest(f"{keep_c}_c_m5l6a8e4")
+        gauge = deepest(f"{keep_c}_gauge_c_m5l6a8e4")
+        suffix = (
+            "gauge_c_m5l6a8e4"
+            if gauge and (not ordinary or score_key(gauge) > score_key(ordinary))
+            else "c_m5l6a8e4"
+        )
+        keep.add(f"r12_{keep_c}_{suffix}")
 
     deleted_bytes = 0
     deleted = []
@@ -190,11 +204,35 @@ def main() -> None:
     print(header)
     print("-" * len(header))
     print_row("paro_int4", deepest("paro_int4"))
+    print_row("hadamard_c_m5l6a8e4", deepest("hadamard_c_m5l6a8e4"))
     for branch in BRANCHES:
         bf16 = summary(f"{branch}_bf16_signal_n30_t32768_rp120")
         print_row(f"{branch}_bf16", ("n=30", bf16) if bf16 else None)
         print_row(f"{branch}_c_m5l6a8e4", deepest(f"{branch}_c_m5l6a8e4"))
+        print_row(
+            f"{branch}_gauge_c_m5l6a8e4",
+            deepest(f"{branch}_gauge_c_m5l6a8e4"),
+        )
         print_row(f"{branch}_b_m3l3a8e8_v30", deepest(f"{branch}_b_m3l3a8e8_v30"))
+        print_row(
+            f"{branch}_b_m3l3a8e8_v30_token",
+            deepest(f"{branch}_b_m3l3a8e8_v30_token"),
+        )
+        artifact = load(ROUND_DIR / f"live-{branch}-b-artifact.json")
+        predictor = (artifact or {}).get("embedding_predictor")
+        if predictor:
+            print(
+                f"  {branch} token predictor: {predictor['stored_bytes']:,} bytes; "
+                f"held-out cosine {predictor['heldout_mean_cosine']:.6f}; "
+                f"relative RMSE {predictor['heldout_relative_rmse']:.6f}"
+            )
+        entropy = load(ROUND_DIR / f"live-{branch}-b-entropy.json")
+        if entropy:
+            print(
+                f"  {branch} entropy: exact zlib savings "
+                f"{entropy['zlib_savings_bytes']:,} bytes; zero-order headroom "
+                f"{entropy['zero_order_headroom_bytes']:,} bytes"
+            )
 
     print("\nBUCKET-A LEARNED-PRIOR CANDIDATES")
     print(header)

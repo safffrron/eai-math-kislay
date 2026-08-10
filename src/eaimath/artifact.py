@@ -22,7 +22,8 @@ from typing import Any, Iterable
 import numpy as np
 import torch
 
-from .model import DEFAULT_MODEL, load_model, save_checkpoint
+from .embedding_predictor import predict_token_rows
+from .model import DEFAULT_MODEL, load_model, load_tokenizer, save_checkpoint
 from .pack import (
     pack_bits,
     pack_rows,
@@ -411,8 +412,8 @@ def restore_artifact(
     cache_dir: str | None = None,
 ) -> dict[str, Any]:
     """Expand the artifact into the evaluator's required full BF16 checkpoint."""
-    if embedding_fill not in {"zero", "mean", "base"}:
-        raise ValueError("embedding_fill must be zero, mean, or base")
+    if embedding_fill not in {"zero", "mean", "token", "base"}:
+        raise ValueError("embedding_fill must be zero, mean, token, or base")
     out = Path(output_path)
     if out.exists():
         if not out.is_dir() or any(out.iterdir()):
@@ -429,6 +430,13 @@ def restore_artifact(
     )
     targets = model.state_dict()
     restored_names: set[str] = set()
+    token_prediction = None
+    if embedding_fill == "token":
+        predictor = payload.get("embedding_predictor")
+        if predictor is None:
+            raise ValueError("artifact has no token-string embedding predictor")
+        tokenizer = load_tokenizer(model_name, cache_dir=cache_dir)
+        token_prediction = predict_token_rows(predictor, tokenizer)
 
     with torch.no_grad():
         for name, entry in payload["state_dict"].items():
@@ -444,6 +452,22 @@ def restore_artifact(
                     }
                     selected = unpack_tensor(selected_entry)
                     value = targets[name].detach().cpu().clone()
+                    value.index_copy_(0, entry["row_ids"].long(), selected)
+                elif embedding_fill == "token":
+                    if token_prediction is None or tuple(token_prediction.shape) != tuple(
+                        entry["full_shape"]
+                    ):
+                        raise RuntimeError(
+                            "token prediction shape does not match row-packed embedding: "
+                            f"prediction={None if token_prediction is None else tuple(token_prediction.shape)}, "
+                            f"expected={tuple(entry['full_shape'])}"
+                        )
+                    selected_entry = {
+                        **entry,
+                        "kind": "quant" if entry["kind"] == "quant_rows" else "raw",
+                    }
+                    selected = unpack_tensor(selected_entry)
+                    value = token_prediction.clone()
                     value.index_copy_(0, entry["row_ids"].long(), selected)
                 else:
                     value = unpack_rows(entry, fill=embedding_fill)
@@ -488,7 +512,7 @@ def restore_artifact(
         "artifact": str(artifact_path),
         "model_name": model_name,
         "embedding_fill": embedding_fill,
-        "submission_valid": embedding_fill in {"zero", "mean"},
+        "submission_valid": embedding_fill in {"zero", "mean", "token"},
         "restored_text_tensors": len(restored_names),
         "suppressed_tokens": len(suppressed),
         "kept_tokens": len(keep),

@@ -1,11 +1,11 @@
 # Round `r12_learned_cross_band`
 
 - initial design: 2026-08-10, before Round-11 evidence
-- scope: all three size buckets, with learned termination/recovery as the shared intervention
+- scope: all three size buckets, with learned recovery plus cross-domain source-coding controls
 - hardware: one RTX 6000 Ada for training/construction; two Ada GPUs for data-parallel evaluation
 - evaluation: generation-based, greedy, repetition penalty 1.20, 32,768-token cap
 - data: 685 verified, disjoint MATH-training traces; no gate/checkpoint response is used for training, calibration, or vocabulary ranking
-- expected duration: roughly 40–100 hours on GPUs 2,3, depending on promotion
+- expected duration: roughly 60–150 hours on GPUs 2,3, depending on promotion
 - checkpoint policy: retain only a same-suite improvement over B=0.787 or C=0.905; delete all other reproducible expanded checkpoints
 
 ## Question
@@ -46,6 +46,67 @@ accuracy tells us whether pairwise rotations beat our RTN C recipe; a text-only
 physical repack is justified only if the control wins. Failure is isolated and
 cannot stop the core round.
 
+## Cross-domain additions
+
+These were selected by parallel searches across computer science, electrical
+engineering/signal processing/control, and physics/applied mathematics. An
+analogy enters the runner only when it has an explicit representation, exact
+byte accounting, an ordinary BF16 reconstruction path, and a cheap failure
+gate.
+
+| transplant | domain | band | stored cost | decisive comparison |
+|---|---|---|---:|---|
+| token-string ridge prediction | predictive/graph coding | B | ~0.702 MB | same artifact restored with zero vs predicted omitted rows |
+| positive up/down gauge balancing | symmetry/gauge fixing | C | 0 bytes | ordinary vs gauge-fixed `m5l6a8e4` per learned source |
+| Walsh-Hadamard coefficient coding | audio/image transform coding | A/C | 0 transform bytes | matched scalar-code budget, killed at n=12 or n=30 |
+| integer-stream entropy audit | lossless source coding | B | report only | actual zlib round-trip plus zero-order lower bound |
+
+### Predictive omitted-row reconstruction
+
+The tokenizer already contains a deterministic string for every token. For
+each token, derive 272 features (normalized UTF-8 byte counts, log-length,
+first-byte and last-byte classes), fit a ridge dictionary on source embedding
+rows, and store that dictionary at INT8 group-256. Its expected payload is
+701,760 bytes, well inside the 30k artifact's margin. At restoration it predicts
+all rows and then scatters the exact stored 30k rows over them. The output head
+still suppresses omitted IDs, so this changes input reconstruction without
+opening an invalid output vocabulary. This directly tests the signal left by
+Round 9's invalid base-fill control; unlike the rejected mean fill, it is
+token-dependent and submission-valid.
+
+### Exact SwiGLU gauge preconditioning
+
+For `down(silu(gate(x)) * up(x))`, multiply each `up` row by positive `c` and
+the corresponding `down` column by `1/c`. The function is unchanged; choose
+`c=sqrt(rms(down-column)/rms(up-row))` before group quantization. The runner
+verifies sampled BF16 outputs and aborts above 1% relative L2, stores no scale,
+then compares gauge-fixed and ordinary C compression on identical learned
+weights. This is the neural analogue of cross-layer equalization, but limited
+to an exact Qwen symmetry rather than an approximate rewrite.
+
+### Fixed transform codec
+
+Apply an orthonormal Walsh-Hadamard transform independently to each power-of-two
+weight group, quantize the coefficients with the matched scalar budget, and
+invert before normal evaluation. The transform is regenerated from group width
+and has no payload. Generic unaligned DCT/wavelet coding is low-priority because
+dense weights are often noise-like; therefore the C control starts at n=30 and
+the two A controls start at n=12. They progress only if generation survives.
+
+### Entropy headroom
+
+For every integer buffer in each physical B artifact, `scripts/29_entropy_audit.py`
+computes zero-order entropy and an actual zlib stream, verifies byte-exact
+decompression, and records SHA-256. It does not claim hypothetical savings as
+model size and does not alter the evaluated artifact. An rANS physical repack
+and rate-distortion reinvestment are earned only if exact savings exceed 16 MB.
+
+The underlying precedents are
+[transform quantization](https://arxiv.org/abs/2009.01174),
+[cross-layer equalization](https://arxiv.org/abs/2008.05767),
+[graph signal recovery](https://arxiv.org/abs/1503.05432), and
+[asymmetric numeral systems](https://arxiv.org/abs/1311.2540).
+
 ## Phases 2–3 — two trace curricula
 
 | branch | retained completion length | train length | LoRA | intended pressure |
@@ -65,14 +126,19 @@ count is not divisible by the accumulation interval.
 Apply established group-128 `m5l6a8e4` RTN to each learned source. This exact C
 allocation currently scores 0.905 at n=560, so the only changed variable is the
 learned prior. Promotion thresholds are .75 at n=30 and .88 at n=100.
+Each branch also receives the exact MLP gauge preconditioner above, making the
+ordinary/gauge pair a controlled quantization comparison rather than another
+training run.
 
 ### B fan-out
 
 Build `m16l16a8e8`, calibrate MLP and GDN to exact-code `m3l3a8e8` GPTQ-GAR on
 128 verified traces, and physically pack 30,000 problem-first vocabulary rows.
-The artifact must remain below 1,680,000,000 bytes and is restored with zero
-fill for ordinary BF16 TA-path evaluation. Promotion thresholds are .55 at
-n=30 and .74 at n=100. This is the full submission path, not a mask proxy.
+The artifact must remain below 1,682,400,000 bytes. The same physical artifact
+is restored once with zero fill and once with its stored token-string predictor;
+both follow the ordinary BF16 TA path. Promotion thresholds are .55 at n=30 and
+.74 at n=100. This is the full submission path, not a mask proxy. Its integer
+streams also receive the exact lossless entropy audit.
 
 ### A fan-out
 
@@ -81,9 +147,43 @@ codes, scales, codebooks, positions, and 30k stored rows must account below
 840,000,000 bytes. Expanded BF16 values exist only long enough to run the same
 n=12 → 30 → 100 → 560 funnel used in Round 11.
 
+Unlike the original Round-11 implementation, every omitted embedding/head row
+is physically zeroed before evaluation and generation is restricted with the
+exact saved `keep_ids.json`. Merely masking 30k output IDs while leaving all
+248,320 input rows available would undercharge the representation and is not
+accepted as physical Bucket-A evidence.
+
 This is a cheap first learned intervention, not QAT: the prior is merged and
 then projected onto the compact representation. A failed branch should not be
 confused with full GSQ/AQLM recovery training.
+
+Two additional fixed-transform representations—Hadamard ternary and Hadamard
+binary-plus-sparse-residual—are matched to the corresponding scalar storage
+budgets. They are deliberately kill-gated rather than promoted from weight MSE.
+
+## Researched but not blindly scheduled
+
+- **Rate-distortion water-filling and log-scale DPCM:** strongest next physical
+  packer if the entropy/scale audit finds at least 16 MB. Per-group bit choices
+  must be solved against actual bytes and activation-weighted distortion; a
+  coarse component-level guess would duplicate earlier sweeps.
+- **Permutation-aligned depth prediction:** exact MLP neuron permutations can
+  align gate/up rows and down columns before inter-layer residual coding. It
+  reopens Round 10's failed deltas only if a local matching probe cuts residual
+  error by at least 25%; unaligned deltas stay closed. Precedents are
+  [Git Re-Basin](https://arxiv.org/abs/2209.04836) and
+  [optimal-transport model fusion](https://proceedings.neurips.cc/paper/2020/hash/fb2697869f56484404c8ceee2985b01d-Abstract.html).
+- **Tensor-train vocabulary reconstruction:** ranks 64/128 could encode a full
+  tied table in roughly 2.7/10.6 MB, but TT-SVD and output-head semantics need a
+  separate screen. The sub-megabyte predictor is the cheaper Round-12 test.
+- **Sigma-delta/error-feedback ternary:** byte-identical to scalar ternary, but
+  credible only after activation-derived coordinate ordering is captured.
+- **GDN balanced truncation:** potentially frees tens of millions of weights,
+  but recurrence stability requires state observability and long-drift tests;
+  it is not mixed into an already large round without that diagnostic.
+- **Tensor-network/MERA/MPO replacement and full tensor hypercontraction:** too
+  much architectural surgery for a pre-evidence Round 12; keep for a later
+  training round if scalar/vector A remains coherent but below target.
 
 ## Promotion and storage policy
 
@@ -131,6 +231,7 @@ Optional, resumable phase controls:
 
 ```bash
 ROUND12_SKIP_PARO=1 ./scripts/run_round12.sh 2,3 data/traces.jsonl
+ROUND12_SKIP_TRANSFORM=1 ./scripts/run_round12.sh 2,3 data/traces.jsonl
 ROUND12_SKIP_SHORT=1 ./scripts/run_round12.sh 2,3 data/traces.jsonl
 ROUND12_SKIP_BALANCED=1 ./scripts/run_round12.sh 2,3 data/traces.jsonl
 ROUND12_A_PRESETS=ternary_uniform,vq15_uniform ./scripts/run_round12.sh 2,3 data/traces.jsonl

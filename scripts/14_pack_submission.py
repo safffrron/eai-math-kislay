@@ -17,7 +17,9 @@ from eaimath.artifact import (
     save_artifact,
 )
 from eaimath.buckets import BY_NAME
+from eaimath.embedding_predictor import fit_token_predictor
 from eaimath.model import load_tokenizer
+from eaimath.pack import state_dict_bytes
 from eaimath.vocab import build_keep_set, token_frequencies
 
 
@@ -36,6 +38,14 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--group-size", type=int, default=128)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--cache-dir", default=None)
+    parser.add_argument(
+        "--embedding-predictor",
+        choices=("none", "token272"),
+        default="none",
+        help="Optionally store a sub-megabyte tokenizer-derived predictor for omitted rows.",
+    )
+    parser.add_argument("--predictor-samples", type=int, default=65_536)
+    parser.add_argument("--predictor-device", default="cpu")
     return parser.parse_args()
 
 
@@ -117,6 +127,34 @@ def main() -> None:
     payload["report"]["source_gptq_linears"] = replaced
     payload["report"]["gptq_code_capture_error"] = capture_error
     payload["report"]["training_token_coverage"] = keep.get("token_coverage")
+
+    if args.embedding_predictor == "token272":
+        print("      fitting token-string predictive side information")
+        row_names = [
+            name
+            for name, entry in payload["state_dict"].items()
+            if entry["kind"] in {"quant_rows", "raw_rows"}
+        ]
+        if len(row_names) != 1:
+            raise SystemExit(
+                "expected one canonical tied embedding tensor, found " + repr(row_names)
+            )
+        source_weight = model.state_dict()[row_names[0]].detach().cpu()
+        predictor, predictor_report = fit_token_predictor(
+            source_weight,
+            tokenizer,
+            sample_size=args.predictor_samples,
+            device=args.predictor_device,
+        )
+        payload["embedding_predictor"] = predictor
+        payload["report"]["embedding_predictor"] = predictor_report
+        predictor_bytes = state_dict_bytes({"embedding_predictor": predictor["basis"]})
+        report["tensor_bytes"] += predictor_bytes
+        print(
+            f"      predictor={predictor_bytes:,} bytes; "
+            f"held-out cosine={predictor_report['heldout_mean_cosine']:.6f}; "
+            f"relative RMSE={predictor_report['heldout_relative_rmse']:.6f}"
+        )
 
     print("[4/5] writing the compressed artifact and measuring actual disk bytes")
     final = save_artifact(payload, args.out)

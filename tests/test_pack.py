@@ -7,7 +7,13 @@ import torch
 
 from eaimath.artifact import _decode_gptq_qzeros, pack_model_state, unpack_gptq_entry
 from eaimath.delta_sharing import low_rank_delta
-from eaimath.extreme_quant import ExtremeSpec, _representation_bits, quantize_tensor
+from eaimath.extreme_quant import (
+    ExtremeSpec,
+    _normalized_fwht,
+    _representation_bits,
+    apply_extreme_recipe,
+    quantize_tensor,
+)
 from eaimath.pack import pack_bits, pack_rows, unpack_rows
 from eaimath.vocab import build_keep_set
 from eaimath.vllm_backend import _checkpoint_dtype
@@ -207,3 +213,46 @@ def test_vector_quantizer_is_deterministic_and_finite() -> None:
 
 def test_remote_paro_checkpoint_uses_fp16_activations() -> None:
     assert _checkpoint_dtype("z-lab/Qwen3.5-4B-PARO") == "float16"
+
+
+def test_normalized_hadamard_is_its_own_inverse() -> None:
+    values = torch.arange(32, dtype=torch.float32).reshape(4, 8) / 7
+    assert torch.allclose(_normalized_fwht(_normalized_fwht(values)), values, atol=1e-5)
+
+
+def test_hadamard_codec_has_same_storage_as_coefficient_codec() -> None:
+    weight = torch.linspace(-2, 2, 32).reshape(4, 8)
+    transformed, transformed_bits, info = quantize_tensor(
+        weight,
+        ExtremeSpec("hadamard_ternary", group_size=8),
+        seed=1,
+    )
+    _, scalar_bits, _ = quantize_tensor(
+        _normalized_fwht(weight),
+        ExtremeSpec("ternary", group_size=8),
+        seed=1,
+    )
+    assert transformed_bits == scalar_bits
+    assert transformed.shape == weight.shape
+    assert torch.isfinite(transformed).all()
+    assert 0 <= info["relative_weight_error"] < 2
+
+
+def test_extreme_recipe_physically_zeros_omitted_embedding_rows() -> None:
+    class TinyModel(torch.nn.Module):
+        def __init__(self) -> None:
+            super().__init__()
+            self.embed_tokens = torch.nn.Embedding(6, 4)
+
+    model = TinyModel()
+    report = apply_extreme_recipe(
+        model,
+        {"embed": ExtremeSpec("int8", group_size=4)},
+        device="cpu",
+        stored_vocab_rows=2,
+        stored_vocab_ids=[1, 4],
+    )
+    omitted = torch.tensor([0, 2, 3, 5])
+    assert torch.count_nonzero(model.embed_tokens.weight.index_select(0, omitted)) == 0
+    assert torch.count_nonzero(model.embed_tokens.weight[1]) > 0
+    assert report["omitted_embedding_rows_zeroed"] is True

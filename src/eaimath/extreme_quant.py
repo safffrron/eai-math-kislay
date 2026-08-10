@@ -23,8 +23,8 @@ from __future__ import annotations
 import hashlib
 import math
 import re
-from dataclasses import asdict, dataclass
-from typing import Any
+from dataclasses import asdict, dataclass, replace
+from typing import Any, Sequence
 
 import torch
 
@@ -63,6 +63,64 @@ def _grouped(weight: torch.Tensor, group_size: int) -> tuple[torch.Tensor, tuple
     if group_size <= 0 or width % group_size:
         group_size = width
     return weight.reshape(-1, group_size).float(), shape
+
+
+def _normalized_fwht(values: torch.Tensor) -> torch.Tensor:
+    """Orthonormal Walsh-Hadamard transform over the last dimension.
+
+    The transform is its own inverse and fixed by shape, so a submission stores
+    no transform matrix. This is the transform-coding analogue of using a DCT
+    before scalar quantization, but every operation is an add/subtract and all
+    power-of-two Qwen group widths are supported.
+    """
+    width = values.shape[-1]
+    if width < 1 or width & (width - 1):
+        raise ValueError(f"Hadamard width must be a power of two, found {width}")
+    # ``float().contiguous()`` can alias an already-contiguous float input.
+    # The butterfly is in-place, so clone to keep this a pure transform.
+    output = values.float().contiguous().clone()
+    stride = 1
+    while stride < width:
+        blocks = output.reshape(-1, width // (2 * stride), 2, stride)
+        left = blocks[:, :, 0, :].clone()
+        right = blocks[:, :, 1, :].clone()
+        blocks[:, :, 0, :] = left + right
+        blocks[:, :, 1, :] = left - right
+        output = blocks.reshape(values.shape)
+        stride *= 2
+    return output / math.sqrt(width)
+
+
+def _hadamard_quantize(weight: torch.Tensor, spec: ExtremeSpec) -> tuple[torch.Tensor, int]:
+    """Transform-code independent groups and invert to dense evaluation values."""
+    base_kind = spec.kind.removeprefix("hadamard_")
+    if base_kind == spec.kind:
+        raise ValueError(f"not a Hadamard spec: {spec.kind}")
+    groups, shape = _grouped(weight, spec.group_size)
+    if groups.shape[-1] & (groups.shape[-1] - 1):
+        raise ValueError("Hadamard transform requires a power-of-two effective group")
+    coefficients = _normalized_fwht(groups)
+    base_spec = replace(spec, kind=base_kind, group_size=groups.shape[-1])
+    if base_kind == "binary":
+        coded = _binary(coefficients, base_spec)
+        codebook_values = 0
+    elif base_kind == "ternary":
+        coded = _ternary(coefficients, base_spec)
+        codebook_values = 0
+    elif base_kind == "sparse_binary":
+        coded = _sparse_binary(coefficients, base_spec)
+        codebook_values = 0
+    elif base_kind.startswith("int"):
+        bits = int(base_kind.removeprefix("int"))
+        coded = quantize_dequantize(
+            coefficients,
+            QuantSpec(pattern=".*", bits=bits, group_size=groups.shape[-1]),
+        )
+        codebook_values = 0
+    else:
+        raise ValueError(f"unsupported Hadamard coefficient codec: {base_kind}")
+    restored = _normalized_fwht(coded).reshape(shape).to(weight.dtype)
+    return restored, codebook_values
 
 
 def _binary(weight: torch.Tensor, spec: ExtremeSpec) -> torch.Tensor:
@@ -202,6 +260,14 @@ def _vector_additive(
 def _representation_bits(
     numel: int, spec: ExtremeSpec, *, codebook_values: int = 0
 ) -> int:
+    if spec.kind.startswith("hadamard_"):
+        # The fixed normalized transform is reconstructed from group width and
+        # costs no payload bytes. Only its coefficient codec is charged.
+        return _representation_bits(
+            numel,
+            replace(spec, kind=spec.kind.removeprefix("hadamard_")),
+            codebook_values=codebook_values,
+        )
     if spec.kind == "binary":
         groups = math.ceil(numel / spec.group_size)
         return numel + groups * 16
@@ -230,7 +296,9 @@ def _representation_bits(
 def quantize_tensor(
     weight: torch.Tensor, spec: ExtremeSpec, *, seed: int
 ) -> tuple[torch.Tensor, int, dict[str, Any]]:
-    if spec.kind == "binary":
+    if spec.kind.startswith("hadamard_"):
+        restored, codebook_values = _hadamard_quantize(weight, spec)
+    elif spec.kind == "binary":
         restored = _binary(weight, spec)
         codebook_values = 0
     elif spec.kind == "ternary":
@@ -269,6 +337,7 @@ def apply_extreme_recipe(
     *,
     device: str,
     stored_vocab_rows: int,
+    stored_vocab_ids: Sequence[int] | None = None,
     seed: int = 6013,
 ) -> dict[str, Any]:
     """Quantize the text model in place and return physical representation accounting."""
@@ -282,6 +351,14 @@ def apply_extreme_recipe(
     total_counted_params = 0
     weighted_squared_error = 0.0
     weighted_squared_norm = 0.0
+    vocab_ids = None
+    if stored_vocab_ids is not None:
+        vocab_ids = torch.tensor(sorted(set(int(value) for value in stored_vocab_ids)))
+        if vocab_ids.numel() != stored_vocab_rows:
+            raise ValueError(
+                "stored_vocab_ids must contain exactly stored_vocab_rows unique ids: "
+                f"ids={vocab_ids.numel()}, rows={stored_vocab_rows}"
+            )
 
     with torch.no_grad():
         for name, param in model.named_parameters():
@@ -301,7 +378,20 @@ def apply_extreme_recipe(
             restored, bits, info = quantize_tensor(
                 target, spec, seed=_seed_for(name, seed)
             )
-            if spec.kind != "bf16":
+            if component == "embed" and param.ndim == 2 and stored_vocab_rows < param.shape[0]:
+                if vocab_ids is None:
+                    raise ValueError(
+                        "a compact embedding claim requires exact stored_vocab_ids; "
+                        "output masking alone does not reconstruct omitted input rows"
+                    )
+                if int(vocab_ids[0]) < 0 or int(vocab_ids[-1]) >= param.shape[0]:
+                    raise ValueError("stored vocabulary ids are outside the embedding table")
+                keep_mask = torch.zeros(param.shape[0], dtype=torch.bool, device=restored.device)
+                keep_mask[vocab_ids.to(restored.device)] = True
+                restored[~keep_mask] = 0
+            if spec.kind != "bf16" or (
+                component == "embed" and param.ndim == 2 and stored_vocab_rows < param.shape[0]
+            ):
                 param.data.copy_(restored.to(param.device))
 
             counted_params = param.numel()
@@ -334,6 +424,7 @@ def apply_extreme_recipe(
     return {
         "format": "eaimath-extreme-screen-v1",
         "stored_vocab_rows": stored_vocab_rows,
+        "omitted_embedding_rows_zeroed": vocab_ids is not None,
         "total_params_in_representation": total_counted_params,
         "total_bytes": math.ceil(total_bits / 8),
         "total_gb": total_bits / 8e9,
