@@ -330,7 +330,7 @@ Later, if slack: CRISP-style CoT self-distillation — **−56% length on MATH-5
 with +3.3 points**, and a model generating half as many tokens has half as many
 chances to derail.
 
-### W8 — Extreme low-bit Bucket-A feasibility *(Round 11 research branch)*
+### W8 — Extreme low-bit Bucket-A feasibility *(Round 11 built)*
 
 A pure 2-bit body plus 32k vocabulary is about 936 MB, still outside A, so a
 2-bit result is a **cold-start screen**, not a submission.
@@ -340,10 +340,18 @@ block-output reconstruction are strongest below 3 bits;
 [Reasoning-QAT](https://arxiv.org/abs/2601.14888) shows that a domain-aligned
 PTQ initialization plus knowledge distillation can recover 2-bit Qwen reasoning.
 
-Round 11 should first establish compatibility and generation quality on MLP-only
-and then MLP+GDN 2-bit precursors. Only a nonzero generation-based result earns
-QAT or a push below 2 bits. Do not install a second environment or commit to a
-long QAT run merely because perplexity looks healthy.
+Round 11 first establishes generation quality on calibrated MLP-only and
+full-body 2-bit GPTQ precursors. It then crosses three representation families:
+scalar ternary allocations, binary bases with exact sparse residuals, and
+1.0–1.5-bit residual vector codebooks. Ten true-A candidates span roughly
+523–829 MB and protect MLP, GDN, and full attention differently rather than
+assuming uniform precision. A staged n=12/30/100/560 funnel contains runtime.
+
+GSQ now explicitly supports dense Qwen3.5, but its locked environment would
+replace the project's verified Torch/vLLM pair. Round 11 pins its source and
+smoke-tests the binary/ternary autograd primitives plus hybrid-Qwen wrapper in
+the current environment without installing it. Only a nonzero generation-based
+cold start earns full GSQ/KD integration; perplexity alone never promotes a row.
 
 ### W9 — Track 2 / Track 2+ *(parallel, lower urgency)*
 
@@ -372,18 +380,20 @@ shapes** — Marlin's `MIN_THREAD_N=64` cannot compile GDN's 48/32/16 output dim
 
 ## 7. Order of operations
 
-1. Run a no-generation paired attribution over Round 9/10 raw outputs and the ten
-   prompts newly covered by 36k.
-2. Evaluate 36k stored input rows with the 30k output allow-list at rp=1.20.
-3. Measure forced `</think>` at 24k/28k and hesitation-marker penalties on B;
-   these are oracles for what learned brevity could recover.
-4. Byte-audit a rank-4 adapter. If it fits B0's 18 MB margin, train a short pilot
-   directly on the restored GPTQ model using the 685 verified short traces.
-5. In parallel, preflight one extreme-low-bit implementation in the existing
-   environment and run generation-based 2-bit component screens for A.
-6. Only a viable 2-bit cold start earns KD/QAT. Only a recovered factor-2 shared
-   model earns another structural-sharing experiment.
-7. Rank later candidates by paired flips and KLD; gate only finalists.
+1. Run Round 11's two calibrated 2-bit GPTQ controls; these determine whether
+   extreme training starts from coherent weights.
+2. Screen the three ternary and two sparse-residual Bucket-A allocations.
+3. Screen the five additive vector-codebook allocations, including component-
+   aware hybrids that spend more precision on MLP or full attention.
+4. Let the automatic n=12 → 30 → 100 → 560 funnel expand only coherent rows;
+   retain reports and generations, never expanded checkpoints.
+5. If scalar ternary wins, integrate GSQ with domain traces and learned grid
+   assignments. If vector coding wins, replace the weight-only initialization
+   with AQLM/VPTQ-style block-output reconstruction.
+6. If every row is zero, train only the least-broken 2-bit control; do not spend
+   another round rearranging untrained low-bit codes.
+7. Resume B's 36k-input/30k-output isolation and forced-exit oracle after the
+   Bucket-A branch has a clear next method.
 
 Checkpoint 4 now freezes rounds 8–10. Round 11 starts from this order.
 
@@ -444,3 +454,6 @@ Checkpoint 4 now freezes rounds 8–10. Round 11 starts from this order.
 | Aug 10 | **Close every training-free MLP-sharing path** | hard sharing and anchor+rank-16/32/64 deltas all score zero; even factor 2/rank 64 gets 0/30 |
 | Aug 10 | **Reopen extreme low-bit A research** | structural-first was empirically closed; screen additive/vector 2-bit PTQ before spending on reasoning-aware QAT |
 | Aug 10 | **Checkpoint 4 after Round 10** | B is physical and stable; A has a documented negative boundary; both are durable enough to checkpoint |
+| Aug 10 | **Round 11 is a multi-family A funnel** | 2 GPTQ controls and 10 sub-840 MB candidates distinguish scalar, sparse-residual, and vector-codebook failure modes in one long run |
+| Aug 10 | **Audit GSQ without replacing the environment** | current GSQ explicitly supports Qwen3.5 but pins Torch/vLLM beyond the verified stack; pin and smoke its source now, integrate training only after a live cold start |
+| Aug 10 | **Delete every expanded Round 11 model** | only one candidate exists at a time; reports and generations are durable evidence, while 9–10 GB HF restores are reproducible cache |

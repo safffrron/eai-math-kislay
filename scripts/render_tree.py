@@ -418,7 +418,17 @@ BUCKET_TREES: dict[str, dict] = {
                     {"key": "r10_a_delta_f8_r16_n30", "label": "factor 8/rank 16", "note": "100% truncation, 0/30; size-relevant endpoint closed", "status": "DEAD"},
                 ],
             },
-            {"label": "Round 11: extreme low-bit feasibility", "note": "screen AQLM/VPTQ-style ~2-bit PTQ, then use reasoning-aware KD/QAT only from a viable cold start", "status": "OPEN"},
+            {
+                "label": "Round 11: extensive extreme-low-bit funnel (BUILT)",
+                "note": "2 GPTQ controls + 3 ternary + 2 sparse-residual + 5 vector-codebook allocations; 523–829 MB; n=12→30→100→560 promotion",
+                "status": "OPEN",
+                "children": [
+                    {"label": "calibrated MLP@2 and full-body@2 controls", "note": "retest the old RTN 2-bit collapse before asking QAT to recover it", "status": "OPEN"},
+                    {"label": "ternary / binary+sparse residual", "note": "five true-A scalar allocations with exact scale, position, residual, and vocab accounting", "status": "OPEN"},
+                    {"label": "residual vector codebooks", "note": "five 1.0–1.5-bit AQLM/VPTQ-style cold-start screens, including opposing MLP/GDN allocations", "status": "OPEN"},
+                    {"label": "pinned GSQ source audit", "note": "Qwen3.5 wrapper + binary/ternary autograd smoke in the current env; no Torch/vLLM replacement", "status": "OPEN"},
+                ],
+            },
             {"label": "trained sharing fallback", "note": "only factor 2, progressive replacement, and changed initialization; factor 8 is forbidden until recovery is measured", "status": "OPEN"},
             {"label": "loop-aware calibration (mandatory once anything is tied)", "note": "naive PTQ on a shared-weight model drops >50%; only ~5% of params need to be loop-specific", "status": "OPEN"},
             {"label": "marker-penalty baked into the weights", "note": "untie head, store sparse delta on ~50 hesitation rows = 256 KB = 0.03% of the budget", "status": "OPEN"},

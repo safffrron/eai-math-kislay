@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Remove only named, reproducible Round 8-10 checkpoint intermediates.
+"""Remove only named, reproducible Round 8-11 checkpoint intermediates.
 
 The default is a dry run. Unknown checkpoint paths are reported and retained.
 The calibrated ``r08_gptq_m3l3a8e8`` source and the selected Round 10 physical
@@ -47,6 +47,7 @@ ROUND10_PREFIXES = (
     "r10_b2_pf36_zero_hf",
     "r10_a_delta_",
 )
+ROUND11_PREFIXES = ("r11_",)
 B_ARTIFACTS = {
     "b1_pf30": "r10_b1_pf30000.pt",
     "b2_pf36": "r10_b2_pf36000.pt",
@@ -106,7 +107,7 @@ def is_disposable(name: str, selected: str | None, *, legacy_only: bool) -> bool
         return True
     if legacy_only:
         return False
-    if name.startswith(ROUND10_PREFIXES):
+    if name.startswith(ROUND10_PREFIXES + ROUND11_PREFIXES):
         return True
     if selected:
         loser = B_ARTIFACTS["b2_pf36" if selected == "b1_pf30" else "b1_pf30"]
@@ -137,7 +138,7 @@ def main() -> None:
             retained.append((path, size))
 
     total = sum(size for _, size in disposable)
-    scope = "Round 8/9 only" if args.legacy_only else "Round 8-10"
+    scope = "Round 8/9 only" if args.legacy_only else "Round 8-11"
     mode = "DELETE" if args.apply else "would delete"
     print(f"scope: {scope}")
     print(f"{mode}: {len(disposable)} paths / {total / 1e9:.3f} GB")

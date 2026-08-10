@@ -115,20 +115,24 @@ experiment as raw sharing.
 
 ---
 
-## 6. Next research branches
+## 6. Round 11 is built and is the next operation
 
-Round 11 should proceed in this order:
+Round 11 deliberately pauses B optimization and runs an extensive A funnel:
 
-1. Pair Round 9/10 predictions and inspect the ten newly covered prompts.
-2. Test 36k stored input rows with the 30k output allow-list at rp=1.20.
-3. Measure forced `</think>` at 24k/28k and hesitation-marker penalties as
-   termination oracles.
-4. If the oracle works, byte-audit a rank-4 adapter against B0's 18 MB margin
-   and train a short brevity/KD pilot on the restored GPTQ model.
-5. Preflight AQLM or VPTQ in the existing environment and run generation-based
-   2-bit component screens for A before any long QAT run.
-6. Retain trained sharing only as a factor-2 progressive-replacement fallback;
-   factor 8 is forbidden until factor 2 recovers.
+1. calibrated MLP-only and full-body 2-bit GPTQ controls;
+2. three sub-840 MB ternary/component-allocation models;
+3. two binary-plus-exact-sparse-residual models;
+4. five 1.0–1.5-bit residual vector-codebook models;
+5. automatic n=12 → 30 → 100 → 560 promotion based on generation accuracy,
+   parse, truncation, and accuracy when finished.
+
+It also fetches one pinned official GSQ revision and smoke-tests its dense
+Qwen3.5 wrapper and binary/ternary primitives in the current environment. It
+does not install GSQ or replace Torch/vLLM. Full learned-grid integration is
+earned only if Round 11 finds a coherent low-bit cold start.
+
+The full design, storage arithmetic, thresholds, and research sources are in
+`experiments/rounds/r11_extensive_a/ROUND.md`.
 
 `PLAN.md` is the live strategy document. `experiments/rounds/<round>/ROUND.md`
 holds per-round evidence. `experiments/records/*.json` is the durable result
@@ -145,3 +149,17 @@ Audit with `python scripts/21_cleanup_checkpoints.py` before applying cleanup.
 The verified one-environment stack is installed by `scripts/setup_round8.sh`.
 Do not install the combined quantization extra: GPTQModel and vLLM have an
 audited protobuf metadata conflict handled by that setup script.
+
+Run Round 11 on Pandu with:
+
+```bash
+git pull
+./scripts/setup_round11.sh
+unset CUDA_VISIBLE_DEVICES
+./scripts/run_round11.sh 2,3 data/traces.jsonl
+```
+
+Only one expanded candidate is retained at a time and it is deleted after its
+last evaluation tier. Expected duration on two RTX 6000 Ada GPUs is roughly
+20–40 hours. Paste the final `ROUND 11 EVIDENCE` block; individual logs are only
+needed if its diagnostics section reports a real failure.

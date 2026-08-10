@@ -24,7 +24,7 @@ within the band**. Three bands × two tracks = six submissions selected weekly.
 
 | Bucket | Band | Size | bits/weight | Status |
 |---|---|---|---|---|
-| **A** | ≤10% | ≤0.84 GB | ≤1.60 | **all training-free sharing rejected; extreme low-bit next** |
+| **A** | ≤10% | ≤0.84 GB | ≤1.60 | **Round 11 extensive extreme-low-bit search built** |
 | **B** | 10–20% | 0.84–1.68 GB | 1.60–3.20 | **1.680 GB / 0.787 at n=560** |
 | **C** | 20–40% | 1.68–3.36 GB | 3.20–6.40 | **0.950 — equals bf16** |
 
@@ -81,8 +81,12 @@ Bucket A remains empty. Clean BF16 controls put both 2× and 4× naive MLP
 sharing at **0.000**, proving quantization was not responsible. Round 10 then
 tested shared anchors plus rank-16/32/64 follower deltas: every probe scored
 0/30, and all factor-8 probes truncated 100%. Training-free sharing is closed.
-Round 11 screens extreme low-bit additive/vector PTQ for a viable A cold start;
-trained sharing survives only as a factor-2 fallback with a changed initializer.
+Round 11 now runs an extensive Bucket-A funnel: calibrated 2-bit GPTQ controls,
+three ternary allocations, two binary-plus-sparse-residual allocations, and five
+residual vector-codebook allocations. Every true A representation is storage-
+audited below 840 MB, evaluated with a 30k math vocabulary, automatically
+promoted from n=12 → 30 → 100 → 560, and deleted after evaluation. See
+[`experiments/rounds/r11_extensive_a/ROUND.md`](experiments/rounds/r11_extensive_a/ROUND.md).
 
 The finding that shaped everything, **and the floor we later found under it**:
 above ~2 GB, compression breaks termination rather than reasoning —
@@ -146,6 +150,15 @@ and smoke-tests both APIs:
 ./scripts/setup_round8.sh
 unset CUDA_VISIBLE_DEVICES
 ./scripts/run_round8.sh 2,3 data/traces.jsonl
+```
+
+Round 11 also stays in that environment. Its setup only fetches a pinned GSQ
+source revision for a compatibility audit; it installs or upgrades nothing:
+
+```bash
+./scripts/setup_round11.sh
+unset CUDA_VISIBLE_DEVICES
+./scripts/run_round11.sh 2,3 data/traces.jsonl
 ```
 
 Round 9 reuses the surviving Round 8 GPTQ checkpoint and trace pool:

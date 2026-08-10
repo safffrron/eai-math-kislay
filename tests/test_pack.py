@@ -7,6 +7,7 @@ import torch
 
 from eaimath.artifact import _decode_gptq_qzeros, pack_model_state, unpack_gptq_entry
 from eaimath.delta_sharing import low_rank_delta
+from eaimath.extreme_quant import ExtremeSpec, _representation_bits, quantize_tensor
 from eaimath.pack import pack_bits, pack_rows, unpack_rows
 from eaimath.vocab import build_keep_set
 
@@ -151,3 +152,53 @@ def test_low_rank_delta_recovers_exact_rank_one_difference() -> None:
     )
     assert torch.allclose(restored, target, atol=1e-4)
     assert metrics["relative_weight_error"] < 1e-6
+
+
+def test_sparse_binary_preserves_the_largest_residual_per_group() -> None:
+    weight = torch.tensor([[0.1, -0.2, 0.3, 9.0]], dtype=torch.float32)
+    restored, bits, info = quantize_tensor(
+        weight,
+        ExtremeSpec("sparse_binary", group_size=4, outliers=1),
+        seed=1,
+    )
+    assert restored[0, 3] == weight[0, 3]
+    assert bits == 4 + 16 + 1 * (16 + 2)
+    assert 0 <= info["relative_weight_error"] < 1
+
+
+def test_ternary_values_have_at_most_three_levels_per_group() -> None:
+    weight = torch.linspace(-2, 2, 10).reshape(2, 5)
+    restored, bits, _ = quantize_tensor(
+        weight,
+        ExtremeSpec("ternary", group_size=5),
+        seed=1,
+    )
+    assert all(torch.unique(row).numel() <= 3 for row in restored)
+    # Five trits occupy one byte plus one BF16 scale for each of two groups.
+    assert bits == 2 * (8 + 16)
+
+
+def test_vector_representation_charges_indices_and_codebooks() -> None:
+    spec = ExtremeSpec("vector", vector_dim=2, codebooks=2, codebook_size=4)
+    # 16 weights -> 8 vectors -> 2 bits per vector per codebook, plus eight
+    # two-element BF16 centroids across both books.
+    assert _representation_bits(16, spec, codebook_values=16) == 8 * 2 * 2 + 16 * 16
+
+
+def test_vector_quantizer_is_deterministic_and_finite() -> None:
+    weight = torch.arange(64, dtype=torch.float32).reshape(8, 8) / 17
+    spec = ExtremeSpec(
+        "vector",
+        vector_dim=4,
+        codebooks=2,
+        codebook_size=4,
+        kmeans_iterations=2,
+        kmeans_samples=16,
+        assign_chunk=8,
+    )
+    first, first_bits, first_info = quantize_tensor(weight, spec, seed=9)
+    second, second_bits, second_info = quantize_tensor(weight, spec, seed=9)
+    assert torch.equal(first, second)
+    assert first_bits == second_bits
+    assert first_info == second_info
+    assert torch.isfinite(first).all()

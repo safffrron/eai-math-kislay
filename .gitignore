@@ -22,6 +22,7 @@ checkpoints/
 experiments/rounds/**/summary.json
 experiments/**/generations.jsonl
 experiments/**/*.raw.jsonl
+experiments/rounds/**/live-*.json
 hf_cache/
 
 # Editors / OS
@@ -36,6 +37,7 @@ experiments/logs/
 experiments/rounds/**/logs/
 checkpoints/
 data/
+.round11/
 
 # Generated documents. Both are fully derived -- RESULTS.md from the records,
 # EXPERIMENTS.md from render_tree.py plus the records -- and both were being
