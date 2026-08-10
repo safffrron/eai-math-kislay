@@ -85,7 +85,23 @@ def candidates(kind: str) -> list[tuple[str, tuple[str, dict]]]:
     return rows
 
 
-def retained_winners() -> tuple[str | None, str | None]:
+def retained_a_adapter() -> str | None:
+    rows = []
+    suffix = "_recovery_checkpoint_t32768_rp120"
+    for path in ROUND_DIR.glob(f"*_a_*{suffix}"):
+        tag = path.name.removesuffix("_checkpoint_t32768_rp120")
+        result = deepest(tag)
+        if not result or result[0] != "n=560" or result[1]["accuracy"] < 0.20:
+            continue
+        branch = next((item for item in BRANCHES if tag.startswith(f"{item}_a_")), None)
+        if branch is None:
+            continue
+        preset = tag.removeprefix(f"{branch}_a_").removesuffix("_recovery")
+        rows.append((score_key(result), f"r12_{branch}_a_{preset}_adapter"))
+    return max(rows)[1] if rows else None
+
+
+def retained_winners() -> tuple[str | None, str | None, str | None]:
     # The previous n=560 anchors are B=.787 and C=.905. Expanded checkpoints
     # are valuable only if Round 12 clears those anchors on the same suite.
     b_rows = []
@@ -98,7 +114,7 @@ def retained_winners() -> tuple[str | None, str | None]:
     best_c = max(c_rows, key=lambda row: score_key(row[1])) if c_rows else None
     keep_b = best_b[0] if best_b and best_b[1][1]["accuracy"] >= 0.790 else None
     keep_c = best_c[0] if best_c and best_c[1][1]["accuracy"] > 0.905 else None
-    return keep_b, keep_c
+    return keep_b, keep_c, retained_a_adapter()
 
 
 def path_bytes(path: Path) -> int:
@@ -122,7 +138,7 @@ def prune() -> None:
             + ", ".join(path.name for path in failed)
         )
         return
-    keep_b, keep_c = retained_winners()
+    keep_b, keep_c, keep_a = retained_winners()
     known: set[str] = set()
     for branch in BRANCHES:
         known.update(
@@ -160,6 +176,8 @@ def prune() -> None:
             else "c_m5l6a8e4"
         )
         keep.add(f"r12_{keep_c}_{suffix}")
+    if keep_a:
+        keep.update({keep_a, keep_a.removesuffix("_adapter")})
 
     deleted_bytes = 0
     deleted = []
@@ -172,15 +190,19 @@ def prune() -> None:
     report = {
         "retained_b_branch": keep_b,
         "retained_c_branch": keep_c,
+        "retained_a_adapter": keep_a,
         "retained_paths": sorted(keep),
         "deleted_paths": deleted,
         "deleted_bytes": deleted_bytes,
-        "policy": "retain only same-suite improvements over B=.787 and C=.905",
+        "policy": (
+            "retain only same-suite improvements over B=.787 and C=.905, plus the "
+            "best byte-accounted A recovery adapter reaching n=560 at accuracy >=.20"
+        ),
     }
     (ROUND_DIR / "live-prune-report.json").write_text(json.dumps(report, indent=2))
     print(
         f"checkpoint pruning: deleted {len(deleted)} paths / {deleted_bytes / 1e9:.3f} GB; "
-        f"retained B={keep_b or 'none'}, C={keep_c or 'none'}"
+        f"retained A={keep_a or 'none'}, B={keep_b or 'none'}, C={keep_c or 'none'}"
     )
 
 
@@ -244,11 +266,19 @@ def main() -> None:
         print_row(tag, deepest(tag))
         report = load(ROUND_DIR / f"live-{tag.replace('_a_', '-a-', 1)}-build.json")
         if report:
-            print(
-                f"  representation: {report['total_bytes']:,} bytes / "
-                f"{report['effective_bits_per_weight']:.4f} bpw; "
-                f"relative weight error {report['relative_weight_error']:.6f}"
-            )
+            if report.get("representation_total_bytes") is not None:
+                print(
+                    f"  representation: {report['representation_total_bytes']:,} bytes; "
+                    f"base {report['base_representation_bytes']:,}; "
+                    f"adapter {report['adapter_disk_bytes']:,}; "
+                    f"rank {report['lora_rank']} {report['target_profile']}"
+                )
+            else:
+                print(
+                    f"  representation: {report['total_bytes']:,} bytes / "
+                    f"{report['effective_bits_per_weight']:.4f} bpw; "
+                    f"relative weight error {report['relative_weight_error']:.6f}"
+                )
 
     diagnostics: dict[str, str] = {}
     logs = [Path("experiments/logs") / f"{ROUND}_runner.log"]

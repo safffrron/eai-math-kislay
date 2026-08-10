@@ -25,7 +25,7 @@ within the band**. Three bands × two tracks = six submissions selected weekly.
 
 | Bucket | Band | Size | bits/weight | Status |
 |---|---|---|---|---|
-| **A** | ≤10% | ≤0.84 GB | ≤1.60 | **Round 11 extensive extreme-low-bit search built** |
+| **A** | ≤10% | ≤0.84 GB | ≤1.60 | **Cold starts closed; charged recovery adapters next** |
 | **B** | 10–20% | 0.84–1.68 GB | 1.60–3.20 | **1.680 GB / 0.787 at n=560** |
 | **C** | 20–40% | 1.68–3.36 GB | 3.20–6.40 | **0.950 — equals bf16** |
 
@@ -82,11 +82,14 @@ Bucket A remains empty. Clean BF16 controls put both 2× and 4× naive MLP
 sharing at **0.000**, proving quantization was not responsible. Round 10 then
 tested shared anchors plus rank-16/32/64 follower deltas: every probe scored
 0/30, and all factor-8 probes truncated 100%. Training-free sharing is closed.
-Round 11 now runs an extensive Bucket-A funnel: calibrated 2-bit GPTQ controls,
+Round 11 completed an extensive Bucket-A funnel: calibrated 2-bit GPTQ controls,
 three ternary allocations, two binary-plus-sparse-residual allocations, and five
-residual vector-codebook allocations. Every true A representation is storage-
-audited below 840 MB, evaluated with a 30k math vocabulary, automatically
-promoted from n=12 → 30 → 100 → 560, and deleted after evaluation. See
+residual vector-codebook allocations. All 12 candidates stopped at n=12. Every
+nominal A representation scored 0/12 with zero parseable answers. Crucially,
+`vq15_uniform` finished 11/12 and `vq1_mlp_protect_gdn` finished 7/12, so A is
+not primarily a termination problem. Training-free scalar, sparse-residual, and
+vector-codebook paths are closed; Round 12 trains recovery on the compressed
+reconstruction and charges the saved adapter factors to the 840 MB ceiling. See
 [`experiments/rounds/r11_extensive_a/ROUND.md`](experiments/rounds/r11_extensive_a/ROUND.md).
 
 The finding that shaped everything, **and the floor we later found under it**:
@@ -162,12 +165,13 @@ unset CUDA_VISIBLE_DEVICES
 ./scripts/run_round11.sh 2,3 data/traces.jsonl
 ```
 
-Round 12 is staged but should start only after Round 11 prints its evidence. It
+Round 12 is finalized from the Round-11 evidence. It
 trains short-chain and balanced-chain priors once each, then fans the same
 learned source into the physical B path, established C recipe, and three
 evidence-selected A representations. Cross-domain controls add zero-byte SwiGLU
 gauge balancing, tokenizer-predictive omitted-row reconstruction, exact entropy
-headroom, and fixed Hadamard coefficient codecs. An official Qwen3.5 ParoQuant
+headroom, fixed Hadamard coefficient codecs, and three post-projection A
+recovery adapters. An official Qwen3.5 ParoQuant
 checkpoint is an isolated INT4 control. Setup adds only PEFT and ParoQuant with
 `--no-deps` and verifies that the pinned core environment did not change:
 
@@ -178,9 +182,10 @@ unset CUDA_VISIBLE_DEVICES
 ./scripts/run_round12.sh 2,3 data/traces.jsonl
 ```
 
-Expect roughly 60–150 hours depending on promotion. The finalizer deletes all
-reproducible intermediates and retains B/C weights only for a same-suite n=560
-improvement. See
+Expect roughly 75–180 hours depending on promotion. The finalizer deletes all
+reproducible intermediates and retains only a same-suite B/C improvement or an
+A adapter/base pair that reaches n=560. The expanded A base is kept only so the
+exact winning representation can be physically packed later. See
 [`experiments/rounds/r12_learned_cross_band/ROUND.md`](experiments/rounds/r12_learned_cross_band/ROUND.md).
 
 Round 9 reuses the surviving Round 8 GPTQ checkpoint and trace pool:

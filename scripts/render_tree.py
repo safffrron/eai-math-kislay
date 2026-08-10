@@ -405,8 +405,8 @@ BUCKET_TREES: dict[str, dict] = {
         ],
     },
     "A": {
-        "label": "BUCKET A — ≤10% (≤0.84 GB) — TRAINING-FREE SHARING CLOSED",
-        "note": "No viable candidate yet. Round 11 reopens extreme low-bit methods as cold-start screens; training is earned only by a coherent screen",
+        "label": "BUCKET A — ≤10% (≤0.84 GB) — EVERY TRAINING-FREE PATH CLOSED",
+        "note": "No viable candidate. Round 11 closed scalar, sparse and vector cold starts; recovery must be trained on the compressed reconstruction",
         "status": "OPEN",
         "children": [
             {"label": "4x sharing + 3-bit + 32k vocab = 855 MB", "note": "RETRACTED as the plan: 831 MB was a closed-form error. 855 MB is OUTSIDE the band", "status": "DEAD"},
@@ -424,17 +424,17 @@ BUCKET_TREES: dict[str, dict] = {
                 ],
             },
             {
-                "label": "Round 11: extensive extreme-low-bit funnel (BUILT)",
-                "note": "2 GPTQ controls + 3 ternary + 2 sparse-residual + 5 vector-codebook allocations; n=12→30→100→560. VALIDITY NOTE: original A builds masked outputs but retained uncharged input rows, so treat results as representation screens until physical rerun",
-                "status": "OPEN",
+                "label": "Round 11: extensive extreme-low-bit cold-start funnel",
+                "note": "12/12 stopped at n=12; every A row 0 accuracy / 0 parse. Uncharged input rows made the screens generous, not pessimistic",
+                "status": "DEAD",
                 "children": [
-                    {"label": "calibrated MLP@2 and full-body@2 controls", "note": "retest the old RTN 2-bit collapse before asking QAT to recover it", "status": "OPEN"},
-                    {"label": "ternary / binary+sparse residual", "note": "five true-A scalar allocations with exact scale, position, residual, and vocab accounting", "status": "OPEN"},
-                    {"label": "residual vector codebooks", "note": "five 1.0–1.5-bit AQLM/VPTQ-style cold-start screens, including opposing MLP/GDN allocations", "status": "OPEN"},
-                    {"label": "pinned GSQ source audit", "note": "Qwen3.5 wrapper + binary/ternary autograd smoke in the current env; no Torch/vLLM replacement", "status": "OPEN"},
+                    {"key": "r11_control_gptq_mlp2_n12", "label": "calibrated MLP@2 and full-body@2 controls", "note": "both 0/12; calibrated two-bit weights are not a coherent cold start", "status": "DEAD"},
+                    {"key": "r11_a_ternary_uniform_n12", "label": "ternary / binary+sparse residual", "note": "all five scalar/sparse allocations 0/12 and zero parse", "status": "DEAD"},
+                    {"key": "r11_a_vq15_uniform_n12", "label": "residual vector codebooks", "note": "all five 0/12 and zero parse; vq15 finishes 11/12, proving the failure is reasoning", "status": "DEAD"},
+                    {"label": "pinned GSQ source audit", "note": "PASS at 03fc16484c36; training can be integrated without replacing the environment", "status": "ADOPTED"},
                 ],
             },
-            {"label": "Round 12: learned-prior projection onto top-3 A families", "note": "evidence-adaptive scalar/sparse/vector selection; same short and balanced priors as B/C, with the Round-11 funnel and physical A accounting", "status": "OPEN"},
+            {"label": "Round 12: charged post-projection recovery adapters", "note": "rank-8 scalar and rank-16 VQ MLP residuals are trained on physical compressed restores; actual adapter bytes must keep the total below 840 MB", "status": "OPEN"},
             {"label": "Round 12: Hadamard coefficient-codec kill gates", "note": "ternary and sparse-binary budgets with a fixed zero-byte orthonormal transform; n=12 must show coherent generation", "status": "OPEN"},
             {"label": "trained sharing fallback", "note": "only factor 2, progressive replacement, and changed initialization; factor 8 is forbidden until recovery is measured", "status": "OPEN"},
             {"label": "loop-aware calibration (mandatory once anything is tied)", "note": "naive PTQ on a shared-weight model drops >50%; only ~5% of params need to be loop-specific", "status": "OPEN"},
@@ -480,10 +480,8 @@ def render(node: dict, metrics: dict, prefix: str = "", is_last: bool = True,
     connector = "" if is_root else ("`-- " if is_last else "|-- ")
     row = metrics.get(node.get("key", ""))
     if row and row.get("accuracy") is not None:
-        stats = (
-            f"  {row['size_gb']:>5.2f} GB  acc {row['accuracy']:.3f}"
-            f"  trunc {row['truncation_rate']:.2f}"
-        )
+        size = "" if row.get("size_gb") is None else f"  {row['size_gb']:>5.2f} GB"
+        stats = f"{size}  acc {row['accuracy']:.3f}  trunc {row['truncation_rate']:.2f}"
     else:
         stats = ""
 

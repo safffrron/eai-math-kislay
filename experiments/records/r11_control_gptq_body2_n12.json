@@ -1,0 +1,15 @@
+{
+  "checkpoint": "r11_control_gptq_body2_n12",
+  "suite": "diagnostic",
+  "size_gb": null,
+  "bits_per_weight": null,
+  "accuracy": 0.0,
+  "parse_rate": 0.25,
+  "truncation_rate": 0.917,
+  "accuracy_when_finished": 0.0,
+  "mean_generated_tokens": 32419.0,
+  "num_examples": 12,
+  "notes": "Calibrated GPTQ full-body@2 cold-start control; not a Bucket-A artifact",
+  "run_name": "control_gptq_body2_screen_n12_t32768_rp120",
+  "submission_valid": false
+}

@@ -5,7 +5,7 @@
 - hardware: one RTX 6000 Ada for training/construction; two Ada GPUs for data-parallel evaluation
 - evaluation: generation-based, greedy, repetition penalty 1.20, 32,768-token cap
 - data: 685 verified, disjoint MATH-training traces; no gate/checkpoint response is used for training, calibration, or vocabulary ranking
-- expected duration: roughly 60–150 hours on GPUs 2,3, depending on promotion
+- expected duration: roughly 75–180 hours on GPUs 2,3, depending on promotion
 - checkpoint policy: retain only a same-suite improvement over B=0.787 or C=0.905; delete all other reproducible expanded checkpoints
 
 ## Question
@@ -22,17 +22,21 @@ The same learned source fans out into A, B, and C. This lets the round identify
 whether a gain survives only BF16, C, B's calibrated GPTQ path, or an extreme A
 representation instead of comparing unrelated training jobs.
 
-## Phase 0 — evidence-adaptive Bucket-A selection
+## Phase 0 — Round-11-driven Bucket-A recovery selection
 
-`scripts/25_select_round11.py` reads the deepest available tier for every true
-Round-11 A representation. It selects up to three candidates while preserving
-one scalar, one sparse-residual, and one vector-codebook branch when those
-families have evidence. Depth of validation is ranked before accuracy.
+Round 11 closed every training-free cold start at n=12. The final deterministic
+portfolio therefore selects representations by **adapter headroom and distinct
+failure behavior**, not by meaningless ties at zero accuracy:
 
-Before Round 11 finishes, the deterministic fallback is
-`ternary_protect_attn`, `sparse2_protect_attn`, and `vq15_protect_attn`. After
-evidence arrives, no code change is required. `ROUND12_A_PRESETS=a,b,c` remains
-an explicit override after analysis.
+| base | Round-11 behavior | base bytes | charged recovery |
+|---|---|---:|---:|
+| `ternary_mlp_binary_gdn` | 100% truncation; scalar-family control | 813,326,272 | rank-8 MLP LoRA |
+| `vq15_uniform` | finished 11/12; zero parse | 755,808,192 | rank-16 MLP LoRA |
+| `vq1_mlp_protect_gdn` | finished 7/12; zero parse | 752,426,944 | rank-16 MLP LoRA |
+
+`scripts/25_select_round11.py` returns this recovery portfolio even on a fresh
+clone whose raw Round-11 summaries are absent. `ROUND12_A_PRESETS=a,b,c` remains
+an explicit operator override.
 
 ## Phase 1 — exact-Qwen ParoQuant control
 
@@ -157,6 +161,34 @@ This is a cheap first learned intervention, not QAT: the prior is merged and
 then projected onto the compact representation. A failed branch should not be
 confused with full GSQ/AQLM recovery training.
 
+Round 11 showed that this cold projection is not enough. Every selected base is
+therefore evaluated as a physically zero-filled n=12 cold control. On the
+`balanced6000` branch, the runner then trains an MLP-only LoRA **from the
+compressed reconstruction itself**. The unmerged BF16 LoRA factors are the
+stored correction stream; their actual adapter-directory bytes are added to the
+base representation and asserted below 840,000,000 bytes. The factors are
+merged only into the temporary BF16 evaluation checkpoint. This is a genuine
+post-projection recovery representation: unlike ordinary pre-quantization SFT,
+the optimizer sees the low-bit damage it must correct.
+
+Recovery also uses the base's exact `keep_ids.json`: omitted completion IDs are
+masked from supervision and omitted logits are excluded from the softmax
+denominator. This keeps training consistent with the same compact-vocabulary
+semantics used by the physical evaluation path.
+
+If a recovery reaches n=560 at accuracy at least 0.20, cleanup retains its
+unmerged adapter **and the exact expanded base reconstruction it was trained
+against**. The final collector keeps only the best such pair. The expanded base
+does not count toward the compact byte claim; it is retained temporarily so a
+later physical packer can encode the exact winning reconstruction without
+retraining or relying on approximate reproducibility.
+
+The short branch remains a cold control by default to avoid duplicating three
+expensive recovery jobs. `ROUND12_RECOVER_SHORT=1` enables the same adapters on
+it; `ROUND12_SKIP_A_RECOVERY=1` disables recovery entirely. Any adapter that
+does not reach the n=560 tier is deleted after its report and generations are
+saved.
+
 Two additional fixed-transform representations—Hadamard ternary and Hadamard
 binary-plus-sparse-residual—are matched to the corresponding scalar storage
 budgets. They are deliberately kill-gated rather than promoted from weight MSE.
@@ -234,6 +266,8 @@ ROUND12_SKIP_PARO=1 ./scripts/run_round12.sh 2,3 data/traces.jsonl
 ROUND12_SKIP_TRANSFORM=1 ./scripts/run_round12.sh 2,3 data/traces.jsonl
 ROUND12_SKIP_SHORT=1 ./scripts/run_round12.sh 2,3 data/traces.jsonl
 ROUND12_SKIP_BALANCED=1 ./scripts/run_round12.sh 2,3 data/traces.jsonl
+ROUND12_SKIP_A_RECOVERY=1 ./scripts/run_round12.sh 2,3 data/traces.jsonl
+ROUND12_RECOVER_SHORT=1 ./scripts/run_round12.sh 2,3 data/traces.jsonl
 ROUND12_A_PRESETS=ternary_uniform,vq15_uniform ./scripts/run_round12.sh 2,3 data/traces.jsonl
 ```
 

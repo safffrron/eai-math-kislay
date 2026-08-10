@@ -1,0 +1,15 @@
+{
+  "checkpoint": "r11_a_sparse2_protect_attn_n12",
+  "suite": "diagnostic",
+  "size_gb": 0.808902592,
+  "bits_per_weight": 1.7745,
+  "accuracy": 0.0,
+  "parse_rate": 0.0,
+  "truncation_rate": 1.0,
+  "accuracy_when_finished": null,
+  "mean_generated_tokens": 32768.0,
+  "num_examples": 12,
+  "notes": "Binary plus two exact residuals per group; cold start collapsed",
+  "run_name": "a_sparse2_protect_attn_screen_n12_t32768_rp120",
+  "submission_valid": false
+}

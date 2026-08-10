@@ -1,0 +1,15 @@
+{
+  "checkpoint": "r11_a_vq15_uniform_n12",
+  "suite": "diagnostic",
+  "size_gb": 0.755808192,
+  "bits_per_weight": 1.658,
+  "accuracy": 0.0,
+  "parse_rate": 0.0,
+  "truncation_rate": 0.083,
+  "accuracy_when_finished": 0.0,
+  "mean_generated_tokens": 2733.0,
+  "num_examples": 12,
+  "notes": "Finished 11/12 yet parsed 0/12; strongest evidence A failure is reasoning, not termination",
+  "run_name": "a_vq15_uniform_screen_n12_t32768_rp120",
+  "submission_valid": false
+}

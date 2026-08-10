@@ -115,9 +115,9 @@ experiment as raw sharing.
 
 ---
 
-## 6. Round 11 is built and is the next operation
+## 6. Round 11 is complete; Round 12 is the next operation
 
-Round 11 deliberately pauses B optimization and runs an extensive A funnel:
+Round 11 deliberately paused B optimization and ran an extensive A funnel:
 
 1. calibrated MLP-only and full-body 2-bit GPTQ controls;
 2. three sub-840 MB ternary/component-allocation models;
@@ -126,18 +126,27 @@ Round 11 deliberately pauses B optimization and runs an extensive A funnel:
 5. automatic n=12 → 30 → 100 → 560 promotion based on generation accuracy,
    parse, truncation, and accuracy when finished.
 
-It also fetches one pinned official GSQ revision and smoke-tests its dense
+Outcome: all 12 candidates stopped at n=12. Both GPTQ controls scored 0/12 and
+all ten nominal A representations scored 0/12 with zero parseable answers.
+`vq15_uniform` nevertheless finished 11/12 and `vq1_mlp_protect_gdn` finished
+7/12, proving the failure is damaged reasoning rather than termination. The
+original A checkpoints retained uncharged input rows, but that only made these
+negative screens more generous. Training-free A is closed.
+
+The round also fetched one pinned official GSQ revision and smoke-tested its dense
 Qwen3.5 wrapper and binary/ternary primitives in the current environment. It
-does not install GSQ or replace Torch/vLLM. Full learned-grid integration is
-earned only if Round 11 finds a coherent low-bit cold start.
+does not install GSQ or replace Torch/vLLM. The audit passed at commit
+`03fc16484c36`; full learned-grid integration remains available after the
+cheaper charged recovery test.
 
 The full design, storage arithmetic, thresholds, and research sources are in
 `experiments/rounds/r11_extensive_a/ROUND.md`.
 
-Round 12 is also staged, but do not start it before Round-11 evidence is
-complete. It automatically selects three diverse A representations, trains
-short- and balanced-chain LoRA priors, merges them, and evaluates each learned
-source through physical B, established C, and selected A paths. The official
+Round 12 is finalized from this evidence. It selects three A bases with usable
+adapter margin, trains short- and balanced-chain LoRA priors, merges them, and evaluates each learned
+source through physical B, established C, and selected A paths. On the balanced
+branch, rank-8/rank-16 MLP LoRA residuals are then trained on the compressed A
+restores, stored unmerged, and charged by actual bytes below 840 MB. The official
 Qwen3.5 ParoQuant INT4 checkpoint is an isolated control. Full protocol:
 `experiments/rounds/r12_learned_cross_band/ROUND.md`.
 
@@ -157,21 +166,7 @@ The verified one-environment stack is installed by `scripts/setup_round8.sh`.
 Do not install the combined quantization extra: GPTQModel and vLLM have an
 audited protobuf metadata conflict handled by that setup script.
 
-Run Round 11 on Pandu with:
-
-```bash
-git pull
-./scripts/setup_round11.sh
-unset CUDA_VISIBLE_DEVICES
-./scripts/run_round11.sh 2,3 data/traces.jsonl
-```
-
-Only one expanded candidate is retained at a time and it is deleted after its
-last evaluation tier. Expected duration on two RTX 6000 Ada GPUs is roughly
-20–40 hours. Paste the final `ROUND 11 EVIDENCE` block; individual logs are only
-needed if its diagnostics section reports a real failure.
-
-After that evidence is analyzed, Round 12's initial version can run with:
+Run Round 12 on Pandu with:
 
 ```bash
 git pull
@@ -180,5 +175,9 @@ unset CUDA_VISIBLE_DEVICES
 ./scripts/run_round12.sh 2,3 data/traces.jsonl
 ```
 
-Expect roughly 40–100 hours. It keeps a B/C checkpoint only if it improves the
-current n=560 anchor and removes every other reproducible intermediate.
+Only reproducible intermediates and losing checkpoints are deleted. Expected
+duration on two RTX 6000 Ada GPUs is roughly 75–180 hours depending on
+promotion. A qualifying A result retains its adapter and exact expanded base
+until a physical compact packer is built. Paste the final `ROUND 12 EVIDENCE`
+block; individual logs are needed
+only if its diagnostics section reports a real failure.

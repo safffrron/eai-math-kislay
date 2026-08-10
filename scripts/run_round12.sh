@@ -140,6 +140,14 @@ run_a_tiers() {
   run_band_tiers "$model" "$tag" A "fixed:$keep_file"
 }
 
+a_recovery_rank() {
+  case "$1" in
+    ternary_mlp_binary_gdn) echo 8 ;;
+    vq15_uniform|vq1_mlp_protect_gdn) echo 16 ;;
+    *) echo 0 ;;
+  esac
+}
+
 echo ""
 echo "ROUND 12 / PHASE 0: choose diverse A branches from Round 11"
 if [[ -n "${ROUND12_A_PRESETS:-}" ]]; then
@@ -195,6 +203,7 @@ train_and_fan_out() {
   local max_length="$3"
   local rank="$4"
   local alpha="$5"
+  local enable_a_recovery="$6"
   local trained="checkpoints/r12_train_${tag}"
   local done_marker="$ROUND_DIR/live-${tag}-complete.json"
   local failure_marker="$ROUND_DIR/live-${tag}-failed.json"
@@ -365,10 +374,11 @@ train_and_fan_out() {
   clean_path "$b_gptq"
   clean_path "$b_source"
 
-  echo "[$tag] Bucket A: selected Round-11 representations after learned prior"
+  echo "[$tag] Bucket A: physical cold controls and charged recovery adapters"
   local preset
   for preset in "${A_PRESETS[@]}"; do
     local a_model="checkpoints/r12_${tag}_a_${preset}"
+    local keep_a_base=0
     if [[ ! -f "$a_model/extreme_report.json" || ! -f "$a_model/keep_ids.json" ]]; then
       clean_path "$a_model"
       if ! CUDA_VISIBLE_DEVICES="$BUILD_GPU" "$PYTHON" scripts/22_build_extreme.py \
@@ -384,12 +394,77 @@ train_and_fan_out() {
         continue
       fi
     fi
-    cp "$a_model/extreme_report.json" "$ROUND_DIR/live-${tag}-a-${preset}-build.json"
-    if ! run_a_tiers "$a_model" "${tag}_a_${preset}" "$a_model/keep_ids.json"; then
+    cp "$a_model/extreme_report.json" "$ROUND_DIR/live-${tag}-a-${preset}-cold-build.json"
+    if ! run_a_tiers \
+      "$a_model" \
+      "${tag}_a_${preset}_cold" \
+      "$a_model/keep_ids.json"; then
       echo "WARNING: $tag/$preset evaluation failed; continuing."
       branch_failed=1
     fi
-    clean_path "$a_model"
+
+    local recovery_rank
+    recovery_rank="$(a_recovery_rank "$preset")"
+    if [[ "$enable_a_recovery" == "1" && "$recovery_rank" != "0" ]]; then
+      local recovered="checkpoints/r12_${tag}_a_${preset}_recovery_hf"
+      local adapter="checkpoints/r12_${tag}_a_${preset}_adapter"
+      if [[ ! -f "$recovered/training_report.json" ]]; then
+        clean_path "$recovered"
+        clean_path "$adapter"
+        if ! CUDA_VISIBLE_DEVICES="$BUILD_GPU" "$PYTHON" scripts/09_brevity_sft.py \
+          --model "$a_model" \
+          --traces "$TRACES" \
+          --out "$recovered" \
+          --epochs 1 \
+          --batch-size 1 \
+          --grad-accum 16 \
+          --lr 1e-4 \
+          --lora-rank "$recovery_rank" \
+          --lora-alpha "$((recovery_rank * 2))" \
+          --target-profile mlp \
+          --adapter-out "$adapter" \
+          --base-representation-report "$a_model/extreme_report.json" \
+          --representation-ceiling 840000000 \
+          --vocab-keep-file "$a_model/keep_ids.json" \
+          --max-length 8192 \
+          --max-trace-tokens 6000 \
+          --seed 6013 \
+          --device cuda:0; then
+          echo "WARNING: $tag/$preset charged recovery failed; continuing."
+          branch_failed=1
+          clean_path "$recovered"
+          clean_path "$adapter"
+          clean_path "$a_model"
+          continue
+        fi
+      fi
+      cp "$recovered/training_report.json" \
+        "$ROUND_DIR/live-${tag}-a-${preset}-recovery-build.json"
+      if ! run_a_tiers \
+        "$recovered" \
+        "${tag}_a_${preset}_recovery" \
+        "$recovered/keep_ids.json"; then
+        echo "WARNING: $tag/$preset recovery evaluation failed; continuing."
+        branch_failed=1
+      fi
+      local recovery_checkpoint="$ROUND_DIR/${tag}_a_${preset}_recovery_checkpoint_t32768_rp120/summary.json"
+      if [[ ! -f "$recovery_checkpoint" ]] || \
+        ! metric_at_least "$recovery_checkpoint" accuracy .20; then
+        clean_path "$adapter"
+      else
+        echo "retaining measured Bucket-A recovery adapter: $adapter"
+        # The adapter is defined relative to this exact expanded reconstruction.
+        # Keep that one base until a physical compact packer is built; the final
+        # pruner retains only the best A pair.
+        keep_a_base=1
+      fi
+      clean_path "$recovered"
+    fi
+    if [[ "$keep_a_base" == "0" ]]; then
+      clean_path "$a_model"
+    else
+      echo "retaining exact Bucket-A adapter base: $a_model"
+    fi
   done
 
   echo "[$tag] Bucket A: fixed-transform coefficient controls"
@@ -436,13 +511,17 @@ train_and_fan_out() {
 echo ""
 echo "ROUND 12 / PHASE 2: short-chain prior (strong termination pressure)"
 if [[ "${ROUND12_SKIP_SHORT:-0}" != "1" ]]; then
-  train_and_fan_out short2500 2500 4096 16 32
+  train_and_fan_out short2500 2500 4096 16 32 "${ROUND12_RECOVER_SHORT:-0}"
 fi
 
 echo ""
 echo "ROUND 12 / PHASE 3: balanced-chain prior (more reasoning coverage)"
 if [[ "${ROUND12_SKIP_BALANCED:-0}" != "1" ]]; then
-  train_and_fan_out balanced6000 6000 8192 32 64
+  local_recovery=1
+  if [[ "${ROUND12_SKIP_A_RECOVERY:-0}" == "1" ]]; then
+    local_recovery=0
+  fi
+  train_and_fan_out balanced6000 6000 8192 32 64 "$local_recovery"
 fi
 
 echo ""

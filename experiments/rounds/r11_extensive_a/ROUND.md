@@ -18,6 +18,44 @@
 After Round 10 closed training-free cross-layer MLP sharing, can any genuinely
 extreme representation preserve coherent Qwen3.5 math reasoning inside 0.84 GB?
 
+## Outcome — cold-start path closed
+
+All 12 candidates stopped at n=12; none reached n=30. The two calibrated GPTQ
+controls scored 0/12. GPTQ MLP@2 parsed 2/12 and full-body@2 parsed 3/12, but
+neither produced a correct answer and both truncated 11/12.
+
+All ten nominal Bucket-A representations scored 0/12 with **zero parseable
+answers**. The most informative failure was `vq15_uniform`: it finished 11/12
+and emitted only 2,733 tokens on average, yet parsed 0/12. Likewise,
+`vq1_mlp_protect_gdn` finished 7/12 and parsed 0/12. Therefore termination is
+not the primary Bucket-A blocker; the compressed body no longer performs
+coherent mathematical reasoning. A learned brevity prior before quantization
+cannot address that failure by itself.
+
+Weight reconstruction error was not a sufficient selector. `ternary_uniform`
+had the lowest relative error (0.380185) but still parsed 0/12, while the two VQ
+allocations above terminated much more often without becoming correct. The GSQ
+source audit passed at commit `03fc16484c36`, proving that Qwen3.5 binary and
+ternary training can be wired in the current environment; it does not rescue a
+training-free cold start.
+
+The original expanded A checkpoints retained uncharged omitted input rows, so
+their byte claims are not submission-valid. This can only make the screen more
+generous: even with those extra rows every body representation failed. Round 12
+uses physically zeroed omitted rows and exact saved output keep sets.
+
+Decision: close training-free scalar, sparse-residual and vector-codebook A
+submission paths. Round 12 keeps three physical cold controls, then uses the
+available A margin for **charged post-projection MLP LoRA residuals**:
+
+- `ternary_mlp_binary_gdn` + rank-8 BF16 adapter;
+- `vq15_uniform` + rank-16 BF16 adapter;
+- `vq1_mlp_protect_gdn` + rank-16 BF16 adapter.
+
+The adapter is trained on the already compressed reconstruction, stored
+unmerged as part of the representation, charged by its actual on-disk bytes,
+and merged only for ordinary BF16 evaluation.
+
 This round is intentionally broad. It separates four questions that a single
 long quantization job would confound:
 

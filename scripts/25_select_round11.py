@@ -27,6 +27,11 @@ FAMILIES = {
     "vq15_sparse_gdn": "vector",
 }
 FALLBACK = ("ternary_protect_attn", "sparse2_protect_attn", "vq15_protect_attn")
+RECOVERY_PORTFOLIO = (
+    "ternary_mlp_binary_gdn",
+    "vq15_uniform",
+    "vq1_mlp_protect_gdn",
+)
 TIERS = (("checkpoint", 4), ("gate", 3), ("signal_n30", 2), ("screen_n12", 1))
 
 
@@ -71,6 +76,38 @@ def select(top: int) -> dict:
     measured = [row for preset in FAMILIES if (row := result_for(preset)) is not None]
     ranked = sorted(measured, key=rank_key, reverse=True)
 
+    if not measured:
+        return {
+            "round11_dir": str(ROUND_DIR),
+            "measured_candidates": 0,
+            "selection_source": "persisted Round-11 conclusion; recovery portfolio",
+            "selected": list(RECOVERY_PORTFOLIO[:top]),
+            "ranked_evidence": [],
+            "cold_start_closed": True,
+        }
+
+    # Round 11's completed cold-start matrix produced zero accuracy and zero
+    # parse for all ten physical recipes. Once that full result is present,
+    # diversity among dead cold starts is less useful than selecting three
+    # bases that leave room for charged recovery adapters and exhibit different
+    # termination behavior.
+    cold_start_closed = len(measured) == len(FAMILIES) and all(
+        row["depth"] == 1
+        and row["metrics"]["accuracy"] == 0
+        and row["metrics"]["parse_rate"] == 0
+        for row in measured
+    )
+    if cold_start_closed:
+        selected = list(RECOVERY_PORTFOLIO[:top])
+        return {
+            "round11_dir": str(ROUND_DIR),
+            "measured_candidates": len(measured),
+            "selection_source": "round11 closed cold starts; recovery portfolio",
+            "selected": selected,
+            "ranked_evidence": ranked,
+            "cold_start_closed": True,
+        }
+
     # Preserve method diversity when evidence permits it: the best scalar,
     # sparse, and vector branch teach more than three near-identical variants.
     selected: list[str] = []
@@ -107,6 +144,7 @@ def select(top: int) -> dict:
         "selection_source": "round11 evidence" if measured else "pre-evidence fallback",
         "selected": selected,
         "ranked_evidence": ranked,
+        "cold_start_closed": False,
     }
 
 

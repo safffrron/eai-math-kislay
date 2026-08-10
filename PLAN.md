@@ -330,7 +330,7 @@ Later, if slack: CRISP-style CoT self-distillation — **−56% length on MATH-5
 with +3.3 points**, and a model generating half as many tokens has half as many
 chances to derail.
 
-### W8 — Extreme low-bit Bucket-A feasibility *(Round 11 built)*
+### W8 — Extreme low-bit Bucket-A feasibility *(Round 11 complete: cold starts closed)*
 
 A pure 2-bit body plus 32k vocabulary is about 936 MB, still outside A, so a
 2-bit result is a **cold-start screen**, not a submission.
@@ -347,13 +347,18 @@ scalar ternary allocations, binary bases with exact sparse residuals, and
 523–829 MB and protect MLP, GDN, and full attention differently rather than
 assuming uniform precision. A staged n=12/30/100/560 funnel contains runtime.
 
+Result: all 12 candidates stopped at n=12. Every nominal A representation was
+0/12 with zero parse. `vq15_uniform` finished 11/12 and
+`vq1_mlp_protect_gdn` finished 7/12, so termination fixes cannot recover A.
+Training-free scalar, sparse-residual and vector-codebook paths are closed.
+
 GSQ now explicitly supports dense Qwen3.5, but its locked environment would
 replace the project's verified Torch/vLLM pair. Round 11 pins its source and
 smoke-tests the binary/ternary autograd primitives plus hybrid-Qwen wrapper in
 the current environment without installing it. Only a nonzero generation-based
 cold start earns full GSQ/KD integration; perplexity alone never promotes a row.
 
-### W8b — Learned cross-band transfer *(Round 12 staged)*
+### W8b — Learned cross-band transfer *(Round 12 finalized)*
 
 Round 12 trains two completion-only priors—short-chain and balanced-chain—then
 holds the downstream compression recipes fixed. Each merged source is tested
@@ -361,7 +366,11 @@ through physical exact-code B, established `m5l6a8e4` C, and three diverse A
 representations automatically selected from Round-11 evidence. This separates
 learning benefit from quantizer benefit and tests whether brevity survives each
 band. The official Qwen3.5-4B ParoQuant checkpoint is a separate INT4 control.
-Only a same-suite n=560 improvement is retained on disk. Full protocol:
+For A, the final portfolio is scalar rank-8 plus two VQ rank-16 MLP adapters
+trained **after** projection. Unmerged BF16 factors are charged by actual disk
+bytes and merged only for evaluation. Only a same-suite n=560 improvement is
+retained on disk; for A this means the adapter plus its exact expanded base,
+pending a physical compact packer. Full protocol:
 [`experiments/rounds/r12_learned_cross_band/ROUND.md`](experiments/rounds/r12_learned_cross_band/ROUND.md).
 
 ### W9 — Track 2 / Track 2+ *(parallel, lower urgency)*
@@ -397,23 +406,17 @@ Humming smoke is isolated from accuracy experiments.
 
 ## 7. Order of operations
 
-1. Run Round 11's two calibrated 2-bit GPTQ controls; these determine whether
-   extreme training starts from coherent weights.
-2. Screen the three ternary and two sparse-residual Bucket-A allocations.
-3. Screen the five additive vector-codebook allocations, including component-
-   aware hybrids that spend more precision on MLP or full attention.
-4. Let the automatic n=12 → 30 → 100 → 560 funnel expand only coherent rows;
-   retain reports and generations, never expanded checkpoints.
-5. If scalar ternary wins, integrate GSQ with domain traces and learned grid
-   assignments. If vector coding wins, replace the weight-only initialization
-   with AQLM/VPTQ-style block-output reconstruction.
-6. If every row is zero, train only the least-broken 2-bit control; do not spend
-   another round rearranging untrained low-bit codes.
-7. Resume B's 36k-input/30k-output isolation and forced-exit oracle after the
-   Bucket-A branch has a clear next method.
-8. Run the staged Round-12 cross-band transfer after Round-11 evidence chooses
-   its A branches; tune `ROUND12_A_PRESETS` only if the automatic diverse top-3
-   does not reflect the measured family boundary.
+1. Run Round 12's Paro and Hadamard controls through their cheap promotion gates.
+2. Train short2500 and balanced6000 once each; fan them into B and C controls.
+3. Evaluate the three selected A bases as physical zero-fill cold controls.
+4. On balanced6000, train rank-8/rank-16 MLP LoRA recovery from each compressed
+   reconstruction and charge actual adapter bytes below 840 MB.
+5. Let n=12 → 30 → 100 → 560 expand only coherent rows; retain reports and raw
+   generations while deleting losing expanded checkpoints.
+6. Use the physical B entropy audit to decide whether rANS plus bit reinvestment
+   is earned for the following round.
+7. If every A recovery is still zero, move to GSQ/Reasoning-QAT rather than
+   rearranging another training-free code allocation.
 
 Checkpoint 4 now freezes rounds 8–10. Round 11 starts from this order.
 
@@ -478,5 +481,8 @@ Checkpoint 4 now freezes rounds 8–10. Round 11 starts from this order.
 | Aug 10 | **Audit GSQ without replacing the environment** | current GSQ explicitly supports Qwen3.5 but pins Torch/vLLM beyond the verified stack; pin and smoke its source now, integrate training only after a live cold start |
 | Aug 10 | **Delete every expanded Round 11 model** | only one candidate exists at a time; reports and generations are durable evidence, while 9–10 GB HF restores are reproducible cache |
 | Aug 10 | **Stage Round 12 as a controlled cross-band transfer** | train two brevity priors once each and fan the same weights into A/B/C so recovery and compression effects are not confounded |
-| Aug 10 | **Make Round 12 evidence-adaptive** | select one scalar, sparse, and vector A branch from the deepest Round-11 evidence; allow an explicit preset override after analysis |
+| Aug 10 | **Make Round 12 evidence-adaptive — RETRACTED after Round 11** | the original scalar/sparse/vector diversity rule is replaced by three bases whose byte margins can carry charged recovery adapters |
 | Aug 10 | **Retain Round-12 weights only for a verified win** | keep B only at ≥.790 and C only above .905 on n=560; delete training sources, restores, GPTQ intermediates, expanded A, and losers |
+| Aug 11 | **Round 11 closes all training-free A cold starts** | 12/12 stop at n=12; all nominal A rows are 0 accuracy and 0 parse |
+| Aug 11 | **A failure is reasoning, not termination** | vq15_uniform finishes 11/12 and vq1_mlp_protect_gdn finishes 7/12, yet neither parses one answer |
+| Aug 11 | **Round 12 stores charged recovery residuals** | train MLP LoRA on the compressed reconstruction; rank 8/16 BF16 factors fit the remaining A margins and are merged only for evaluation |
