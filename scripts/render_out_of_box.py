@@ -1,0 +1,403 @@
+#!/usr/bin/env python3
+"""Render the maintained cross-domain compression idea forest.
+
+Each field has its own decision tree. Update status and evidence here, then run:
+
+    python scripts/render_out_of_box.py
+
+The generated document intentionally separates implemented experiments from
+promising but gated research and ideas rejected by a concrete project fact.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+OUTPUT = Path("out-of-the-box.md")
+MARK = {"BUILT": "[+]", "OPEN": "[ ]", "DEAD": "[x]"}
+
+
+FIELDS: list[dict] = [
+    {
+        "name": "Information theory and source coding",
+        "root": {
+            "label": "Spend bytes according to information, not nominal bit width",
+            "status": "OPEN",
+            "note": "Highest expected byte leverage across A and B; every claim must use a physical stream.",
+            "children": [
+                {
+                    "label": "Exact integer-stream entropy audit",
+                    "status": "BUILT",
+                    "bucket": "B",
+                    "note": "Round 12 measures zero-order entropy and actual zlib bytes, verifies exact decode and SHA-256.",
+                    "gate": "Build rANS only if net measured saving exceeds 16 MB.",
+                    "children": [
+                        {
+                            "label": "Static/context rANS physical repack",
+                            "status": "OPEN",
+                            "bucket": "A/B",
+                            "note": "Decode the identical GPTQ, ternary, sparse or VQ symbols; accuracy must be bit-identical.",
+                            "gate": "Count streams, tables and decoder; exact code hash is mandatory.",
+                        },
+                        {
+                            "label": "Reinvest entropy savings",
+                            "status": "OPEN",
+                            "bucket": "A/B",
+                            "note": "Upgrade only groups with the largest activation-weighted distortion per added byte.",
+                            "gate": "B uses n=30→100→560; A uses the physical n=12 funnel.",
+                        },
+                    ],
+                },
+                {
+                    "label": "Progressive A→B→C correction stream",
+                    "status": "OPEN",
+                    "bucket": "A/B/C",
+                    "note": "JPEG2000-style base representation plus distortion-ranked enhancement passes at each band boundary.",
+                    "gate": "Calibration KL must improve monotonically at every physical prefix.",
+                },
+                {
+                    "label": "Error-correcting codes",
+                    "status": "DEAD",
+                    "note": "They add redundancy against corruption; storage corruption is not the objective.",
+                },
+            ],
+        },
+        "sources": [
+            ("Asymmetric numeral systems", "https://arxiv.org/abs/1311.2540"),
+            ("Successive refinement", "https://isl.stanford.edu/~cover/papers/paper94.pdf"),
+            ("EBCOT/JPEG2000", "https://pubmed.ncbi.nlm.nih.gov/18262955/"),
+            ("DeepCABAC", "https://arxiv.org/abs/1907.11900"),
+        ],
+    },
+    {
+        "name": "Electrical engineering and signal processing",
+        "root": {
+            "label": "Treat quantization as a rate–distortion problem",
+            "status": "OPEN",
+            "note": "The useful transfer is adaptive allocation and prediction, not generic transforms.",
+            "children": [
+                {
+                    "label": "Per-group rate–distortion water-filling",
+                    "status": "OPEN",
+                    "bucket": "A/B/C",
+                    "note": "Measure activation-weighted distortion for binary/ternary/2/3/4/6/8-bit choices and solve the exact byte knapsack.",
+                    "gate": "Must beat the matched component-wide allocation before generation.",
+                    "children": [
+                        {
+                            "label": "Log-scale DPCM",
+                            "status": "OPEN",
+                            "bucket": "A",
+                            "note": "Six-bit log-scale residuals could free about 16.45 MB in a ternary-A body, funding 2-bit upgrades for ~351M weights.",
+                            "gate": "Promote only if block-output cosine and recurrence drift survive scale reconstruction.",
+                        }
+                    ],
+                },
+                {
+                    "label": "Tokenizer-string predictive embedding fill",
+                    "status": "BUILT",
+                    "bucket": "B",
+                    "note": "Round 12 stores a ~0.702 MB INT8 dictionary derived from tokenizer strings and compares it with zero fill on one artifact.",
+                    "gate": "Held-out row metrics plus n=30→100→560; omitted output IDs remain suppressed.",
+                },
+                {
+                    "label": "Activation-ordered first-order sigma–delta",
+                    "status": "OPEN",
+                    "bucket": "A",
+                    "note": "Noise-shape binary/ternary error after ordering coordinates by calibration activation structure; storage is unchanged.",
+                    "gate": "Must beat RTN and random-order controls in activation MSE and long recurrence drift.",
+                },
+                {
+                    "label": "Walsh–Hadamard coefficient codec",
+                    "status": "BUILT",
+                    "bucket": "A/C",
+                    "note": "Round 12 tests a fixed zero-byte orthonormal transform at the exact matched scalar-code budget.",
+                    "gate": "C starts at n=30; A starts at physical n=12. No promotion from weight MSE alone.",
+                },
+                {
+                    "label": "Generic DCT/wavelets on unaligned dense weights",
+                    "status": "DEAD",
+                    "note": "Weight coordinates have no demonstrated spatial smoothness; only symmetry-aligned depth transforms reopen this premise.",
+                },
+            ],
+        },
+        "sources": [
+            ("Transform quantization", "https://arxiv.org/abs/2009.01174"),
+            ("Rate–distortion bit allocation", "https://arxiv.org/abs/2506.05664"),
+            ("Sigma–delta noise shaping", "https://arxiv.org/abs/2106.02614"),
+            ("Graph-signal recovery", "https://arxiv.org/abs/1503.05432"),
+        ],
+    },
+    {
+        "name": "Control theory and dynamical systems",
+        "root": {
+            "label": "Compress Qwen3.5's recurrent GDN as a dynamical system",
+            "status": "OPEN",
+            "note": "Promising because 24/32 text layers are recurrent, but stability must be measured over long chains.",
+            "children": [
+                {
+                    "label": "Empirical balanced GDN head reduction",
+                    "status": "OPEN",
+                    "bucket": "A/B",
+                    "note": "Rank coupled heads by state controllability and logit observability; prune whole compatible Q/K/V groups.",
+                    "gate": "Discarded response energy <2%, block NMSE <0.02, then 6k/16k-token drift and n=12/n=30.",
+                },
+                {
+                    "label": "Arbitrary GDN channel pruning",
+                    "status": "DEAD",
+                    "note": "It can violate head grouping, recurrence layout and optimized-kernel shapes; only whole coupled structures are admissible.",
+                },
+                {
+                    "label": "Direct LTI balanced-truncation formula",
+                    "status": "DEAD",
+                    "note": "Qwen's gated delta rule is input-selective and nonlinear, not the diagonal LTI system assumed by the closed form.",
+                },
+            ],
+        },
+        "sources": [
+            ("Nonlinear balanced reduction", "https://arxiv.org/abs/2207.14387"),
+            ("Balanced truncation for S4", "https://arxiv.org/abs/2402.15993"),
+            ("Qwen3.5 architecture", "https://github.com/huggingface/transformers/blob/main/src/transformers/models/qwen3_5/modular_qwen3_5.py"),
+        ],
+    },
+    {
+        "name": "Computer systems, databases and codecs",
+        "root": {
+            "label": "Borrow indexing, matching and scalable-codec structures",
+            "status": "OPEN",
+            "note": "These methods change metadata and coordination rather than merely changing scalar precision.",
+            "children": [
+                {
+                    "label": "Permutation-aligned inter-layer codec",
+                    "status": "OPEN",
+                    "bucket": "A",
+                    "note": "Exploit exact MLP neuron permutation symmetry before keyframe-plus-residual coding; this changes Round 10's failed premise.",
+                    "gate": "Alignment must reduce residual reconstruction error by at least 25% and preserve logits numerically.",
+                },
+                {
+                    "label": "Succinct adaptive sparse residuals",
+                    "status": "OPEN",
+                    "bucket": "A",
+                    "note": "Select exceptions globally, encode sorted locations with Elias–Fano/gaps, and code values with a shared 8-bit dictionary.",
+                    "gate": "At equal physical bytes require ≥15% lower activation-weighted error before n=12.",
+                },
+                {
+                    "label": "Optimized product quantization",
+                    "status": "OPEN",
+                    "bucket": "A",
+                    "note": "Learn a rotation over 32D/64D blocks, then split into 8D subquantizers; compare at exact VQ bytes.",
+                    "gate": "Require ≥20% lower activation-weighted output MSE across MLP, GDN and attention tensors.",
+                },
+                {
+                    "label": "Exact substring deduplication / grammar coding",
+                    "status": "DEAD",
+                    "note": "Independent dense tensors should have negligible exact repetition; no GPU work unless a byte audit finds >2% duplication.",
+                },
+                {
+                    "label": "Bloom-filter residual positions",
+                    "status": "DEAD",
+                    "note": "False positives make reconstruction inexact and offer no advantage over succinct exact sets.",
+                },
+            ],
+        },
+        "sources": [
+            ("Git Re-Basin", "https://arxiv.org/abs/2209.04836"),
+            ("Elias–Fano indexes", "https://arxiv.org/abs/1206.4300"),
+            ("Optimized product quantization", "https://openaccess.thecvf.com/content_cvpr_2013/html/Ge_Optimized_Product_Quantization_2013_CVPR_paper.html"),
+        ],
+    },
+    {
+        "name": "Physics and quantum many-body methods",
+        "root": {
+            "label": "Use symmetry and tensor-network structure",
+            "status": "OPEN",
+            "note": "Symmetry is immediately useful; tensor networks need decomposition gates before architectural training.",
+            "children": [
+                {
+                    "label": "Exact SwiGLU gauge fixing",
+                    "status": "BUILT",
+                    "bucket": "C",
+                    "note": "Round 12 balances each up row against its down column through an exact positive scaling symmetry at zero stored bytes.",
+                    "gate": "Sampled BF16 relative L2 <1%, then ordinary versus gauge-fixed m5l6a8e4 on the same source.",
+                },
+                {
+                    "label": "Tensor-train / matrix-product-state embedding",
+                    "status": "OPEN",
+                    "bucket": "A/B",
+                    "note": "A 248,320×2,560 table factorized as [10,8,32,97]×[10,8,8,4] costs ~2.68 MB at rank 64 or 10.61 MB at rank 128 in BF16.",
+                    "gate": "Ranks 32/64/128 must pass held-out token KL and physical n=12 before replacing exact rows.",
+                },
+                {
+                    "label": "Symmetry-aligned depth Haar / renormalization codec",
+                    "status": "OPEN",
+                    "bucket": "A",
+                    "note": "Align MLP neurons exactly, then code coarse depth coefficients plus sparse high-frequency corrections.",
+                    "gate": "≥90% weighted energy in ≤8/32 planes and ≥2× lower block error than unaligned sharing.",
+                },
+                {
+                    "label": "Full MPO/MERA replacement",
+                    "status": "OPEN",
+                    "bucket": "A",
+                    "note": "Potentially enormous compression, but tensor-axis structure is unproven and recovery training is substantial.",
+                    "gate": "Run spectra on three representative matrices; stop unless compact ranks preserve block outputs.",
+                },
+            ],
+        },
+        "sources": [
+            ("TensorGPT", "https://arxiv.org/abs/2307.00526"),
+            ("Model fusion via optimal transport", "https://proceedings.neurips.cc/paper/2020/hash/fb2697869f56484404c8ceee2985b01d-Abstract.html"),
+            ("Learnable wavelet weight compression", "https://arxiv.org/abs/2004.09569"),
+            ("MPO neural compression", "https://journals.aps.org/prresearch/abstract/10.1103/PhysRevResearch.2.023300"),
+        ],
+    },
+    {
+        "name": "Applied mathematics and optimization",
+        "root": {
+            "label": "Exploit exact invariances before low-dimensional approximation",
+            "status": "OPEN",
+            "note": "Round 10 closed raw low-rank deltas, not aligned or rate-constrained approximations.",
+            "children": [
+                {
+                    "label": "Optimal-transport neuron alignment",
+                    "status": "OPEN",
+                    "bucket": "A",
+                    "note": "Match gate/up rows and down columns using activation-aware signatures before inter-layer prediction.",
+                    "gate": "Permutation-only logits must match; aligned residual error must improve ≥25%.",
+                },
+                {
+                    "label": "Global multiple-choice bit knapsack",
+                    "status": "OPEN",
+                    "bucket": "A/B/C",
+                    "note": "Choose one representation per group under the exact artifact ceiling rather than allocating one width per component.",
+                    "gate": "Use actual codes, scales and metadata; no analytic entropy discounts.",
+                },
+                {
+                    "label": "Plain global low rank / unaligned deltas",
+                    "status": "DEAD",
+                    "note": "Round 10 measured relative errors around 1.36 and zero accuracy; symmetry alignment must materially change the premise.",
+                },
+                {
+                    "label": "Compressed sensing without signal sparsity",
+                    "status": "DEAD",
+                    "note": "Dense learned weights lack the required known sparse basis; direct sparse residuals are cheaper and testable.",
+                },
+            ],
+        },
+        "sources": [
+            ("Optimal-transport model fusion", "https://proceedings.neurips.cc/paper/2020/hash/fb2697869f56484404c8ceee2985b01d-Abstract.html"),
+            ("Cross-layer equalization", "https://arxiv.org/abs/2008.05767"),
+        ],
+    },
+    {
+        "name": "Neuroscience and biology",
+        "root": {
+            "label": "Preserve task-stable synapses, not merely large residuals",
+            "status": "OPEN",
+            "note": "Useful only when importance is stable across math families and beats magnitude at identical bytes.",
+            "children": [
+                {
+                    "label": "Fisher/SI synaptic-consolidation residual",
+                    "status": "OPEN",
+                    "bucket": "C first; then A/B",
+                    "note": "Store quantization residuals ranked by cross-family importance × residual², with a short consolidation-aware recovery pass.",
+                    "gate": "Beat magnitude selection in every held-out family; C must exceed 0.905 on n=560.",
+                },
+                {
+                    "label": "Answer/termination engram",
+                    "status": "OPEN",
+                    "bucket": "B/C",
+                    "note": "Separate importance from answer and stop-token gradients to protect the failure mode that dominates viable models.",
+                    "gate": "Causal ablation must improve answer/termination KL without harming long reasoning traces.",
+                },
+                {
+                    "label": "Magnitude-only 'important synapse' proxy",
+                    "status": "DEAD",
+                    "note": "It collapses the biological premise back into ordinary outlier retention; must remain a matched control only.",
+                },
+            ],
+        },
+        "sources": [
+            ("Elastic Weight Consolidation", "https://doi.org/10.1073/PNAS.1611835114"),
+            ("Synaptic Intelligence", "https://proceedings.mlr.press/v70/zenke17a"),
+        ],
+    },
+    {
+        "name": "Computational chemistry and sparse dictionaries",
+        "root": {
+            "label": "Replace dense interactions with compact shared factors",
+            "status": "OPEN",
+            "note": "Very high compression upside, but these are later-round architectural recovery projects.",
+            "children": [
+                {
+                    "label": "Tensor-hypercontracted SwiGLU",
+                    "status": "OPEN",
+                    "bucket": "A",
+                    "note": "Approximate gate/up/down interactions through a smaller shared orbital basis rather than selecting existing neurons.",
+                    "gate": "One-layer output NMSE <5% before any full-model distillation.",
+                },
+                {
+                    "label": "Global sparse tile dictionary",
+                    "status": "OPEN",
+                    "bucket": "A",
+                    "note": "Represent 8×8 weight tiles as one or two atoms from a universal dictionary plus small coefficients.",
+                    "gate": "Three-tensor block-output screen; stop if component heterogeneity requires separate large dictionaries.",
+                },
+                {
+                    "label": "Unstructured tensor SVD",
+                    "status": "DEAD",
+                    "note": "Without orbital/tile structure it repeats the low-rank failure already measured in Round 10.",
+                },
+            ],
+        },
+        "sources": [
+            ("Least-squares tensor hypercontraction", "https://pubmed.ncbi.nlm.nih.gov/23248986/"),
+            ("K-SVD", "https://freddy.cs.technion.ac.il/wp-content/uploads/2017/12/K-SVD-An-Algorithm-for-Designing-Overcomplete.pdf"),
+            ("Lexico universal dictionaries", "https://proceedings.mlr.press/v267/kim25ae.html"),
+        ],
+    },
+]
+
+
+def render_node(node: dict, prefix: str = "", is_last: bool = True, is_root: bool = False) -> list[str]:
+    connector = "" if is_root else ("`-- " if is_last else "|-- ")
+    bucket = f"  [bucket {node['bucket']}]" if node.get("bucket") else ""
+    lines = [f"{prefix}{connector}{MARK[node['status']]} {node['label']}{bucket}"]
+    child_prefix = prefix + ("" if is_root else ("    " if is_last else "|   "))
+    children = node.get("children", [])
+    if node.get("note"):
+        gutter = "|   " if children else "    "
+        lines.append(f"{child_prefix}{gutter}  why: {node['note']}")
+    if node.get("gate"):
+        gutter = "|   " if children else "    "
+        lines.append(f"{child_prefix}{gutter}  gate: {node['gate']}")
+    for index, child in enumerate(children):
+        lines.extend(render_node(child, child_prefix, index == len(children) - 1))
+    return lines
+
+
+def main() -> None:
+    sections = []
+    for field in FIELDS:
+        tree = "\n".join(render_node(field["root"], is_root=True))
+        sources = ", ".join(f"[{label}]({url})" for label, url in field["sources"])
+        sections.append(f"## {field['name']}\n\n```text\n{tree}\n```\n\nSources: {sources}.")
+
+    OUTPUT.write_text(
+        "# Out-of-the-box compression tree\n\n"
+        "Cross-domain ideas for compressing Qwen3.5-4B on the math task. This is a\n"
+        "research decision forest, not a list of claims: every open idea has a\n"
+        "project-specific byte premise and a kill gate before expensive generation.\n\n"
+        "Auto-generated by `scripts/render_out_of_box.py`; edit the trees there, then\n"
+        "rerun the renderer. Keep failed ideas visible so later rounds do not silently\n"
+        "repeat them.\n\n"
+        "`[+]` built into a round &nbsp; `[ ]` researched/open &nbsp; `[x]` rejected by\n"
+        "evidence or a mismatched premise\n\n"
+        "Current built transfers: exact entropy audit, tokenizer-predictive embedding\n"
+        "fill, exact SwiGLU gauge fixing, and fixed Hadamard coefficient codecs.\n\n"
+        + "\n\n".join(sections)
+        + "\n"
+    )
+    print(f"wrote {OUTPUT}")
+
+
+if __name__ == "__main__":
+    main()

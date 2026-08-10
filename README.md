@@ -12,6 +12,7 @@ real CUDA speedup story).
 | **[CHECKPOINT-4.md](CHECKPOINT-4.md)** | calibrated GPTQ ships B; training-free sharing closes for A |
 | **RESULTS.md** | one row per checkpoint — generated, run `python scripts/results.py` |
 | **EXPERIMENTS.md** | decision tree — generated, run `python scripts/render_tree.py` |
+| **[out-of-the-box.md](out-of-the-box.md)** | cross-domain idea forest — generated, run `python scripts/render_out_of_box.py` |
 | **[PLAN.md](PLAN.md)** | workstreams, priorities, open questions, decision log |
 
 Checkpoint documents are frozen snapshots. Checkpoint 4 freezes rounds 8–10;
