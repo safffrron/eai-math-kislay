@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fail fast on a resumed or newly written Round 9 artifact."""
+"""Fail fast on a resumed or newly written physical Bucket-B artifact."""
 
 from __future__ import annotations
 
@@ -42,8 +42,34 @@ def main() -> None:
         problems.append(f"GPTQ code capture error is {report.get('gptq_code_capture_error')}")
     if report.get("max_abs_repack_error", 1.0) > 0.02:
         problems.append(f"repack error is {report.get('max_abs_repack_error')}")
+    extension = payload.get("input_embedding_extension")
+    if extension is not None:
+        entry = extension.get("entry", {})
+        target = extension.get("target")
+        row_ids = entry.get("row_ids", [])
+        raw_extra = row_ids.tolist() if hasattr(row_ids, "tolist") else row_ids
+        extra = [int(value) for value in raw_extra]
+        if target not in payload.get("state_dict", {}):
+            problems.append(f"input extension target is absent from state_dict: {target}")
+        if entry.get("kind") not in {"quant_rows", "raw_rows"}:
+            problems.append(f"invalid input extension entry kind: {entry.get('kind')}")
+        if len(extra) != len(set(extra)) or set(extra) & set(keep):
+            problems.append("input extension row ids are duplicated or overlap output rows")
+        expected_extra = int(extension.get("extra_rows", -1))
+        expected_input = int(extension.get("input_vocab_size", -1))
+        if expected_extra != len(extra) or expected_input != len(keep) + len(extra):
+            problems.append(
+                "input extension row counts disagree: "
+                f"extra={len(extra):,}/{expected_extra:,}, input={expected_input:,}"
+            )
+        if int(extension.get("output_vocab_size", -1)) != len(keep):
+            problems.append("input extension output vocabulary disagrees with keep ids")
+        if report.get("input_vocab_size") != expected_input:
+            problems.append("artifact report input vocabulary disagrees with extension")
+        if report.get("input_extension_rows") != expected_extra:
+            problems.append("artifact report extension-row count disagrees with extension")
     if problems:
-        print("ROUND 9 ARTIFACT VALIDATION FAILED")
+        print("BUCKET-B ARTIFACT VALIDATION FAILED")
         for problem in problems:
             print(f"  - {problem}")
         raise SystemExit(1)

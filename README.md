@@ -188,6 +188,22 @@ A adapter/base pair that reaches n=560. The expanded A base is kept only so the
 exact winning representation can be physically packed later. See
 [`experiments/rounds/r12_learned_cross_band/ROUND.md`](experiments/rounds/r12_learned_cross_band/ROUND.md).
 
+Round 13 is staged independently while Round 12 runs. It contains seven arms:
+activation-vs-weight rate–distortion allocation for C, two physical asymmetric
+input/output vocabulary artifacts for B, and activation-aware plus
+structured-residual ternary representations for A. It installs no new package
+and must not run concurrently with Round 12:
+
+```bash
+git pull
+./scripts/setup_round13.sh
+unset CUDA_VISIBLE_DEVICES
+./scripts/run_round13.sh 2,3 data/traces.jsonl
+```
+
+See
+[`experiments/rounds/r13_discrete_allocation/ROUND.md`](experiments/rounds/r13_discrete_allocation/ROUND.md).
+
 Round 9 reuses the surviving Round 8 GPTQ checkpoint and trace pool:
 
 ```bash

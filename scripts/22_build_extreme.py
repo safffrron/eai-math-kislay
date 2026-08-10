@@ -8,6 +8,8 @@ import json
 import time
 from pathlib import Path
 
+import torch
+
 from eaimath.artifact import read_trace_corpus
 from eaimath.extreme_quant import ExtremeSpec, apply_extreme_recipe
 from eaimath.model import DEFAULT_MODEL, load_model, load_tokenizer, save_checkpoint
@@ -35,6 +37,24 @@ PRESETS: dict[str, dict[str, ExtremeSpec]] = {
     },
     "ternary_mlp_binary_gdn": {
         "mlp": spec("ternary"),
+        "linear_attn": spec("binary"),
+        "full_attn": spec("int3", 128),
+        "embed": spec("int8"),
+    },
+    "aw_ternary_mlp_binary_gdn": {
+        "mlp": spec("aw_ternary"),
+        "linear_attn": spec("binary"),
+        "full_attn": spec("int3", 128),
+        "embed": spec("int8"),
+    },
+    "srr4_ternary_mlp": {
+        "mlp": spec("srr_ternary", rank=4),
+        "linear_attn": spec("binary"),
+        "full_attn": spec("int3", 128),
+        "embed": spec("int8"),
+    },
+    "srr8_ternary_mlp": {
+        "mlp": spec("srr_ternary", rank=8),
         "linear_attn": spec("binary"),
         "full_attn": spec("int3", 128),
         "embed": spec("int8"),
@@ -118,6 +138,11 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument("--seed", type=int, default=6013)
     parser.add_argument("--cache-dir", default=None)
+    parser.add_argument(
+        "--sensitivity-cache",
+        type=Path,
+        help="Torch cache of per-linear input second moments for activation-aware ternary.",
+    )
     return parser.parse_args()
 
 
@@ -154,12 +179,19 @@ def main() -> None:
         cache_dir=args.cache_dir,
         multimodal=True,
     )
+    second_moments = None
+    if args.sensitivity_cache:
+        cache = torch.load(args.sensitivity_cache, map_location="cpu", weights_only=False)
+        second_moments = cache.get("second_moments")
+        if not isinstance(second_moments, dict) or not second_moments:
+            raise SystemExit("sensitivity cache has no non-empty second_moments mapping")
     report = apply_extreme_recipe(
         model,
         PRESETS[args.preset],
         device=args.device,
         stored_vocab_rows=args.stored_vocab_rows,
         stored_vocab_ids=None if keep is None else keep["keep_ids"],
+        input_second_moments=second_moments,
         seed=args.seed,
     )
     report.update(

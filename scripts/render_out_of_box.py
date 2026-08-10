@@ -84,6 +84,13 @@ FIELDS: list[dict] = [
                     "gate": "Must beat the matched component-wide allocation before generation.",
                     "children": [
                         {
+                            "label": "Per-tensor activation-weighted allocator",
+                            "status": "BUILT",
+                            "bucket": "C",
+                            "note": "Round 13 compares diagonal train-activation distortion with a matched weight-MSE allocator under 3.35 GB.",
+                            "gate": "Only activation beating weight on n=560 earns a per-group physical packer.",
+                        },
+                        {
                             "label": "Log-scale DPCM",
                             "status": "OPEN",
                             "bucket": "A",
@@ -265,10 +272,17 @@ FIELDS: list[dict] = [
                 },
                 {
                     "label": "Global multiple-choice bit knapsack",
-                    "status": "OPEN",
+                    "status": "BUILT",
                     "bucket": "A/B/C",
-                    "note": "Choose one representation per group under the exact artifact ceiling rather than allocating one width per component.",
-                    "gate": "Use actual codes, scales and metadata; no analytic entropy discounts.",
+                    "note": "Round 13 implements the first per-tensor monotone allocator; per-group physical packing remains open.",
+                    "gate": "Activation allocation must beat the weight-MSE control before increasing granularity.",
+                },
+                {
+                    "label": "Structured residual reconstruction",
+                    "status": "BUILT",
+                    "bucket": "A",
+                    "note": "Round 13 preserves rank-4/rank-8 MLP subspaces in BF16 and ternarizes only each matrix residual.",
+                    "gate": "Factors are fully charged; n=12 coherence is required before a physical packer.",
                 },
                 {
                     "label": "Plain global low rank / unaligned deltas",
@@ -285,6 +299,7 @@ FIELDS: list[dict] = [
         "sources": [
             ("Optimal-transport model fusion", "https://proceedings.neurips.cc/paper/2020/hash/fb2697869f56484404c8ceee2985b01d-Abstract.html"),
             ("Cross-layer equalization", "https://arxiv.org/abs/2008.05767"),
+            ("Structured residual reconstruction", "https://arxiv.org/abs/2602.02001"),
         ],
     },
     {
@@ -392,7 +407,9 @@ def main() -> None:
         "`[+]` built into a round &nbsp; `[ ]` researched/open &nbsp; `[x]` rejected by\n"
         "evidence or a mismatched premise\n\n"
         "Current built transfers: exact entropy audit, tokenizer-predictive embedding\n"
-        "fill, exact SwiGLU gauge fixing, and fixed Hadamard coefficient codecs.\n\n"
+        "fill, exact SwiGLU gauge fixing, fixed Hadamard coefficient codecs,\n"
+        "activation-weighted allocation, structured-residual ternary, and asymmetric\n"
+        "input/output vocabulary storage.\n\n"
         + "\n\n".join(sections)
         + "\n"
     )

@@ -11,6 +11,7 @@ from pathlib import Path
 import torch
 
 from eaimath.artifact import (
+    add_input_embedding_extension,
     dequantize_gptq_model,
     pack_model_state,
     read_trace_corpus,
@@ -28,6 +29,12 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--gptq-model", type=Path, required=True)
     parser.add_argument("--vocab-corpus", type=Path, nargs="+", required=True)
     parser.add_argument("--vocab-size", type=int, default=30_000)
+    parser.add_argument(
+        "--input-vocab-size",
+        type=int,
+        help="Store a larger input vocabulary while keeping --vocab-size as the output set.",
+    )
+    parser.add_argument("--input-extension-bits", type=int, choices=(2, 3, 4, 6, 8), default=4)
     parser.add_argument(
         "--vocab-strategy",
         choices=("frequency", "problem-first"),
@@ -87,6 +94,18 @@ def main() -> None:
         args.vocab_size,
         priority_counts=priority,
     )
+    input_keep = keep
+    if args.input_vocab_size is not None:
+        if args.input_vocab_size <= args.vocab_size:
+            raise SystemExit("--input-vocab-size must exceed --vocab-size")
+        input_keep = build_keep_set(
+            counts,
+            tokenizer,
+            args.input_vocab_size,
+            priority_counts=priority,
+        )
+        if not set(keep["keep_ids"]).issubset(input_keep["keep_ids"]):
+            raise SystemExit("larger input keep-set did not contain the output keep-set")
     keep_path = args.out.with_suffix(args.out.suffix + ".keep_ids.json")
     keep_path.parent.mkdir(parents=True, exist_ok=True)
     keep_path.write_text(json.dumps(keep["keep_ids"]))
@@ -127,6 +146,32 @@ def main() -> None:
     payload["report"]["source_gptq_linears"] = replaced
     payload["report"]["gptq_code_capture_error"] = capture_error
     payload["report"]["training_token_coverage"] = keep.get("token_coverage")
+
+    if args.input_vocab_size is not None:
+        row_names = [
+            name
+            for name, entry in payload["state_dict"].items()
+            if entry["kind"] in {"quant_rows", "raw_rows"}
+        ]
+        if len(row_names) != 1:
+            raise SystemExit(f"expected one canonical tied embedding tensor, found {row_names}")
+        extension = add_input_embedding_extension(
+            payload,
+            model.state_dict()[row_names[0]].detach().cpu(),
+            input_keep["keep_ids"],
+            bits=args.input_extension_bits,
+            group_size=args.group_size,
+        )
+        report["tensor_bytes"] = payload["report"]["tensor_bytes"]
+        payload["source"]["input_keep_set"] = {
+            key: value for key, value in input_keep.items() if key != "keep_ids"
+        }
+        print(
+            f"      asymmetric vocab: output={args.vocab_size:,}, "
+            f"input={args.input_vocab_size:,}, extra={extension['extra_rows']:,} rows "
+            f"at {args.input_extension_bits} bits; "
+            f"extension={payload['report']['input_extension_bytes']:,} bytes"
+        )
 
     if args.embedding_predictor == "token272":
         print("      fitting token-string predictive side information")

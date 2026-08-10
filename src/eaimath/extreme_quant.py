@@ -43,6 +43,7 @@ class ExtremeSpec:
     kmeans_iterations: int = 4
     kmeans_samples: int = 32_768
     assign_chunk: int = 65_536
+    rank: int = 0
 
 
 def _component(name: str) -> str:
@@ -150,6 +151,71 @@ def _ternary(weight: torch.Tensor, spec: ExtremeSpec) -> torch.Tensor:
         best = torch.where(improve, candidate, best)
         best_error = torch.where(improve, error, best_error)
     return best.reshape(shape).to(weight.dtype)
+
+
+def _activation_weighted_ternary(
+    weight: torch.Tensor,
+    spec: ExtremeSpec,
+    importance: torch.Tensor | None,
+) -> torch.Tensor:
+    """Ternarize against diagonal activation covariance instead of weight MSE."""
+    if importance is None or weight.ndim != 2 or importance.numel() != weight.shape[-1]:
+        return _ternary(weight, replace(spec, kind="ternary"))
+    groups, shape = _grouped(weight, spec.group_size)
+    group = groups.shape[-1]
+    coordinate_weight = importance.detach().float().clamp_min(0)
+    coordinate_weight = coordinate_weight / coordinate_weight.mean().clamp_min(1e-12)
+    weights = coordinate_weight.reshape(1, -1).expand(shape[0], -1).reshape(-1, group)
+    magnitude = groups.abs()
+    mean_abs = (magnitude * weights).sum(dim=1, keepdim=True) / weights.sum(
+        dim=1, keepdim=True
+    ).clamp_min(1e-12)
+    best = torch.zeros_like(groups)
+    best_error = torch.full(
+        (groups.shape[0], 1), float("inf"), device=groups.device, dtype=groups.dtype
+    )
+    for multiplier in (0.25, 0.35, 0.45, 0.55, 0.65, 0.75, 0.90, 1.10):
+        mask = magnitude >= mean_abs * multiplier
+        selected_weight = weights * mask
+        scale = (magnitude * selected_weight).sum(dim=1, keepdim=True) / selected_weight.sum(
+            dim=1, keepdim=True
+        ).clamp_min(1e-12)
+        candidate = torch.sign(groups) * mask * scale
+        error = ((groups - candidate).square() * weights).sum(dim=1, keepdim=True)
+        improve = error < best_error
+        best = torch.where(improve, candidate, best)
+        best_error = torch.where(improve, error, best_error)
+    return best.reshape(shape).to(weight.dtype)
+
+
+def _structured_residual_ternary(
+    weight: torch.Tensor,
+    spec: ExtremeSpec,
+    *,
+    seed: int,
+) -> tuple[torch.Tensor, int]:
+    """Preserve a low-rank subspace and ternarize only the residual."""
+    if weight.ndim != 2 or spec.rank < 1:
+        raise ValueError("srr_ternary requires a matrix and rank >= 1")
+    rank = min(spec.rank, min(weight.shape))
+    target = weight.float()
+    devices = [target.device.index or 0] if target.is_cuda else []
+    with torch.random.fork_rng(devices=devices):
+        torch.manual_seed(seed)
+        if target.is_cuda:
+            torch.cuda.manual_seed_all(seed)
+        u, singular, v = torch.svd_lowrank(
+            target,
+            q=min(rank + 4, min(target.shape)),
+            niter=2,
+        )
+    left = u[:, :rank] * singular[:rank]
+    right = v[:, :rank].T
+    residual = target - left @ right
+    coded = _ternary(residual, replace(spec, kind="ternary"))
+    # BF16 left/right factors are the complete side information.
+    factor_values = rank * (weight.shape[0] + weight.shape[1])
+    return (coded.float() + left @ right).to(weight.dtype), factor_values
 
 
 def _sparse_binary(weight: torch.Tensor, spec: ExtremeSpec) -> torch.Tensor:
@@ -268,6 +334,10 @@ def _representation_bits(
             replace(spec, kind=spec.kind.removeprefix("hadamard_")),
             codebook_values=codebook_values,
         )
+    if spec.kind == "aw_ternary":
+        return _representation_bits(
+            numel, replace(spec, kind="ternary"), codebook_values=codebook_values
+        )
     if spec.kind == "binary":
         groups = math.ceil(numel / spec.group_size)
         return numel + groups * 16
@@ -294,8 +364,13 @@ def _representation_bits(
 
 
 def quantize_tensor(
-    weight: torch.Tensor, spec: ExtremeSpec, *, seed: int
+    weight: torch.Tensor,
+    spec: ExtremeSpec,
+    *,
+    seed: int,
+    importance: torch.Tensor | None = None,
 ) -> tuple[torch.Tensor, int, dict[str, Any]]:
+    factor_values = 0
     if spec.kind.startswith("hadamard_"):
         restored, codebook_values = _hadamard_quantize(weight, spec)
     elif spec.kind == "binary":
@@ -303,6 +378,12 @@ def quantize_tensor(
         codebook_values = 0
     elif spec.kind == "ternary":
         restored = _ternary(weight, spec)
+        codebook_values = 0
+    elif spec.kind == "aw_ternary":
+        restored = _activation_weighted_ternary(weight, spec, importance)
+        codebook_values = 0
+    elif spec.kind == "srr_ternary":
+        restored, factor_values = _structured_residual_ternary(weight, spec, seed=seed)
         codebook_values = 0
     elif spec.kind == "sparse_binary":
         restored = _sparse_binary(weight, spec)
@@ -327,8 +408,16 @@ def quantize_tensor(
         "relative_weight_error": float(delta.square().sum().sqrt() / denominator),
         "max_abs_error": float(delta.abs().max()),
         "codebook_values": codebook_values,
+        "factor_values": factor_values,
+        "activation_weighted": spec.kind == "aw_ternary" and importance is not None,
     }
-    return restored, _representation_bits(weight.numel(), spec, codebook_values=codebook_values), info
+    if spec.kind == "srr_ternary":
+        bits = _representation_bits(
+            weight.numel(), replace(spec, kind="ternary"), codebook_values=0
+        ) + factor_values * 16
+    else:
+        bits = _representation_bits(weight.numel(), spec, codebook_values=codebook_values)
+    return restored, bits, info
 
 
 def apply_extreme_recipe(
@@ -338,6 +427,7 @@ def apply_extreme_recipe(
     device: str,
     stored_vocab_rows: int,
     stored_vocab_ids: Sequence[int] | None = None,
+    input_second_moments: dict[str, torch.Tensor] | None = None,
     seed: int = 6013,
 ) -> dict[str, Any]:
     """Quantize the text model in place and return physical representation accounting."""
@@ -352,6 +442,7 @@ def apply_extreme_recipe(
     weighted_squared_error = 0.0
     weighted_squared_norm = 0.0
     vocab_ids = None
+    sensitivity_hits = 0
     if stored_vocab_ids is not None:
         vocab_ids = torch.tensor(sorted(set(int(value) for value in stored_vocab_ids)))
         if vocab_ids.numel() != stored_vocab_rows:
@@ -375,8 +466,16 @@ def apply_extreme_recipe(
             )
             target = param.data.to(device) if spec.kind != "bf16" else param.data
             original = target.float()
+            module_name = name.removesuffix(".weight")
+            importance = None
+            if input_second_moments is not None and module_name in input_second_moments:
+                importance = input_second_moments[module_name].to(target.device)
+                sensitivity_hits += 1
             restored, bits, info = quantize_tensor(
-                target, spec, seed=_seed_for(name, seed)
+                target,
+                spec,
+                seed=_seed_for(name, seed),
+                importance=importance,
             )
             if component == "embed" and param.ndim == 2 and stored_vocab_rows < param.shape[0]:
                 if vocab_ids is None:
@@ -433,5 +532,6 @@ def apply_extreme_recipe(
         "component_bytes": {name: math.ceil(bits / 8) for name, bits in component_bits.items()},
         "component_params": component_params,
         "specs": {name: asdict(spec) for name, spec in specs.items()},
+        "sensitivity_tensors_used": sensitivity_hits,
         "tensors": tensors,
     }

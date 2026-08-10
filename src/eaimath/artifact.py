@@ -385,6 +385,54 @@ def pack_model_state(
     return payload, report
 
 
+def add_input_embedding_extension(
+    payload: dict[str, Any],
+    source_weight: torch.Tensor,
+    input_ids: Iterable[int],
+    *,
+    bits: int,
+    group_size: int = 128,
+) -> dict[str, Any]:
+    """Store extra input-only rows while retaining the smaller output allow-set."""
+    output_ids = set(int(value) for value in payload["keep_ids"].tolist())
+    input_set = set(int(value) for value in input_ids)
+    if not output_ids.issubset(input_set):
+        raise ValueError("input vocabulary must contain every output token id")
+    extra = sorted(input_set - output_ids)
+    if not extra:
+        raise ValueError("input extension has no rows beyond the output vocabulary")
+    row_names = [
+        name
+        for name, entry in payload["state_dict"].items()
+        if entry["kind"] in {"quant_rows", "raw_rows"}
+    ]
+    if len(row_names) != 1:
+        raise ValueError(f"expected one canonical row-packed embedding, found {row_names}")
+    entry = pack_rows(
+        source_weight,
+        torch.tensor(extra, dtype=torch.int64),
+        bits,
+        group_size=group_size,
+    )
+    extension = {
+        "target": row_names[0],
+        "entry": entry,
+        "bits": bits,
+        "output_vocab_size": len(output_ids),
+        "input_vocab_size": len(input_set),
+        "extra_rows": len(extra),
+    }
+    payload["input_embedding_extension"] = extension
+    extension_bytes = state_dict_bytes({"input_embedding_extension": entry})
+    payload["report"]["tensor_bytes"] += extension_bytes
+    payload["report"]["output_vocab_size"] = len(output_ids)
+    payload["report"]["input_vocab_size"] = len(input_set)
+    payload["report"]["input_extension_bits"] = bits
+    payload["report"]["input_extension_rows"] = len(extra)
+    payload["report"]["input_extension_bytes"] = extension_bytes
+    return extension
+
+
 def save_artifact(payload: dict[str, Any], output_path: Path) -> dict[str, Any]:
     output_path.parent.mkdir(parents=True, exist_ok=True)
     if output_path.exists():
@@ -473,6 +521,17 @@ def restore_artifact(
                     value = unpack_rows(entry, fill=embedding_fill)
             else:
                 value = unpack_tensor(entry)
+            extension = payload.get("input_embedding_extension")
+            if extension is not None and extension.get("target") == name:
+                extension_entry = extension["entry"]
+                dense_entry = {
+                    **extension_entry,
+                    "kind": "quant"
+                    if extension_entry["kind"] == "quant_rows"
+                    else "raw",
+                }
+                extra_values = unpack_tensor(dense_entry)
+                value.index_copy_(0, extension_entry["row_ids"].long(), extra_values)
             targets[name].copy_(value.to(dtype=targets[name].dtype))
             restored_names.add(name)
 
@@ -516,6 +575,7 @@ def restore_artifact(
         "restored_text_tensors": len(restored_names),
         "suppressed_tokens": len(suppressed),
         "kept_tokens": len(keep),
+        "input_vocab_size": payload.get("report", {}).get("input_vocab_size", len(keep)),
         "auxiliary_files": copied,
         "restore_seconds": round(time.time() - started, 1),
     }

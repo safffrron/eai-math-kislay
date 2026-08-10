@@ -181,3 +181,20 @@ promotion. A qualifying A result retains its adapter and exact expanded base
 until a physical compact packer is built. Paste the final `ROUND 12 EVIDENCE`
 block; individual logs are needed
 only if its diagnostics section reports a real failure.
+
+Round 13 is already staged but should wait until Round 12 releases the GPUs. It
+does not depend on a Round-12 winner: two rate–distortion C allocations, two
+physical asymmetric-vocabulary B artifacts, and three activation-aware/SRR A
+representations form seven arms. It adds no packages to the verified
+environment. After Round 12 completes:
+
+```bash
+git pull
+./scripts/setup_round13.sh
+unset CUDA_VISIBLE_DEVICES
+./scripts/run_round13.sh 2,3 data/traces.jsonl
+```
+
+The full protocol is
+`experiments/rounds/r13_discrete_allocation/ROUND.md`; paste its final
+`ROUND 13 EVIDENCE` block.

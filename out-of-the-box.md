@@ -12,7 +12,9 @@ repeat them.
 evidence or a mismatched premise
 
 Current built transfers: exact entropy audit, tokenizer-predictive embedding
-fill, exact SwiGLU gauge fixing, and fixed Hadamard coefficient codecs.
+fill, exact SwiGLU gauge fixing, fixed Hadamard coefficient codecs,
+activation-weighted allocation, structured-residual ternary, and asymmetric
+input/output vocabulary storage.
 
 ## Information theory and source coding
 
@@ -45,6 +47,9 @@ Sources: [Asymmetric numeral systems](https://arxiv.org/abs/1311.2540), [Success
 |-- [ ] Per-group rate–distortion water-filling  [bucket A/B/C]
 |   |     why: Measure activation-weighted distortion for binary/ternary/2/3/4/6/8-bit choices and solve the exact byte knapsack.
 |   |     gate: Must beat the matched component-wide allocation before generation.
+|   |-- [+] Per-tensor activation-weighted allocator  [bucket C]
+|   |         why: Round 13 compares diagonal train-activation distortion with a matched weight-MSE allocator under 3.35 GB.
+|   |         gate: Only activation beating weight on n=560 earns a per-group physical packer.
 |   `-- [ ] Log-scale DPCM  [bucket A]
 |             why: Six-bit log-scale residuals could free about 16.45 MB in a ternary-A body, funding 2-bit upgrades for ~351M weights.
 |             gate: Promote only if block-output cosine and recurrence drift survive scale reconstruction.
@@ -130,16 +135,19 @@ Sources: [TensorGPT](https://arxiv.org/abs/2307.00526), [Model fusion via optima
 |-- [ ] Optimal-transport neuron alignment  [bucket A]
 |         why: Match gate/up rows and down columns using activation-aware signatures before inter-layer prediction.
 |         gate: Permutation-only logits must match; aligned residual error must improve ≥25%.
-|-- [ ] Global multiple-choice bit knapsack  [bucket A/B/C]
-|         why: Choose one representation per group under the exact artifact ceiling rather than allocating one width per component.
-|         gate: Use actual codes, scales and metadata; no analytic entropy discounts.
+|-- [+] Global multiple-choice bit knapsack  [bucket A/B/C]
+|         why: Round 13 implements the first per-tensor monotone allocator; per-group physical packing remains open.
+|         gate: Activation allocation must beat the weight-MSE control before increasing granularity.
+|-- [+] Structured residual reconstruction  [bucket A]
+|         why: Round 13 preserves rank-4/rank-8 MLP subspaces in BF16 and ternarizes only each matrix residual.
+|         gate: Factors are fully charged; n=12 coherence is required before a physical packer.
 |-- [x] Plain global low rank / unaligned deltas
 |         why: Round 10 measured relative errors around 1.36 and zero accuracy; symmetry alignment must materially change the premise.
 `-- [x] Compressed sensing without signal sparsity
           why: Dense learned weights lack the required known sparse basis; direct sparse residuals are cheaper and testable.
 ```
 
-Sources: [Optimal-transport model fusion](https://proceedings.neurips.cc/paper/2020/hash/fb2697869f56484404c8ceee2985b01d-Abstract.html), [Cross-layer equalization](https://arxiv.org/abs/2008.05767).
+Sources: [Optimal-transport model fusion](https://proceedings.neurips.cc/paper/2020/hash/fb2697869f56484404c8ceee2985b01d-Abstract.html), [Cross-layer equalization](https://arxiv.org/abs/2008.05767), [Structured residual reconstruction](https://arxiv.org/abs/2602.02001).
 
 ## Neuroscience and biology
 

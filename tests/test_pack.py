@@ -5,7 +5,12 @@ from collections import Counter
 import numpy as np
 import torch
 
-from eaimath.artifact import _decode_gptq_qzeros, pack_model_state, unpack_gptq_entry
+from eaimath.artifact import (
+    _decode_gptq_qzeros,
+    add_input_embedding_extension,
+    pack_model_state,
+    unpack_gptq_entry,
+)
 from eaimath.delta_sharing import low_rank_delta
 from eaimath.extreme_quant import (
     ExtremeSpec,
@@ -15,6 +20,7 @@ from eaimath.extreme_quant import (
     quantize_tensor,
 )
 from eaimath.pack import pack_bits, pack_rows, unpack_rows
+from eaimath.rate_distortion import Choice, allocate, quantized_bytes
 from eaimath.vocab import build_keep_set
 from eaimath.vllm_backend import _checkpoint_dtype
 
@@ -144,6 +150,28 @@ def test_pack_model_state_deduplicates_alias_and_sparse_embedding() -> None:
     assert report["tensor_bytes"] > 0
 
 
+def test_input_embedding_extension_keeps_smaller_output_allow_set() -> None:
+    embedding = torch.randn(12, 8, dtype=torch.bfloat16)
+    state = {
+        "model.embed_tokens.weight": embedding,
+        "lm_head.weight": embedding,
+        "model.layers.0.mlp.up_proj.weight": torch.randn(8, 8, dtype=torch.bfloat16),
+    }
+    payload, _ = pack_model_state(state, [0, 1, 3, 11], group_size=4)
+    extension = add_input_embedding_extension(
+        payload,
+        embedding,
+        [0, 1, 2, 3, 7, 11],
+        bits=4,
+        group_size=4,
+    )
+    assert payload["keep_ids"].tolist() == [0, 1, 3, 11]
+    assert extension["extra_rows"] == 2
+    assert extension["entry"]["row_ids"].tolist() == [2, 7]
+    assert payload["report"]["input_vocab_size"] == 6
+    assert payload["report"]["output_vocab_size"] == 4
+
+
 def test_low_rank_delta_recovers_exact_rank_one_difference() -> None:
     anchor = torch.arange(20, dtype=torch.float32).reshape(4, 5)
     left = torch.tensor([1.0, -2.0, 0.5, 3.0]).reshape(-1, 1)
@@ -183,6 +211,58 @@ def test_ternary_values_have_at_most_three_levels_per_group() -> None:
     assert all(torch.unique(row).numel() <= 3 for row in restored)
     # Five trits occupy one byte plus one BF16 scale for each of two groups.
     assert bits == 2 * (8 + 16)
+
+
+def test_activation_weighted_ternary_can_change_the_selected_grid() -> None:
+    weight = torch.tensor([[0.05, 0.10, 0.15, 2.0]], dtype=torch.float32)
+    ordinary, ordinary_bits, _ = quantize_tensor(
+        weight,
+        ExtremeSpec("ternary", group_size=4),
+        seed=1,
+    )
+    weighted, weighted_bits, info = quantize_tensor(
+        weight,
+        ExtremeSpec("aw_ternary", group_size=4),
+        seed=1,
+        importance=torch.tensor([100.0, 100.0, 100.0, 0.01]),
+    )
+    assert ordinary_bits == weighted_bits
+    assert info["activation_weighted"] is True
+    assert not torch.equal(ordinary, weighted)
+
+
+def test_structured_residual_ternary_charges_factors_and_improves_rank_one() -> None:
+    left = torch.arange(1, 7, dtype=torch.float32).reshape(-1, 1)
+    right = torch.tensor([[1.0, -2.0, 0.5, 3.0]])
+    weight = left @ right
+    ordinary, ordinary_bits, ordinary_info = quantize_tensor(
+        weight,
+        ExtremeSpec("ternary", group_size=4),
+        seed=3,
+    )
+    restored, bits, info = quantize_tensor(
+        weight,
+        ExtremeSpec("srr_ternary", group_size=4, rank=1),
+        seed=3,
+    )
+    assert bits == ordinary_bits + (weight.shape[0] + weight.shape[1]) * 16
+    assert info["factor_values"] == weight.shape[0] + weight.shape[1]
+    assert info["relative_weight_error"] < ordinary_info["relative_weight_error"]
+    assert torch.allclose(restored, weight, atol=1e-4)
+
+
+def test_rate_distortion_allocator_buys_highest_gain_per_byte() -> None:
+    selected, total = allocate(
+        {
+            "a": [Choice(2, 10, 10.0), Choice(4, 20, 1.0)],
+            "b": [Choice(2, 10, 10.0), Choice(4, 15, 6.0)],
+        },
+        budget=30,
+    )
+    assert total == 30
+    assert selected["a"].bits == 4
+    assert selected["b"].bits == 2
+    assert quantized_bytes((2, 8), 4, group_size=4) == 16 * 4 // 8 + 4 * 2
 
 
 def test_vector_representation_charges_indices_and_codebooks() -> None:

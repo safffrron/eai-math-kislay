@@ -373,6 +373,18 @@ retained on disk; for A this means the adapter plus its exact expanded base,
 pending a physical compact packer. Full protocol:
 [`experiments/rounds/r12_learned_cross_band/ROUND.md`](experiments/rounds/r12_learned_cross_band/ROUND.md).
 
+### W8c — Discrete allocation *(Round 13 initial version built)*
+
+Round 13 is independent of the Round-12 outcome. One train-only diagonal
+activation cache supports seven arms: activation-vs-weight per-tensor
+rate–distortion allocation for C; physical 30k-output/40–44k-input asymmetric
+vocabulary artifacts for B; and activation-aware ternary plus rank-4/rank-8
+structured-residual ternary for A. The initial allocator operates per tensor;
+per-group water filling waits for an exact mixed-width packer. CAT-Q/TWLA are
+kept outside the verified environment until a Qwen3.5 GDN port passes local
+equivalence. Full protocol:
+[`experiments/rounds/r13_discrete_allocation/ROUND.md`](experiments/rounds/r13_discrete_allocation/ROUND.md).
+
 ### W9 — Track 2 / Track 2+ *(parallel, lower urgency)*
 
 The earlier assumption that Track 2 required forcing every winner into INT4,
@@ -406,17 +418,19 @@ Humming smoke is isolated from accuracy experiments.
 
 ## 7. Order of operations
 
-1. Run Round 12's Paro and Hadamard controls through their cheap promotion gates.
+1. Finish Round 12's Paro, Hadamard and learned-prior matrix.
 2. Train short2500 and balanced6000 once each; fan them into B and C controls.
 3. Evaluate the three selected A bases as physical zero-fill cold controls.
 4. On balanced6000, train rank-8/rank-16 MLP LoRA recovery from each compressed
    reconstruction and charge actual adapter bytes below 840 MB.
 5. Let n=12 → 30 → 100 → 560 expand only coherent rows; retain reports and raw
    generations while deleting losing expanded checkpoints.
-6. Use the physical B entropy audit to decide whether rANS plus bit reinvestment
+6. After Round 12 releases the GPUs, run Round 13's independent seven-arm
+   discrete-allocation portfolio.
+7. Use the physical B entropy audit to decide whether rANS plus bit reinvestment
    is earned for the following round.
-7. If every A recovery is still zero, move to GSQ/Reasoning-QAT rather than
-   rearranging another training-free code allocation.
+8. If every A recovery and SRR row is still zero, move to full
+   GSQ/Reasoning-QAT rather than another training-free allocation.
 
 Checkpoint 4 now freezes rounds 8–10. Round 11 starts from this order.
 
@@ -486,3 +500,5 @@ Checkpoint 4 now freezes rounds 8–10. Round 11 starts from this order.
 | Aug 11 | **Round 11 closes all training-free A cold starts** | 12/12 stop at n=12; all nominal A rows are 0 accuracy and 0 parse |
 | Aug 11 | **A failure is reasoning, not termination** | vq15_uniform finishes 11/12 and vq1_mlp_protect_gdn finishes 7/12, yet neither parses one answer |
 | Aug 11 | **Round 12 stores charged recovery residuals** | train MLP LoRA on the compressed reconstruction; rank 8/16 BF16 factors fit the remaining A margins and are merged only for evaluation |
+| Aug 11 | **Stage Round 13 independently of Round 12** | activation-weighted allocation, asymmetric vocabulary, and SRR test new mechanisms without selecting from Round-12 winners |
+| Aug 11 | **Do not install CAT-Q/TWLA into the verified environment** | current public paths are not drop-in Qwen3.5 GDN quantizers; port only after an isolated block-equivalence proof |
