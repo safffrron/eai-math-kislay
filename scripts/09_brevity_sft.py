@@ -214,8 +214,8 @@ def main() -> None:
     # excluded — they never run for a math prompt.
     if prepare_dense_lora_dispatch(model):
         print(
-            "      PEFT dense-LoRA dispatch: GPTQ probe bypassed "
-            "(GPTQModel remains installed for later quantization)"
+            "      PEFT dense-LoRA dispatch: optional quantized backends bypassed "
+            "(shared quantization packages remain installed)"
         )
     peft_model = get_peft_model(model, LoraConfig(
         r=args.lora_rank, lora_alpha=args.lora_alpha, lora_dropout=0.05,

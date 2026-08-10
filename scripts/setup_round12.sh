@@ -44,8 +44,8 @@ class DenseSmoke(torch.nn.Module):
         self.proj = torch.nn.Linear(4, 4, bias=False)
 
 
-# GPTQModel must coexist with dense LoRA without forcing an unrelated Optimum
-# dependency. This is the exact dispatch boundary used by the Round-12 trainer.
+# Quantization packages must coexist with dense LoRA without forcing unrelated
+# backend dependencies. This is the exact boundary used by the Round-12 trainer.
 from peft import LoraConfig, get_peft_model
 
 dense = DenseSmoke()
@@ -63,6 +63,6 @@ if not any(point.name == "paroquant" for point in entrypoints):
     raise SystemExit("paroquant installed without its vLLM plugin entry point")
 print(f"peft=={peft.__version__}")
 print(f"paroquant=={metadata.version('paroquant')} (vLLM plugin registered)")
-print("PEFT dense-LoRA dispatch smoke: passed with GPTQModel installed")
+print("PEFT dense-LoRA dispatch smoke: passed with shared quantization packages installed")
 print("Round 12 setup passed; the verified core environment is unchanged.")
 PY
