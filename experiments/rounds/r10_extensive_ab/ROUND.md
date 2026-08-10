@@ -1,11 +1,11 @@
 # Round `r10_extensive_ab`
 
-- built: 2026-08-10
+- finished: 2026-08-10
 - suite: Bucket-B grid at gate n=100 plus selected checkpoint n=560; Bucket-A
   capacity probes at n=30 with conditional gate n=100
 - decoding: greedy, 32,768-token cap
 - hardware: 2 × RTX 6000 Ada for evaluation; one selected Ada for decomposition
-- status: **built — awaiting Pandu results**
+- status: **complete — B plateau measured; training-free A delta sharing closed**
 
 ## Why this round exists
 
@@ -67,6 +67,33 @@ Questions answered:
 3. Did the optimum repetition penalty move after physical vocabulary omission?
 4. Does the best gate choice survive the broader checkpoint tier?
 
+### Bucket-B results
+
+| artifact | rp | n | accuracy | parse | truncation | acc \| finished | mean tokens |
+|---|--:|--:|--:|--:|--:|--:|--:|
+| 30k problem-first | 1.15 | 100 | 0.790 | 0.850 | 0.210 | 1.000 | 15,448 |
+| 30k problem-first | **1.20** | 100 | **0.800** | 0.830 | 0.180 | 0.976 | 14,000 |
+| 30k problem-first | 1.25 | 100 | 0.670 | 0.770 | 0.240 | 0.882 | 14,565 |
+| 36k problem-first | 1.15 | 100 | 0.760 | 0.840 | 0.210 | 0.962 | 15,339 |
+| 36k problem-first | **1.20** | 100 | **0.810** | 0.860 | 0.180 | 0.988 | 13,557 |
+| 36k problem-first | 1.25 | 100 | 0.740 | 0.850 | 0.140 | 0.860 | 13,348 |
+| selected 36k | **1.20** | **560** | **0.787** | 0.846 | 0.179 | 0.957 | 12,589 |
+
+The selected artifact is 1,680,036,274 bytes, leaving 2,363,726 bytes below the
+conservative B ceiling. Adding 6,000 rows costs 15,648,000 bytes and improves
+prompt-token coverage from 99.2508% to 99.3803%; fully covered prompts rise only
+542 → 552 of 660.
+
+The apparent gate improvement does **not** survive the checkpoint tier. Round
+9 B0 scored 0.786 and Round 10 B2 scores 0.787: one additional correct problem
+out of 560, far below the noise floor. Truncation improves 0.198 → 0.179 and mean
+length falls 12,918 → 12,589, but parse and accuracy-when-finished fall enough to
+cancel it. More embedding rows are no longer the leading B lever.
+
+The penalty sweep is decisive. At B2, rp=1.25 lowers truncation by four points
+against rp=1.20 but drops accuracy-when-finished 0.988 → 0.860. The model is not
+merely shortened; its completed reasoning is damaged. Keep rp=1.20.
+
 ## Phase 4 — Bucket A
 
 Each follower MLP matrix is initialized as
@@ -89,10 +116,39 @@ All four run the same first 30 gate problems at rp=1.20. Any factor-8 probe at
 or above 0.20 accuracy automatically expands to the full n=100 gate before its
 temporary 9 GB checkpoint is deleted.
 
-This is a capacity curve, not a submission. A useful signal authorizes a
-DeltaLLM-style recovery pilot on the existing verified math traces; a flat-zero
-curve rejects this anchor-plus-additive-delta parameterization before spending
-training compute.
+### Bucket-A results
+
+| factor | rank | represented dense-MLP fraction | mean relative weight error | n | accuracy | parse | truncation |
+|--:|--:|--:|--:|--:|--:|--:|--:|
+| 2 | 64 | 0.5765 | 1.3627 | 30 | **0.000** | 0.033 | 0.567 |
+| 8 | 64 | 0.2437 | 1.3561 | 30 | **0.000** | 0.000 | 1.000 |
+| 8 | 32 | 0.2312 | 1.3746 | 30 | **0.000** | 0.000 | 1.000 |
+| 8 | 16 | 0.2250 | 1.3843 | 30 | **0.000** | 0.000 | 1.000 |
+
+This closes the training-free anchor-plus-additive-delta initialization. Even
+factor 2/rank 64 finishes 43% of problems and gets none correct, so its failure
+is reasoning, not only termination. At factor 8 every variant truncates all 30
+problems. Quadrupling rank 16 → 64 barely reduces error, showing that raw
+cross-layer MLP differences have a slowly decaying spectrum in the current
+neuron coordinates. Do not spend another round merely increasing rank.
+
+This is a capacity curve, not a submission. Its flat-zero result rejects this
+untrained parameterization before recovery compute. It does not prove that a
+progressively trained or permutation-aligned shared model is impossible, but it
+raises the bar: any retry must change the initialization and train at factor 2
+before attempting factor 8.
+
+## Round conclusion
+
+Round 10 is a good checkpoint boundary because it converts two open questions
+into stable constraints:
+
+1. Bucket B has plateaued at about 0.787 under vocabulary and repetition-penalty
+   tuning. The next work must decouple input/output vocabulary or change the
+   weights' verbosity; adding rows and increasing rp are exhausted.
+2. Bucket A cannot use hard sharing or raw low-rank follower deltas without
+   training. The next serious branch is extreme low-bit PTQ/QAT, with trained
+   sharing retained only as a smaller feasibility pilot.
 
 ## Runtime and disk expectation
 

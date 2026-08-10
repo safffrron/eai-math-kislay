@@ -31,15 +31,17 @@ CP1 is 30% of the course grade; its leaderboard component ~18%.
 | Bucket | Ours | Best published | Verdict |
 |---|---|---|---|
 | **C** | **2.86 GB / 0.950** | Red Hat W4A16, 5.2 GB | **2.3 GB ahead, and at bf16 accuracy** |
-| **B** | physical B0 **1.664 GB / 0.786 at n=560** | unsloth UD-IQ2_XXS, 1.52 GB, usable | **submission candidate exists; optimize rows + decoding** |
+| **B** | physical B2 **1.680 GB / 0.787 at n=560** | unsloth UD-IQ2_XXS, 1.52 GB, usable | **submission candidate exists; vocabulary/decoding plateau** |
 | **A** | nothing | nothing published | open field |
 
 Round 8 removed the central uncertainty below 3.2 bpw: exact recipe
 `m3l3a8e8` rose **0.000 RTN → 0.860 GPTQ**. Round 9 then shipped that mechanism:
 the exact-code, 30k-row artifact is 1.664393 GB and scores 0.786 over 560
-problems. Bucket B now needs input-row and decoding optimization, not a new
-compression hypothesis. Bucket A remains a recovery-training problem after BF16
-hard-sharing controls also scored zero.
+problems. Round 10 spent almost all remaining B bytes on 36k rows and retuned
+decoding; the result is 0.787, effectively identical. Bucket B now needs a
+weight-level brevity/recovery intervention. Bucket A has zero accuracy under
+both hard sharing and raw low-rank delta sharing, so training-free structural
+compression is closed.
 
 ---
 
@@ -156,13 +158,18 @@ or by pushing full_attn to 3–4 bits, the component measured at −21 points fo
 0.44 GB. There is no comfortable recipe here, which is exactly why the sharing
 probe (W6 step 1) must run before anything else in this bucket.
 
-### Why we buy compression structurally, not with bits
+### Why the original structural-first strategy is now under review
 
 ParetoQ measures that **3-bit and 4-bit QAT saturate at 10 B tokens, while
 sub-2-bit needs 30 B** — sub-2-bit "breaks the grid" and must form new
 representations rather than nudge within one. **Our budget is 1–3 B tokens.**
-Staying at 3–4 bits and paying for size with vocabulary + sharing is therefore
-the only route that fits our compute.
+This originally made 3–4 bits plus sharing the preferred A route. Rounds 8 and
+10 supplied the missing empirical constraint: hard sharing and shared anchors
+plus rank-16/32/64 deltas all score zero before training, even at factor 2.
+Structural compression is therefore no longer the cheap route. Round 11 reopens
+extreme quantization as a feasibility branch—AQLM and VPTQ report their strongest
+relative gains around 2 bits—while acknowledging that ParetoQ's sub-2-bit
+training budget remains far above ours.
 
 ### Why sharing, not pruning
 
@@ -182,7 +189,7 @@ exactly the axis a math-only target needs.
 
 ## 5. Workstreams, in execution order
 
-### W1 — Physically store the useful vocabulary rows *(Round 9 validated; Round 10 optimizing)*
+### W1 — Physically store the useful vocabulary rows *(validated; capacity plateau)*
 
 The mask question is answered: 65k/49k/32k/30k score
 0.920/0.920/0.930/0.950, an unresolved spread inside gate noise and therefore
@@ -198,12 +205,13 @@ from the evaluation prompts. Zero and mean fills are valid representations.
 Base fill is an isolation control only because it recovers omitted information
 from the original checkpoint.
 
-Round 10 changes selection from completion-dominated frequency to
+Round 10 changed selection from completion-dominated frequency to
 **problem-first**: retain every token seen in disjoint training problem
-statements, then fill remaining slots by full-trace frequency. It tests both 30k
-and 36k; the latter spends about 15.4 MB of the measured 18.0 MB headroom. Keep
-EOS and `</think>` at high precision regardless: termination is our failure mode
-and those rows are the obvious mechanism.
+statements, then fill remaining slots by full-trace frequency. Expanding 30k →
+36k costs 15.648 MB, improves fully covered prompts only 542 → 552/660, and moves
+n=560 accuracy **0.786 → 0.787**. Extra rows are exhausted as a primary lever.
+Round 11 performs one final isolation—36k stored input rows with the 30k output
+set—because Round 10 changed both at once. Keep EOS and `</think>` regardless.
 
 ### W2 — Replace RTN *(GPTQ validated; QAT is now an improvement path)*
 
@@ -244,7 +252,7 @@ the decisions currently sitting inside noise (`g=64`, `linear_attn@8`, the
 - **Budget-forced `</think>`** at ~26–28k tokens: turns a guaranteed zero into a
   guess. Pair with the penalty so we exit from a healthy state, not mid-loop.
 
-### W5 — Bucket B *(physical candidate validated; Round 10 optimization built)*
+### W5 — Bucket B *(physical candidate validated; vocabulary/decoding plateau)*
 
 **B0 (first physical candidate):** exact-code GPTQ `m3l3a8e8` + 30k stored rows
 = **1.664393 GB**, with 18.0 MB ceiling slack. It scores **0.780 at n=100 and
@@ -259,33 +267,40 @@ at 0.767 on n=30; restoring invalid original rows scores 0.833. Combined with
 99.2508% token coverage but 118 affected prompts, input-row omission is the
 strongest measured hypothesis, not yet a statistically secure conclusion.
 
-Round 10 therefore runs a **2 × 3 physical grid**: problem-first 30k and 36k
-artifacts, each at rp 1.15/1.20/1.25. It selects by accuracy, parse, truncation
-and acc|finished, then runs n=560 for only the winner. Quantizer changes remain
-out of scope until this measured artifact weakness is exhausted.
+Round 10 ran the full **2 × 3 physical grid**. The gate selected 36k/rp=1.20 at
+0.810, but n=560 is 0.787—one problem above Round 9 and not a measurable gain.
+The extra rows slightly reduce truncation and length while parse and
+accuracy-when-finished fall enough to cancel them.
 
-### W6 — Bucket A *(low-rank identity capacity curve built)*
+rp=1.20 is final. At 36k, rp=1.25 reduces truncation 0.18 → 0.14 but collapses
+accuracy-when-finished 0.988 → 0.860. This is reasoning damage, not successful
+brevity. Round 11 moves to forced-exit or learned brevity, then a rank-4 adapter
+trained on the restored GPTQ model if the byte audit fits B0's 18 MB margin.
+
+### W6 — Bucket A *(all training-free sharing closed)*
 
 **Step 1 — hard sharing is closed.** Round 8 tested 2× sharing at BF16 with mean
 and first-layer initialization and both scored 0.000; 4× BF16 also scored 0.000.
 No more checkpoints may simply replace multiple learned MLPs with one matrix.
 
-**Step 2 — preserve layer identity before training.** Basis Sharing
+**Step 2 — low-rank identity also failed.** Basis Sharing
 ([arXiv 2410.03765](https://arxiv.org/abs/2410.03765)) uses shared cross-layer
 SVD bases plus layer-specific coefficients. DeltaLLM
 ([arXiv 2501.18596](https://arxiv.org/abs/2501.18596)) uses shared weights plus
 low-rank differences and reports recovery with roughly 30–40M tokens. Round 10
-tests the corresponding initialization directly: one full anchor per
-Middle-Cycle group plus rank-16/32/64 approximations of each follower's weight
-difference. The factor-2/rank-64 control tests whether the idea restores any
-capacity; factor-8 ranks 64/32/16 measure the target curve. This is a structural
-diagnostic, not a submission, and it authorizes training only if factor 8 has a
-nontrivial signal.
+motivated one full anchor per Middle-Cycle group plus rank-16/32/64
+approximations of each follower difference. Every variant scored 0/30. Even
+factor 2/rank 64 retained 57.65% of dense MLP storage and finished 43% of
+problems, yet none were correct. Factor-8 variants truncated 100%; rank 16 → 64
+barely changes relative weight error (1.384 → 1.356). Raw layer differences are
+not low-rank in the current neuron coordinates.
 
-**Step 3 — A1, only if recovery works:** 8× MLP sharing (layers 2–30,
-Middle-Cycle; never tie layer 0, 1 or 31) + rank-64 layer-wise LoRA +
-`m3l3a4e4` + 32k vocab = **791 MB**.
-Initialize the shared block by permutation-aligned merging, not naive averaging.
+**Step 3 — trained sharing is now only a fallback feasibility test.** If retried,
+start at factor 2 with permutation/activation alignment and progressive module
+replacement. Do not attempt factor 8 until factor 2 recovers measurable math
+accuracy. DeltaLLM's published 30–40M-token recovery achieved only 12–24%
+parameter reduction; it is evidence that training can help, not evidence that
+our much more aggressive A target will recover.
 
 **Mandatory when we tie anything: loop-aware calibration.** Naive PTQ on a
 shared-weight model drops **>50%** — the same block sees different activation
@@ -300,6 +315,12 @@ Round 8 retained 685/763 verified traces (89.8%), mean 4,976 tokens and about
 i.e. 40% shorter. The pool is sufficient for GPTQ and a first SFT/recovery
 pilot; no additional trace generation is currently justified.
 
+Round 9–10 restore the precondition that Round 7 RTN had violated: physical B
+reasons correctly when it finishes (`acc|finished` 0.957–0.971). Therefore the
+old conclusion "brevity is dead for B" is **retracted for GPTQ B**. It remains
+true only for the broken RTN checkpoint. A small adapter trained directly on the
+restored quantized model is now the highest-likelihood learned B improvement.
+
 Sequencing correction: **train the quantized model too, not only bf16.** Brevity
 in bf16 transfers as a general verbosity prior, but quantization-*induced*
 inflation is not present in bf16 and cannot be trained out of it there. QAT is the
@@ -309,7 +330,22 @@ Later, if slack: CRISP-style CoT self-distillation — **−56% length on MATH-5
 with +3.3 points**, and a model generating half as many tokens has half as many
 chances to derail.
 
-### W8 — Track 2 / Track 2+ *(parallel, lower urgency)*
+### W8 — Extreme low-bit Bucket-A feasibility *(Round 11 research branch)*
+
+A pure 2-bit body plus 32k vocabulary is about 936 MB, still outside A, so a
+2-bit result is a **cold-start screen**, not a submission.
+[AQLM](https://arxiv.org/abs/2401.06118)'s learned additive codebooks and
+block-output reconstruction are strongest below 3 bits;
+[VPTQ](https://arxiv.org/abs/2409.17066) reports vector PTQ below 2 bits;
+[Reasoning-QAT](https://arxiv.org/abs/2601.14888) shows that a domain-aligned
+PTQ initialization plus knowledge distillation can recover 2-bit Qwen reasoning.
+
+Round 11 should first establish compatibility and generation quality on MLP-only
+and then MLP+GDN 2-bit precursors. Only a nonzero generation-based result earns
+QAT or a push below 2 bits. Do not install a second environment or commit to a
+long QAT run merely because perplexity looks healthy.
+
+### W9 — Track 2 / Track 2+ *(parallel, lower urgency)*
 
 Track 2 core: **INT4 weight-only + INT8 + 2:4 sparsity**, defensible on both
 sm_80 and sm_89. FP8 only in the *weight-only* framing on A100 (FP8-Marlin);
@@ -336,18 +372,20 @@ shapes** — Marlin's `MIN_THREAD_N=64` cannot compile GDN's 48/32/16 output dim
 
 ## 7. Order of operations
 
-1. Run Round 10's problem-first 30k/36k artifacts at rp 1.15/1.20/1.25.
-2. Confirm only the selected Bucket-B combination on n=560.
-3. Measure the factor-2/rank-64 and factor-8/rank-64/32/16 delta-sharing capacity
-   curve; do not mix quantization into this structural diagnosis.
-4. If factor 8 retains useful accuracy, recovery-train its low-rank modules on
-   the verified trace pool; if the curve is flat zero, reject this parameterization.
-5. Switch later candidate ranking to KLD-per-byte; gate only finalists.
-6. Improve B with QAT/KD only after stored-row and decoding optimization is exhausted.
-7. Marker penalty and brevity SFT are later accuracy levers, not B blockers.
+1. Run a no-generation paired attribution over Round 9/10 raw outputs and the ten
+   prompts newly covered by 36k.
+2. Evaluate 36k stored input rows with the 30k output allow-list at rp=1.20.
+3. Measure forced `</think>` at 24k/28k and hesitation-marker penalties on B;
+   these are oracles for what learned brevity could recover.
+4. Byte-audit a rank-4 adapter. If it fits B0's 18 MB margin, train a short pilot
+   directly on the restored GPTQ model using the 685 verified short traces.
+5. In parallel, preflight one extreme-low-bit implementation in the existing
+   environment and run generation-based 2-bit component screens for A.
+6. Only a viable 2-bit cold start earns KD/QAT. Only a recovered factor-2 shared
+   model earns another structural-sharing experiment.
+7. Rank later candidates by paired flips and KLD; gate only finalists.
 
-Checkpoint 4 is intentionally deferred until Round 10 is complete. Round 9
-results update the live documents and ledger, not a checkpoint snapshot.
+Checkpoint 4 now freezes rounds 8–10. Round 11 starts from this order.
 
 ## 8. Open questions
 
@@ -382,7 +420,7 @@ results update the live documents and ledger, not a checkpoint snapshot.
 | Aug 7 | **A1 respecified: 8× sharing, not 4×** | 4× + 3-bit + 32k is 855 MB, outside the band. The 831 MB figure was a closed-form error |
 | Aug 7 | **Experiments live under `experiments/rounds/<round>/`** | a flat directory of 30+ runs carried no information about when or why |
 | Aug 8 | **L1 holds only above ~2 GB** | rp=1.50 cut all3 truncation 0.98→0.66 for zero accuracy: below that, reasoning is gone, not termination |
-| Aug 8 | **Decoding and brevity SFT are dead levers for bucket B** | both assume a model that reasons correctly and fails to stop. At 3-bit RTN it does not reason correctly |
+| Aug 8 | **Decoding and brevity SFT are dead for RTN B** | applies only to the broken 3-bit RTN model; RETRACTED for GPTQ B after rounds 9–10 restored acc\|finished ≈0.96 |
 | Aug 8 | **3-bit MLP is damaged, not dead: 0.300** | 62 pts below mlp@4, but a live starting point for a quantizer whose published gain is 5x |
 | Aug 8 | **Protect GDN, not MLP, when bits get scarce** | m3l6a8e8 = 0.300, m3l3a8e8 = 0.000. Reverses the rounds 1–4 intuition |
 | Aug 8 | **L2 corrected: the penalty optimum is a peak** | same weights, 0.300 at rp=1.20 and 0.030 at 1.35. "Retune per config", not "raise as you compress" |
@@ -401,3 +439,8 @@ results update the live documents and ledger, not a checkpoint snapshot.
 | Aug 10 | **Round 10 spends B's remaining bytes on 36k rows** | 18.0 MB measured margin can retain about 6k additional 2,560-wide 8-bit rows |
 | Aug 10 | **Replace hard tying with shared basis + layer deltas** | Basis Sharing and DeltaLLM retain layer identity; Round 10 measures the rank/factor curve before paying for recovery training |
 | Aug 10 | **Retain only reusable checkpoint state** | keep the calibrated `r08_gptq_m3l3a8e8` source and selected physical artifact; expanded restores, losing candidates, probes and partial builds are regenerated on demand |
+| Aug 10 | **36k vocabulary does not materially improve B** | +15.648 MB and ten more fully covered prompts move n=560 accuracy only 0.786→0.787 |
+| Aug 10 | **rp=1.20 is final for physical B** | rp=1.25 lowers truncation but collapses acc\|finished 0.988→0.860 |
+| Aug 10 | **Close every training-free MLP-sharing path** | hard sharing and anchor+rank-16/32/64 deltas all score zero; even factor 2/rank 64 gets 0/30 |
+| Aug 10 | **Reopen extreme low-bit A research** | structural-first was empirically closed; screen additive/vector 2-bit PTQ before spending on reasoning-aware QAT |
+| Aug 10 | **Checkpoint 4 after Round 10** | B is physical and stable; A has a documented negative boundary; both are durable enough to checkpoint |

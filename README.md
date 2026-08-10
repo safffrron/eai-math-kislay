@@ -9,13 +9,13 @@ real CUDA speedup story).
 | **[CHECKPOINT-1.md](CHECKPOINT-1.md)** | setup, methodology, first quantization ladder |
 | **[CHECKPOINT-2.md](CHECKPOINT-2.md)** | the frontier, corrections, and what blocks A and B |
 | **[CHECKPOINT-3.md](CHECKPOINT-3.md)** | bucket C validated at n=560; buckets A and B mapped |
+| **[CHECKPOINT-4.md](CHECKPOINT-4.md)** | calibrated GPTQ ships B; training-free sharing closes for A |
 | **RESULTS.md** | one row per checkpoint — generated, run `python scripts/results.py` |
 | **EXPERIMENTS.md** | decision tree — generated, run `python scripts/render_tree.py` |
 | **[PLAN.md](PLAN.md)** | workstreams, priorities, open questions, decision log |
 
-Checkpoint documents are frozen snapshots. The next checkpoint will be written
-after Round 10; Round 8–10 evidence stays in each round report, the ledger, this
-README, the plan, and the generated experiment tree until then.
+Checkpoint documents are frozen snapshots. Checkpoint 4 freezes rounds 8–10;
+new evidence starts with Round 11.
 
 ## Submission structure
 
@@ -24,8 +24,8 @@ within the band**. Three bands × two tracks = six submissions selected weekly.
 
 | Bucket | Band | Size | bits/weight | Status |
 |---|---|---|---|---|
-| **A** | ≤10% | ≤0.84 GB | ≤1.60 | **hard sharing rejected; low-rank identity probe built** |
-| **B** | 10–20% | 0.84–1.68 GB | 1.60–3.20 | **1.664 GB / 0.786 at n=560** |
+| **A** | ≤10% | ≤0.84 GB | ≤1.60 | **all training-free sharing rejected; extreme low-bit next** |
+| **B** | 10–20% | 0.84–1.68 GB | 1.60–3.20 | **1.680 GB / 0.787 at n=560** |
 | **C** | 20–40% | 1.68–3.36 GB | 3.20–6.40 | **0.950 — equals bf16** |
 
 The scoring inverts the usual objective: **there is no reward for being smaller
@@ -70,18 +70,19 @@ Together with only 542/660 fully covered prompts, this points to omitted input
 rows as the first improvement target, though n=30 is not enough to call the
 two-problem difference conclusive.
 
-Round 10 is built around that evidence. Bucket B compares problem-first 30k and
-36k physical vocabularies at repetition penalties 1.15/1.20/1.25, then runs the
-n=560 tier only for the automatically selected winner. Bucket A replaces hard
-sharing with a shared MLP plus low-rank per-layer weight deltas and measures a
-factor/rank capacity curve before any recovery training. See
+Round 10 found the limit of that direction. Problem-first 36k improves coverage
+from 99.2508% to 99.3803% and wins the gate at 0.810/rp=1.20, but its n=560
+score is **0.787 versus Round 9's 0.786**—one problem, effectively tied. The
+extra rows cost 15.648 MB and leave only 2.364 MB of B margin. rp=1.25 lowers
+truncation but damages accuracy-when-finished, so 1.20 remains final. See
 [`experiments/rounds/r10_extensive_ab/ROUND.md`](experiments/rounds/r10_extensive_ab/ROUND.md).
 
 Bucket A remains empty. Clean BF16 controls put both 2× and 4× naive MLP
-sharing at **0.000**, proving quantization was not responsible. Round 10's
-training-free low-rank delta curve is an initialization test, not another hard
-merge or a submission claim; training follows only if it preserves measurable
-capacity at the required 8× sharing factor.
+sharing at **0.000**, proving quantization was not responsible. Round 10 then
+tested shared anchors plus rank-16/32/64 follower deltas: every probe scored
+0/30, and all factor-8 probes truncated 100%. Training-free sharing is closed.
+Round 11 screens extreme low-bit additive/vector PTQ for a viable A cold start;
+trained sharing survives only as a factor-2 fallback with a changed initializer.
 
 The finding that shaped everything, **and the floor we later found under it**:
 above ~2 GB, compression breaks termination rather than reasoning —
@@ -109,9 +110,11 @@ Start brevity training in **bf16**, so the prior survives whatever decoding the
 graders use, but train the final quantized model too: quantization-induced token
 inflation does not exist in bf16 and cannot be removed there alone.
 
-Bucket B no longer needs brevity training to establish viability: calibrated
-GPTQ already restored 3-bit reasoning. Brevity remains a later accuracy lever,
-not the next artifact gate.
+Bucket B no longer needs training to establish viability: calibrated GPTQ
+already restored 3-bit reasoning. Round 10 exhausted rows and decoding while
+leaving `accuracy | finished` near 0.96, so brevity has now become the next
+high-likelihood accuracy lever. Train the restored quantized behavior, not only
+bf16, and byte-audit the adapter before spending GPU time.
 
 ```bash
 python scripts/08_generate_traces.py --num-problems 1500 --k 4   # ~5.5 h

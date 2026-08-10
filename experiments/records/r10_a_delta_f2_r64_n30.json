@@ -1,0 +1,15 @@
+{
+  "checkpoint": "r10_a_delta_f2_r64_n30",
+  "suite": "diagnostic",
+  "size_gb": 6.493,
+  "bits_per_weight": 12.351,
+  "accuracy": 0.0,
+  "parse_rate": 0.033,
+  "truncation_rate": 0.567,
+  "accuracy_when_finished": 0.0,
+  "mean_generated_tokens": 20534.0,
+  "num_examples": 30,
+  "notes": "Training-free factor-2 shared MLP anchor plus rank-64 follower deltas; size is approximate BF16 structural representation, not an A submission",
+  "run_name": "a_delta_f2_r64_n30_t32768_rp120",
+  "submission_valid": false
+}

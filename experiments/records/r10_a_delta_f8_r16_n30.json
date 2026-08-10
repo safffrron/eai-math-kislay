@@ -1,0 +1,15 @@
+{
+  "checkpoint": "r10_a_delta_f8_r16_n30",
+  "suite": "diagnostic",
+  "size_gb": 4.901,
+  "bits_per_weight": 9.322,
+  "accuracy": 0.0,
+  "parse_rate": 0.0,
+  "truncation_rate": 1.0,
+  "accuracy_when_finished": null,
+  "mean_generated_tokens": 32768.0,
+  "num_examples": 30,
+  "notes": "Training-free factor-8 shared MLP anchor plus rank-16 follower deltas; size-relevant endpoint, 100% truncated",
+  "run_name": "a_delta_f8_r16_n30_t32768_rp120",
+  "submission_valid": false
+}

@@ -91,6 +91,18 @@ CURATED_NOTES: dict[str, str] = {
     "b0_zero_nomask_n30_rp12": "n=30 deployment control without an explicit output keep-set: ties zero fill",
     "b0_mean_n30_rp12": "submission-valid mean omitted-row fill: no gain over zero on n=30",
     "b0_base_n30_rp12": "INVALID diagnostic: original omitted rows improve 0.767→0.833 on n=30",
+    # Round 10 — B vocabulary/decoding plateau and A delta-sharing capacity.
+    "r10_b1_pf30_rp115": "30k problem-first physical B, rp=1.15: pure termination loss",
+    "r10_b1_pf30_rp120": "30k problem-first physical B, rp=1.20; no material gain over Round 9",
+    "r10_b1_pf30_rp125": "30k physical B over-penalized: 0.800→0.670",
+    "r10_b2_pf36_rp115": "36k problem-first physical B, rp=1.15",
+    "r10_b2_pf36_rp120": "**ROUND 10 GATE WINNER** 1.680 GB / 0.810; must defer to n=560",
+    "r10_b2_pf36_rp125": "lower truncation, but acc|finished collapses 0.988→0.860",
+    "r10_b2_pf36_checkpoint_rp120": "**PHYSICAL B FRONTIER** n=560 0.787: one problem above Round 9, effectively tied",
+    "r10_a_delta_f2_r64_n30": "factor 2/rank 64 delta sharing: finishes 43%, still 0/30",
+    "r10_a_delta_f8_r64_n30": "factor 8/rank 64 delta sharing: 100% truncation, 0/30",
+    "r10_a_delta_f8_r32_n30": "factor 8/rank 32 delta sharing: 100% truncation, 0/30",
+    "r10_a_delta_f8_r16_n30": "factor 8/rank 16 size endpoint: 100% truncation, 0/30",
 }
 
 HEADER = """# Results ledger
