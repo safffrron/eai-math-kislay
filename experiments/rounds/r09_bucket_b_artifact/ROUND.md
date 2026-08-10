@@ -1,63 +1,90 @@
 # Round `r09_bucket_b_artifact`
 
-Status: **built; awaiting Pandu results**.
-
-Round 9 converts Round 8's Bucket-B mechanism into the object the course can
-actually score.  It does not create Checkpoint 4; project checkpointing is
-deferred until Round 10 is complete.
-
-## Questions
-
-1. Can the calibrated `m3l3a8e8` values be repacked into a self-contained
-   artifact below the conservative 1.6824 GB ceiling without materially changing
-   the weights?
-2. Does storing only 30,000 original-id embedding rows preserve the 0.860 GPTQ
-   result when the artifact is expanded back to the evaluator's full BF16 shape?
-3. Do omitted input embedding rows matter on the public gate/checkpoint prompts?
-4. Does the complete compress/decompress path survive the 100-problem gate and,
-   conditionally, the 560-problem checkpoint tier?
-
-## Fixed primary candidate
-
-- source: Round 8 GPTQ `m3l3a8e8`, GAR, group size 128
-- vocabulary: 30,000 ids ranked only on verified, disjoint MATH-training traces
-- embedding representation: selected original-id rows at 8 bits; omitted rows
-  reconstructed as zero
-- body: MLP/GDN 3 bits, full attention 8 bits, protected recurrence/norm/bias
-  tensors BF16
+- finished: 2026-08-10
+- suite: `gate` n=100, conditional `checkpoint` n=560, controls n=30
 - decoding: greedy, repetition penalty 1.20, 32,768-token cap
+- hardware: 2 × RTX 6000 Ada for data-parallel evaluation
+- status: **complete — Bucket B has a physical, submission-valid candidate**
 
-The original token ids are intentionally retained.  The supplied course
-evaluator restores the original tokenizer, so renumbering a physical tokenizer
-would be overwritten.  Hugging Face restoration writes `suppress_tokens` for
-every omitted output id; vLLM evaluation receives the exact same fixed keep-set
-explicitly.
+## Questions and answers
 
-## Isolation controls
+1. **Does the composition physically fit? Yes.** The self-contained artifact is
+   1,664,393,290 bytes (1.664393 GB), leaving 18,006,710 bytes below the
+   conservative 1.6824 GB ceiling.
+2. **Did converting the calibrated checkpoint change its values? Negligibly.**
+   GPTQ integer-code capture error is exactly 0; maximum error from packing the
+   remaining tensors is 0.001953125.
+3. **Is B0 viable after real compression/decompression? Yes.** It scores 0.780
+   on the 100-problem gate and 0.786 on the 560-problem checkpoint tier.
+4. **Do omitted input rows matter? Probably, but the control is small.** Restoring
+   original base rows moves the same first-30 diagnostic from 0.767 to 0.833
+   (two problems). Zero and mean fill tie exactly. Base fill is not a valid
+   submission because it imports omitted information from outside the artifact.
 
-The same artifact is restored three ways:
+## Artifact integrity
 
-| fill for omitted embedding rows | submission-valid | purpose |
-|---|:---:|---|
-| zero | yes | primary B0 candidate |
-| mean kept row | yes | deterministic alternative requiring no stored bytes |
-| original base row | **no** | isolates input-row loss; cannot support a size claim |
+| quantity | value |
+|---|--:|
+| file bytes | 1,664,393,290 |
+| tensor bytes | 1,664,048,192 |
+| Bucket-B margin | 18,006,710 bytes |
+| effective bits / original text parameter | 3.16594 |
+| captured GPTQ linears | 168 |
+| GPTQ capture error | 0.0 |
+| maximum repack error | 0.001953125 |
+| evaluation-prompt token coverage | 99.2508% |
+| prompts with every input token retained | 542 / 660 |
 
-The controls use 30 gate problems. A fourth zero-fill run omits the explicit
-vLLM keep-set to reveal whether the restored `generation_config.json` alone is
-portable to that backend. This is a deployment diagnostic, not an alternative
-quality estimate. The zero-fill primary uses all 100 and
-automatically advances to the 560-problem tier only if accuracy is at least 0.78,
-parse rate at least 0.85, and accuracy among finished generations at least 0.90.
+The keep-set was built only from the disjoint MATH-training trace corpus. The
+evaluation prompts were used solely to measure coverage after the keep-set was
+fixed.
 
-## Evidence to return
+## Results
 
-After the runner completes, paste:
+| experiment | valid submission? | n | accuracy | parse | truncation | acc \| finished | mean tokens |
+|---|:---:|--:|--:|--:|--:|--:|--:|
+| zero fill, fixed output keep-set | yes | 100 | **0.780** | 0.870 | 0.150 | 0.918 | 13,539 |
+| zero fill, no explicit vLLM keep-set | yes | 30 | 0.767 | 0.800 | 0.233 | 1.000 | 15,364 |
+| mean fill, fixed keep-set | yes | 30 | 0.767 | 0.800 | 0.233 | 1.000 | 15,594 |
+| original base fill, fixed keep-set | **no** | 30 | **0.833** | 0.833 | 0.167 | 1.000 | 14,164 |
+| zero fill, fixed keep-set, checkpoint tier | yes | 560 | **0.786** | 0.873 | 0.198 | 0.971 | 12,918 |
 
-```bash
-python scripts/18_collect_round9.py
-```
+The 560-problem result is the number to plan around. Its
+`(1 - truncation) × accuracy_when_finished = 0.779`, very close to the measured
+0.786: after calibrated 3-bit compression, Bucket B has returned to the
+project's usual termination-dominated failure mode rather than the zero-accuracy
+reasoning collapse seen under 3-bit RTN.
 
-Paste its complete `ROUND 9 EVIDENCE` block. It contains the artifact byte count,
-margin and reconstruction errors; vocabulary coverage; every available result;
-and all diagnostic lines from the runner and shard logs.
+## What this round establishes
+
+1. **Bucket B is no longer artifact-pending.** B0 is a real byte-counted object,
+   restores through the course-shaped interface, and survives a broad n=560 run.
+2. The joint artifact loses eight gate points against the 2.232 GB GPTQ precursor
+   (0.860 → 0.780). Exact GPTQ capture rules out body-code corruption as the
+   explanation.
+3. The strongest measured loss hypothesis is input embedding omission: 118/660
+   evaluation prompts contain at least one omitted token, and restoring original
+   rows wins two of 30 paired control problems. This is direction, not proof;
+   n=30 has a wide noise interval.
+4. Mean fill offers no advantage over zero fill. Future valid attempts should
+   spend bytes on retaining useful rows or an explicitly stored reconstruction,
+   not another constant fill.
+5. The artifact still has 18.0 MB of usable headroom. At 8-bit row storage this
+   is enough for roughly 6,000–7,000 more 2,560-dimensional embeddings, making a
+   36k problem-prioritized vocabulary the first Round 10 candidate.
+6. The old 10-vs-12 traceback in the appended runner log belongs to the failed
+   first attempt. The successful run later captured all 168 GPTQ modules with
+   zero error; other vLLM/HF warnings were non-fatal.
+
+## Round 10 gate
+
+Round 10 should first compare 30k and 36k **problem-prioritized** keep-sets: keep
+every token observed in training problem statements before spending remaining
+rows on completion frequency. This is train-only selection and directly targets
+the measured input-row weakness. It should then retune repetition penalty around
+1.20 on the strongest physical artifact and use the n=560 tier only for the
+winner.
+
+For Bucket A, raw tying remains closed. The next structural probe preserves
+layer identity with a shared MLP plus low-rank per-layer deltas (DeltaLLM-style),
+testing a capacity curve before any expensive recovery training.

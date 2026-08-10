@@ -1,0 +1,15 @@
+{
+  "checkpoint": "b0_base_n30_rp12",
+  "suite": "diagnostic",
+  "size_gb": 1.66439329,
+  "bits_per_weight": 3.165937637031,
+  "accuracy": 0.833,
+  "parse_rate": 0.833,
+  "truncation_rate": 0.167,
+  "accuracy_when_finished": 1.0,
+  "mean_generated_tokens": 14164.0,
+  "num_examples": 30,
+  "notes": "INVALID FOR SUBMISSION: restores omitted input rows from the external base model",
+  "run_name": "artifact_b0_base_gate_n30_t32768_rp12",
+  "submission_valid": false
+}

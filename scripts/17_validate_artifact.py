@@ -15,6 +15,7 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--artifact", type=Path, required=True)
     parser.add_argument("--keep-ids", type=Path, required=True)
+    parser.add_argument("--expected-vocab-size", type=int, default=30_000)
     return parser.parse_args()
 
 
@@ -27,8 +28,10 @@ def main() -> None:
     problems = []
     if payload.get("format") != FORMAT or payload.get("recipe") != "m3l3a8e8":
         problems.append(f"wrong format/recipe: {payload.get('format')} / {payload.get('recipe')}")
-    if len(keep) != 30_000 or len(keep) != len(set(keep)):
-        problems.append(f"expected 30,000 unique keep ids, found {len(keep)}")
+    if len(keep) != args.expected_vocab_size or len(keep) != len(set(keep)):
+        problems.append(
+            f"expected {args.expected_vocab_size:,} unique keep ids, found {len(keep):,}"
+        )
     kinds = {entry.get("kind") for entry in payload.get("state_dict", {}).values()}
     if "gptq_codes" not in kinds or not ({"quant_rows", "raw_rows"} & kinds):
         problems.append(f"artifact is missing GPTQ codes or row-packed embedding: {sorted(kinds)}")

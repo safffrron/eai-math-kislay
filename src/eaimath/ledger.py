@@ -85,6 +85,12 @@ CURATED_NOTES: dict[str, str] = {
     "w16_sh2_mean_rp12": "BF16 2x MLP sharing, mean init: 0.000. Quantization was not the cause",
     "w16_sh2_first_rp12": "BF16 2x MLP sharing, first init: finishes 77%, still 0.000",
     "w16_sh4_mean_rp12": "BF16 4x MLP sharing, mean init: 0.000; untrained sharing closed",
+    # Round 9 — physical Bucket-B artifact and embedding-row controls.
+    "b0_zero_rp12": "**PHYSICAL B CANDIDATE** 1.664 GB / 0.780; exact GPTQ codes + 30k stored rows",
+    "b0_zero_checkpoint_rp12": "same physical B0 on n=560: 0.786, acc|finished 0.971",
+    "b0_zero_nomask_n30_rp12": "n=30 deployment control without an explicit output keep-set: ties zero fill",
+    "b0_mean_n30_rp12": "submission-valid mean omitted-row fill: no gain over zero on n=30",
+    "b0_base_n30_rp12": "INVALID diagnostic: original omitted rows improve 0.767→0.833 on n=30",
 }
 
 HEADER = """# Results ledger

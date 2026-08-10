@@ -24,8 +24,8 @@ within the band**. Three bands × two tracks = six submissions selected weekly.
 
 | Bucket | Band | Size | bits/weight | Status |
 |---|---|---|---|---|
-| **A** | ≤10% | ≤0.84 GB | ≤1.60 | **nothing viable; untrained sharing rejected** |
-| **B** | 10–20% | 0.84–1.68 GB | 1.60–3.20 | **0.860 precursor; composed artifact pending** |
+| **A** | ≤10% | ≤0.84 GB | ≤1.60 | **hard sharing rejected; low-rank identity probe built** |
+| **B** | 10–20% | 0.84–1.68 GB | 1.60–3.20 | **1.664 GB / 0.786 at n=560** |
 | **C** | 20–40% | 1.68–3.36 GB | 3.20–6.40 | **0.950 — equals bf16** |
 
 The scoring inverts the usual objective: **there is no reward for being smaller
@@ -60,18 +60,28 @@ two projected to **1.664 GB**, inside B by 18.5 MB; at the end of that round the
 physical embedding and submission representation still had to be built and
 evaluated.
 
-Round 9 is now built to close exactly that gap. It preserves GPTQ's calibrated
-integer codes and scales, stores 30,000 embedding rows under their original
-token ids, measures the actual `.pt` bytes, expands to the full BF16 shape, and
-runs the 100-problem gate plus a conditional 560-problem evaluation. Zero-,
-mean-, and base-filled omitted-row controls separate representation loss from
-input-embedding loss; base fill is diagnostic only and cannot support a size
-claim. A no-explicit-mask control tests whether vLLM honors the restored Hugging
-Face suppression configuration or requires settings to be passed by the grader.
+Round 9 closed that gap. Its physical zero-fill artifact is **1,664,393,290
+bytes**, with exact GPTQ code capture and 18.0 MB of conservative Bucket-B
+headroom. It scores **0.780 on the n=100 gate and 0.786 on the n=560 checkpoint
+tier**. The broad result is again termination-dominated: `(1 − 0.198) × 0.971 =
+0.779`, close to measured accuracy. No-mask and mean-fill controls tie zero fill
+on the first 30; the invalid original-row diagnostic improves 0.767 → 0.833.
+Together with only 542/660 fully covered prompts, this points to omitted input
+rows as the first improvement target, though n=30 is not enough to call the
+two-problem difference conclusive.
+
+Round 10 is built around that evidence. Bucket B compares problem-first 30k and
+36k physical vocabularies at repetition penalties 1.15/1.20/1.25, then runs the
+n=560 tier only for the automatically selected winner. Bucket A replaces hard
+sharing with a shared MLP plus low-rank per-layer weight deltas and measures a
+factor/rank capacity curve before any recovery training. See
+[`experiments/rounds/r10_extensive_ab/ROUND.md`](experiments/rounds/r10_extensive_ab/ROUND.md).
 
 Bucket A remains empty. Clean BF16 controls put both 2× and 4× naive MLP
-sharing at **0.000**, proving quantization was not responsible. Any future
-sharing route starts with recovery training rather than another raw merge.
+sharing at **0.000**, proving quantization was not responsible. Round 10's
+training-free low-rank delta curve is an initialization test, not another hard
+merge or a submission claim; training follows only if it preserves measurable
+capacity at the required 8× sharing factor.
 
 The finding that shaped everything, **and the floor we later found under it**:
 above ~2 GB, compression breaks termination rather than reasoning —
@@ -95,9 +105,9 @@ selected traces average 4,976 tokens and are 40% shorter than each problem's
 longest sampled response. This is enough for GPTQ calibration and a first
 brevity-SFT or structural-recovery pilot.
 
-Train the **bf16** model, not a quantized one. Brevity then becomes a property of
-the weights that every downstream quantization inherits, and it survives whatever
-decoding the graders use — unlike `repetition_penalty`, which they may override.
+Start brevity training in **bf16**, so the prior survives whatever decoding the
+graders use, but train the final quantized model too: quantization-induced token
+inflation does not exist in bf16 and cannot be removed there alone.
 
 Bucket B no longer needs brevity training to establish viability: calibrated
 GPTQ already restored 3-bit reasoning. Brevity remains a later accuracy lever,
@@ -144,6 +154,18 @@ unset CUDA_VISIBLE_DEVICES
 
 It rebuilds only the exact `m3l3a8e8` GPTQ source if that checkpoint was removed.
 The runner is resumable and will not regenerate the 685-trace corpus.
+
+After Round 9 has produced the physical source artifact, Round 10 runs both
+remaining buckets as one long, resumable job:
+
+```bash
+unset CUDA_VISIBLE_DEVICES
+./scripts/run_round10.sh 2,3 data/traces.jsonl
+```
+
+Budget roughly 4–7 hours on two RTX 6000 Ada GPUs. Evaluation is data-parallel
+across both GPUs; each low-rank decomposition build uses the first requested GPU
+and the expanded checkpoint is deleted after its measurements are safely merged.
 
 Do not install `gptqmodel` through a combined pip extra: GPTQModel 7.3.2 declares
 `protobuf>=7.34`, while vLLM's CUTLASS 4.7 libraries require `protobuf<7`.

@@ -13,7 +13,7 @@ import torch
 from eaimath.artifact import (
     dequantize_gptq_model,
     pack_model_state,
-    read_trace_texts,
+    read_trace_corpus,
     save_artifact,
 )
 from eaimath.buckets import BY_NAME
@@ -26,6 +26,13 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--gptq-model", type=Path, required=True)
     parser.add_argument("--vocab-corpus", type=Path, nargs="+", required=True)
     parser.add_argument("--vocab-size", type=int, default=30_000)
+    parser.add_argument(
+        "--vocab-strategy",
+        choices=("frequency", "problem-first"),
+        default="frequency",
+        help="Rank all train trace text by frequency, or first retain every token "
+        "seen in train problem statements before filling from completions.",
+    )
     parser.add_argument("--group-size", type=int, default=128)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--cache-dir", default=None)
@@ -60,17 +67,24 @@ def main() -> None:
     ceiling = int(BY_NAME["B"].high_gb * 1e9)
 
     print("[1/5] building a train-only vocabulary keep-set")
-    texts, corpus_stats = read_trace_texts(args.vocab_corpus)
+    problems, completions, corpus_stats = read_trace_corpus(args.vocab_corpus)
     tokenizer = load_tokenizer(str(args.gptq_model), cache_dir=args.cache_dir)
-    counts = token_frequencies(texts, tokenizer)
-    keep = build_keep_set(counts, tokenizer, args.vocab_size)
+    counts = token_frequencies(problems + completions, tokenizer)
+    priority = token_frequencies(problems, tokenizer) if args.vocab_strategy == "problem-first" else None
+    keep = build_keep_set(
+        counts,
+        tokenizer,
+        args.vocab_size,
+        priority_counts=priority,
+    )
     keep_path = args.out.with_suffix(args.out.suffix + ".keep_ids.json")
     keep_path.parent.mkdir(parents=True, exist_ok=True)
     keep_path.write_text(json.dumps(keep["keep_ids"]))
     print(
         f"      {keep['original_vocab']:,} -> {keep['kept']:,}; "
         f"training-token coverage={keep.get('token_coverage', 0):.6f}; "
-        f"{corpus_stats['usable']} verified traces"
+        f"{corpus_stats['usable']} verified traces; strategy={args.vocab_strategy}; "
+        f"priority rows={keep.get('priority_added', 0):,}"
     )
 
     print("[2/5] loading and dequantizing the portable GPTQ Torch backend")
@@ -96,6 +110,7 @@ def main() -> None:
         "gptq_model": str(args.gptq_model),
         "experiment_config": source_config,
         "vocab_corpus": [str(path) for path in args.vocab_corpus],
+        "vocab_strategy": args.vocab_strategy,
         "corpus_stats": corpus_stats,
         "keep_set": {key: value for key, value in keep.items() if key != "keep_ids"},
     }

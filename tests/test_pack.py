@@ -1,10 +1,38 @@
 from __future__ import annotations
 
+from collections import Counter
+
 import numpy as np
 import torch
 
 from eaimath.artifact import _decode_gptq_qzeros, pack_model_state, unpack_gptq_entry
+from eaimath.delta_sharing import low_rank_delta
 from eaimath.pack import pack_bits, pack_rows, unpack_rows
+from eaimath.vocab import build_keep_set
+
+
+class TinyTokenizer:
+    all_special_ids = [0]
+
+    def get_vocab(self) -> dict[str, int]:
+        return {"<|endoftext|>": 0, "a": 1, "bb": 2, "cc": 3, "dd": 4, "ee": 5}
+
+    def convert_tokens_to_ids(self, token: str) -> int | None:
+        return self.get_vocab().get(token)
+
+
+def test_problem_first_vocab_keeps_rare_input_before_frequent_completion() -> None:
+    counts = Counter({2: 100, 3: 90, 4: 3, 5: 2})
+    keep = build_keep_set(
+        counts,
+        TinyTokenizer(),
+        target_size=4,
+        priority_counts=Counter({5: 1}),
+    )
+    # IDs 0 and 1 are unconditional; problem token 5 wins the one remaining
+    # observed slot before completion frequency is considered.
+    assert keep["keep_ids"] == [0, 1, 2, 5]
+    assert keep["priority_added"] == 1
 
 
 def test_pack_rows_preserves_original_ids() -> None:
@@ -106,3 +134,20 @@ def test_pack_model_state_deduplicates_alias_and_sparse_embedding() -> None:
     assert payload["state_dict"]["model.embed_tokens.weight"]["kind"] == "quant_rows"
     assert report["vocab_size"] == 4
     assert report["tensor_bytes"] > 0
+
+
+def test_low_rank_delta_recovers_exact_rank_one_difference() -> None:
+    anchor = torch.arange(20, dtype=torch.float32).reshape(4, 5)
+    left = torch.tensor([1.0, -2.0, 0.5, 3.0]).reshape(-1, 1)
+    right = torch.tensor([2.0, 1.0, -1.0, 0.5, 4.0]).reshape(1, -1)
+    target = anchor + left @ right
+    restored, metrics = low_rank_delta(
+        anchor,
+        target,
+        rank=1,
+        device="cpu",
+        niter=2,
+        seed=7,
+    )
+    assert torch.allclose(restored, target, atol=1e-4)
+    assert metrics["relative_weight_error"] < 1e-6

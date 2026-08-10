@@ -31,13 +31,15 @@ CP1 is 30% of the course grade; its leaderboard component ~18%.
 | Bucket | Ours | Best published | Verdict |
 |---|---|---|---|
 | **C** | **2.86 GB / 0.950** | Red Hat W4A16, 5.2 GB | **2.3 GB ahead, and at bf16 accuracy** |
-| **B** | GPTQ precursor **2.23 GB / 0.860**; +30k vocab projects to **1.664 GB** | unsloth UD-IQ2_XXS, 1.52 GB, usable | **mechanism solved; shipping artifact pending** |
+| **B** | physical B0 **1.664 GB / 0.786 at n=560** | unsloth UD-IQ2_XXS, 1.52 GB, usable | **submission candidate exists; optimize rows + decoding** |
 | **A** | nothing | nothing published | open field |
 
 Round 8 removed the central uncertainty below 3.2 bpw: exact recipe
-`m3l3a8e8` rose **0.000 RTN → 0.860 GPTQ**. Bucket B now needs engineering and
-joint validation, not a new compression hypothesis. Bucket A remains a recovery-
-training problem after BF16 sharing controls also scored zero.
+`m3l3a8e8` rose **0.000 RTN → 0.860 GPTQ**. Round 9 then shipped that mechanism:
+the exact-code, 30k-row artifact is 1.664393 GB and scores 0.786 over 560
+problems. Bucket B now needs input-row and decoding optimization, not a new
+compression hypothesis. Bucket A remains a recovery-training problem after BF16
+hard-sharing controls also scored zero.
 
 ---
 
@@ -180,12 +182,13 @@ exactly the axis a math-only target needs.
 
 ## 5. Workstreams, in execution order
 
-### W1 — Physically store the useful vocabulary rows *(Round 9 built)*
+### W1 — Physically store the useful vocabulary rows *(Round 9 validated; Round 10 optimizing)*
 
-The accuracy question is answered: masks at 65k/49k/32k/30k score
+The mask question is answered: 65k/49k/32k/30k score
 0.920/0.920/0.930/0.950, an unresolved spread inside gate noise and therefore
-**no detectable loss down to 30k**. Round 9 now stores those rows physically and
-scatters them back to their original ids during BF16 restoration.
+**no detectable output restriction loss down to 30k**. Physical omission is not
+free: Round 9's 30k artifact scores 0.780 versus its 0.860 full-row precursor,
+and only 542/660 evaluation prompts retain every input token.
 
 The supplied evaluator copies the original tokenizer after decompression, so a
 dense 30k id remap would be overwritten. B0 therefore preserves original ids,
@@ -195,8 +198,12 @@ from the evaluation prompts. Zero and mean fills are valid representations.
 Base fill is an isolation control only because it recovers omitted information
 from the original checkpoint.
 
-Keep the EOS and `</think>` rows at high precision regardless: termination is our
-failure mode and those rows are the obvious mechanism.
+Round 10 changes selection from completion-dominated frequency to
+**problem-first**: retain every token seen in disjoint training problem
+statements, then fill remaining slots by full-trace frequency. It tests both 30k
+and 36k; the latter spends about 15.4 MB of the measured 18.0 MB headroom. Keep
+EOS and `</think>` at high precision regardless: termination is our failure mode
+and those rows are the obvious mechanism.
 
 ### W2 — Replace RTN *(GPTQ validated; QAT is now an improvement path)*
 
@@ -237,32 +244,45 @@ the decisions currently sitting inside noise (`g=64`, `linear_attn@8`, the
 - **Budget-forced `</think>`** at ~26–28k tokens: turns a guaranteed zero into a
   guess. Pair with the penalty so we exit from a healthy state, not mid-loop.
 
-### W5 — Bucket B *(Round 9 composition built; results pending)*
+### W5 — Bucket B *(physical candidate validated; Round 10 optimization built)*
 
-**B0 (first attempt):** GPTQ `m3l3a8e8` + physical 30k vocabulary =
-**1.663928 GB**, with 18.5 MB ceiling slack. Its two separately measured inputs
-are 0.860 and 0.950; build and evaluate the joint artifact before attributing an
-accuracy to it.
+**B0 (first physical candidate):** exact-code GPTQ `m3l3a8e8` + 30k stored rows
+= **1.664393 GB**, with 18.0 MB ceiling slack. It scores **0.780 at n=100 and
+0.786 at n=560**. This is the first submission-valid result in Bucket B.
 
 `m3l4a6e4` + 30k is the backup at 1.677957 GB, but it has the same 0.860 score,
 worse truncation, and only 4.4 MB slack. Do not lead with it.
 
-If B0 loses materially after composition, measure whether the loss comes from
-embedding-row omission or body repacking before changing quantization. Round 9
-does this with exact GPTQ code/scale preservation plus zero/mean/base fill
-controls. If the valid zero-fill gate clears 0.78 accuracy, 0.85 parse rate and
-0.90 accuracy-when-finished, the runner automatically starts the 560-problem
-checkpoint tier. A separate no-explicit-mask control measures the deployment
-risk if a backend ignores the stored Hugging Face `suppress_tokens` setting.
+Exact integer-code capture and a maximum 0.001953125 repack error rule out body
+repacking as the eight-point precursor-to-artifact loss. Zero and mean fill tie
+at 0.767 on n=30; restoring invalid original rows scores 0.833. Combined with
+99.2508% token coverage but 118 affected prompts, input-row omission is the
+strongest measured hypothesis, not yet a statistically secure conclusion.
 
-### W6 — Bucket A *(after B lands)*
+Round 10 therefore runs a **2 × 3 physical grid**: problem-first 30k and 36k
+artifacts, each at rp 1.15/1.20/1.25. It selects by accuracy, parse, truncation
+and acc|finished, then runs n=560 for only the winner. Quantizer changes remain
+out of scope until this measured artifact weakness is exhausted.
 
-**Step 1 — raw sharing is closed.** Round 8 tested 2× sharing at BF16 with mean
+### W6 — Bucket A *(low-rank identity capacity curve built)*
+
+**Step 1 — hard sharing is closed.** Round 8 tested 2× sharing at BF16 with mean
 and first-layer initialization and both scored 0.000; 4× BF16 also scored 0.000.
-No more untrained sharing probes. Any new sharing checkpoint must be trained
-before its first gate evaluation.
+No more checkpoints may simply replace multiple learned MLPs with one matrix.
 
-**Step 2 — A1, only if recovery works:** 8× MLP sharing (layers 2–30,
+**Step 2 — preserve layer identity before training.** Basis Sharing
+([arXiv 2410.03765](https://arxiv.org/abs/2410.03765)) uses shared cross-layer
+SVD bases plus layer-specific coefficients. DeltaLLM
+([arXiv 2501.18596](https://arxiv.org/abs/2501.18596)) uses shared weights plus
+low-rank differences and reports recovery with roughly 30–40M tokens. Round 10
+tests the corresponding initialization directly: one full anchor per
+Middle-Cycle group plus rank-16/32/64 approximations of each follower's weight
+difference. The factor-2/rank-64 control tests whether the idea restores any
+capacity; factor-8 ranks 64/32/16 measure the target curve. This is a structural
+diagnostic, not a submission, and it authorizes training only if factor 8 has a
+nontrivial signal.
+
+**Step 3 — A1, only if recovery works:** 8× MLP sharing (layers 2–30,
 Middle-Cycle; never tie layer 0, 1 or 31) + rank-64 layer-wise LoRA +
 `m3l3a4e4` + 32k vocab = **791 MB**.
 Initialize the shared block by permutation-aligned merging, not naive averaging.
@@ -316,14 +336,14 @@ shapes** — Marlin's `MIN_THREAD_N=64` cannot compile GDN's 48/32/16 output dim
 
 ## 7. Order of operations
 
-1. **Run Round 9's self-contained artifact build** and verify exact GPTQ-code
-   capture, reconstruction error, prompt coverage and actual bytes ≤1.6824 GB.
-2. Gate the valid zero-fill B0 and compare the mean/base omitted-row controls.
-3. If B0 clears the fixed quality threshold, run the 560-problem checkpoint tier.
-4. Switch candidate ranking to KLD-per-byte; gate only finalists.
-5. Improve B with QAT/KD only after the shipping composition is sound.
-6. For A, start a trained 2× sharing recovery pilot; never evaluate another raw
-   merge. Escalate sharing factor only if recovery is measurable.
+1. Run Round 10's problem-first 30k/36k artifacts at rp 1.15/1.20/1.25.
+2. Confirm only the selected Bucket-B combination on n=560.
+3. Measure the factor-2/rank-64 and factor-8/rank-64/32/16 delta-sharing capacity
+   curve; do not mix quantization into this structural diagnosis.
+4. If factor 8 retains useful accuracy, recovery-train its low-rank modules on
+   the verified trace pool; if the curve is flat zero, reject this parameterization.
+5. Switch later candidate ranking to KLD-per-byte; gate only finalists.
+6. Improve B with QAT/KD only after stored-row and decoding optimization is exhausted.
 7. Marker penalty and brevity SFT are later accuracy levers, not B blockers.
 
 Checkpoint 4 is intentionally deferred until Round 10 is complete. Round 9
@@ -376,3 +396,7 @@ results update the live documents and ledger, not a checkpoint snapshot.
 | Aug 9 | **Round 9 preserves exact GPTQ codes** | repacking dequantized GPTQ values with RTN would confound the composition test; the artifact stores GPTQ codes/scales/group maps directly |
 | Aug 9 | **Preserve original vocabulary ids** | the supplied evaluator restores the original tokenizer; B0 stores selected rows and suppresses omitted outputs instead of shipping an incompatible dense remap |
 | Aug 9 | **Next checkpoint after Round 10** | rounds 8–10 remain live experiment records until the next checkpoint snapshot |
+| Aug 10 | **Bucket B has a physical candidate** | B0 is 1.664393 GB and scores 0.786 over 560 problems; artifact viability is no longer pending |
+| Aug 10 | **Prioritize input rows before changing GPTQ** | exact GPTQ capture rules out body corruption; 118/660 prompts have omitted tokens and invalid base fill wins 2/30 |
+| Aug 10 | **Round 10 spends B's remaining bytes on 36k rows** | 18.0 MB measured margin can retain about 6k additional 2,560-wide 8-bit rows |
+| Aug 10 | **Replace hard tying with shared basis + layer deltas** | Basis Sharing and DeltaLLM retain layer identity; Round 10 measures the rank/factor curve before paying for recovery training |

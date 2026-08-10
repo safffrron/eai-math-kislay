@@ -1,0 +1,15 @@
+{
+  "checkpoint": "b0_zero_rp12",
+  "suite": "gate",
+  "size_gb": 1.66439329,
+  "bits_per_weight": 3.165937637031,
+  "accuracy": 0.78,
+  "parse_rate": 0.87,
+  "truncation_rate": 0.15,
+  "accuracy_when_finished": 0.918,
+  "mean_generated_tokens": 13539.0,
+  "num_examples": 100,
+  "notes": "Round 9 physical B0: exact GPTQ m3l3a8e8 codes, 30k stored original-id rows, zero omitted-row fill",
+  "run_name": "artifact_b0_zero_gate_t32768_rp12",
+  "submission_valid": true
+}

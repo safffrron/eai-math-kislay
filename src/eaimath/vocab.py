@@ -57,6 +57,7 @@ def build_keep_set(
     tokenizer,
     target_size: int,
     *,
+    priority_counts: Counter | None = None,
     coverage_report: bool = True,
 ) -> dict[str, Any]:
     """The ``target_size`` most useful token ids, plus everything unconditional.
@@ -81,6 +82,18 @@ def build_keep_set(
 
     total = sum(counts.values())
     covered = sum(counts[i] for i in keep if i in counts)
+    priority_added = 0
+    if priority_counts:
+        # Round 9 showed that omitted *input* rows are the clearest recoverable
+        # loss. Preserve every token seen in disjoint training problems before
+        # the much longer completions consume the frequency budget.
+        for token_id, _ in priority_counts.most_common():
+            if len(keep) >= target_size:
+                break
+            if token_id not in keep:
+                keep.add(token_id)
+                covered += counts[token_id]
+                priority_added += 1
     for token_id, count in counts.most_common():
         if len(keep) >= target_size:
             break
@@ -114,6 +127,8 @@ def build_keep_set(
         "original_vocab": len(vocab),
         "target_size": target_size,
         "observed_distinct": len(counts),
+        "priority_distinct": len(priority_counts or {}),
+        "priority_added": priority_added,
         "filled_by_id_order": filled,
     }
     if coverage_report and total:

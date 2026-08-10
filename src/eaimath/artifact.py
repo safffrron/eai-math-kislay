@@ -64,9 +64,12 @@ def _tensor_error(original: torch.Tensor, restored: torch.Tensor) -> tuple[float
     return float(delta.abs().max()), float(delta.square().mean().sqrt())
 
 
-def read_trace_texts(paths: Iterable[Path]) -> tuple[list[str], dict[str, int]]:
-    """Read disjoint training problems and verified completions for vocab ranking."""
-    texts: list[str] = []
+def read_trace_corpus(
+    paths: Iterable[Path],
+) -> tuple[list[str], list[str], dict[str, int]]:
+    """Read verified train-only problems and completions without mixing their roles."""
+    problems: list[str] = []
+    completions: list[str] = []
     stats = {"rows": 0, "usable": 0, "bad_json": 0, "characters": 0}
     for path in paths:
         if not path.is_file():
@@ -85,7 +88,8 @@ def read_trace_texts(paths: Iterable[Path]) -> tuple[list[str], dict[str, int]]:
                     continue
                 if row.get("correct") is False or row.get("finished") is False:
                     continue
-                texts.extend((problem, completion))
+                problems.append(problem)
+                completions.append(completion)
                 stats["usable"] += 1
                 stats["characters"] += len(problem) + len(completion)
     if stats["usable"] < 128 or stats["characters"] < 1_000_000:
@@ -93,7 +97,13 @@ def read_trace_texts(paths: Iterable[Path]) -> tuple[list[str], dict[str, int]]:
             "vocabulary ranking needs at least 128 verified traces and 1M characters; "
             f"found {stats['usable']} traces / {stats['characters']:,} characters"
         )
-    return texts, stats
+    return problems, completions, stats
+
+
+def read_trace_texts(paths: Iterable[Path]) -> tuple[list[str], dict[str, int]]:
+    """Read disjoint training problems and verified completions for vocab ranking."""
+    problems, completions, stats = read_trace_corpus(paths)
+    return problems + completions, stats
 
 
 def _decode_gptq_qzeros(module) -> torch.Tensor:
