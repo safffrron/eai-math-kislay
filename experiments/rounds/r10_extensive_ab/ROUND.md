@@ -102,9 +102,10 @@ about 2.3 hours; the remaining range covers artifact packing, four SVD builds,
 four n=30 probes, and any automatically promoted factor-8 gates. The SVD builds
 use only the first requested GPU. The runner is fully resumable from merged
 summaries. It keeps the two ~1.7 GB compressed
-artifacts, copies small structural reports into the round directory, and deletes
-expanded ~9 GB evaluation checkpoints after successful runs. Start with at least
-30 GB free; 45 GB is recommended.
+artifacts only until selection, copies small reports into the round directory,
+then retains the winner and deletes the loser. Expanded ~9 GB evaluation
+checkpoints and incomplete rebuildable outputs are deleted after their result is
+safe. Start with at least 30 GB free; 45 GB is recommended.
 
 ## Run
 

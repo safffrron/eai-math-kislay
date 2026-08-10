@@ -74,10 +74,17 @@ eval_sharded() {
 
 clean_checkpoint() {
   local target="$1"
-  if [[ -d "$target" ]]; then
-    "$PYTHON" -c 'import shutil, sys; shutil.rmtree(sys.argv[1])' "$target"
-    echo "deleted expanded evaluation checkpoint: $target"
+  if [[ -e "$target" ]]; then
+    "$PYTHON" -c 'import pathlib,shutil,sys; p=pathlib.Path(sys.argv[1]); shutil.rmtree(p) if p.is_dir() else p.unlink()' "$target"
+    echo "deleted reproducible intermediate: $target"
   fi
+}
+
+clean_artifact_bundle() {
+  local artifact="$1"
+  clean_checkpoint "$artifact"
+  clean_checkpoint "${artifact}.json"
+  clean_checkpoint "${artifact}.keep_ids.json"
 }
 
 restore_artifact() {
@@ -88,9 +95,8 @@ restore_artifact() {
     return
   fi
   if [[ -e "$out" ]]; then
-    local moved="${out}.incomplete.${SECONDS}"
-    mv "$out" "$moved"
-    echo "preserved incomplete restore as: $moved"
+    echo "discarding incomplete, reproducible restore: $out"
+    clean_checkpoint "$out"
   fi
   "$PYTHON" scripts/15_restore_submission.py \
     --artifact "$artifact" \
@@ -103,6 +109,15 @@ build_b_artifact() {
   local vocab_size="$2"
   local artifact="$3"
   local keep_ids="${artifact}.keep_ids.json"
+  if [[ ! -f "$artifact" \
+      && -f "$ROUND_DIR/${tag}_gate_t32768_rp115/summary.json" \
+      && -f "$ROUND_DIR/${tag}_gate_t32768_rp120/summary.json" \
+      && -f "$ROUND_DIR/${tag}_gate_t32768_rp125/summary.json" \
+      && -f "$ROUND_DIR/${tag}_artifact_report.json" \
+      && -f "$ROUND_DIR/${tag}_vocab_coverage.json" ]]; then
+    echo "[resume] all $tag gates and compact reports exist; artifact need not be rebuilt"
+    return
+  fi
   if [[ ! -f "$artifact" ]]; then
     "$PYTHON" scripts/14_pack_submission.py \
       --gptq-model "$GPTQ_SOURCE" \
@@ -121,6 +136,7 @@ build_b_artifact() {
     --keep-ids "$keep_ids" \
     --datasets gate checkpoint \
     --out "$ROUND_DIR/${tag}_vocab_coverage.json"
+  cp "${artifact}.json" "$ROUND_DIR/${tag}_artifact_report.json"
 }
 
 gate_b_artifact() {
@@ -133,6 +149,7 @@ gate_b_artifact() {
   local run_name="${tag}_gate_t32768_rp${penalty_tag}"
   if [[ -f "$ROUND_DIR/$run_name/summary.json" ]]; then
     echo "[resume] merged evaluation exists: $run_name"
+    clean_checkpoint "$restored"
     return
   fi
   restore_artifact "$artifact" "$restored"
@@ -185,13 +202,13 @@ build_and_eval_delta() {
   local gate_run="a_delta_${tag}_gate_t32768_rp120"
   if [[ -f "$ROUND_DIR/$n30_run/summary.json" ]]; then
     echo "[resume] A diagnostic exists: $n30_run"
+    clean_checkpoint "$out"
     return
   fi
   if [[ ! -f "$out/delta_share_report.json" ]]; then
     if [[ -e "$out" ]]; then
-      local moved="${out}.incomplete.${SECONDS}"
-      mv "$out" "$moved"
-      echo "preserved incomplete delta checkpoint as: $moved"
+      echo "discarding incomplete, reproducible delta checkpoint: $out"
+      clean_checkpoint "$out"
     fi
     CUDA_VISIBLE_DEVICES="$QUANT_GPU" "$PYTHON" scripts/19_build_delta_shared.py \
       --share-factor "$factor" \
@@ -222,5 +239,11 @@ build_and_eval_delta 8 16
 echo ""
 echo "ROUND 10 SUMMARY"
 "$PYTHON" scripts/20_collect_round10.py
+if [[ "$BEST_ARTIFACT" == "$B1_ARTIFACT" ]]; then
+  clean_artifact_bundle "$B2_ARTIFACT"
+else
+  clean_artifact_bundle "$B1_ARTIFACT"
+fi
+echo "Retained for later: $GPTQ_SOURCE and selected artifact $BEST_ARTIFACT"
 echo "Complete runner log: $RUNNER_LOG"
 echo "Paste the ROUND 10 EVIDENCE block above into Codex."

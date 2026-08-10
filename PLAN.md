@@ -400,3 +400,4 @@ results update the live documents and ledger, not a checkpoint snapshot.
 | Aug 10 | **Prioritize input rows before changing GPTQ** | exact GPTQ capture rules out body corruption; 118/660 prompts have omitted tokens and invalid base fill wins 2/30 |
 | Aug 10 | **Round 10 spends B's remaining bytes on 36k rows** | 18.0 MB measured margin can retain about 6k additional 2,560-wide 8-bit rows |
 | Aug 10 | **Replace hard tying with shared basis + layer deltas** | Basis Sharing and DeltaLLM retain layer identity; Round 10 measures the rank/factor curve before paying for recovery training |
+| Aug 10 | **Retain only reusable checkpoint state** | keep the calibrated `r08_gptq_m3l3a8e8` source and selected physical artifact; expanded restores, losing candidates, probes and partial builds are regenerated on demand |

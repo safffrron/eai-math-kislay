@@ -99,16 +99,18 @@ def main() -> None:
         ("b2_pf36", Path("checkpoints/r10_b2_pf36000.pt")),
     ):
         report_path = artifact.with_suffix(artifact.suffix + ".json")
-        if artifact.is_file() and report_path.is_file():
-            report = json.loads(report_path.read_text())
+        archived_report = ROUND_DIR / f"{tag}_artifact_report.json"
+        available_report = report_path if report_path.is_file() else archived_report
+        if available_report.is_file():
+            report = json.loads(available_report.read_text())
             coverage_path = ROUND_DIR / f"{tag}_vocab_coverage.json"
             coverage = json.loads(coverage_path.read_text()) if coverage_path.is_file() else {}
             fully = coverage.get("examples", 0) - coverage.get(
                 "examples_with_any_dropped_token", 0
             )
             print(
-                f"{tag} artifact: {artifact.stat().st_size:,} bytes; "
-                f"B margin {ceiling - artifact.stat().st_size:,}; "
+                f"{tag} artifact: {report['disk_bytes']:,} bytes; "
+                f"B margin {ceiling - report['disk_bytes']:,}; "
                 f"GPTQ capture {report.get('gptq_code_capture_error')}; "
                 f"coverage {coverage.get('token_coverage', float('nan')):.6f}; "
                 f"fully covered {fully}/{coverage.get('examples', 0)}"

@@ -166,6 +166,19 @@ unset CUDA_VISIBLE_DEVICES
 Budget roughly 4–7 hours on two RTX 6000 Ada GPUs. Evaluation is data-parallel
 across both GPUs; each low-rank decomposition build uses the first requested GPU
 and the expanded checkpoint is deleted after its measurements are safely merged.
+The runner retains only `r08_gptq_m3l3a8e8` and the winning physical B artifact;
+the losing artifact, expanded restores, A probes, and interrupted partial builds
+are reproducible and removed.
+
+To audit old Round 8–10 intermediates already occupying `checkpoints/`, run the
+cleanup tool first without mutation, then apply its explicit allowlist:
+
+```bash
+python scripts/21_cleanup_checkpoints.py
+python scripts/21_cleanup_checkpoints.py --apply
+```
+
+Unknown paths and the required B source are reported but never deleted.
 
 Do not install `gptqmodel` through a combined pip extra: GPTQModel 7.3.2 declares
 `protobuf>=7.34`, while vLLM's CUTLASS 4.7 libraries require `protobuf<7`.
