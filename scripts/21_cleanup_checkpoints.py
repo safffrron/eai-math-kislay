@@ -37,10 +37,12 @@ DISPOSABLE_EXACT = {
     "r09_b0_mean_hf",
     "r09_b0_base_hf",
 }
-DISPOSABLE_PREFIXES = (
+LEGACY_PREFIXES = (
     "r09_b0_zero_hf.incomplete.",
     "r09_b0_mean_hf.incomplete.",
     "r09_b0_base_hf.incomplete.",
+)
+ROUND10_PREFIXES = (
     "r10_b1_pf30_zero_hf",
     "r10_b2_pf36_zero_hf",
     "r10_a_delta_",
@@ -65,6 +67,12 @@ def parse_args() -> argparse.Namespace:
         "--apply",
         action="store_true",
         help="Perform the printed deletions. Without this flag nothing changes.",
+    )
+    parser.add_argument(
+        "--legacy-only",
+        action="store_true",
+        help="Restrict cleanup to Round 8/9 paths. Safe while Round 10 is active; "
+        "never selects a path whose name begins with r10_ for deletion.",
     )
     return parser.parse_args()
 
@@ -93,8 +101,12 @@ def selected_b_tag() -> str | None:
     return max(complete)[1] if len(complete) == len(B_RUNS) else None
 
 
-def is_disposable(name: str, selected: str | None) -> bool:
-    if name in DISPOSABLE_EXACT or name.startswith(DISPOSABLE_PREFIXES):
+def is_disposable(name: str, selected: str | None, *, legacy_only: bool) -> bool:
+    if name in DISPOSABLE_EXACT or name.startswith(LEGACY_PREFIXES):
+        return True
+    if legacy_only:
+        return False
+    if name.startswith(ROUND10_PREFIXES):
         return True
     if selected:
         loser = B_ARTIFACTS["b2_pf36" if selected == "b1_pf30" else "b1_pf30"]
@@ -114,18 +126,20 @@ def main() -> None:
     if not CHECKPOINTS.is_dir():
         print("checkpoints/: absent; nothing to clean")
         return
-    selected = selected_b_tag()
+    selected = None if args.legacy_only else selected_b_tag()
     disposable = []
     retained = []
     for path in sorted(CHECKPOINTS.iterdir()):
         size = path_bytes(path)
-        if is_disposable(path.name, selected):
+        if is_disposable(path.name, selected, legacy_only=args.legacy_only):
             disposable.append((path, size))
         else:
             retained.append((path, size))
 
     total = sum(size for _, size in disposable)
+    scope = "Round 8/9 only" if args.legacy_only else "Round 8-10"
     mode = "DELETE" if args.apply else "would delete"
+    print(f"scope: {scope}")
     print(f"{mode}: {len(disposable)} paths / {total / 1e9:.3f} GB")
     for path, size in disposable:
         print(f"  {size / 1e9:8.3f} GB  {path}")

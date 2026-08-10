@@ -179,6 +179,8 @@ python scripts/21_cleanup_checkpoints.py --apply
 ```
 
 Unknown paths and the required B source are reported but never deleted.
+If Round 10 is currently running, use `--legacy-only --apply`; that mode cannot
+select any `r10_*` path and is safe from races with the active runner.
 
 Do not install `gptqmodel` through a combined pip extra: GPTQModel 7.3.2 declares
 `protobuf>=7.34`, while vLLM's CUTLASS 4.7 libraries require `protobuf<7`.
