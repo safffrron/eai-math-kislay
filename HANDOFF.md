@@ -134,6 +134,13 @@ earned only if Round 11 finds a coherent low-bit cold start.
 The full design, storage arithmetic, thresholds, and research sources are in
 `experiments/rounds/r11_extensive_a/ROUND.md`.
 
+Round 12 is also staged, but do not start it before Round-11 evidence is
+complete. It automatically selects three diverse A representations, trains
+short- and balanced-chain LoRA priors, merges them, and evaluates each learned
+source through physical B, established C, and selected A paths. The official
+Qwen3.5 ParoQuant INT4 checkpoint is an isolated control. Full protocol:
+`experiments/rounds/r12_learned_cross_band/ROUND.md`.
+
 `PLAN.md` is the live strategy document. `experiments/rounds/<round>/ROUND.md`
 holds per-round evidence. `experiments/records/*.json` is the durable result
 ledger. Generated `RESULTS.md` and `EXPERIMENTS.md` are gitignored.
@@ -163,3 +170,15 @@ Only one expanded candidate is retained at a time and it is deleted after its
 last evaluation tier. Expected duration on two RTX 6000 Ada GPUs is roughly
 20–40 hours. Paste the final `ROUND 11 EVIDENCE` block; individual logs are only
 needed if its diagnostics section reports a real failure.
+
+After that evidence is analyzed, Round 12's initial version can run with:
+
+```bash
+git pull
+./scripts/setup_round12.sh
+unset CUDA_VISIBLE_DEVICES
+./scripts/run_round12.sh 2,3 data/traces.jsonl
+```
+
+Expect roughly 40–100 hours. It keeps a B/C checkpoint only if it improves the
+current n=560 anchor and removes every other reproducible intermediate.

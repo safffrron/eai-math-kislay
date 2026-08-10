@@ -38,6 +38,7 @@ experiments/rounds/**/logs/
 checkpoints/
 data/
 .round11/
+.round12/
 
 # Generated documents. Both are fully derived -- RESULTS.md from the records,
 # EXPERIMENTS.md from render_tree.py plus the records -- and both were being

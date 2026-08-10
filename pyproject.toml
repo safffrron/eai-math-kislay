@@ -44,7 +44,10 @@ round8 = [
 llmcompressor = ["llmcompressor==0.12.0"]
 autoround = ["auto-round==0.14.2"]
 # Retraining: LoRA brevity SFT and (later) QAT.
-train = ["peft>=0.14", "trl>=0.13"]
+train = ["peft==0.18.0", "trl>=0.13"]
+# Round 12 installs this extra's packages with --no-deps after the verified
+# vLLM/GPTQ stack is present, so pip cannot silently replace core CUDA wheels.
+round12 = ["peft==0.18.0", "paroquant==0.1.16"]
 dev = ["ruff>=0.6", "pytest>=8.0"]
 
 [build-system]

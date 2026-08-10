@@ -10,6 +10,7 @@ from eaimath.delta_sharing import low_rank_delta
 from eaimath.extreme_quant import ExtremeSpec, _representation_bits, quantize_tensor
 from eaimath.pack import pack_bits, pack_rows, unpack_rows
 from eaimath.vocab import build_keep_set
+from eaimath.vllm_backend import _checkpoint_dtype
 
 
 class TinyTokenizer:
@@ -202,3 +203,7 @@ def test_vector_quantizer_is_deterministic_and_finite() -> None:
     assert first_bits == second_bits
     assert first_info == second_info
     assert torch.isfinite(first).all()
+
+
+def test_remote_paro_checkpoint_uses_fp16_activations() -> None:
+    assert _checkpoint_dtype("z-lab/Qwen3.5-4B-PARO") == "float16"

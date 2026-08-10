@@ -25,6 +25,10 @@ from .generate import GenerationOutput, build_chat_prompts
 
 def _checkpoint_dtype(model_path: str) -> str:
     """Use FP16 activations for GPTQ; retain BF16 for the established RTN path."""
+    # Official ParoQuant checkpoints use an FP16 activation kernel and can be
+    # addressed by a remote Hugging Face id, before a local config exists.
+    if "paro" in model_path.lower():
+        return "float16"
     root = Path(model_path)
     quantize_config = root / "quantize_config.json"
     if quantize_config.is_file():
@@ -40,7 +44,7 @@ def _checkpoint_dtype(model_path: str) -> str:
         try:
             config = json.loads(model_config.read_text())
             quantization = config.get("quantization_config") or {}
-            if str(quantization.get("quant_method", "")).lower() == "gptq":
+            if str(quantization.get("quant_method", "")).lower() in {"gptq", "paroquant"}:
                 return "float16"
         except (OSError, json.JSONDecodeError):
             pass

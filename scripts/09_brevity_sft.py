@@ -26,6 +26,7 @@ os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
 import argparse  # noqa: E402
 import json  # noqa: E402
 import math  # noqa: E402
+import random  # noqa: E402
 from pathlib import Path  # noqa: E402
 
 import torch  # noqa: E402
@@ -55,6 +56,7 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument("--device", default="cuda:0")
     parser.add_argument("--cache-dir", default=None)
+    parser.add_argument("--seed", type=int, default=6013)
     return parser.parse_args()
 
 
@@ -107,6 +109,11 @@ def main() -> None:
     args = parse_args()
     from peft import LoraConfig, get_peft_model
 
+    random.seed(args.seed)
+    torch.manual_seed(args.seed)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(args.seed)
+
     records = [json.loads(line) for line in args.traces.open()]
     kept = [r for r in records if r["num_tokens"] <= args.max_trace_tokens]
     print(f"[1/4] {len(records)} traces, {len(kept)} within {args.max_trace_tokens} tokens")
@@ -117,9 +124,12 @@ def main() -> None:
 
     tokenizer = load_tokenizer(args.model, cache_dir=args.cache_dir)
     dataset = TraceDataset(kept, tokenizer, args.max_length)
+    generator = torch.Generator()
+    generator.manual_seed(args.seed)
     loader = DataLoader(
         dataset, batch_size=args.batch_size, shuffle=True,
         collate_fn=lambda b: collate(b, tokenizer.pad_token_id),
+        generator=generator,
     )
 
     print(f"[2/4] loading {args.model} on {args.device}")
@@ -156,14 +166,25 @@ def main() -> None:
     print(f"[3/4] training {args.epochs} epoch(s), {steps} optimizer steps")
     peft_model.train()
     step, running = 0, 0.0
+    optimizer.zero_grad(set_to_none=True)
+    accumulated = 0
     for epoch in range(args.epochs):
         for i, batch in enumerate(loader):
             batch = {k: v.to(model.device) for k, v in batch.items()}
             loss = peft_model(**batch).loss / args.grad_accum
             loss.backward()
             running += loss.item()
+            accumulated += 1
 
-            if (i + 1) % args.grad_accum == 0:
+            is_last_batch = epoch == args.epochs - 1 and i == len(loader) - 1
+            if accumulated == args.grad_accum or is_last_batch:
+                # Losses are divided by the nominal accumulation length. Bring
+                # the final partial window back to the same effective scale.
+                if accumulated < args.grad_accum:
+                    correction = args.grad_accum / accumulated
+                    for parameter in peft_model.parameters():
+                        if parameter.grad is not None:
+                            parameter.grad.mul_(correction)
                 torch.nn.utils.clip_grad_norm_(
                     [p for p in peft_model.parameters() if p.requires_grad], 1.0
                 )
@@ -174,11 +195,30 @@ def main() -> None:
                 if step % 10 == 0:
                     print(f"      epoch {epoch} step {step}/{steps} loss {running:.4f}")
                 running = 0.0
+                accumulated = 0
 
     print(f"[4/4] merging LoRA and saving to {args.out}")
     merged = peft_model.merge_and_unload()
     merged.config.use_cache = True
     save_checkpoint(merged, args.out, source_model=args.model, cache_dir=args.cache_dir)
+    training_report = {
+        "model": args.model,
+        "traces": str(args.traces),
+        "total_traces": len(records),
+        "kept_traces": len(kept),
+        "mean_kept_tokens": mean_len,
+        "epochs": args.epochs,
+        "optimizer_steps": step,
+        "batch_size": args.batch_size,
+        "gradient_accumulation": args.grad_accum,
+        "learning_rate": args.lr,
+        "lora_rank": args.lora_rank,
+        "lora_alpha": args.lora_alpha,
+        "max_length": args.max_length,
+        "max_trace_tokens": args.max_trace_tokens,
+        "seed": args.seed,
+    }
+    (args.out / "training_report.json").write_text(json.dumps(training_report, indent=2))
     print(f"\nwrote {args.out}")
     print("\nNext:")
     print(f"  python scripts/02_baseline_eval.py --backend vllm --model {args.out} \\")

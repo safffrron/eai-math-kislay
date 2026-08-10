@@ -1,0 +1,107 @@
+from __future__ import annotations
+
+import importlib.util
+import json
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def load_script(name: str):
+    path = ROOT / "scripts" / name
+    spec = importlib.util.spec_from_file_location(name.removesuffix(".py"), path)
+    assert spec and spec.loader
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def metrics(accuracy: float, n: int = 560) -> dict:
+    return {
+        "num_examples": n,
+        "accuracy": accuracy,
+        "parse_rate": 0.9,
+        "truncation_rate": 0.1,
+        "mean_generated_tokens": 1000,
+        "accuracy_when_finished": accuracy,
+    }
+
+
+def write_summary(root: Path, run: str, accuracy: float, n: int = 560) -> None:
+    target = root / run
+    target.mkdir(parents=True)
+    (target / "summary.json").write_text(json.dumps({"overall": metrics(accuracy, n)}))
+
+
+def test_round11_selector_preserves_method_diversity_with_partial_evidence(tmp_path) -> None:
+    selector = load_script("25_select_round11.py")
+    selector.ROUND_DIR = tmp_path
+    # Only a non-default scalar row has arrived. Fallbacks should fill sparse
+    # and vector rather than spending two of three slots on scalar variants.
+    write_summary(
+        tmp_path,
+        "a_ternary_uniform_signal_n30_t32768_rp120",
+        0.3,
+        n=30,
+    )
+    report = selector.select(3)
+    families = {selector.FAMILIES[preset] for preset in report["selected"]}
+    assert families == {"scalar", "sparse", "vector"}
+    assert report["selected"][0] == "ternary_uniform"
+
+
+def test_round12_pruner_keeps_only_same_suite_b_and_c_winners(tmp_path) -> None:
+    collector = load_script("26_collect_round12.py")
+    collector.ROUND_DIR = tmp_path / "round"
+    collector.CHECKPOINTS = tmp_path / "checkpoints"
+    collector.ROUND_DIR.mkdir(parents=True)
+    collector.CHECKPOINTS.mkdir()
+
+    write_summary(
+        collector.ROUND_DIR,
+        "short2500_b_m3l3a8e8_v30_checkpoint_t32768_rp120",
+        0.80,
+    )
+    write_summary(
+        collector.ROUND_DIR,
+        "balanced6000_b_m3l3a8e8_v30_checkpoint_t32768_rp120",
+        0.79,
+    )
+    write_summary(
+        collector.ROUND_DIR,
+        "short2500_c_m5l6a8e4_checkpoint_t32768_rp120",
+        0.91,
+    )
+
+    for branch in collector.BRANCHES:
+        for suffix in ("", ".json", ".keep_ids.json"):
+            (collector.CHECKPOINTS / f"r12_{branch}_b_v30000.pt{suffix}").write_bytes(b"x")
+        (collector.CHECKPOINTS / f"r12_{branch}_c_m5l6a8e4").mkdir()
+        (collector.CHECKPOINTS / f"r12_train_{branch}").mkdir()
+    unknown = collector.CHECKPOINTS / "do_not_delete"
+    unknown.write_bytes(b"user")
+
+    collector.prune()
+
+    assert (collector.CHECKPOINTS / "r12_short2500_b_v30000.pt").is_file()
+    assert not (collector.CHECKPOINTS / "r12_balanced6000_b_v30000.pt").exists()
+    assert (collector.CHECKPOINTS / "r12_short2500_c_m5l6a8e4").is_dir()
+    assert not (collector.CHECKPOINTS / "r12_balanced6000_c_m5l6a8e4").exists()
+    assert not (collector.CHECKPOINTS / "r12_train_short2500").exists()
+    assert unknown.read_bytes() == b"user"
+
+
+def test_round12_pruner_does_nothing_after_resumable_failure(tmp_path) -> None:
+    collector = load_script("26_collect_round12.py")
+    collector.ROUND_DIR = tmp_path / "round"
+    collector.CHECKPOINTS = tmp_path / "checkpoints"
+    collector.ROUND_DIR.mkdir(parents=True)
+    collector.CHECKPOINTS.mkdir()
+    (collector.ROUND_DIR / "live-short2500-failed.json").write_text("{}")
+    trained = collector.CHECKPOINTS / "r12_train_short2500"
+    trained.mkdir()
+
+    collector.prune()
+
+    assert trained.is_dir()

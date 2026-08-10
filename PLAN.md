@@ -353,15 +353,32 @@ smoke-tests the binary/ternary autograd primitives plus hybrid-Qwen wrapper in
 the current environment without installing it. Only a nonzero generation-based
 cold start earns full GSQ/KD integration; perplexity alone never promotes a row.
 
+### W8b — Learned cross-band transfer *(Round 12 staged)*
+
+Round 12 trains two completion-only priors—short-chain and balanced-chain—then
+holds the downstream compression recipes fixed. Each merged source is tested
+through physical exact-code B, established `m5l6a8e4` C, and three diverse A
+representations automatically selected from Round-11 evidence. This separates
+learning benefit from quantizer benefit and tests whether brevity survives each
+band. The official Qwen3.5-4B ParoQuant checkpoint is a separate INT4 control.
+Only a same-suite n=560 improvement is retained on disk. Full protocol:
+[`experiments/rounds/r12_learned_cross_band/ROUND.md`](experiments/rounds/r12_learned_cross_band/ROUND.md).
+
 ### W9 — Track 2 / Track 2+ *(parallel, lower urgency)*
 
-Track 2 core: **INT4 weight-only + INT8 + 2:4 sparsity**, defensible on both
-sm_80 and sm_89. FP8 only in the *weight-only* framing on A100 (FP8-Marlin);
-FP8 W8A8 is Ada-only.
+The earlier assumption that Track 2 required forcing every winner into INT4,
+INT8, or 2:4 is obsolete. Humming now provides BF16-activation CUDA kernels for
+INT1–INT8 on SM80+, and vLLM has merged pack-quantized W2/W3/W5/W6/W7 support.
+That maps directly to B's W3 and C's W5/W6/W8 body formats without changing
+their accuracy-winning codes. The physical vocabulary path needs a gathered
+embedding and retained-row output head; dense zero-fill is not a speedup.
 
-Track 2+ kernel: **batch-1 W4A16 dequant-GEMV for Gated DeltaNet projection
-shapes** — Marlin's `MIN_THREAD_N=64` cannot compile GDN's 48/32/16 output dims
-(vLLM #35924), a documented hole exactly where our differentiator lives.
+Do not spend an overnight accuracy round on kernels. After weights are chosen,
+run a short format proof on actual Qwen MLP, full-attention, and GDN shapes at
+M=1/8/32/128. Include GDN N=32/64 explicitly because large-GEMM results do not
+establish those projections. Keep recurrence state and dynamics BF16/FP32.
+Current vLLM 0.19.1 remains the evaluation runtime; a newer vLLM or standalone
+Humming smoke is isolated from accuracy experiments.
 
 ---
 
@@ -394,6 +411,9 @@ shapes** — Marlin's `MIN_THREAD_N=64` cannot compile GDN's 48/32/16 output dim
    another round rearranging untrained low-bit codes.
 7. Resume B's 36k-input/30k-output isolation and forced-exit oracle after the
    Bucket-A branch has a clear next method.
+8. Run the staged Round-12 cross-band transfer after Round-11 evidence chooses
+   its A branches; tune `ROUND12_A_PRESETS` only if the automatic diverse top-3
+   does not reflect the measured family boundary.
 
 Checkpoint 4 now freezes rounds 8–10. Round 11 starts from this order.
 
@@ -457,3 +477,6 @@ Checkpoint 4 now freezes rounds 8–10. Round 11 starts from this order.
 | Aug 10 | **Round 11 is a multi-family A funnel** | 2 GPTQ controls and 10 sub-840 MB candidates distinguish scalar, sparse-residual, and vector-codebook failure modes in one long run |
 | Aug 10 | **Audit GSQ without replacing the environment** | current GSQ explicitly supports Qwen3.5 but pins Torch/vLLM beyond the verified stack; pin and smoke its source now, integrate training only after a live cold start |
 | Aug 10 | **Delete every expanded Round 11 model** | only one candidate exists at a time; reports and generations are durable evidence, while 9–10 GB HF restores are reproducible cache |
+| Aug 10 | **Stage Round 12 as a controlled cross-band transfer** | train two brevity priors once each and fan the same weights into A/B/C so recovery and compression effects are not confounded |
+| Aug 10 | **Make Round 12 evidence-adaptive** | select one scalar, sparse, and vector A branch from the deepest Round-11 evidence; allow an explicit preset override after analysis |
+| Aug 10 | **Retain Round-12 weights only for a verified win** | keep B only at ≥.790 and C only above .905 on n=560; delete training sources, restores, GPTQ intermediates, expanded A, and losers |
