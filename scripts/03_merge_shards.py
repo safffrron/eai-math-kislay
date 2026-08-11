@@ -24,6 +24,14 @@ def main() -> None:
     args = parse_args()
     shard_dirs = sorted(args.experiments_dir.glob(f"{args.prefix}_shard*of*"))
     if not shard_dirs:
+        # run_sharded.sh deliberately supports a single physical GPU. In that
+        # case 02_baseline_eval does not add a redundant `_shard0of1` suffix and
+        # has already written the final directory. Treat that successful output
+        # as merged instead of reporting a false failure after generation ends.
+        final_summary = args.experiments_dir / args.prefix / "summary.json"
+        if final_summary.is_file():
+            print(f"single-GPU run already wrote {final_summary}; no merge needed")
+            return
         raise SystemExit(f"No shard directories matching {args.prefix}_shard*of* found")
 
     predictions: list[MathPrediction] = []
