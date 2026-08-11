@@ -47,6 +47,12 @@ PRESETS: dict[str, dict[str, ExtremeSpec]] = {
         "full_attn": spec("int3", 128),
         "embed": spec("int8"),
     },
+    "sigma_ternary_mlp_binary_gdn": {
+        "mlp": spec("sigma_ternary"),
+        "linear_attn": spec("binary"),
+        "full_attn": spec("int3", 128),
+        "embed": spec("int8"),
+    },
     "srr4_ternary_mlp": {
         "mlp": spec("srr_ternary", rank=4),
         "linear_attn": spec("binary"),

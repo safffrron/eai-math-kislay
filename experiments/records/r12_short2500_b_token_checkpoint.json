@@ -1,0 +1,11 @@
+{
+  "checkpoint": "r12_short2500_b_token_checkpoint",
+  "suite": "checkpoint",
+  "size_gb": null,
+  "bits_per_weight": null,
+  "accuracy": 0.834,
+  "truncation_rate": 0.082,
+  "mean_generated_tokens": 8501,
+  "notes": "New Bucket-B frontier; 701,760-byte tokenizer predictor; exact GPU-side artifact bytes were not in collector",
+  "run_name": "short2500_b_m3l3a8e8_v30_token"
+}

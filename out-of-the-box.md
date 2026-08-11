@@ -22,9 +22,9 @@ input/output vocabulary storage.
 [ ] Spend bytes according to information, not nominal bit width
 |     why: Highest expected byte leverage across A and B; every claim must use a physical stream.
 |-- [+] Exact integer-stream entropy audit  [bucket B]
-|   |     why: Round 12 measures zero-order entropy and actual zlib bytes, verifies exact decode and SHA-256.
-|   |     gate: Build rANS only if net measured saving exceeds 16 MB.
-|   |-- [ ] Static/context rANS physical repack  [bucket A/B]
+|   |     why: Round 12 measured about 101.18 MB of exact zlib savings, over six times its promotion threshold.
+|   |     gate: PASSED; Round 13 physically zlib-codes the whole artifact and charges actual disk bytes.
+|   |-- [+] Streaming zlib physical repack; context-rANS refinement  [bucket A/B]
 |   |         why: Decode the identical GPTQ, ternary, sparse or VQ symbols; accuracy must be bit-identical.
 |   |         gate: Count streams, tables and decoder; exact code hash is mandatory.
 |   `-- [ ] Reinvest entropy savings  [bucket A/B]
@@ -54,14 +54,14 @@ Sources: [Asymmetric numeral systems](https://arxiv.org/abs/1311.2540), [Success
 |             why: Six-bit log-scale residuals could free about 16.45 MB in a ternary-A body, funding 2-bit upgrades for ~351M weights.
 |             gate: Promote only if block-output cosine and recurrence drift survive scale reconstruction.
 |-- [+] Tokenizer-string predictive embedding fill  [bucket B]
-|         why: Round 12 stores a ~0.702 MB INT8 dictionary derived from tokenizer strings and compares it with zero fill on one artifact.
-|         gate: Held-out row metrics plus n=30→100→560; omitted output IDs remain suppressed.
-|-- [ ] Activation-ordered first-order sigma–delta  [bucket A]
+|         why: Round 12's 701,760-byte dictionary reached .834 vs .814 zero fill on identical short-source B weights.
+|         gate: PASSED at n=560; retained in every Round-13 B candidate while omitted output IDs remain suppressed.
+|-- [+] Activation-ordered first-order sigma–delta  [bucket A]
 |         why: Noise-shape binary/ternary error after ordering coordinates by calibration activation structure; storage is unchanged.
 |         gate: Must beat RTN and random-order controls in activation MSE and long recurrence drift.
-|-- [+] Walsh–Hadamard coefficient codec  [bucket A/C]
-|         why: Round 12 tests a fixed zero-byte orthonormal transform at the exact matched scalar-code budget.
-|         gate: C starts at n=30; A starts at physical n=12. No promotion from weight MSE alone.
+|-- [x] Walsh–Hadamard coefficient codec  [bucket A/C]
+|         why: Round 12 measured C=.887 and every A row at zero accuracy/parse; fixed transforms are closed.
+|         gate: FAILED on generation despite matched storage.
 `-- [x] Generic DCT/wavelets on unaligned dense weights
           why: Weight coordinates have no demonstrated spatial smoothness; only symmetry-aligned depth transforms reopen this premise.
 ```
@@ -111,9 +111,9 @@ Sources: [Git Re-Basin](https://arxiv.org/abs/2209.04836), [Elias–Fano indexes
 ```text
 [ ] Use symmetry and tensor-network structure
 |     why: Symmetry is immediately useful; tensor networks need decomposition gates before architectural training.
-|-- [+] Exact SwiGLU gauge fixing  [bucket C]
-|         why: Round 12 balances each up row against its down column through an exact positive scaling symmetry at zero stored bytes.
-|         gate: Sampled BF16 relative L2 <1%, then ordinary versus gauge-fixed m5l6a8e4 on the same source.
+|-- [x] Exact SwiGLU gauge fixing  [bucket C]
+|         why: Round 12 gauge C scored .909 versus ordinary short C .916; balanced source tied ordinary at .914.
+|         gate: FAILED to improve n=560 accuracy; preserve as a closed exact-symmetry result.
 |-- [ ] Tensor-train / matrix-product-state embedding  [bucket A/B]
 |         why: A 248,320×2,560 table factorized as [10,8,32,97]×[10,8,8,4] costs ~2.68 MB at rank 64 or 10.61 MB at rank 128 in BF16.
 |         gate: Ranks 32/64/128 must pass held-out token KL and physical n=12 before replacing exact rows.

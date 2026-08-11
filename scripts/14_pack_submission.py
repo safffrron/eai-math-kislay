@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import time
 from pathlib import Path
 
@@ -53,25 +54,33 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument("--predictor-samples", type=int, default=65_536)
     parser.add_argument("--predictor-device", default="cpu")
+    parser.add_argument("--lossless-codec", choices=("none", "zlib"), default="none")
+    parser.add_argument("--zlib-level", type=int, choices=range(1, 10), default=6)
     return parser.parse_args()
 
 
-def validate_source(path: Path) -> dict:
+def validate_source(path: Path) -> tuple[dict, dict[str, int], str]:
     config_path = path / "experiment_config.json"
     if not config_path.is_file():
         raise SystemExit(f"GPTQ source has no experiment_config.json: {path}")
     config = json.loads(config_path.read_text())
-    expected_bits = {"mlp": 3, "linear_attn": 3, "full_attn": 8, "embed": 8}
-    if config.get("bits") != expected_bits:
-        raise SystemExit(f"expected m3l3a8e8 source, found bits={config.get('bits')}")
+    bits = config.get("bits")
+    if not isinstance(bits, dict) or set(bits) != {"mlp", "linear_attn", "full_attn", "embed"}:
+        raise SystemExit(f"GPTQ source has invalid bits mapping: {bits}")
+    recipe = f"m{bits['mlp']}l{bits['linear_attn']}a{bits['full_attn']}e{bits['embed']}"
+    if not re.fullmatch(r"m\d+l\d+a\d+e\d+", recipe):
+        raise SystemExit(f"could not derive a physical recipe from bits={bits}")
     if set(config.get("gptq_components", [])) != {"mlp", "linear_attn"}:
         raise SystemExit(
             "source must have calibrated GPTQ for both MLP and linear attention; "
             f"found {config.get('gptq_components')}"
         )
     if config.get("activation_order") != "gar":
-        raise SystemExit(f"Round 9 requires the validated GAR source, found {config.get('activation_order')}")
-    return config
+        raise SystemExit(
+            "physical packing requires a validated GAR source, "
+            f"found {config.get('activation_order')}"
+        )
+    return config, {name: int(value) for name, value in bits.items()}, recipe
 
 
 def main() -> None:
@@ -80,7 +89,7 @@ def main() -> None:
         raise SystemExit("--vocab-size is implausibly small")
     if args.out.exists():
         raise SystemExit(f"refusing to overwrite existing artifact: {args.out}")
-    source_config = validate_source(args.gptq_model)
+    source_config, recipe_bits, recipe = validate_source(args.gptq_model)
     ceiling = int(BY_NAME["B"].high_gb * 1e9)
 
     print("[1/5] building a train-only vocabulary keep-set")
@@ -128,12 +137,14 @@ def main() -> None:
     if capture_error != 0.0:
         raise SystemExit("ABORT: GPTQ code extraction did not exactly reproduce a source weight")
 
-    print("[3/5] densely packing m3l3a8e8 plus selected embedding rows")
+    print(f"[3/5] densely packing {recipe} plus selected embedding rows")
     payload, report = pack_model_state(
         model.state_dict(),
         keep["keep_ids"],
         group_size=args.group_size,
         exact_entries=exact_weights,
+        recipe_bits=recipe_bits,
+        recipe_name=recipe,
     )
     payload["source"] = {
         "gptq_model": str(args.gptq_model),
@@ -202,7 +213,12 @@ def main() -> None:
         )
 
     print("[4/5] writing the compressed artifact and measuring actual disk bytes")
-    final = save_artifact(payload, args.out)
+    final = save_artifact(
+        payload,
+        args.out,
+        lossless_codec=args.lossless_codec,
+        zlib_level=args.zlib_level,
+    )
     print(
         f"      tensor bytes={report['tensor_bytes']:,}\n"
         f"      file bytes={final['disk_bytes']:,} ({final['disk_bytes'] / 1e9:.6f} GB)\n"

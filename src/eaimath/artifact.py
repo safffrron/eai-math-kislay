@@ -15,7 +15,9 @@ from __future__ import annotations
 
 import json
 import re
+import tempfile
 import time
+import zlib
 from pathlib import Path
 from typing import Any, Iterable
 
@@ -35,6 +37,7 @@ from .pack import (
 )
 
 FORMAT = "eaimath-r09-v1"
+ZLIB_MAGIC = b"EAIMATH_ZLIB_V1\n"
 EXCLUDED = re.compile(r"visual|vision_tower|(^|\.)mtp\.")
 PROTECTED = re.compile(r"A_log|dt_bias|conv1d|in_proj_a|in_proj_b|norm|bias")
 EMBED = re.compile(r"embed_tokens|lm_head")
@@ -43,18 +46,27 @@ FULL_ATTN = re.compile(r"self_attn")
 MLP = re.compile(r"\.mlp\.")
 
 
-def component_and_bits(name: str) -> tuple[str, int]:
-    """Round 9's exact ``m3l3a8e8`` storage recipe; first match wins."""
+def component_and_bits(
+    name: str,
+    recipe_bits: dict[str, int] | None = None,
+) -> tuple[str, int]:
+    """Return component and stored width; protected parameters always stay BF16."""
+    bits = recipe_bits or {
+        "mlp": 3,
+        "linear_attn": 3,
+        "full_attn": 8,
+        "embed": 8,
+    }
     if PROTECTED.search(name):
         return "protected", 16
     if EMBED.search(name):
-        return "embed", 8
+        return "embed", bits["embed"]
     if LINEAR_ATTN.search(name):
-        return "linear_attn", 3
+        return "linear_attn", bits["linear_attn"]
     if FULL_ATTN.search(name):
-        return "full_attn", 8
+        return "full_attn", bits["full_attn"]
     if MLP.search(name):
-        return "mlp", 3
+        return "mlp", bits["mlp"]
     return "other", 16
 
 
@@ -300,6 +312,8 @@ def pack_model_state(
     *,
     group_size: int = 128,
     exact_entries: dict[str, dict[str, Any]] | None = None,
+    recipe_bits: dict[str, int] | None = None,
+    recipe_name: str = "m3l3a8e8",
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     """Pack unique text tensors and validate every local round trip."""
     packed: dict[str, dict[str, Any]] = {}
@@ -322,7 +336,7 @@ def pack_model_state(
         if pointer:
             seen[pointer] = name
 
-        component, bits = component_and_bits(name)
+        component, bits = component_and_bits(name, recipe_bits)
         if name in exact_entries:
             entry = exact_entries[name]
             restored = unpack_gptq_entry(entry)
@@ -362,7 +376,8 @@ def pack_model_state(
 
     report = {
         "format": FORMAT,
-        "recipe": "m3l3a8e8",
+        "recipe": recipe_name,
+        "recipe_bits": recipe_bits,
         "group_size": group_size,
         "vocab_size": len(keep_ids),
         "packed_tensors": len(packed),
@@ -375,7 +390,7 @@ def pack_model_state(
     }
     payload = {
         "format": FORMAT,
-        "recipe": "m3l3a8e8",
+        "recipe": recipe_name,
         "group_size": group_size,
         "keep_ids": keep_tensor.to(torch.int32),
         "state_dict": packed,
@@ -433,19 +448,84 @@ def add_input_embedding_extension(
     return extension
 
 
-def save_artifact(payload: dict[str, Any], output_path: Path) -> dict[str, Any]:
+def save_artifact(
+    payload: dict[str, Any],
+    output_path: Path,
+    *,
+    lossless_codec: str = "none",
+    zlib_level: int = 6,
+) -> dict[str, Any]:
     output_path.parent.mkdir(parents=True, exist_ok=True)
     if output_path.exists():
         raise FileExistsError(f"refusing to overwrite existing artifact: {output_path}")
-    torch.save(payload, output_path)
+    if lossless_codec not in {"none", "zlib"}:
+        raise ValueError(f"unsupported lossless artifact codec: {lossless_codec}")
+    raw_disk_bytes = None
+    if lossless_codec == "none":
+        torch.save(payload, output_path)
+    else:
+        temporary_path: Path | None = None
+        try:
+            with tempfile.NamedTemporaryFile(
+                dir=output_path.parent,
+                prefix=f".{output_path.name}.",
+                suffix=".raw",
+                delete=False,
+            ) as handle:
+                temporary_path = Path(handle.name)
+            torch.save(payload, temporary_path)
+            raw_disk_bytes = temporary_path.stat().st_size
+            compressor = zlib.compressobj(level=zlib_level)
+            with temporary_path.open("rb") as source, output_path.open("xb") as target:
+                target.write(ZLIB_MAGIC)
+                while block := source.read(8 * 1024 * 1024):
+                    target.write(compressor.compress(block))
+                target.write(compressor.flush())
+        except Exception:
+            if output_path.exists():
+                output_path.unlink()
+            raise
+        finally:
+            if temporary_path is not None and temporary_path.exists():
+                temporary_path.unlink()
     disk_bytes = output_path.stat().st_size
-    report = {**payload["report"], "artifact_path": str(output_path), "disk_bytes": disk_bytes}
+    report = {
+        **payload["report"],
+        "artifact_path": str(output_path),
+        "disk_bytes": disk_bytes,
+        "lossless_codec": lossless_codec,
+    }
+    if raw_disk_bytes is not None:
+        report.update(
+            {
+                "raw_artifact_bytes": raw_disk_bytes,
+                "lossless_savings_bytes": raw_disk_bytes - disk_bytes,
+                "zlib_level": zlib_level,
+            }
+        )
     output_path.with_suffix(output_path.suffix + ".json").write_text(json.dumps(report, indent=2))
     return report
 
 
 def load_artifact(path: str | Path) -> dict[str, Any]:
-    payload = torch.load(path, map_location="cpu", weights_only=False)
+    artifact = Path(path)
+    with artifact.open("rb") as source:
+        magic = source.read(len(ZLIB_MAGIC))
+        if magic == ZLIB_MAGIC:
+            decompressor = zlib.decompressobj()
+            # Keep the restored stream beside the artifact so a multi-GB load
+            # cannot unexpectedly exhaust a small system /tmp partition.
+            with tempfile.TemporaryFile(dir=artifact.parent) as restored:
+                while block := source.read(8 * 1024 * 1024):
+                    restored.write(decompressor.decompress(block))
+                restored.write(decompressor.flush())
+                if not decompressor.eof:
+                    raise ValueError(f"truncated zlib artifact: {path}")
+                restored.seek(0)
+                payload = torch.load(restored, map_location="cpu", weights_only=False)
+        else:
+            source.seek(0)
+            payload = torch.load(source, map_location="cpu", weights_only=False)
     if not isinstance(payload, dict) or payload.get("format") != FORMAT:
         raise ValueError(f"unsupported artifact format in {path}")
     return payload

@@ -188,6 +188,43 @@ def _activation_weighted_ternary(
     return best.reshape(shape).to(weight.dtype)
 
 
+def _sigma_delta_ternary(
+    weight: torch.Tensor,
+    spec: ExtremeSpec,
+    importance: torch.Tensor | None,
+) -> torch.Tensor:
+    """First-order error-feedback ternary in activation-energy order.
+
+    Coordinates with lower observed energy are visited first, allowing their
+    quantization residue to influence later, more important coordinates. The
+    traversal is reconstructed from the same train-only sensitivity vector, so
+    it requires no stored permutation or side information.
+    """
+    if importance is None or weight.ndim != 2 or importance.numel() != weight.shape[-1]:
+        return _ternary(weight, replace(spec, kind="ternary"))
+    groups, shape = _grouped(weight, spec.group_size)
+    group = groups.shape[-1]
+    column_groups = shape[-1] // group
+    energy = importance.detach().float().clamp_min(0).reshape(column_groups, group)
+    order = energy.argsort(dim=1).repeat(shape[0], 1).to(groups.device)
+    ordinary = _ternary(weight, replace(spec, kind="ternary")).reshape_as(groups).float()
+    scale = ordinary.abs().amax(dim=1).clamp_min(1e-8)
+    output = torch.zeros_like(groups)
+    feedback = torch.zeros(groups.shape[0], device=groups.device, dtype=groups.dtype)
+    rows = torch.arange(groups.shape[0], device=groups.device)
+    for step in range(group):
+        index = order[:, step]
+        value = groups[rows, index] + feedback
+        quantized = torch.where(
+            value > scale * 0.5,
+            scale,
+            torch.where(value < -scale * 0.5, -scale, torch.zeros_like(value)),
+        )
+        output[rows, index] = quantized
+        feedback = value - quantized
+    return output.reshape(shape).to(weight.dtype)
+
+
 def _structured_residual_ternary(
     weight: torch.Tensor,
     spec: ExtremeSpec,
@@ -338,6 +375,10 @@ def _representation_bits(
         return _representation_bits(
             numel, replace(spec, kind="ternary"), codebook_values=codebook_values
         )
+    if spec.kind == "sigma_ternary":
+        return _representation_bits(
+            numel, replace(spec, kind="ternary"), codebook_values=codebook_values
+        )
     if spec.kind == "binary":
         groups = math.ceil(numel / spec.group_size)
         return numel + groups * 16
@@ -382,6 +423,9 @@ def quantize_tensor(
     elif spec.kind == "aw_ternary":
         restored = _activation_weighted_ternary(weight, spec, importance)
         codebook_values = 0
+    elif spec.kind == "sigma_ternary":
+        restored = _sigma_delta_ternary(weight, spec, importance)
+        codebook_values = 0
     elif spec.kind == "srr_ternary":
         restored, factor_values = _structured_residual_ternary(weight, spec, seed=seed)
         codebook_values = 0
@@ -410,6 +454,7 @@ def quantize_tensor(
         "codebook_values": codebook_values,
         "factor_values": factor_values,
         "activation_weighted": spec.kind == "aw_ternary" and importance is not None,
+        "error_feedback": spec.kind == "sigma_ternary" and importance is not None,
     }
     if spec.kind == "srr_ternary":
         bits = _representation_bits(

@@ -25,9 +25,9 @@ within the band**. Three bands × two tracks = six submissions selected weekly.
 
 | Bucket | Band | Size | bits/weight | Status |
 |---|---|---|---|---|
-| **A** | ≤10% | ≤0.84 GB | ≤1.60 | **Cold starts closed; charged recovery adapters next** |
-| **B** | 10–20% | 0.84–1.68 GB | 1.60–3.20 | **1.680 GB / 0.787 at n=560** |
-| **C** | 20–40% | 1.68–3.36 GB | 3.20–6.40 | **0.950 — equals bf16** |
+| **A** | ≤10% | ≤0.84 GB | ≤1.60 | **No viable candidate; ordinary recovery closed** |
+| **B** | 10–20% | 0.84–1.68 GB | 1.60–3.20 | **short2500 + token predictor / 0.834 at n=560** |
+| **C** | 20–40% | 1.68–3.36 GB | 3.20–6.40 | **2.86 GB / 0.916 at n=560** |
 
 The scoring inverts the usual objective: **there is no reward for being smaller
 than your bucket allows**, so every submission should sit just under its ceiling.
@@ -39,12 +39,11 @@ the full 9.31 GB repo, every limit is ~11% looser.
 bf16 baseline is **8.41 GB / 0.940** (`bf16_rp120`, greedy + rp=1.20 — bf16's
 actual optimum; the earlier 0.950 at rp=1.10 matched no run and was retired).
 
-Bucket C is **solved and validated**: `m5l6a8e4` at rp=1.20 is **2.86 GB /
-0.950** on the gate and **0.905 on the 560-problem checkpoint tier** — 2.94×
-compression at or above bf16, on *fewer* generated tokens. `m5l6a8e8` ties it on
-the gate and scores 0.912 overall at n=560, but **loses the hard tail**: AIME25
-0.533 vs 0.633, HMMT 0.433 vs 0.500. Its aggregate edge is entirely MATH-500,
-which is 89% of that tier. Submit the smaller one.
+Bucket C's current frontier is the Round-12 short2500 source compressed with
+`m5l6a8e4`: **2.86 GB / 0.916 on n=560**, up from .905 on the same representation
+without learned brevity. It parses .950, truncates .052, and averages 7,805
+generated tokens. Balanced6000 reaches .914; gauge, Hadamard and Paro controls
+are lower. Round 13 asks whether a 3.35 GB task-aware allocator can improve it.
 
 The next gain in bucket C costs no bytes. On AIME25 the model answered **19 of
 19 finished problems correctly** — every loss is truncation, so the score there
@@ -88,8 +87,10 @@ residual vector-codebook allocations. All 12 candidates stopped at n=12. Every
 nominal A representation scored 0/12 with zero parseable answers. Crucially,
 `vq15_uniform` finished 11/12 and `vq1_mlp_protect_gdn` finished 7/12, so A is
 not primarily a termination problem. Training-free scalar, sparse-residual, and
-vector-codebook paths are closed; Round 12 trains recovery on the compressed
-reconstruction and charges the saved adapter factors to the 840 MB ceiling. See
+vector-codebook paths are closed. Round 12 subsequently showed that short and
+balanced learned priors, post-projection MLP LoRA, and Hadamard transforms also
+all remain zero accuracy/parse at n=12. Round 13 keeps only five cheap mechanisms
+that change the compact representation itself. See
 [`experiments/rounds/r11_extensive_a/ROUND.md`](experiments/rounds/r11_extensive_a/ROUND.md).
 
 The finding that shaped everything, **and the floor we later found under it**:
@@ -165,15 +166,16 @@ unset CUDA_VISIBLE_DEVICES
 ./scripts/run_round11.sh 2,3 data/traces.jsonl
 ```
 
-Round 12 is finalized from the Round-11 evidence. It
-trains short-chain and balanced-chain priors once each, then fans the same
-learned source into the physical B path, established C recipe, and three
-evidence-selected A representations. Cross-domain controls add zero-byte SwiGLU
-gauge balancing, tokenizer-predictive omitted-row reconstruction, exact entropy
-headroom, fixed Hadamard coefficient codecs, and three post-projection A
-recovery adapters. An official Qwen3.5 ParoQuant
-checkpoint is an isolated INT4 control. Setup adds only PEFT and ParoQuant with
-`--no-deps` and verifies that the pinned core environment did not change:
+Round 12 is complete. Its short2500 prior produced new n=560 frontiers in both
+C (`m5l6a8e4`: .905 -> **.916**) and physical B (token-predictive W3:
+.787 -> **.834**). The 701,760-byte tokenizer predictor beat zero fill by two
+points on the same short-source B weights. Balanced training, Paro, Hadamard,
+gauge balancing, and every A cold/recovery row failed to beat the relevant
+control. Exact zlib auditing found about 101.18 MB of recoverable B bytes.
+The complete frozen evidence is in
+[`experiments/rounds/r12_learned_cross_band/ROUND.md`](experiments/rounds/r12_learned_cross_band/ROUND.md).
+
+To reproduce its environment check only:
 
 ```bash
 git pull
@@ -182,17 +184,12 @@ unset CUDA_VISIBLE_DEVICES
 ./scripts/run_round12.sh 2,3 data/traces.jsonl
 ```
 
-Expect roughly 75–180 hours depending on promotion. The finalizer deletes all
-reproducible intermediates and retains only a same-suite B/C improvement or an
-A adapter/base pair that reaches n=560. The expanded A base is kept only so the
-exact winning representation can be physically packed later. See
-[`experiments/rounds/r12_learned_cross_band/ROUND.md`](experiments/rounds/r12_learned_cross_band/ROUND.md).
-
-Round 13 is staged independently while Round 12 runs. It contains seven arms:
-activation-vs-weight rate–distortion allocation for C, two physical asymmetric
-input/output vocabulary artifacts for B, and activation-aware plus
-structured-residual ternary representations for A. It installs no new package
-and must not run concurrently with Round 12:
+Round 13 is finalized from that evidence and contains 13 arms. Four C arms cross
+original/short2500 sources with activation/weight allocation. Four physical B
+arms reinvest real lossless savings into wider input vocabularies or stronger
+body recipes. Five A arms test activation weighting, sigma-delta error feedback,
+and structured residuals behind n=12 kill gates. Setup reuses/pins PEFT 0.18.0
+without changing Torch, Transformers, vLLM, GPTQModel, protobuf, or CUTLASS:
 
 ```bash
 git pull

@@ -8,7 +8,9 @@ import torch
 from eaimath.artifact import (
     _decode_gptq_qzeros,
     add_input_embedding_extension,
+    load_artifact,
     pack_model_state,
+    save_artifact,
     unpack_gptq_entry,
 )
 from eaimath.delta_sharing import low_rank_delta
@@ -172,6 +174,50 @@ def test_input_embedding_extension_keeps_smaller_output_allow_set() -> None:
     assert payload["report"]["output_vocab_size"] == 4
 
 
+def test_zlib_artifact_is_lossless_and_reports_physical_bytes(tmp_path) -> None:
+    embedding = torch.randn(12, 8, dtype=torch.bfloat16)
+    state = {
+        "model.embed_tokens.weight": embedding,
+        "lm_head.weight": embedding,
+        "model.layers.0.mlp.up_proj.weight": torch.zeros(32, 32, dtype=torch.bfloat16),
+    }
+    payload, _ = pack_model_state(state, [0, 1, 3, 11], group_size=4)
+    artifact = tmp_path / "artifact.ptz"
+    report = save_artifact(payload, artifact, lossless_codec="zlib", zlib_level=6)
+    restored = load_artifact(artifact)
+    assert restored["recipe"] == payload["recipe"]
+    assert torch.equal(restored["keep_ids"], payload["keep_ids"])
+    assert report["lossless_codec"] == "zlib"
+    assert report["disk_bytes"] == artifact.stat().st_size
+    assert report["raw_artifact_bytes"] > report["disk_bytes"]
+
+
+def test_pack_model_state_accepts_a_measured_mixed_recipe() -> None:
+    embedding = torch.randn(12, 8, dtype=torch.bfloat16)
+    state = {
+        "model.embed_tokens.weight": embedding,
+        "lm_head.weight": embedding,
+        "model.layers.0.mlp.up_proj.weight": torch.randn(8, 8, dtype=torch.bfloat16),
+        "model.layers.0.linear_attn.out_proj.weight": torch.randn(
+            8, 8, dtype=torch.bfloat16
+        ),
+        "model.layers.1.self_attn.o_proj.weight": torch.randn(8, 8, dtype=torch.bfloat16),
+    }
+    bits = {"mlp": 3, "linear_attn": 4, "full_attn": 6, "embed": 4}
+    payload, report = pack_model_state(
+        state,
+        [0, 1, 3, 11],
+        group_size=4,
+        recipe_bits=bits,
+        recipe_name="m3l4a6e4",
+    )
+    assert payload["recipe"] == "m3l4a6e4"
+    assert report["recipe_bits"] == bits
+    assert payload["state_dict"]["model.embed_tokens.weight"]["bits"] == 4
+    assert payload["state_dict"]["model.layers.0.linear_attn.out_proj.weight"]["bits"] == 4
+    assert payload["state_dict"]["model.layers.1.self_attn.o_proj.weight"]["bits"] == 6
+
+
 def test_low_rank_delta_recovers_exact_rank_one_difference() -> None:
     anchor = torch.arange(20, dtype=torch.float32).reshape(4, 5)
     left = torch.tensor([1.0, -2.0, 0.5, 3.0]).reshape(-1, 1)
@@ -229,6 +275,25 @@ def test_activation_weighted_ternary_can_change_the_selected_grid() -> None:
     assert ordinary_bits == weighted_bits
     assert info["activation_weighted"] is True
     assert not torch.equal(ordinary, weighted)
+
+
+def test_sigma_delta_ternary_preserves_storage_and_uses_error_feedback() -> None:
+    weight = torch.tensor([[0.8, 0.8, 0.8, 0.8]], dtype=torch.float32)
+    ordinary, ordinary_bits, _ = quantize_tensor(
+        weight,
+        ExtremeSpec("ternary", group_size=4),
+        seed=1,
+    )
+    shaped, shaped_bits, info = quantize_tensor(
+        weight,
+        ExtremeSpec("sigma_ternary", group_size=4),
+        seed=1,
+        importance=torch.tensor([4.0, 3.0, 2.0, 1.0]),
+    )
+    assert shaped_bits == ordinary_bits
+    assert info["error_feedback"] is True
+    assert shaped.shape == ordinary.shape
+    assert torch.unique(shaped).numel() <= 3
 
 
 def test_structured_residual_ternary_charges_factors_and_improves_rank_one() -> None:

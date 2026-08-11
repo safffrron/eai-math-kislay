@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Print the paste-ready evidence block for Round 13."""
+"""Print the paste-ready evidence block for final Round 13."""
 
 from __future__ import annotations
 
@@ -12,13 +12,19 @@ ROUND_DIR = Path("experiments/rounds") / ROUND
 LOG = Path("experiments/logs") / f"{ROUND}_runner.log"
 DIAGNOSTIC = re.compile(r"ERROR|WARNING|Traceback|fallback|ABORT|FAILED", re.IGNORECASE)
 CANDIDATES = (
-    ("adaptive_c_activation", "C"),
-    ("adaptive_c_weight", "C"),
-    ("b_asym_o30_i40_e4", "B"),
-    ("b_asym_o30_i44_e3", "B"),
-    ("a_aw_ternary", "A"),
-    ("a_srr4", "A"),
-    ("a_srr8", "A"),
+    ("orig_c_activation", "C"),
+    ("orig_c_weight", "C"),
+    ("short_c_activation", "C"),
+    ("short_c_weight", "C"),
+    ("short_b_m3l3a8e8_i60e4_token_zlib", "B"),
+    ("short_b_m3l3a8e8_i100e3_token_zlib", "B"),
+    ("short_b_m3l4a6e4_body_token_zlib", "B"),
+    ("short_b_m3l4a8e8_body_token_zlib", "B"),
+    ("orig_a_aw", "A"),
+    ("short_a_aw", "A"),
+    ("short_a_sigma", "A"),
+    ("short_a_srr4", "A"),
+    ("short_a_srr8", "A"),
 )
 TIERS = (
     ("screen_n12", "n=12"),
@@ -45,47 +51,61 @@ def build(tag: str, band: str) -> dict | None:
     return load(ROUND_DIR / f"live-{tag}-{suffix}.json")
 
 
-def main() -> None:
-    print("ROUND 13 EVIDENCE")
-    sensitivity = load(ROUND_DIR / "live-sensitivity.json")
-    if sensitivity:
+def print_sensitivity(label: str) -> None:
+    payload = load(ROUND_DIR / f"live-sensitivity-{label}.json")
+    if payload:
         print(
-            f"sensitivity: {sensitivity['num_samples']} traces / "
-            f"{sensitivity['tokens']:,} tokens / "
-            f"{sensitivity['linear_modules']} linear modules"
+            f"{label} sensitivity: {payload['num_samples']} traces / "
+            f"{payload['tokens']:,} tokens / {payload['linear_modules']} linear modules"
         )
     else:
-        print("sensitivity: MISSING")
+        print(f"{label} sensitivity: MISSING")
+
+
+def main() -> None:
+    print("ROUND 13 EVIDENCE")
+    print_sensitivity("original")
+    print_sensitivity("short2500")
+    training = load(ROUND_DIR / "live-short2500-training.json")
+    if training:
+        print(
+            "short2500 source: "
+            f"{training.get('kept_traces', '?')} examples; "
+            f"{training.get('optimizer_steps', '?')} optimizer steps"
+        )
+
     header = (
-        f"{'candidate':<31}{'band':>6}{'tier':>8}{'n':>6}{'acc':>8}"
+        f"{'candidate':<43}{'band':>6}{'tier':>8}{'n':>6}{'acc':>8}"
         f"{'parse':>8}{'trunc':>8}{'mean tok':>11}{'acc|fin':>10}"
     )
     print(header)
     print("-" * len(header))
     for tag, band in CANDIDATES:
         result = deepest(tag)
+        report = build(tag, band)
         if result is None:
-            print(f"{tag:<31}{band:>6}{'MISSING':>49}")
+            state = "SIZE-REJECTED" if band == "B" and report else "MISSING"
+            print(f"{tag:<43}{band:>6}{state:>49}")
         else:
             tier, metrics = result
             finished = metrics.get("accuracy_when_finished")
             finished_text = "—" if finished is None else f"{finished:.3f}"
             print(
-                f"{tag:<31}{band:>6}{tier:>8}{metrics['num_examples']:>6}"
+                f"{tag:<43}{band:>6}{tier:>8}{metrics['num_examples']:>6}"
                 f"{metrics['accuracy']:>8.3f}{metrics['parse_rate']:>8.3f}"
                 f"{metrics['truncation_rate']:>8.3f}"
                 f"{metrics['mean_generated_tokens']:>11.0f}{finished_text:>10}"
             )
-        report = build(tag, band)
         if not report:
             continue
         if band == "B":
+            output_vocab = report.get("output_vocab_size", report.get("vocab_size"))
+            input_vocab = report.get("input_vocab_size", output_vocab)
             print(
-                f"  artifact: {report['disk_bytes']:,} bytes; "
-                f"output vocab {report.get('output_vocab_size', report.get('vocab_size')):,}; "
-                f"input vocab {report.get('input_vocab_size', report.get('vocab_size')):,}; "
-                f"extension {report.get('input_extension_bits')}b / "
-                f"{report.get('input_extension_bytes', 0):,} bytes"
+                f"  physical artifact: {report['disk_bytes']:,} bytes; "
+                f"raw {report.get('raw_artifact_bytes', report['disk_bytes']):,}; "
+                f"lossless saving {report.get('lossless_savings_bytes', 0):,}; "
+                f"recipe {report.get('recipe')}; vocab out/in {output_vocab:,}/{input_vocab:,}"
             )
         elif band == "C":
             print(

@@ -14,8 +14,8 @@ independently inside three size bands, with no reward for being below a ceiling:
 | Bucket | size ceiling | current state |
 |---|--:|---|
 | A | 0.84 GB | no viable candidate |
-| B | 1.68 GB | physical 1.680 GB / 0.787 at n=560 |
-| C | 3.36 GB | 2.86 GB / 0.950 gate, 0.905 at n=560 |
+| B | 1.68 GB | physical short-source token fill / **0.834 at n=560** |
+| C | 3.36 GB | 2.86 GB short-source / **0.916 at n=560** |
 
 Retraining and custom compression/decompression are allowed. Working generation
 cap is 32,768 tokens. The conservative denominator is 8.41 GB of text-only BF16
@@ -56,22 +56,25 @@ damaging completed answers.
 
 ### Bucket C
 
-`m5l6a8e4`, rp=1.20: 2.86 GB, 0.950 gate, 0.905 checkpoint. It beats the larger
-`m5l6a8e8` on the AIME/HMMT hard tail and has 0.5 GB more size margin. This is
-the C submission.
+Short2500 + `m5l6a8e4`, rp=1.20: 2.86 GB, **0.916 at n=560**, parse .950,
+truncation .052, and 7,805 mean generated tokens. It supersedes the original
+source's .905. Balanced6000 reaches .914; gauge, Hadamard, and Paro are lower.
 
 ### Bucket B
 
-Both candidates preserve exact GPTQ codes/scales and selected original-id
-embedding rows in a compressed artifact, then restore an ordinary HF checkpoint:
+Round 12 supersedes the old B0/B2 plateau with the short2500 source and a stored
+701,760-byte token-string predictor. On the same short-source weights, token
+fill scores **.834** versus .814 zero fill at n=560. The pasted evidence omitted
+the exact artifact sidecar byte count, so the durable record deliberately does
+not invent it; the runner had already enforced the B ceiling. Historical rows:
 
 | candidate | rows | artifact bytes | margin | gate | n=560 |
 |---|--:|--:|--:|--:|--:|
 | B0/B1 | 30k | 1,664,388,274–1,664,393,290 | ~18 MB | 0.780–0.800 | 0.786 |
 | B2 | 36k | 1,680,036,274 | 2.364 MB | **0.810** | **0.787** |
 
-B2 is the byte-maximized frontier; B0/B1 is the size-safe fallback. Their n=560
-difference is one problem and must not be called an accuracy gain.
+B2 and B0/B1 are historical fallbacks. Exact zlib audit of the Round-12 B stream
+saves about 101.18 MB, which Round 13 now physically reinvests.
 
 ### Bucket A
 
@@ -95,6 +98,9 @@ No candidate. A zero-accuracy object is not a frontier merely because it fits.
    every problem at every tested rank.
 7. The 685 verified shortest-correct traces contain about 3.41M tokens and are
    available for calibration and a first adapter pilot.
+8. Short2500 improves both viable bands: B .787→.834 and C .905→.916 at n=560.
+9. Round-12 zlib savings are ~101.18 MB; predictive token fill beats zero by .020.
+10. All Round-12 A learned-prior, recovery, and Hadamard rows remain zero/zero-parse.
 
 ---
 
@@ -108,6 +114,10 @@ No candidate. A zero-accuracy object is not a frontier merely because it fits.
 - Any training-free hard MLP sharing.
 - Any training-free anchor-plus-low-rank MLP sharing, including larger rank.
 - Structural depth pruning for long-CoT math.
+- Balanced6000 as the learned source for B/C.
+- Fixed Hadamard coefficient coding.
+- Exact SwiGLU gauge balancing as an accuracy improvement.
+- Ordinary MLP-only LoRA recovery from the compact A reconstruction.
 
 These may be revisited only if a materially different mechanism changes the
 premise—for example progressive training plus neuron alignment is not the same
@@ -115,7 +125,7 @@ experiment as raw sharing.
 
 ---
 
-## 6. Round 11 is complete; Round 12 is the next operation
+## 6. Rounds 11–12 are complete; Round 13 is next
 
 Round 11 deliberately paused B optimization and ran an extensive A funnel:
 
@@ -142,13 +152,13 @@ cheaper charged recovery test.
 The full design, storage arithmetic, thresholds, and research sources are in
 `experiments/rounds/r11_extensive_a/ROUND.md`.
 
-Round 12 is finalized from this evidence. It selects three A bases with usable
-adapter margin, trains short- and balanced-chain LoRA priors, merges them, and evaluates each learned
-source through physical B, established C, and selected A paths. On the balanced
-branch, rank-8/rank-16 MLP LoRA residuals are then trained on the compressed A
-restores, stored unmerged, and charged by actual bytes below 840 MB. The official
-Qwen3.5 ParoQuant INT4 checkpoint is an isolated control. Full protocol:
-`experiments/rounds/r12_learned_cross_band/ROUND.md`.
+Round 12 then found a real cross-band learning gain. The short2500 source raises
+`m5l6a8e4` C from .905 to .916 and physical token-filled B from .787 to .834 on
+n=560. The 701,760-byte token predictor adds two points over zero fill on the
+same B weights. Balanced6000, Paro, Hadamard and gauge controls do not beat the
+winning paths. Every A row—including post-projection LoRA recovery—remains zero
+accuracy and zero parse at n=12. Zlib audit savings are about 101.18 MB.
+Full evidence: `experiments/rounds/r12_learned_cross_band/ROUND.md`.
 
 `PLAN.md` is the live strategy document. `experiments/rounds/<round>/ROUND.md`
 holds per-round evidence. `experiments/records/*.json` is the durable result
@@ -166,27 +176,7 @@ The verified one-environment stack is installed by `scripts/setup_round8.sh`.
 Do not install the combined quantization extra: GPTQModel and vLLM have an
 audited protobuf metadata conflict handled by that setup script.
 
-Run Round 12 on Pandu with:
-
-```bash
-git pull
-./scripts/setup_round12.sh
-unset CUDA_VISIBLE_DEVICES
-./scripts/run_round12.sh 2,3 data/traces.jsonl
-```
-
-Only reproducible intermediates and losing checkpoints are deleted. Expected
-duration on two RTX 6000 Ada GPUs is roughly 75–180 hours depending on
-promotion. A qualifying A result retains its adapter and exact expanded base
-until a physical compact packer is built. Paste the final `ROUND 12 EVIDENCE`
-block; individual logs are needed
-only if its diagnostics section reports a real failure.
-
-Round 13 is already staged but should wait until Round 12 releases the GPUs. It
-does not depend on a Round-12 winner: two rate–distortion C allocations, two
-physical asymmetric-vocabulary B artifacts, and three activation-aware/SRR A
-representations form seven arms. It adds no packages to the verified
-environment. After Round 12 completes:
+Run final Round 13 on Pandu with:
 
 ```bash
 git pull
@@ -195,6 +185,10 @@ unset CUDA_VISIBLE_DEVICES
 ./scripts/run_round13.sh 2,3 data/traces.jsonl
 ```
 
-The full protocol is
+Round 13 has 13 arms: four C source/objective allocations, four short-source
+physical B lossless-reinvestment candidates, and five new A mechanism screens.
+Expected duration is roughly 45–130 hours depending on promotion. The runner is
+candidate-resumable and deletes reproducible losers. The full protocol is
 `experiments/rounds/r13_discrete_allocation/ROUND.md`; paste its final
-`ROUND 13 EVIDENCE` block.
+`ROUND 13 EVIDENCE` block. Individual logs are needed only if diagnostics show
+a real failure.

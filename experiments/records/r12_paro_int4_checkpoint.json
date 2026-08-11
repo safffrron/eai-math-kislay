@@ -1,0 +1,11 @@
+{
+  "checkpoint": "r12_paro_int4_checkpoint",
+  "suite": "checkpoint",
+  "size_gb": 3.82,
+  "bits_per_weight": 7.266,
+  "accuracy": 0.886,
+  "truncation_rate": 0.104,
+  "mean_generated_tokens": 10151,
+  "notes": "Public checkpoint method control; repository is outside C and accuracy is below frontier",
+  "run_name": "paro_int4"
+}

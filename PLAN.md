@@ -30,18 +30,18 @@ CP1 is 30% of the course grade; its leaderboard component ~18%.
 
 | Bucket | Ours | Best published | Verdict |
 |---|---|---|---|
-| **C** | **2.86 GB / 0.950** | Red Hat W4A16, 5.2 GB | **2.3 GB ahead, and at bf16 accuracy** |
-| **B** | physical B2 **1.680 GB / 0.787 at n=560** | unsloth UD-IQ2_XXS, 1.52 GB, usable | **submission candidate exists; vocabulary/decoding plateau** |
+| **C** | **2.86 GB / 0.916 at n=560** | Red Hat W4A16, 5.2 GB | **short2500 is current same-suite frontier** |
+| **B** | short2500 token-fill **0.834 at n=560** | unsloth UD-IQ2_XXS, 1.52 GB, usable | **learned prior + predictive fill wins** |
 | **A** | nothing | nothing published | open field |
 
 Round 8 removed the central uncertainty below 3.2 bpw: exact recipe
 `m3l3a8e8` rose **0.000 RTN → 0.860 GPTQ**. Round 9 then shipped that mechanism:
 the exact-code, 30k-row artifact is 1.664393 GB and scores 0.786 over 560
 problems. Round 10 spent almost all remaining B bytes on 36k rows and retuned
-decoding; the result is 0.787, effectively identical. Bucket B now needs a
-weight-level brevity/recovery intervention. Bucket A has zero accuracy under
-both hard sharing and raw low-rank delta sharing, so training-free structural
-compression is closed.
+decoding; the result is 0.787, effectively identical. Round 12 then raises B to
+.834 and C to .916 with the same short2500 source, proving learned brevity
+survives compression. Bucket A remains zero under cold starts, learned priors,
+post-projection LoRA and fixed transforms.
 
 ---
 
@@ -358,31 +358,29 @@ smoke-tests the binary/ternary autograd primitives plus hybrid-Qwen wrapper in
 the current environment without installing it. Only a nonzero generation-based
 cold start earns full GSQ/KD integration; perplexity alone never promotes a row.
 
-### W8b — Learned cross-band transfer *(Round 12 finalized)*
+### W8b — Learned cross-band transfer *(Round 12 complete)*
 
-Round 12 trains two completion-only priors—short-chain and balanced-chain—then
-holds the downstream compression recipes fixed. Each merged source is tested
-through physical exact-code B, established `m5l6a8e4` C, and three diverse A
-representations automatically selected from Round-11 evidence. This separates
-learning benefit from quantizer benefit and tests whether brevity survives each
-band. The official Qwen3.5-4B ParoQuant checkpoint is a separate INT4 control.
-For A, the final portfolio is scalar rank-8 plus two VQ rank-16 MLP adapters
-trained **after** projection. Unmerged BF16 factors are charged by actual disk
-bytes and merged only for evaluation. Only a same-suite n=560 improvement is
-retained on disk; for A this means the adapter plus its exact expanded base,
-pending a physical compact packer. Full protocol:
+Round 12 proved that the short2500 completion prior survives compression. It
+raises C from .905 to **.916** and physical B from .787 to **.834** at n=560.
+The token-string predictor contributes two points over zero fill on identical
+short-B weights for 701,760 bytes. Balanced6000 is slightly behind short2500 in
+C and collapses at the B gate. Paro, Hadamard and gauge controls do not win.
+All 13 A cold/recovery/transform rows remain zero accuracy and zero parse at
+n=12, closing ordinary post-projection MLP LoRA as well as pre-projection
+brevity. Exact zlib coding saves about 101.18 MB, earning physical reinvestment.
+Full evidence:
 [`experiments/rounds/r12_learned_cross_band/ROUND.md`](experiments/rounds/r12_learned_cross_band/ROUND.md).
 
-### W8c — Discrete allocation *(Round 13 initial version built)*
+### W8c — Short-source allocation and physical reinvestment *(Round 13 final)*
 
-Round 13 is independent of the Round-12 outcome. One train-only diagonal
-activation cache supports seven arms: activation-vs-weight per-tensor
-rate–distortion allocation for C; physical 30k-output/40–44k-input asymmetric
-vocabulary artifacts for B; and activation-aware ternary plus rank-4/rank-8
-structured-residual ternary for A. The initial allocator operates per tensor;
-per-group water filling waits for an exact mixed-width packer. CAT-Q/TWLA are
-kept outside the verified environment until a Qwen3.5 GDN port passes local
-equivalence. Full protocol:
+Round 13 now has 13 arms and deliberately mixes depth with breadth. C crosses
+original/short2500 with activation/weight per-tensor allocation. B implements
+streaming lossless physical artifacts and reinvests measured savings into
+30k-output/60k-or-100k-input variants and W3/W4 body alternatives. A crosses
+original/short sources for activation-weighted ternary and adds sigma-delta
+error feedback plus rank-4/rank-8 structured residuals. The initial allocator
+is per tensor; per-group water filling waits for a winning objective and an
+exact mixed-width packer. Full protocol:
 [`experiments/rounds/r13_discrete_allocation/ROUND.md`](experiments/rounds/r13_discrete_allocation/ROUND.md).
 
 ### W9 — Track 2 / Track 2+ *(parallel, lower urgency)*
@@ -418,19 +416,18 @@ Humming smoke is isolated from accuracy experiments.
 
 ## 7. Order of operations
 
-1. Finish Round 12's Paro, Hadamard and learned-prior matrix.
-2. Train short2500 and balanced6000 once each; fan them into B and C controls.
-3. Evaluate the three selected A bases as physical zero-fill cold controls.
-4. On balanced6000, train rank-8/rank-16 MLP LoRA recovery from each compressed
-   reconstruction and charge actual adapter bytes below 840 MB.
-5. Let n=12 → 30 → 100 → 560 expand only coherent rows; retain reports and raw
+1. Round 12 is complete; treat short2500 as the learned source frontier and
+   .916 C/.834 B as the new same-suite baselines.
+2. Run Round 13's 13-arm source/allocation/reinvestment portfolio.
+3. Let n=12 → 30 → 100 → 560 expand only coherent rows; retain reports and raw
    generations while deleting losing expanded checkpoints.
-6. After Round 12 releases the GPUs, run Round 13's independent seven-arm
-   discrete-allocation portfolio.
-7. Use the physical B entropy audit to decide whether rANS plus bit reinvestment
-   is earned for the following round.
-8. If every A recovery and SRR row is still zero, move to full
-   GSQ/Reasoning-QAT rather than another training-free allocation.
+4. Use C's activation-vs-weight result to decide whether per-group water filling
+   is earned; do not build metadata-heavy packing before that comparison.
+5. Use B's physical compressed sizes and n=560 scores to decide whether the next
+   correction should buy vocabulary coverage or body precision.
+6. If every Round-13 A row is still zero, stop training-free A allocation and
+   move to a learned compact representation (GSQ/Reasoning-QAT or a true
+   codebook-training port).
 
 Checkpoint 4 now freezes rounds 8–10. Round 11 starts from this order.
 
@@ -502,3 +499,8 @@ Checkpoint 4 now freezes rounds 8–10. Round 11 starts from this order.
 | Aug 11 | **Round 12 stores charged recovery residuals** | train MLP LoRA on the compressed reconstruction; rank 8/16 BF16 factors fit the remaining A margins and are merged only for evaluation |
 | Aug 11 | **Stage Round 13 independently of Round 12** | activation-weighted allocation, asymmetric vocabulary, and SRR test new mechanisms without selecting from Round-12 winners |
 | Aug 11 | **Do not install CAT-Q/TWLA into the verified environment** | current public paths are not drop-in Qwen3.5 GDN quantizers; port only after an isolated block-equivalence proof |
+| Aug 11 | **Short2500 is the cross-band source frontier** | n=560 moves C .905→.916 and B .787→.834; balanced6000 is lower in both usable comparisons |
+| Aug 11 | **Token-string prediction is adopted** | a 701,760-byte dictionary scores .834 versus .814 zero fill on identical short-B weights |
+| Aug 11 | **Physical entropy reinvestment is earned** | exact zlib savings are ~101.18 MB, far above the 16 MB promotion threshold |
+| Aug 11 | **Ordinary Bucket-A recovery is closed** | all Round-12 cold, post-projection LoRA and Hadamard rows remain 0/12 with zero parse |
+| Aug 11 | **Independent Round-13 staging — RETRACTED** | final Round 13 preserves breadth but crosses new mechanisms with short2500 so each round has both depth and novelty |

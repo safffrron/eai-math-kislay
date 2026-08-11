@@ -13,6 +13,8 @@ from pathlib import Path
 import numpy as np
 import torch
 
+from eaimath.artifact import load_artifact
+
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
@@ -32,7 +34,7 @@ def entropy_bits(raw: bytes) -> float:
 
 def main() -> None:
     args = parse_args()
-    payload = torch.load(args.artifact, map_location="cpu", weights_only=False)
+    payload = load_artifact(args.artifact)
     rows = []
     raw_total = 0
     compressed_total = 0

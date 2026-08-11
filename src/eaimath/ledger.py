@@ -103,6 +103,15 @@ CURATED_NOTES: dict[str, str] = {
     "r10_a_delta_f8_r64_n30": "factor 8/rank 64 delta sharing: 100% truncation, 0/30",
     "r10_a_delta_f8_r32_n30": "factor 8/rank 32 delta sharing: 100% truncation, 0/30",
     "r10_a_delta_f8_r16_n30": "factor 8/rank 16 size endpoint: 100% truncation, 0/30",
+    # Round 12 — learned cross-band transfer and creative controls.
+    "r12_short2500_c_checkpoint": "**NEW C FRONTIER** short2500 + m5l6a8e4: n=560 0.916",
+    "r12_balanced6000_c_checkpoint": "balanced learned source: healthy 0.914, below short2500",
+    "r12_balanced6000_gauge_c_checkpoint": "gauge cuts truncation but trades conditional correctness; accuracy stays 0.914",
+    "r12_short2500_gauge_c_checkpoint": "exact SwiGLU gauge control: 0.909 vs ordinary short C 0.916",
+    "r12_hadamard_c_checkpoint": "fixed-transform codec: 0.887; rejected",
+    "r12_paro_int4_checkpoint": "public Paro method control: 0.886 and repository outside C",
+    "r12_short2500_b_zero_checkpoint": "short-source physical B zero fill: n=560 0.814",
+    "r12_short2500_b_token_checkpoint": "**NEW B FRONTIER** token predictor: n=560 0.834 vs zero 0.814",
 }
 
 HEADER = """# Results ledger

@@ -1,5 +1,62 @@
 # Round `r12_learned_cross_band`
 
+## Final evidence — completed 2026-08-11
+
+Round 12 completed successfully. The pasted collector block is frozen in
+`archived-summary.json`; raw GPU-side summaries and generations remain the
+fine-grained evidence.
+
+### Decision table
+
+| branch | deepest tier | accuracy | parse | truncation | mean tokens | decision |
+|---|---:|---:|---:|---:|---:|---|
+| Paro INT4 control | n=560 | .886 | .907 | .104 | 10,151 | healthy, but below established C |
+| Hadamard `m5l6a8e4` | n=560 | .887 | .911 | .098 | 9,999 | reject transform coding |
+| short2500 `m5l6a8e4` | n=560 | **.916** | .950 | .052 | 7,805 | **new C frontier** |
+| short2500 gauge C | n=560 | .909 | .938 | .070 | 8,323 | reject gauge on the winning source |
+| balanced6000 C | n=560 | .914 | .946 | .061 | 7,509 | healthy, below short2500 |
+| balanced6000 gauge C | n=560 | .914 | .963 | .041 | 7,284 | gauge changes failure mix, not accuracy |
+| short2500 B, zero fill | n=560 | .814 | .907 | .111 | 9,374 | improves old .787 B frontier |
+| short2500 B, token fill | n=560 | **.834** | .929 | .082 | 8,501 | **new B frontier** |
+| balanced6000 B, zero/token | n=100 | .680/.660 | .810/.780 | .070/.100 | 9,702/9,946 | reject curriculum for B |
+
+The short token predictor occupies 701,760 bytes, reconstructs held-out rows at
+cosine 1.000000 and relative RMSE 0.000557, and improves the same physical
+short-B weights by two accuracy points over zero fill. It is therefore a real
+predictive-coding gain, not a vocabulary-mask comparison.
+
+Actual zlib coding of the B integer streams saves 101,175,782–101,185,142
+bytes. The zero-order bound leaves 114,244,432–114,252,384 bytes of headroom.
+This exceeds the 16 MB promotion threshold by more than sixfold, so Round 13
+implements physical lossless artifact coding and spends the recovered capacity
+on body/vocabulary alternatives.
+
+### Bucket-A conclusion
+
+All 13 A rows stopped at n=12 with zero accuracy. Every row also had zero parse:
+short/balanced cold projections, all three balanced post-projection recoveries,
+and both short/balanced Hadamard controls. Recovery did not merely fail to
+improve the cold start; each recovered row truncated all 12 generations.
+
+This closes ordinary MLP-only LoRA recovery from the compressed reconstruction,
+the tested learned priors, and fixed Hadamard transforms for Bucket A. It does
+not close mechanisms that change the compact representation itself. Round 13
+therefore keeps only five cheap, genuinely different A screens:
+activation-weighted ternary on original/short sources, activation-ordered
+sigma-delta ternary, and rank-4/rank-8 structured residuals.
+
+### Round-level conclusions
+
+1. A learned brevity prior survives both B and C compression and chiefly cuts
+   non-termination; short2500 is the correct source, not balanced6000.
+2. Bucket C moves from .905 to .916 and Bucket B from .787 to .834 at n=560.
+3. Token-dependent omitted-row reconstruction is useful; constant fills remain
+   closed.
+4. Paro, Hadamard, and SwiGLU gauge balancing do not beat the ordinary short C
+   path.
+5. Lossless entropy coding has enough measured capacity to be an implemented
+   representation, not just a future audit.
+
 - initial design: 2026-08-10, before Round-11 evidence
 - scope: all three size buckets, with learned recovery plus cross-domain source-coding controls
 - hardware: one RTX 6000 Ada for training/construction; two Ada GPUs for data-parallel evaluation

@@ -340,8 +340,8 @@ TREE: dict = {
 # ceiling -- not points on a shared frontier.
 BUCKET_TREES: dict[str, dict] = {
     "C": {
-        "label": "BUCKET C — 20–40% (1.68–3.36 GB) — AT THE CEILING, validated on n=560",
-        "note": "bf16 is 0.940 (re-measured). Nothing here can go higher",
+        "label": "BUCKET C — 20–40% (1.68–3.36 GB) — short-source frontier validated on n=560",
+        "note": "Round 12 raises the same m5l6a8e4 representation from 0.905 to 0.916",
         "status": "ADOPTED",
         "children": [
             {
@@ -354,17 +354,19 @@ BUCKET_TREES: dict[str, dict] = {
                     {"key": "m5l6a8e8_rp12_checkpoint", "label": "m5l6a8e8 on 560 problems", "note": "0.912 overall but LOSES the hard tail by 5 of 60 — the aggregate is 89% MATH-500", "status": "DEAD"},
                     {"label": "budget-forced </think> at ~28k  <- NEXT, zero bytes", "note": "37-47% truncation on the contest sets, and every finished AIME problem was correct", "status": "OPEN"},
                     {"label": "settle the on-disk size question FIRST", "note": "vision+MTP = 0.67 GB sits on disk unscored. If graders weigh the folder, 2.86 -> 3.53 = OUT of band", "status": "OPEN"},
-                    {"label": "Round 12: short vs balanced learned prior", "note": "hold m5l6a8e4 fixed and test whether completion-only brevity survives C compression; retain only above 0.905 on n=560", "status": "OPEN"},
-                    {"label": "Round 12: official Qwen3.5 PARO INT4 control", "note": "pairwise rotation accuracy control first; public 3.82 GB repo needs a later text-only repack before it is a C artifact", "status": "OPEN"},
-                    {"label": "Round 12: exact SwiGLU gauge + Hadamard codec", "note": "zero-byte up/down balancing is paired against ordinary m5l6a8e4; the fixed-transform control is killed at n=30 unless it preserves generation", "status": "OPEN"},
-                    {"label": "Round 13: activation-vs-weight rate–distortion allocation", "note": "spend 3.35 GB per tensor using train-input diagonal covariance; matched weight-MSE allocation isolates whether task-aware distortion matters", "status": "OPEN"},
+                    {"key": "r12_short2500_c_checkpoint", "label": "Round 12: short2500 m5l6a8e4 <- NEW C FRONTIER", "note": "2.857 GB / 0.916 on n=560; learned brevity survives compression and cuts truncation to 0.052", "status": "ADOPTED"},
+                    {"key": "r12_balanced6000_c_checkpoint", "label": "Round 12: balanced6000 m5l6a8e4", "note": "0.914; healthy but two problems below short2500", "status": "DEAD"},
+                    {"key": "r12_paro_int4_checkpoint", "label": "Round 12: official Qwen3.5 PARO INT4 control", "note": "0.886 on n=560 and public 3.82 GB repository; rejected", "status": "DEAD"},
+                    {"key": "r12_hadamard_c_checkpoint", "label": "Round 12: Hadamard coefficient coding", "note": "0.887; fixed transform loses to ordinary m5l6a8e4", "status": "DEAD"},
+                    {"key": "r12_short2500_gauge_c_checkpoint", "label": "Round 12: exact SwiGLU gauge", "note": "0.909 vs ordinary short2500 0.916; zero-byte symmetry does not improve this quantizer", "status": "DEAD"},
+                    {"label": "Round 13: original/short x activation/weight allocation", "note": "four 3.35 GB arms preserve the Round-12 source winner while isolating task-aware rate distortion", "status": "OPEN"},
                 ],
             },
         ],
     },
     "B": {
         "label": "BUCKET B — 10–20% (0.84–1.68 GB) — PHYSICAL CANDIDATE VALIDATED",
-        "note": "Round 10 frontier: 36k rows is 1.680 GB / 0.787 on n=560, effectively tied with Round 9's 1.664 GB / 0.786",
+        "note": "Round 12 short2500 + token fill is 0.834 on n=560; exact artifact bytes remain in the GPU-side sidecar",
         "status": "ADOPTED",
         "children": [
             {"key": "all3", "label": "all3 (RTN 3-bit)", "note": "0.000 at every penalty from 1.10 to 1.50 — decoding is exhausted here", "status": "DEAD"},
@@ -396,10 +398,9 @@ BUCKET_TREES: dict[str, dict] = {
                 "children": [
                     {"key": "r10_b2_pf36_checkpoint_rp120", "label": "selected 36k physical artifact on n=560", "note": "0.787 vs Round 9's 0.786: one problem, effectively tied. Extra 15.65 MB did not buy accuracy", "status": "ADOPTED"},
                     {"key": "r10_b2_pf36_rp125", "label": "rp=1.25 over-penalty control", "note": "truncation 0.18→0.14, but acc|finished 0.988→0.860; shorter and worse", "status": "DEAD"},
-                    {"label": "Round 13: 40–44k input rows + 30k output set", "note": "BUILT: physical 4-bit/3-bit input-only extensions spend B0 headroom while output generation remains restricted to the exact 30k set", "status": "OPEN"},
-                    {"label": "Round 12: physical GPTQ after learned brevity", "note": "train short/balanced priors once, then rebuild exact-code m3l3a8e8 + 30k artifacts; retain only at >=0.790 on n=560", "status": "OPEN"},
-                    {"label": "Round 12: tokenizer-predictive omitted rows", "note": "~0.702 MB INT8 dictionary from token strings; zero vs predicted fill on the same artifact while omitted outputs stay suppressed", "status": "OPEN"},
-                    {"label": "Round 12: exact entropy audit", "note": "zlib round-trip and zero-order bound on real integer streams; rANS/reinvestment only if measured savings exceed 16 MB", "status": "OPEN"},
+                    {"key": "r12_short2500_b_token_checkpoint", "label": "Round 12: short2500 + tokenizer-predictive fill <- NEW B FRONTIER", "note": "0.834 on n=560 vs zero fill 0.814; 701,760-byte predictor earns its storage", "status": "ADOPTED"},
+                    {"label": "Round 12: exact entropy audit", "note": "about 101.18 MB exact zlib saving and 114.25 MB zero-order headroom; physical reinvestment earned", "status": "ADOPTED"},
+                    {"label": "Round 13: physical zlib reinvestment", "note": "four short-source arms buy 60k/100k input coverage or m3l4a6e4/m3l4a8e8 body precision; actual file must fit", "status": "OPEN"},
                 ],
             },
             {"label": "EfficientQAT / KD", "note": "now an improvement path after B0 ships, not a prerequisite for viability", "status": "OPEN"},
@@ -407,7 +408,7 @@ BUCKET_TREES: dict[str, dict] = {
     },
     "A": {
         "label": "BUCKET A — ≤10% (≤0.84 GB) — EVERY TRAINING-FREE PATH CLOSED",
-        "note": "No viable candidate. Round 11 closed scalar, sparse and vector cold starts; recovery must be trained on the compressed reconstruction",
+        "note": "No viable candidate. Round 12 also closed ordinary post-projection LoRA and fixed Hadamard recovery",
         "status": "OPEN",
         "children": [
             {"label": "4x sharing + 3-bit + 32k vocab = 855 MB", "note": "RETRACTED as the plan: 831 MB was a closed-form error. 855 MB is OUTSIDE the band", "status": "DEAD"},
@@ -435,9 +436,9 @@ BUCKET_TREES: dict[str, dict] = {
                     {"label": "pinned GSQ source audit", "note": "PASS at 03fc16484c36; training can be integrated without replacing the environment", "status": "ADOPTED"},
                 ],
             },
-            {"label": "Round 12: charged post-projection recovery adapters", "note": "rank-8 scalar and rank-16 VQ MLP residuals are trained on physical compressed restores; actual adapter bytes must keep the total below 840 MB", "status": "OPEN"},
-            {"label": "Round 12: Hadamard coefficient-codec kill gates", "note": "ternary and sparse-binary budgets with a fixed zero-byte orthonormal transform; n=12 must show coherent generation", "status": "OPEN"},
-            {"label": "Round 13: activation-aware and structured-residual ternary", "note": "same-code activation-weighted thresholds plus rank-4/rank-8 preserved MLP subspaces; all remain behind the n=12 coherence gate", "status": "OPEN"},
+            {"label": "Round 12: charged post-projection recovery adapters", "note": "all three recovery rows are 0/12, zero parse and 100% truncation; ordinary MLP-LoRA recovery is closed", "status": "DEAD"},
+            {"label": "Round 12: Hadamard coefficient-codec kill gates", "note": "all four A transform rows are 0/12 with zero parse; rejected", "status": "DEAD"},
+            {"label": "Round 13: AW/sigma-delta/SRR portfolio", "note": "five arms add source attribution and first-order error feedback while retaining strict n=12 coherence gates", "status": "OPEN"},
             {"label": "trained sharing fallback", "note": "only factor 2, progressive replacement, and changed initialization; factor 8 is forbidden until recovery is measured", "status": "OPEN"},
             {"label": "loop-aware calibration (mandatory once anything is tied)", "note": "naive PTQ on a shared-weight model drops >50%; only ~5% of params need to be loop-specific", "status": "OPEN"},
             {"label": "marker-penalty baked into the weights", "note": "untie head, store sparse delta on ~50 hesitation rows = 256 KB = 0.03% of the budget", "status": "OPEN"},

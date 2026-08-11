@@ -16,6 +16,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--artifact", type=Path, required=True)
     parser.add_argument("--keep-ids", type=Path, required=True)
     parser.add_argument("--expected-vocab-size", type=int, default=30_000)
+    parser.add_argument("--expected-recipe", default="m3l3a8e8")
     return parser.parse_args()
 
 
@@ -26,7 +27,7 @@ def main() -> None:
     ceiling = int(BY_NAME["B"].high_gb * 1e9)
     keep = [int(value) for value in payload["keep_ids"].tolist()]
     problems = []
-    if payload.get("format") != FORMAT or payload.get("recipe") != "m3l3a8e8":
+    if payload.get("format") != FORMAT or payload.get("recipe") != args.expected_recipe:
         problems.append(f"wrong format/recipe: {payload.get('format')} / {payload.get('recipe')}")
     if len(keep) != args.expected_vocab_size or len(keep) != len(set(keep)):
         problems.append(
