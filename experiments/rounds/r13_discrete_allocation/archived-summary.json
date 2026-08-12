@@ -1,0 +1,26 @@
+{
+  "round": "r13_discrete_allocation",
+  "status": "complete",
+  "sensitivity": {"samples": 32, "tokens": 57534, "linear_modules": 248},
+  "training": {"short_source_examples": 229, "optimizer_steps": 15},
+  "frontiers": {
+    "B": {"candidate": "short_b_m3l4a8e8_body_token_zlib", "bytes": 1626481790, "accuracy": 0.879},
+    "C": {"candidate": "short_c_activation", "bytes": 3348948992, "accuracy": 0.923},
+    "A": null
+  },
+  "candidates": [
+    {"name":"orig_c_activation","band":"C","n":560,"accuracy":0.902,"parse_rate":0.923,"truncation_rate":0.082,"mean_tokens":9662,"accuracy_when_finished":0.981},
+    {"name":"orig_c_weight","band":"C","n":560,"accuracy":0.907,"parse_rate":0.920,"truncation_rate":0.089,"mean_tokens":9921,"accuracy_when_finished":0.994},
+    {"name":"short_c_activation","band":"C","n":560,"accuracy":0.923,"parse_rate":0.961,"truncation_rate":0.041,"mean_tokens":7817,"accuracy_when_finished":0.961},
+    {"name":"short_c_weight","band":"C","n":560,"accuracy":0.914,"parse_rate":0.952,"truncation_rate":0.050,"mean_tokens":7704,"accuracy_when_finished":0.962},
+    {"name":"short_b_m3l3a8e8_i60e4_token_zlib","band":"B","n":560,"accuracy":0.823,"parse_rate":0.898,"truncation_rate":0.118,"mean_tokens":9754,"accuracy_when_finished":0.931,"bytes":1572405833},
+    {"name":"short_b_m3l3a8e8_i100e3_token_zlib","band":"B","n":560,"accuracy":0.845,"parse_rate":0.896,"truncation_rate":0.113,"mean_tokens":9856,"accuracy_when_finished":0.946,"bytes":1600922915},
+    {"name":"short_b_m3l4a6e4_body_token_zlib","band":"B","n":560,"accuracy":0.825,"parse_rate":0.909,"truncation_rate":0.129,"mean_tokens":10083,"accuracy_when_finished":0.939,"bytes":1525167964},
+    {"name":"short_b_m3l4a8e8_body_token_zlib","band":"B","n":560,"accuracy":0.879,"parse_rate":0.970,"truncation_rate":0.037,"mean_tokens":7533,"accuracy_when_finished":0.911,"bytes":1626481790},
+    {"name":"orig_a_aw","band":"A","n":12,"accuracy":0.0,"parse_rate":0.0,"truncation_rate":1.0,"mean_tokens":32768,"bytes":813326272},
+    {"name":"short_a_aw","band":"A","n":12,"accuracy":0.0,"parse_rate":0.0,"truncation_rate":1.0,"mean_tokens":32768,"bytes":813326272},
+    {"name":"short_a_sigma","band":"A","n":12,"accuracy":0.0,"parse_rate":0.0,"truncation_rate":0.667,"mean_tokens":26761,"bytes":813326272},
+    {"name":"short_a_srr4","band":"A","n":12,"accuracy":0.0,"parse_rate":0.0,"truncation_rate":1.0,"mean_tokens":32768,"bytes":822370240},
+    {"name":"short_a_srr8","band":"A","n":12,"accuracy":0.0,"parse_rate":0.0,"truncation_rate":1.0,"mean_tokens":32768,"bytes":831414208}
+  ]
+}

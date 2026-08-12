@@ -1,0 +1,1 @@
+{"checkpoint":"r13_b_m3l4a6_body_checkpoint","suite":"checkpoint","size_gb":1.525167964,"bits_per_weight":2.901109,"accuracy":0.825,"parse_rate":0.909,"truncation_rate":0.129,"accuracy_when_finished":0.939,"mean_generated_tokens":10083,"num_examples":560,"notes":"W3/W4/W6 body-balance control","run_name":"short_b_m3l4a6e4_body_token_zlib_checkpoint_t32768_rp120"}

@@ -1,0 +1,1 @@
+{"checkpoint":"r13_orig_c_activation_checkpoint","suite":"checkpoint","size_gb":3.348948992,"bits_per_weight":6.370227,"accuracy":0.902,"parse_rate":0.923,"truncation_rate":0.082,"accuracy_when_finished":0.981,"mean_generated_tokens":9662,"num_examples":560,"notes":"Original-source activation allocation; interaction control","run_name":"orig_c_activation_checkpoint_t32768_rp120"}

@@ -1,10 +1,30 @@
 # Round 13 — short-source depth and representation breadth
 
-**Status:** final runner built from complete Round-12 evidence
+**Status:** complete — all 13 arms collected at final evidence
 
 **Command:** `./scripts/run_round13.sh 2,3 data/traces.jsonl`
 
 **Expected duration:** roughly 45–130 hours, promotion dependent
+
+## Final result
+
+Round 13 established new frontiers in both viable bands. `short_c_activation`
+scored **0.923** at n=560 (parse .961, truncation .041), while its matched
+weight-MSE allocation scored .914. Activation allocation only helped after the
+short-chain adaptation: it scored .902 on original Qwen versus .907 for weight
+MSE. This interaction—not activation weighting alone—is the C result.
+
+`short_b_m3l4a8e8_body_token_zlib` scored **0.879** at n=560 (parse .970,
+truncation .037) in a 1,626,481,790-byte physical artifact. Its 164,461,394
+bytes of measured lossless savings leave 55,918,210 bytes below the B ceiling.
+The asymmetric-input W3 controls (.823 at 60k and .845 at 100k) show that more
+input rows help, but less than buying GDN W4 and retaining full attention W8.
+
+All five Bucket-A mechanisms failed the n=12 coherence gate. Activation
+weighting, sigma-delta, and rank-4/rank-8 structured residuals did not recover a
+training-free ternary/binary body. Small weight-error improvements from SRR
+were therefore rejected as non-predictive. Round 14 moves A to learned discrete
+weights rather than another cold reconstruction heuristic.
 
 ## Why this round changed
 

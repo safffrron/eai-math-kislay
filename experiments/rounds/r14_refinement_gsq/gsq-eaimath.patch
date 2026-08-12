@@ -1,0 +1,85 @@
+diff --git a/src/data/dataset.py b/src/data/dataset.py
+index 5a13d3a..b7b1b9f 100644
+--- a/src/data/dataset.py
++++ b/src/data/dataset.py
+@@ -1,5 +1,6 @@
+ import os
+ import glob
++import json
+ import torch
+ os.environ["TOKENIZERS_PARALLELISM"] = "false"
+ os.environ["TF_CPP_MIN_LOG_LEVEL"] = "3"
+@@ -315,5 +316,50 @@ def mixed(tokenizer, batch_size, train_samples, val_samples, gpt_samples, num_wo
+ 
+     return train_loader, val_loader, gpt_loader
+ 
++def eaimath_traces(tokenizer, batch_size, train_samples, val_samples, gpt_samples,
++                   num_workers, max_length, shuffle_seed=1234, **_kw):
++    """Project-local verified math traces; selected independently of evaluation."""
++    path = os.environ.get("EAIMATH_TRACES")
++    if not path or not os.path.isfile(path):
++        raise RuntimeError("EAIMATH_TRACES must point to the verified JSONL corpus")
++    texts = []
++    with open(path, encoding="utf-8") as handle:
++        for line in handle:
++            try:
++                row = json.loads(line)
++            except json.JSONDecodeError:
++                continue
++            problem = str(row.get("problem") or "").strip()
++            completion = str(row.get("completion") or row.get("response") or "").strip()
++            if not problem or not completion:
++                continue
++            if row.get("correct") is False or row.get("finished") is False:
++                continue
++            messages = [
++                {"role": "user", "content": problem},
++                {"role": "assistant", "content": completion},
++            ]
++            texts.append({
++                "text": tokenizer.apply_chat_template(
++                    messages, tokenize=False, add_generation_prompt=False
++                )
++            })
++    if len(texts) < 128:
++        raise RuntimeError(f"only {len(texts)} verified EAIMath traces found")
++    random.Random(shuffle_seed).shuffle(texts)
++    total = train_samples + val_samples + gpt_samples
++    chunks = make_concat_chunks(
++        texts, tokenizer, max_length, total, seed=shuffle_seed, add_eos=True
++    )
++    if len(chunks) < total:
++        raise RuntimeError(f"EAIMath corpus produced {len(chunks)} chunks; need {total}")
++    train = chunks[:train_samples]
++    val = chunks[train_samples:train_samples + val_samples]
++    gpt = chunks[train_samples + val_samples:total]
++    return (
++        DataLoader(train, batch_size=batch_size, shuffle=False, num_workers=num_workers),
++        DataLoader(val, batch_size=batch_size, shuffle=False, num_workers=num_workers),
++        DataLoader(gpt, batch_size=batch_size, shuffle=False, num_workers=num_workers),
++    )
++
+ def create_dataloader(dataset_name, tokenizer, batch_size, train_samples, val_samples, gpt_samples, num_workers, max_length, **kwargs):
+     return globals()[dataset_name](tokenizer, batch_size, train_samples, val_samples, gpt_samples, num_workers, max_length, **kwargs)
+diff --git a/src/models/qwen35.py b/src/models/qwen35.py
+index 13b78e8..c482dc5 100644
+--- a/src/models/qwen35.py
++++ b/src/models/qwen35.py
+@@ -266,11 +266,10 @@ class Qwen35Wrapper(BaseModelWrapper):
+             module = self.model.get_submodule(base.replace(".language_model", ""))
+             if isinstance(self.temp_weights[f"{base}.scale"], tuple):
+                 self.temp_weights[f"{base}.scale"] = self.temp_weights[f"{base}.scale"][0]
+-            compressed = self.compressor.compress_weight(
+-                weight=module.weight.data.detach().cpu(),
+-                scale=self.temp_weights[f"{base}.scale"].detach().cpu(),
+-                quantization_args=self.quantization_config.config_groups.group_0.weights
++            scale_cpu = self.temp_weights[f"{base}.scale"].detach().cpu()
++            compressed = self._compress_weight(
++                module.weight.data.detach().cpu(), scale_cpu
+             )
+             to_save[base + ".weight_packed"] = compressed["weight_packed"]
+-            to_save[base + ".weight_scale"]  = self.temp_weights[f"{base}.scale"].detach().cpu()
++            to_save[base + ".weight_scale"]  = scale_cpu
+             to_save[base + ".weight_shape"]  = compressed["weight_shape"]
+         for name in non_compressed_attn_layers:
+             base = f"{pfx}.{name}"

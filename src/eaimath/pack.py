@@ -53,7 +53,9 @@ def pack_bits(values: np.ndarray, bits: int) -> np.ndarray:
         return (padded[0::2] << 4 | padded[1::2]).astype(np.uint8)
     if bits == 16:
         return flat.astype(np.uint16).view(np.uint8)
-    return _pack_uint8_chunked(flat.astype(np.uint8), bits)
+    # Preserve widths above eight bits. The general bit-plane packer accepts
+    # uint32 values; narrowing here silently wrapped 9--15 bit codes.
+    return _pack_uint8_chunked(flat, bits)
 
 
 def unpack_bits(packed: np.ndarray, bits: int, count: int) -> np.ndarray:

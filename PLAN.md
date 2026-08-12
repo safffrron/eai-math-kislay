@@ -30,18 +30,19 @@ CP1 is 30% of the course grade; its leaderboard component ~18%.
 
 | Bucket | Ours | Best published | Verdict |
 |---|---|---|---|
-| **C** | **2.86 GB / 0.916 at n=560** | Red Hat W4A16, 5.2 GB | **short2500 is current same-suite frontier** |
-| **B** | short2500 token-fill **0.834 at n=560** | unsloth UD-IQ2_XXS, 1.52 GB, usable | **learned prior + predictive fill wins** |
+| **C** | **3.349 GB / 0.923 at n=560** | Red Hat W4A16, 5.2 GB | **short + activation allocation frontier** |
+| **B** | physical W3/W4/W8 **0.879 at n=560** | unsloth UD-IQ2_XXS, 1.52 GB, usable | **entropy-funded body precision wins** |
 | **A** | nothing | nothing published | open field |
 
 Round 8 removed the central uncertainty below 3.2 bpw: exact recipe
 `m3l3a8e8` rose **0.000 RTN → 0.860 GPTQ**. Round 9 then shipped that mechanism:
 the exact-code, 30k-row artifact is 1.664393 GB and scores 0.786 over 560
 problems. Round 10 spent almost all remaining B bytes on 36k rows and retuned
-decoding; the result is 0.787, effectively identical. Round 12 then raises B to
-.834 and C to .916 with the same short2500 source, proving learned brevity
-survives compression. Bucket A remains zero under cold starts, learned priors,
-post-projection LoRA and fixed transforms.
+decoding; the result is 0.787, effectively identical. Round 12 raised B to .834
+and C to .916 with short2500. Round 13 advances them again: activation allocation
+reaches C=.923 and a physical W3/W4/W8 artifact reaches B=.879. Bucket A remains
+zero after activation weighting, sigma-delta and structured-residual screens;
+Round 14 makes learned discrete weights the primary A branch.
 
 ---
 
@@ -371,17 +372,24 @@ brevity. Exact zlib coding saves about 101.18 MB, earning physical reinvestment.
 Full evidence:
 [`experiments/rounds/r12_learned_cross_band/ROUND.md`](experiments/rounds/r12_learned_cross_band/ROUND.md).
 
-### W8c — Short-source allocation and physical reinvestment *(Round 13 final)*
+### W8c — Short-source allocation and physical reinvestment *(Round 13 complete)*
 
-Round 13 now has 13 arms and deliberately mixes depth with breadth. C crosses
-original/short2500 with activation/weight per-tensor allocation. B implements
-streaming lossless physical artifacts and reinvests measured savings into
-30k-output/60k-or-100k-input variants and W3/W4 body alternatives. A crosses
-original/short sources for activation-weighted ternary and adds sigma-delta
-error feedback plus rank-4/rank-8 structured residuals. The initial allocator
-is per tensor; per-group water filling waits for a winning objective and an
-exact mixed-width packer. Full protocol:
+Round 13 moved C to **.923** with short-source activation allocation versus .914
+for its weight-MSE control. The same objective loses on original Qwen, proving a
+source/allocation interaction. B's physical W3/W4/W8 artifact reaches **.879**
+in 1,626,481,790 bytes after 164.46 MB exact zlib savings. More input rows help
+less than the body upgrade. All five A rows fail n=12; sigma-delta and rank-4/8
+structured residuals are closed. Full evidence:
 [`experiments/rounds/r13_discrete_allocation/ROUND.md`](experiments/rounds/r13_discrete_allocation/ROUND.md).
+
+### W8d — Block refinement and learned discrete A *(Round 14 final)*
+
+Round 14 has 12 arms. C refines the winning activation allocator at row-block
+64/16/4. B crosses 60k/100k/160k input storage with W9/W10/W11 full-attention
+boundary probes under measured physical zlib size. A trains 2-bit, ternary and
+binary GSQ weights per layer using the pinned dense Qwen3.5 implementation; a
+one-layer smoke and `progress.json` precede every full run. Full protocol:
+[`experiments/rounds/r14_refinement_gsq/ROUND.md`](experiments/rounds/r14_refinement_gsq/ROUND.md).
 
 ### W9 — Track 2 / Track 2+ *(parallel, lower urgency)*
 
@@ -416,18 +424,15 @@ Humming smoke is isolated from accuracy experiments.
 
 ## 7. Order of operations
 
-1. Round 12 is complete; treat short2500 as the learned source frontier and
-   .916 C/.834 B as the new same-suite baselines.
-2. Run Round 13's 13-arm source/allocation/reinvestment portfolio.
+1. Round 13 is complete; treat .923 C/.879 B as the same-suite baselines.
+2. Run Round 14's 12-arm block/reinvestment/GSQ portfolio.
 3. Let n=12 → 30 → 100 → 560 expand only coherent rows; retain reports and raw
    generations while deleting losing expanded checkpoints.
-4. Use C's activation-vs-weight result to decide whether per-group water filling
-   is earned; do not build metadata-heavy packing before that comparison.
-5. Use B's physical compressed sizes and n=560 scores to decide whether the next
-   correction should buy vocabulary coverage or body precision.
-6. If every Round-13 A row is still zero, stop training-free A allocation and
-   move to a learned compact representation (GSQ/Reasoning-QAT or a true
-   codebook-training port).
+4. Require block-level C to beat .923; lower calibration distortion alone is not
+   evidence.
+5. Use B's physical W9+ boundary to decide between attention and vocabulary.
+6. If learned GSQ still has no n=12 signal, move A to architecture-changing
+   learned codebooks/alignment rather than another scalar projection.
 
 Checkpoint 4 now freezes rounds 8–10. Round 11 starts from this order.
 
@@ -504,3 +509,7 @@ Checkpoint 4 now freezes rounds 8–10. Round 11 starts from this order.
 | Aug 11 | **Physical entropy reinvestment is earned** | exact zlib savings are ~101.18 MB, far above the 16 MB promotion threshold |
 | Aug 11 | **Ordinary Bucket-A recovery is closed** | all Round-12 cold, post-projection LoRA and Hadamard rows remain 0/12 with zero parse |
 | Aug 11 | **Independent Round-13 staging — RETRACTED** | final Round 13 preserves breadth but crosses new mechanisms with short2500 so each round has both depth and novelty |
+| Aug 12 | **Adopt short-source activation allocation for C** | n=560 .923 versus .914 weight-MSE; the same objective loses on original Qwen, so refine the measured interaction |
+| Aug 12 | **Adopt physical W3/W4/W8 for B** | 1,626,481,790 bytes and .879; 164.46 MB lossless savings fund body precision more effectively than extra input rows |
+| Aug 12 | **Close remaining training-free A transforms** | activation weighting, sigma-delta and rank-4/rank-8 structured residuals all fail n=12 coherence |
+| Aug 12 | **Round 14 learns the sub-2-bit representation** | pinned GSQ supplies Qwen3.5 binary/ternary/2-bit training; one-layer smoke and per-layer resume bound integration risk |

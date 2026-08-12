@@ -21,7 +21,7 @@ from eaimath.extreme_quant import (
     apply_extreme_recipe,
     quantize_tensor,
 )
-from eaimath.pack import pack_bits, pack_rows, unpack_rows
+from eaimath.pack import pack_bits, pack_rows, unpack_bits, unpack_rows
 from eaimath.rate_distortion import Choice, allocate, quantized_bytes
 from eaimath.vocab import build_keep_set
 from eaimath.vllm_backend import _checkpoint_dtype
@@ -35,6 +35,15 @@ class TinyTokenizer:
 
     def convert_tokens_to_ids(self, token: str) -> int | None:
         return self.get_vocab().get(token)
+
+
+def test_pack_bits_round_trip_above_uint8() -> None:
+    for bits in (9, 10, 11, 12, 15):
+        values = np.array([0, 1, 255, 256, (1 << bits) - 1], dtype=np.uint32)
+        packed = pack_bits(values, bits)
+        unpacked = unpack_bits(packed, bits, len(values))
+        assert packed.nbytes == (len(values) * bits + 7) // 8
+        assert np.array_equal(unpacked, values)
 
 
 def test_problem_first_vocab_keeps_rare_input_before_frequent_completion() -> None:

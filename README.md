@@ -26,8 +26,8 @@ within the band**. Three bands × two tracks = six submissions selected weekly.
 | Bucket | Band | Size | bits/weight | Status |
 |---|---|---|---|---|
 | **A** | ≤10% | ≤0.84 GB | ≤1.60 | **No viable candidate; ordinary recovery closed** |
-| **B** | 10–20% | 0.84–1.68 GB | 1.60–3.20 | **short2500 + token predictor / 0.834 at n=560** |
-| **C** | 20–40% | 1.68–3.36 GB | 3.20–6.40 | **2.86 GB / 0.916 at n=560** |
+| **B** | 10–20% | 0.84–1.68 GB | 1.60–3.20 | **1.626 GB / 0.879 at n=560** |
+| **C** | 20–40% | 1.68–3.36 GB | 3.20–6.40 | **3.349 GB / 0.923 at n=560** |
 
 The scoring inverts the usual objective: **there is no reward for being smaller
 than your bucket allows**, so every submission should sit just under its ceiling.
@@ -39,11 +39,10 @@ the full 9.31 GB repo, every limit is ~11% looser.
 bf16 baseline is **8.41 GB / 0.940** (`bf16_rp120`, greedy + rp=1.20 — bf16's
 actual optimum; the earlier 0.950 at rp=1.10 matched no run and was retired).
 
-Bucket C's current frontier is the Round-12 short2500 source compressed with
-`m5l6a8e4`: **2.86 GB / 0.916 on n=560**, up from .905 on the same representation
-without learned brevity. It parses .950, truncates .052, and averages 7,805
-generated tokens. Balanced6000 reaches .914; gauge, Hadamard and Paro controls
-are lower. Round 13 asks whether a 3.35 GB task-aware allocator can improve it.
+Bucket C's frontier is Round 13 `short_c_activation`: **3.349 GB / 0.923 at
+n=560**, parse .961 and truncation .041. Its matched weight-MSE allocator scored
+.914. Activation weighting only helped on the short2500 source, so the measured
+gain is an interaction between learned brevity and task-aware byte allocation.
 
 The next gain in bucket C costs no bytes. On AIME25 the model answered **19 of
 19 finished problems correctly** — every loss is truncation, so the score there
@@ -184,22 +183,21 @@ unset CUDA_VISIBLE_DEVICES
 ./scripts/run_round12.sh 2,3 data/traces.jsonl
 ```
 
-Round 13 is finalized from that evidence and contains 13 arms. Four C arms cross
-original/short2500 sources with activation/weight allocation. Four physical B
-arms reinvest real lossless savings into wider input vocabularies or stronger
-body recipes. Five A arms test activation weighting, sigma-delta error feedback,
-and structured residuals behind n=12 kill gates. Setup reuses/pins PEFT 0.18.0
-without changing Torch, Transformers, vLLM, GPTQModel, protobuf, or CUTLASS:
+Round 13 is complete. It moved C to **.923** and B to **.879** at n=560; all
+five A mechanisms failed the n=12 coherence gate. Round 14 now has 12 arms:
+three block-adaptive C allocators, six physically coded B reinvestment probes,
+and three learned GSQ A bodies. Setup pins the upstream source and adds only the
+lightweight Lion optimizer without replacing the verified runtime:
 
 ```bash
 git pull
-./scripts/setup_round13.sh
+./scripts/setup_round14.sh
 unset CUDA_VISIBLE_DEVICES
-./scripts/run_round13.sh 2,3 data/traces.jsonl
+./scripts/run_round14.sh 2,3 data/traces.jsonl
 ```
 
 See
-[`experiments/rounds/r13_discrete_allocation/ROUND.md`](experiments/rounds/r13_discrete_allocation/ROUND.md).
+[`experiments/rounds/r14_refinement_gsq/ROUND.md`](experiments/rounds/r14_refinement_gsq/ROUND.md).
 
 Round 9 reuses the surviving Round 8 GPTQ checkpoint and trace pool:
 

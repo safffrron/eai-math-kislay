@@ -14,8 +14,8 @@ independently inside three size bands, with no reward for being below a ceiling:
 | Bucket | size ceiling | current state |
 |---|--:|---|
 | A | 0.84 GB | no viable candidate |
-| B | 1.68 GB | physical short-source token fill / **0.834 at n=560** |
-| C | 3.36 GB | 2.86 GB short-source / **0.916 at n=560** |
+| B | 1.68 GB | 1.626 GB W3/W4/W8 artifact / **0.879 at n=560** |
+| C | 3.36 GB | 3.349 GB short activation allocation / **0.923 at n=560** |
 
 Retraining and custom compression/decompression are allowed. Working generation
 cap is 32,768 tokens. The conservative denominator is 8.41 GB of text-only BF16
@@ -56,17 +56,17 @@ damaging completed answers.
 
 ### Bucket C
 
-Short2500 + `m5l6a8e4`, rp=1.20: 2.86 GB, **0.916 at n=560**, parse .950,
-truncation .052, and 7,805 mean generated tokens. It supersedes the original
-source's .905. Balanced6000 reaches .914; gauge, Hadamard, and Paro are lower.
+Round-13 short2500 plus activation-weighted allocation: 3,348,948,992 bytes,
+**0.923 at n=560**, parse .961, truncation .041, and 7,817 mean generated
+tokens. Its matched weight-MSE allocator scores .914. The older fixed
+`m5l6a8e4` checkpoint at 2.86 GB/.916 remains the compact fallback.
 
 ### Bucket B
 
-Round 12 supersedes the old B0/B2 plateau with the short2500 source and a stored
-701,760-byte token-string predictor. On the same short-source weights, token
-fill scores **.834** versus .814 zero fill at n=560. The pasted evidence omitted
-the exact artifact sidecar byte count, so the durable record deliberately does
-not invent it; the runner had already enforced the B ceiling. Historical rows:
+Round 13 supersedes the B0/B2/Round-12 plateau. Short2500 plus GPTQ W3 MLP/W4
+GDN/W8 full attention, 30k rows, the 701,760-byte token predictor and physical
+zlib coding scores **.879 at n=560** in 1,626,481,790 bytes. It parses .970 and
+truncates only .037. Historical rows:
 
 | candidate | rows | artifact bytes | margin | gate | n=560 |
 |---|--:|--:|--:|--:|--:|
@@ -101,6 +101,11 @@ No candidate. A zero-accuracy object is not a frontier merely because it fits.
 8. Short2500 improves both viable bands: B .787→.834 and C .905→.916 at n=560.
 9. Round-12 zlib savings are ~101.18 MB; predictive token fill beats zero by .020.
 10. All Round-12 A learned-prior, recovery, and Hadamard rows remain zero/zero-parse.
+11. Round-13 activation allocation beats weight allocation only on short2500:
+    .923 vs .914; on original Qwen it loses .902 vs .907.
+12. Physical zlib savings rise to 164.46 MB for W3/W4/W8, funding B=.879.
+13. Activation-weighted ternary, sigma-delta and rank-4/rank-8 residual A all
+    fail the n=12 coherence gate; training-free A representation search is closed.
 
 ---
 
@@ -125,7 +130,7 @@ experiment as raw sharing.
 
 ---
 
-## 6. Rounds 11–12 are complete; Round 13 is next
+## 6. Rounds 11–13 are complete; Round 14 is next
 
 Round 11 deliberately paused B optimization and ran an extensive A funnel:
 
@@ -176,19 +181,17 @@ The verified one-environment stack is installed by `scripts/setup_round8.sh`.
 Do not install the combined quantization extra: GPTQModel and vLLM have an
 audited protobuf metadata conflict handled by that setup script.
 
-Run final Round 13 on Pandu with:
+Run final Round 14 on Pandu with:
 
 ```bash
 git pull
-./scripts/setup_round13.sh
+./scripts/setup_round14.sh
 unset CUDA_VISIBLE_DEVICES
-./scripts/run_round13.sh 2,3 data/traces.jsonl
+./scripts/run_round14.sh 2,3 data/traces.jsonl
 ```
 
-Round 13 has 13 arms: four C source/objective allocations, four short-source
-physical B lossless-reinvestment candidates, and five new A mechanism screens.
-Expected duration is roughly 45–130 hours depending on promotion. The runner is
-candidate-resumable and deletes reproducible losers. The full protocol is
-`experiments/rounds/r13_discrete_allocation/ROUND.md`; paste its final
-`ROUND 13 EVIDENCE` block. Individual logs are needed only if diagnostics show
-a real failure.
+Round 13 moved C to .923 and B to .879; all five A rows failed at n=12. Round
+14 has 12 arms: three block-adaptive C allocators, six physical B reinvestment
+probes, and learned 2-bit/ternary/binary GSQ bodies for A. Expected duration is
+roughly 80–220 hours. The runner is candidate- and layer-resumable and deletes
+reproducible losers. Full protocol: `experiments/rounds/r14_refinement_gsq/ROUND.md`.

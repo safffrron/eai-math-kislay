@@ -27,9 +27,9 @@ input/output vocabulary storage.
 |   |-- [+] Streaming zlib physical repack; context-rANS refinement  [bucket A/B]
 |   |         why: Decode the identical GPTQ, ternary, sparse or VQ symbols; accuracy must be bit-identical.
 |   |         gate: Count streams, tables and decoder; exact code hash is mandatory.
-|   `-- [ ] Reinvest entropy savings  [bucket A/B]
+|   `-- [+] Reinvest entropy savings  [bucket A/B]
 |             why: Upgrade only groups with the largest activation-weighted distortion per added byte.
-|             gate: B uses n=30→100→560; A uses the physical n=12 funnel.
+|             gate: Round 13 passed: 164.46 MB funded W3/W4/W8 and B=.879; Round 14 searches the W9+ boundary.
 |-- [ ] Progressive A→B→C correction stream  [bucket A/B/C]
 |         why: JPEG2000-style base representation plus distortion-ranked enhancement passes at each band boundary.
 |         gate: Calibration KL must improve monotonically at every physical prefix.
@@ -44,21 +44,21 @@ Sources: [Asymmetric numeral systems](https://arxiv.org/abs/1311.2540), [Success
 ```text
 [ ] Treat quantization as a rate–distortion problem
 |     why: The useful transfer is adaptive allocation and prediction, not generic transforms.
-|-- [ ] Per-group rate–distortion water-filling  [bucket A/B/C]
+|-- [+] Per-group rate–distortion water-filling  [bucket A/B/C]
 |   |     why: Measure activation-weighted distortion for binary/ternary/2/3/4/6/8-bit choices and solve the exact byte knapsack.
-|   |     gate: Must beat the matched component-wide allocation before generation.
+|   |     gate: Round 13 activation allocation beat weight MSE .923 vs .914; Round 14 implements row-block 64/16/4 refinements.
 |   |-- [+] Per-tensor activation-weighted allocator  [bucket C]
-|   |         why: Round 13 compares diagonal train-activation distortion with a matched weight-MSE allocator under 3.35 GB.
-|   |         gate: Only activation beating weight on n=560 earns a per-group physical packer.
+|   |         why: Round 13 short-source activation allocation scored .923 vs .914 for matched weight MSE under 3.35 GB.
+|   |         gate: PASSED; the interaction failed on original Qwen but earned block-level refinement on short2500.
 |   `-- [ ] Log-scale DPCM  [bucket A]
 |             why: Six-bit log-scale residuals could free about 16.45 MB in a ternary-A body, funding 2-bit upgrades for ~351M weights.
 |             gate: Promote only if block-output cosine and recurrence drift survive scale reconstruction.
 |-- [+] Tokenizer-string predictive embedding fill  [bucket B]
-|         why: Round 12's 701,760-byte dictionary reached .834 vs .814 zero fill on identical short-source B weights.
-|         gate: PASSED at n=560; retained in every Round-13 B candidate while omitted output IDs remain suppressed.
-|-- [+] Activation-ordered first-order sigma–delta  [bucket A]
+|         why: The 701,760-byte dictionary enabled the Round-13 physical W3/W4/W8 frontier at .879.
+|         gate: PASSED at n=560; retained in every Round-14 B candidate while omitted output IDs remain suppressed.
+|-- [x] Activation-ordered first-order sigma–delta  [bucket A]
 |         why: Noise-shape binary/ternary error after ordering coordinates by calibration activation structure; storage is unchanged.
-|         gate: Must beat RTN and random-order controls in activation MSE and long recurrence drift.
+|         gate: FAILED Round 13 n=12: zero accuracy/parse; weight error also worsened to .640079.
 |-- [x] Walsh–Hadamard coefficient codec  [bucket A/C]
 |         why: Round 12 measured C=.887 and every A row at zero accuracy/parse; fixed transforms are closed.
 |         gate: FAILED on generation despite matched storage.
@@ -136,11 +136,14 @@ Sources: [TensorGPT](https://arxiv.org/abs/2307.00526), [Model fusion via optima
 |         why: Match gate/up rows and down columns using activation-aware signatures before inter-layer prediction.
 |         gate: Permutation-only logits must match; aligned residual error must improve ≥25%.
 |-- [+] Global multiple-choice bit knapsack  [bucket A/B/C]
-|         why: Round 13 implements the first per-tensor monotone allocator; per-group physical packing remains open.
-|         gate: Activation allocation must beat the weight-MSE control before increasing granularity.
-|-- [+] Structured residual reconstruction  [bucket A]
+|         why: Round 13's per-tensor allocator passed; Round 14 builds row-block 64/16/4 physical selection metadata.
+|         gate: Block refinement must exceed the .923 n=560 frontier, not merely lower calibration distortion.
+|-- [x] Structured residual reconstruction  [bucket A]
 |         why: Round 13 preserves rank-4/rank-8 MLP subspaces in BF16 and ternarizes only each matrix residual.
-|         gate: Factors are fully charged; n=12 coherence is required before a physical packer.
+|         gate: FAILED Round 13: rank 4/8 slightly lowered weight error but both scored zero/zero-parse at n=12.
+|-- [+] GSQ learned discrete grid  [bucket A]
+|         why: Round 14 trains 2-bit, ternary and binary weights per layer after every cold sub-2-bit representation failed.
+|         gate: Pinned source, one-layer integration smoke, exact projected bytes, then n=12 coherence before promotion.
 |-- [x] Plain global low rank / unaligned deltas
 |         why: Round 10 measured relative errors around 1.36 and zero accuracy; symmetry alignment must materially change the premise.
 `-- [x] Compressed sensing without signal sparsity
