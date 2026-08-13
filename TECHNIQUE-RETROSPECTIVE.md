@@ -64,7 +64,7 @@ interval. It is the best observed score and a sensible selected candidate, but
 we should not call the mechanism statistically settled until paired flips or a
 repeat sensitivity seed agrees.
 
-## Next hypothesis
+## Next A hypothesis, if that band is revisited
 
 The next major experiment should share one new principle across the bands:
 **train the quantized behavior against the teacher's reasoning distribution**,
@@ -93,3 +93,8 @@ The promotion order is deliberate:
 4. spend a small evaluation budget confirming C's block-64 frontier;
 5. if global 2-bit A still scores zero, move to architecture-changing learned
    codebooks or progressively trained, permutation-aligned recurrence.
+
+The week-1 submission form later clarified that only one Track-1 band is chosen.
+That changes priority without changing the technical diagnosis: submit/harden C
+first, retain B as a challenger, and pause this A sequence until the undisclosed
+band bonus or a nonzero A precursor makes it strategically relevant.

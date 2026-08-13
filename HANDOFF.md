@@ -1,8 +1,10 @@
-# Handoff — state of the project at checkpoint 4
+# Handoff — state of the project at checkpoint 5
 
 A factual briefing for someone picking this up cold. Detailed evidence for
-rounds 8–10 is frozen in [CHECKPOINT-4.md](CHECKPOINT-4.md); earlier checkpoints
-remain historical snapshots.
+rounds 11–14 and the week-1 submission decision is frozen in
+[CHECKPOINT-5.md](CHECKPOINT-5.md); rounds 8–10 are frozen in
+[CHECKPOINT-4.md](CHECKPOINT-4.md), and earlier checkpoints remain historical
+snapshots.
 
 ---
 
@@ -16,6 +18,11 @@ independently inside three size bands, with no reward for being below a ceiling:
 | A | 0.84 GB | no viable candidate |
 | B | 1.68 GB | 1.626 GB W3/W4/W8 artifact / **0.879 at n=560** |
 | C | 3.36 GB | 3.350 GB block-64 activation allocation / **0.929 at n=560** |
+
+The week-1 Track-1 form clarified that A/B/C are **alternative choices**: submit
+one model in one band, not three models. Lower bands have an undisclosed point
+advantage. Week-1 Track 1 therefore selects C=.929; B=.879 remains the
+lower-band challenger, and A is paused as a submission priority.
 
 Retraining and custom compression/decompression are allowed. Working generation
 cap is 32,768 tokens. The conservative denominator is 8.41 GB of text-only BF16
@@ -182,7 +189,7 @@ parse behavior, yet it remained wrong and out of band; in-band ternary and
 binary remained fully collapsed. The durable mechanism-by-mechanism audit is
 `TECHNIQUE-RETROSPECTIVE.md`.
 
-The next A premise is global reasoning-aware quantization. First recover
+If A is revisited, its next premise is global reasoning-aware quantization. First recover
 nonzero correctness in the out-of-band four-level GSQ control using token- or
 sequence-level BF16-teacher distillation on verified math traces. Only after it
 passes n=12 should the least-sensitive blocks be annealed to binary. The
@@ -190,6 +197,12 @@ measured representation endpoints permit roughly 56% four-level blocks under
 840 MB before exact scale/metadata accounting. If the control still scores
 zero, stop scalar-grid work and move to an architecture-changing learned
 codebook or progressively trained alignment mechanism.
+
+Immediate submission work supersedes that research order: verify the exact
+Track-1 form fields and size definition, materialize/audit the C artifact, and
+submit the Round-14 block-64 candidate. It has only 33,920 bytes of margin under
+the 3.35 GB experimental budget, so charged size alone is not a substitute for
+measuring whatever object the form actually accepts.
 
 `PLAN.md` is the live strategy document. `experiments/rounds/<round>/ROUND.md`
 holds per-round evidence. `experiments/records/*.json` is the durable result

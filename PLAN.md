@@ -7,8 +7,11 @@ Working document. Every claim should be traceable to `RESULTS.md`,
 
 ## 1. What we are optimizing
 
-Three submissions per week, one per band, scored on **accuracy within the band**.
-Three bands × two tracks = six submissions selected weekly.
+Week-1 Track 1 accepts **one model in one selected band**, not one model per
+band. Lower compression bands earn more points, but the band bonus is not
+disclosed; accuracy distinguishes entries within a band. The week-1 Track-1
+decision is therefore Bucket C=.929. Track-2 form semantics remain a separate
+validation item.
 
 | Bucket | Band | Size | bits/weight | Aim for |
 |---|---|---|---|---|
@@ -414,6 +417,12 @@ brevity/reasoning distillation of the R13 W3/W4/W8 frontier. C needs only a
 small robustness study around block 64 (larger/bootstrap sensitivity, block
 32/128 controls) rather than another broad precision sweep.
 
+**Priority correction after the week-1 form:** this A work is technically the
+next viable A premise, but it is no longer the next submission task. Only one
+Track-1 band can be entered, so A is paused until either its accuracy becomes
+nonzero or the band bonus is disclosed. Harden C first; keep B as the lower-band
+challenger.
+
 ### W9 — Track 2 / Track 2+ *(parallel, lower urgency)*
 
 The earlier assumption that Track 2 required forcing every winner into INT4,
@@ -447,18 +456,19 @@ Humming smoke is isolated from accuracy experiments.
 
 ## 7. Order of operations
 
-1. Adopt R14 block-64 C=.929 and retain R13 B=.879 as the frontiers.
-2. Build one global-distillation pipeline around the four-level A control; do
-   not confuse local layer MSE with reasoning recovery.
-3. Require nonzero n=12 A accuracy before exact mixed 1/2-bit annealing.
-4. If the control passes, allocate at most roughly 56% four-level blocks under
-   exact A accounting and anneal the rest to binary during training.
-5. Reuse the proven objective on B; stop adding rows or attention bits.
-6. Confirm C block 64 with a small robustness sweep, not another overnight tree.
-7. If global 2-bit remains zero, move A to architecture-changing learned
-   codebooks or progressively trained, permutation-aligned recurrence.
+1. Submit R14 block-64 C=.929 for week-1 Track 1, subject to exact form/artifact
+   validation; retain R13 B=.879 as the lower-band challenger.
+2. Confirm C block 64 with paired flips or a repeat sensitivity seed and audit
+   the physical submitted representation. Its experimental margin is 33,920 B.
+3. Continue accuracy work on C; use B only to learn whether the undisclosed band
+   bonus can overcome C's five-point accuracy advantage.
+4. Pause A while it has zero accuracy. If scoring later justifies A research,
+   build one global-distillation pipeline around the four-level control.
+5. In that future A branch, require nonzero n=12 accuracy before exact mixed
+   1/2-bit annealing; otherwise move to architecture-changing codebooks/alignment.
 
-Checkpoint 4 now freezes rounds 8–10. Round 11 starts from this order.
+Checkpoint 4 freezes rounds 8–10. Checkpoint 5 freezes rounds 11–14 and this
+week-1 selection; subsequent work starts from the revised order above.
 
 ## 8. Open questions
 
@@ -541,3 +551,6 @@ Checkpoint 4 now freezes rounds 8–10. Round 11 starts from this order.
 | Aug 13 | **Close capacity-only Bucket-B refinement** | more input rows and W9 attention top out at .868 versus the R13 .879 frontier; W10/W11 and 100k-W3 exceed the ceiling |
 | Aug 13 | **Replace local A reconstruction with global reasoning distillation** | GSQ four-level improves parse to .583 but remains 0/12 and out of band; local ternary/binary remain fully collapsed |
 | Aug 13 | **Gate mixed 1/2-bit A behind a recovered 2-bit control** | the endpoint sizes allow ~56% four-level blocks, but allocating them is pointless until global training produces nonzero correctness |
+| Aug 13 | **Correct submission count: choose one Track-1 band** | the week-1 form offers A/B/C as alternatives, not three simultaneous entries; prior live-plan assumption is retracted |
+| Aug 13 | **Select Bucket C for week-1 Track 1** | C=.929 vs B=.879 and A=.000; the lower-band point bonus is undisclosed, so C minimizes first-submission model risk |
+| Aug 13 | **Pause A as a submission priority** | global 1/2-bit distillation remains the next A mechanism, but a zero-accuracy band cannot justify compute while only one Track-1 model is accepted |

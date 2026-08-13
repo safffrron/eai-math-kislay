@@ -10,6 +10,7 @@ real CUDA speedup story).
 | **[CHECKPOINT-2.md](CHECKPOINT-2.md)** | the frontier, corrections, and what blocks A and B |
 | **[CHECKPOINT-3.md](CHECKPOINT-3.md)** | bucket C validated at n=560; buckets A and B mapped |
 | **[CHECKPOINT-4.md](CHECKPOINT-4.md)** | calibrated GPTQ ships B; training-free sharing closes for A |
+| **[CHECKPOINT-5.md](CHECKPOINT-5.md)** | rounds 11–14; week-1 form correction and Track-1 C selection |
 | **RESULTS.md** | one row per checkpoint — generated, run `python scripts/results.py` |
 | **EXPERIMENTS.md** | decision tree — generated, run `python scripts/render_tree.py` |
 | **[out-of-the-box.md](out-of-the-box.md)** | cross-domain idea forest — generated, run `python scripts/render_out_of_box.py` |
@@ -17,12 +18,15 @@ real CUDA speedup story).
 | **[PLAN.md](PLAN.md)** | workstreams, priorities, open questions, decision log |
 
 Checkpoint documents are frozen snapshots. Checkpoint 4 freezes rounds 8–10;
-new evidence starts with Round 11.
+Checkpoint 5 freezes rounds 11–14 and the first weekly submission decision.
 
 ## Submission structure
 
-Three submissions per week, one per compression band, **scored on accuracy
-within the band**. Three bands × two tracks = six submissions selected weekly.
+The week-1 Track-1 form requires **one submission in one chosen compression
+band**, not one submission in every band. Lower bands earn an undisclosed point
+advantage; accuracy ranks models within a band. Until that tradeoff is exposed,
+the week-1 Track-1 selection is Bucket C. Track-2 form details are tracked
+separately rather than inferred from the Track-1 form.
 
 | Bucket | Band | Size | bits/weight | Status |
 |---|---|---|---|---|
@@ -45,6 +49,14 @@ Bucket C's frontier is Round 14 `short_c_block64_activation`: **3.349966 GB /
 per-tensor activation allocator by roughly three to four problems. Row blocks 16 and 4 regress to
 .925 and .921, so moderate locality is useful while finer sensitivity estimates
 overfit or fragment the byte allocation.
+
+For week 1, C is the conservative scoring choice: .929 versus B=.879 and no
+viable A. If scoring were a simple accuracy multiplier, B's band factor would
+need to be more than `0.929 / 0.879 = 1.057` times C's merely to offset the
+accuracy gap. Because the actual bonus is undisclosed, that upside is not yet
+bankable. Before submission, verify the form's exact size definition and the
+physical upload/model artifact; Round 14's charged C representation is only
+33,920 bytes below its 3.35 GB experimental budget.
 
 The next gain in bucket C costs no bytes. On AIME25 the model answered **19 of
 19 finished problems correctly** — every loss is truncation, so the score there
