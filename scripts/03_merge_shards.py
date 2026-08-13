@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import json
+from dataclasses import asdict
 from pathlib import Path
 
 from eaimath.evaluate import MathPrediction, format_summary, summarize, summarize_by_source
@@ -68,10 +69,16 @@ def main() -> None:
     out = args.experiments_dir / args.prefix
     out.mkdir(parents=True, exist_ok=True)
     (out / "summary.json").write_text(json.dumps(summary, indent=2))
+    # Preserve the merged raw evidence as well as its aggregates. Weekly
+    # manifests and paired comparisons cannot be reconstructed from summary
+    # percentages alone. Sorting makes the file deterministic across GPU count.
+    with (out / "generations.jsonl").open("w") as handle:
+        for prediction in sorted(predictions, key=lambda row: row.example_id):
+            handle.write(json.dumps(asdict(prediction)) + "\n")
 
     print(f"\n=== {args.prefix} (merged from {len(configs)} shards) ===")
     print(format_summary(summary))
-    print(f"\nwrote {out}/summary.json")
+    print(f"\nwrote {out}/summary.json and generations.jsonl")
 
 
 if __name__ == "__main__":

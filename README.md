@@ -169,6 +169,18 @@ The run is resumable. It retains the 3.35 GB compressed artifact and restored
 HF checkpoint needed for upload and verification; reproducible source/build
 intermediates can be cleaned only after the submission is frozen.
 
+After the physical artifact and restored checkpoint exist, review the explicit
+checkpoint cleanup manifest before deleting anything:
+
+```bash
+python scripts/41_cleanup_checkpoints.py
+python scripts/41_cleanup_checkpoints.py --apply  # only after reviewing dry run
+```
+
+This never deletes by glob. It preserves the final artifact, restored model,
+selected C sources, one C fallback, and the best physical B fallback through
+submission while removing obsolete/rejected builds.
+
 ## Setup
 
 ```bash

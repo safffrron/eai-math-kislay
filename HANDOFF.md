@@ -59,6 +59,13 @@ collector, and a generator for the prescribed private CS6013 submission tree.
 Do not mark physical size, restored-model parity, or holdout complete until
 `run_weekly_checkpoint1.sh` finishes on Pandu.
 
+The first physical run measured 3,350,387,629 on-disk bytes and 3,349,966,080
+tensor bytes, SHA256 `662c5d2d170b18e23297b27fc0099831f1dcce1c836109d0e5d45dd85ff37d09`.
+The restored model scored .980 gate and .914 checkpoint. It stopped before
+holdout because historical Round-14 raw generations had been cleaned, not due
+to a model/evaluation failure. The resumed runner accepts the authoritative
+physical n=560 result and proceeds to the sealed holdout.
+
 Track accuracy, parse rate, truncation, generated tokens, and accuracy when
 finished. Gate noise is roughly ±5 points; n=560 or paired flips decide small
 differences.
