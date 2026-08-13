@@ -61,7 +61,7 @@ charged bytes, **0.929 at n=560**, parse .961, truncation .046, and 7,622 mean
 generated tokens. Row-block 16 and 4 score .925 and .921, establishing a
 moderate-locality optimum rather than a monotone gain from finer allocation.
 Round-13 per-tensor .923 and fixed `m5l6a8e4` 2.86 GB/.916 remain fallbacks.
-The six-problem improvement is the empirical frontier; paired flips or a repeat
+The roughly three-to-four-problem improvement is the empirical frontier; paired flips or a repeat
 sensitivity seed are still required for a statistical mechanism claim.
 
 ### Bucket B

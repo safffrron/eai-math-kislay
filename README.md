@@ -42,7 +42,7 @@ actual optimum; the earlier 0.950 at rp=1.10 matched no run and was retired).
 
 Bucket C's frontier is Round 14 `short_c_block64_activation`: **3.349966 GB /
 0.929 at n=560**, parse .961 and truncation .046. It improves Round 13's
-per-tensor activation allocator by six problems. Row blocks 16 and 4 regress to
+per-tensor activation allocator by roughly three to four problems. Row blocks 16 and 4 regress to
 .925 and .921, so moderate locality is useful while finer sensitivity estimates
 overfit or fragment the byte allocation.
 

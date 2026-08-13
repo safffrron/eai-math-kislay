@@ -82,7 +82,7 @@ This is materially different from both cold mixed precision and local GSQ.
 For B, reuse the same global quantization-aware distillation infrastructure on
 the R13 W3/W4/W8 frontier. The target is completed-answer correctness and short
 reasoning, not more stored rows or W9 attention. For C, keep block 64 and test
-whether a larger/bootstrap sensitivity capture makes the six-problem gain
+whether a larger/bootstrap sensitivity capture makes the three-to-four-problem gain
 repeatable; block 32/128 are cheap local controls, not an overnight search.
 
 The promotion order is deliberate:

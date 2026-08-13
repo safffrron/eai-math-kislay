@@ -11,14 +11,14 @@ variable phase; every completed layer is resumable.
 
 Round 14 established a new Bucket-C frontier. The 64-row activation allocator
 scored **0.929 at n=560** (parse .961, truncation .046) in 3,349,966,080
-charged bytes. It improves six problems over Round 13's per-tensor .923 while
+charged bytes. It improves roughly three to four problems over Round 13's per-tensor .923 while
 remaining only 33,920 bytes below the 3.35 GB experimental budget. Refining to
 16 rows scored .925 and refining to 4 rows scored .921. Local allocation is
 therefore validated, but the monotone decline below 64 rows says that the
 32-trace sensitivity estimate may become too noisy or fragmented at very fine
 granularity. Block 64, not the finest selector, is the measured operating point.
 The +.006 over Round 13 is an empirical frontier, not yet a statistical claim:
-paired flips or a repeat sensitivity seed should confirm a six-problem gain.
+paired flips or a repeat sensitivity seed should confirm the three-to-four-problem gain.
 
 Bucket B did not move. The best Round-14 row was the W9 attention artifact at
 **.868**, below Round 13's W8 .879 frontier despite consuming 1,680,340,381
