@@ -10,7 +10,7 @@
 
 **Working submission:** `short_c_block64_activation`
 
-**Decision commit:** this file's first commit; record the SHA after commit
+**Decision commit:** `c16ef5088336541c2a4ca7889e1936081cfab4ed`
 
 This is the operational record for the weekly submission. It is distinct from
 `CHECKPOINT-5.md`, which freezes research conclusions. After submission this
@@ -102,7 +102,7 @@ flips and McNemar output; an aggregate rank alone is not a mechanism claim.
 
 **Precommitted artifact:** `short_c_block64_activation`
 
-**Selection commit SHA:** pending
+**Selection commit SHA:** `c16ef5088336541c2a4ca7889e1936081cfab4ed`
 
 | candidate | eligibility | accuracy | parse | truncation | mean tokens | acc \| finished | raw SHA256 |
 |---|---|---:|---:|---:|---:|---:|---|
@@ -141,10 +141,10 @@ must be measured independently before submission.
 
 | field | value |
 |---|---|
-| chosen candidate | pending final confirmation; currently block64 |
+| chosen candidate | `short_c_block64_activation`, subject only to artifact/form compliance |
 | chosen band | C / 20–40% |
-| decision timestamp | pending |
-| decision Git commit | pending |
+| decision timestamp | 2026-08-13, before weekly holdout |
+| decision Git commit | `c16ef5088336541c2a4ca7889e1936081cfab4ed` |
 | approver | Kislay |
 | changes after holdout? | must remain `no` |
 
