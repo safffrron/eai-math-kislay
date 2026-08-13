@@ -59,6 +59,11 @@ bankable. Before submission, verify the form's exact size definition and the
 physical upload/model artifact; Round 14's charged C representation is only
 33,920 bytes below its 3.35 GB experimental budget.
 
+That C result is currently an expanded BF16 evaluation checkpoint plus exact
+analytical packed accounting. Week 1 cannot be submitted until the block-64
+codes/scales/selectors are physically packed, restored through the required
+`code.py` API, and measured by the supplied end-to-end evaluator.
+
 The next gain in bucket C costs no bytes. On AIME25 the model answered **19 of
 19 finished problems correctly** — every loss is truncation, so the score there
 is set by the 32k token cap rather than by its mathematics.

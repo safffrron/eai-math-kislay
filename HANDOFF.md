@@ -207,6 +207,11 @@ submit the Round-14 block-64 candidate. It has only 33,920 bytes of margin under
 the 3.35 GB experimental budget, so charged size alone is not a substitute for
 measuring whatever object the form actually accepts.
 
+The starter evaluator loads `code.py` functions `convert_from_hf_checkpoint`
+and `convert_to_hf_checkpoint` and prints both disk and tensor-payload sizes.
+Round-14 C is still simulated-quantized into expanded BF16 for evaluation; its
+block-adaptive physical packer/dequantizer is the immediate submission blocker.
+
 `PLAN.md` is the live strategy document. `experiments/rounds/<round>/ROUND.md`
 holds per-round evidence. `experiments/records/*.json` is the durable result
 ledger. Generated `RESULTS.md` and `EXPERIMENTS.md` are gitignored.

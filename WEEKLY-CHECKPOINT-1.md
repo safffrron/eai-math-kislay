@@ -1,6 +1,6 @@
 # Weekly checkpoint 1 — Track-1 submission record
 
-**Status:** open; candidate roster frozen, final artifact and links pending
+**Status:** open; candidate roster frozen, physical C artifact/evaluator proof pending
 
 **Week:** 1
 
@@ -11,6 +11,9 @@
 **Working submission:** `short_c_block64_activation`
 
 **Decision commit:** `c16ef5088336541c2a4ca7889e1936081cfab4ed`
+
+**Submission deadline:** Friday, 2026-08-14 at 11:59 PM; timezone is not stated
+in the supplied guidelines and must be confirmed.
 
 This is the operational record for the weekly submission. It is distinct from
 `CHECKPOINT-5.md`, which freezes research conclusions. After submission this
@@ -176,27 +179,90 @@ No field is inferred from a floating `main` branch after submission.
 | dependency lock/hash | pending |
 | clean-load smoke result | pending |
 
+### Physical-artifact blocker
+
+Round 14 constructed an ordinary expanded BF16 Hugging Face checkpoint for
+quality evaluation and recorded an exact analytical packed representation. It
+did **not** yet write the block-adaptive codes/scales/selectors as the Hugging
+Face submission checkpoint. Therefore 3,349,966,080 bytes is a charged design
+size, not yet a measured submitted file or compressed tensor payload.
+
+Before this weekly checkpoint can close:
+
+1. pack each row block at its selected width with the exact RTN grid used during
+   Round 14;
+2. store scales, width selectors, tensor shapes, aliases, protected BF16 tensors,
+   tokenizer/config metadata, and no excluded vision/MTP weights unless required;
+3. restore those streams into the identical BF16 text-model tensors;
+4. prove tensor equality against the Round-14 expanded checkpoint or report the
+   exact maximum error expected from BF16 serialization;
+5. run the supplied `reference/evaluation/eval_submission.py` end to end;
+6. record both sizes it prints: on-disk checkpoint bytes and compressed
+   `state_dict` tensor bytes.
+
+The supplied evaluator reports both quantities but the written guidelines do
+not identify which one defines the 10/20/40 target. Ask the TA before relying on
+the 33,920-byte analytical margin.
+
 ---
 
 ## 6. Submission repositories and immutable links
 
-Use one dedicated submission repository with one branch per weekly entry. Also
-create an immutable tag or release; a branch link alone can move after grading.
-Pin the Hugging Face model to a commit hash rather than linking only to `main`.
+The dedicated GitHub repository must be named/structured as `CS6013`. Keep it
+private or otherwise inaccessible to every other student, and add only the TAs
+and instructor as collaborators. Use an immutable tag as an internal audit aid,
+but submit the prescribed `main` branch URL. Pin the Hugging Face model to a
+commit hash in this record even though the form URL may name the repository.
 
 | item | link/revision |
 |---|---|
 | research repository commit | pending |
-| submission GitHub repository | pending |
-| submission branch | pending; recommended `week-01-track1-c` |
-| immutable Git tag/release | pending; recommended `week-01-track1-c-final` |
+| submission GitHub repository | pending; required repository name `CS6013` |
+| required submission path | `<ENROLLMENT_NO>/Week01/Track1_40/Submission01` |
+| submission branch | `main` (prescribed URL) |
+| immutable Git tag/release | pending; recommended `week-01-track1-40-final` |
 | Hugging Face repository | pending |
 | Hugging Face commit/revision | pending |
 | form response/archive | pending |
 
-Recommended dedicated repository name, subject to the required visibility and
-form wording: `eai-math-kislay-submissions`. Do not create it until public versus
-private visibility and required ownership are confirmed.
+Required URL templates:
+
+```text
+https://github.com/<github-username>/CS6013/tree/main/<ENROLLMENT_NO>/Week01/Track1_40/Submission01
+https://huggingface.co/<huggingface-username>/<ENROLLMENT_NO>-Week01-Track1-40-Submission01
+```
+
+The second repository must contain the exact compressed checkpoint for this
+weekly submission. Its visibility/collaborator mechanism must also satisfy the
+no-student-sharing rule.
+
+### Required submission folder
+
+```text
+CS6013/
+└── <ENROLLMENT_NO>/
+    └── Week01/
+        └── Track1_40/
+            └── Submission01/
+                ├── code.py
+                ├── convert_from_hf_checkpoint.py
+                ├── dequantize_to_bf16.py
+                ├── pyproject.toml
+                ├── README.md
+                ├── configs/
+                ├── evaluation/
+                └── results/
+```
+
+The written guidelines explicitly request conversion and BF16-dequantization
+implementations. The supplied starter evaluator specifically imports `code.py`
+and requires callables named `convert_from_hf_checkpoint` and
+`convert_to_hf_checkpoint`. Provide both the compatible `code.py` API and the
+two clearly named wrapper scripts rather than betting on one interpretation.
+
+The folder must also include model/runtime configuration, `pyproject.toml`,
+training and inference pipelines, evaluation scripts, experiment configs,
+quantitative results, and relevant technical documentation.
 
 ---
 
@@ -216,6 +282,9 @@ Run from a clean clone, not the research working tree:
 - [ ] measure the exact size object named by the form;
 - [ ] archive stdout, environment snapshot, and wall-clock/VRAM peak;
 - [ ] verify repository permissions from a logged-out or grader-equivalent view.
+- [ ] add every required TA/instructor collaborator and no student collaborator;
+- [ ] verify the GitHub URL exactly matches the prescribed enrollment/week/track/target path;
+- [ ] verify the Hugging Face repository name exactly matches the prescribed template.
 
 The smoke prompt checks plumbing only and is never included in reported accuracy.
 
@@ -238,6 +307,10 @@ Paste the exact form labels and submitted values here before pressing submit.
 | generation settings | pending / evaluator-controlled |
 | submission timestamp | pending |
 | confirmation receipt | pending |
+
+The form permits at most one submission for each of Track 1 and Track 2 during
+the week. If multiple Track-1 forms are sent, only the last is evaluated. After
+submitting, freeze the submission folder/revision as instructed.
 
 Never store access tokens, passwords, or private form credentials in this file.
 

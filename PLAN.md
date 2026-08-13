@@ -458,13 +458,16 @@ Humming smoke is isolated from accuracy experiments.
 
 1. Submit R14 block-64 C=.929 for week-1 Track 1, subject to exact form/artifact
    validation; retain R13 B=.879 as the lower-band challenger.
-2. Confirm C block 64 with paired flips or a repeat sensitivity seed and audit
-   the physical submitted representation. Its experimental margin is 33,920 B.
-3. Continue accuracy work on C; use B only to learn whether the undisclosed band
+2. Build the physical block-adaptive packer/dequantizer and run the supplied
+   `eval_submission.py`; it currently exists only as BF16 simulation plus exact
+   analytical accounting. Record both disk and tensor-payload bytes.
+3. Confirm C block 64 with paired flips or a repeat sensitivity seed. Its
+   experimental analytical margin is 33,920 B, not yet a submission margin.
+4. Continue accuracy work on C; use B only to learn whether the undisclosed band
    bonus can overcome C's five-point accuracy advantage.
-4. Pause A while it has zero accuracy. If scoring later justifies A research,
+5. Pause A while it has zero accuracy. If scoring later justifies A research,
    build one global-distillation pipeline around the four-level control.
-5. In that future A branch, require nonzero n=12 accuracy before exact mixed
+6. In that future A branch, require nonzero n=12 accuracy before exact mixed
    1/2-bit annealing; otherwise move to architecture-changing codebooks/alignment.
 
 Checkpoint 4 freezes rounds 8–10. Checkpoint 5 freezes rounds 11–14 and this

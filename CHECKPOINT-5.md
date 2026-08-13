@@ -191,6 +191,14 @@ Before pressing submit:
 6. record any evaluator-controlled generation settings. The working assumption
    remains 32,768 max new tokens and rp=1.20, but the form may supersede it.
 
+The supplied starter evaluator later confirmed that it imports a `code.py` with
+`convert_from_hf_checkpoint` and `convert_to_hf_checkpoint`, then prints both
+on-disk compressed bytes and compressed tensor-payload bytes before restoring
+BF16. It did **not** resolve which size determines the band. Round-14 C is still
+an expanded BF16 quality checkpoint plus analytical representation; a physical
+block-adaptive artifact and end-to-end starter-evaluator proof are mandatory
+before upload.
+
 Do not substitute the older .950 n=100 gate result for the n=560 evidence. The
 submission estimate is .929 on the fixed checkpoint suite.
 
