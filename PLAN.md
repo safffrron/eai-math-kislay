@@ -470,6 +470,11 @@ Humming smoke is isolated from accuracy experiments.
 Checkpoint 4 freezes rounds 8–10. Checkpoint 5 freezes rounds 11–14 and this
 week-1 selection; subsequent work starts from the revised order above.
 
+Each submission week also gets a separate immutable operational checkpoint.
+`WEEKLY-CHECKPOINT-1.md` freezes the top-five roster, derives gate metrics from
+the checkpoint generations, seals holdout until the submission is precommitted,
+and records exact Git/Hugging Face revisions, hashes, form values, and receipt.
+
 ## 8. Open questions
 
 | # | Question | Why it matters | Status |

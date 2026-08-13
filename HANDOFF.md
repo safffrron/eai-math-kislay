@@ -6,6 +6,9 @@ rounds 11–14 and the week-1 submission decision is frozen in
 [CHECKPOINT-4.md](CHECKPOINT-4.md), and earlier checkpoints remain historical
 snapshots.
 
+The live week-1 artifact, evaluation, link, hash, and submission receipt record
+is [WEEKLY-CHECKPOINT-1.md](WEEKLY-CHECKPOINT-1.md).
+
 ---
 
 ## 1. Task and constraints
