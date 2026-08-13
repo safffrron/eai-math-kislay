@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+import heapq
 from dataclasses import dataclass
 
 
@@ -40,26 +41,44 @@ def allocate(
     if total > budget:
         raise ValueError(f"minimum representation is {total:,} bytes, over budget {budget:,}")
 
-    while True:
-        upgrades = []
-        for name, rows in ordered.items():
-            current_index = index[name]
-            if current_index + 1 >= len(rows):
-                continue
-            current = rows[current_index]
-            target = rows[current_index + 1]
-            added = target.bytes - current.bytes
-            if added <= 0 or total + added > budget:
-                continue
-            gain = current.distortion - target.distortion
-            if gain <= 0:
-                continue
-            upgrades.append((gain / added, gain, -added, name))
-        if not upgrades:
-            break
-        _, _, neg_added, winner = max(upgrades)
-        total += -neg_added
-        index[winner] += 1
+    # Only one next upgrade per item is eligible at a time. The original
+    # implementation rebuilt and scanned that full set after buying every
+    # individual upgrade: O(items * upgrades), which becomes effectively
+    # quadratic for Round 14's 280k row blocks. A heap preserves the exact
+    # greedy ordering in O((items + upgrades) log items).
+    name_rank = {name: rank for rank, name in enumerate(sorted(ordered))}
+    heap: list[tuple[float, float, int, int, str, int]] = []
+
+    def push_next(name: str) -> None:
+        current_index = index[name]
+        rows = ordered[name]
+        if current_index + 1 >= len(rows):
+            return
+        current = rows[current_index]
+        target = rows[current_index + 1]
+        added = target.bytes - current.bytes
+        gain = current.distortion - target.distortion
+        if added <= 0 or gain <= 0:
+            return
+        # This is the min-heap inverse of the old max tuple:
+        # (gain / added, gain, -added, name).
+        heapq.heappush(
+            heap,
+            (-gain / added, -gain, added, -name_rank[name], name, current_index + 1),
+        )
+
+    for name in ordered:
+        push_next(name)
+
+    while heap:
+        _ratio, _gain, added, _rank, winner, target_index = heapq.heappop(heap)
+        if total + added > budget:
+            # Total never decreases, so this upgrade (and its dependent chain)
+            # can never fit later. Smaller independent upgrades remain eligible.
+            continue
+        total += added
+        index[winner] = target_index
+        push_next(winner)
 
     selected = {name: ordered[name][position] for name, position in index.items()}
     return selected, total

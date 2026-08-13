@@ -339,6 +339,46 @@ def test_rate_distortion_allocator_buys_highest_gain_per_byte() -> None:
     assert quantized_bytes((2, 8), 4, group_size=4) == 16 * 4 // 8 + 4 * 2
 
 
+def test_rate_distortion_heap_matches_reference_scan() -> None:
+    options = {
+        f"block-{index:03d}": [
+            Choice(2, 10 + index % 3, 20.0 + index),
+            Choice(4, 15 + index % 3, 12.0 + index / 2),
+            Choice(8, 25 + index % 3, 2.0 + index / 10),
+        ]
+        for index in range(40)
+    }
+
+    def reference(rows: dict[str, list[Choice]], budget: int):
+        ordered = {name: sorted(values, key=lambda row: (row.bytes, row.distortion)) for name, values in rows.items()}
+        positions = {name: 0 for name in ordered}
+        total = sum(values[0].bytes for values in ordered.values())
+        while True:
+            upgrades = []
+            for name, values in ordered.items():
+                position = positions[name]
+                if position + 1 >= len(values):
+                    continue
+                current, target = values[position], values[position + 1]
+                added = target.bytes - current.bytes
+                gain = current.distortion - target.distortion
+                if added > 0 and gain > 0 and total + added <= budget:
+                    upgrades.append((gain / added, gain, -added, name))
+            if not upgrades:
+                break
+            _ratio, _gain, neg_added, winner = max(upgrades)
+            total -= neg_added
+            positions[winner] += 1
+        return {name: ordered[name][position] for name, position in positions.items()}, total
+
+    minimum = sum(rows[0].bytes for rows in options.values())
+    for extra in (0, 7, 53, 149, 400):
+        expected, expected_total = reference(options, minimum + extra)
+        actual, actual_total = allocate(options, minimum + extra)
+        assert actual_total == expected_total
+        assert actual == expected
+
+
 def test_vector_representation_charges_indices_and_codebooks() -> None:
     spec = ExtremeSpec("vector", vector_dim=2, codebooks=2, codebook_size=4)
     # 16 weights -> 8 vectors -> 2 bits per vector per codebook, plus eight

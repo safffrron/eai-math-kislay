@@ -105,7 +105,8 @@ def main() -> None:
 
     print(
         f"[block-adaptive-c] profiling row_block={args.row_block}, "
-        f"objective={args.objective}"
+        f"objective={args.objective}",
+        flush=True,
     )
     with torch.no_grad():
         for index, (name, parameter) in enumerate(model.named_parameters(), 1):
@@ -169,8 +170,9 @@ def main() -> None:
             }
             del target
             if index % 50 == 0:
-                print(f"  profiled through parameter {index}: {name}")
+                print(f"  profiled through parameter {index}: {name}", flush=True)
 
+    print(f"[block-adaptive-c] allocating across {len(options):,} blocks", flush=True)
     selected, total_bytes = allocate(options, args.budget)
     print(
         f"[block-adaptive-c] selected {total_bytes:,}/{args.budget:,} bytes; "
