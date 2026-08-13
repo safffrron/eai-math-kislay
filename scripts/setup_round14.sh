@@ -33,13 +33,12 @@ if [[ ! -d "$GSQ_DIR/.git" ]]; then
   git clone https://github.com/IST-DASLab/GSQ.git "$GSQ_DIR"
 fi
 git -C "$GSQ_DIR" fetch origin "$PIN"
-git -C "$GSQ_DIR" checkout --detach "$PIN"
-if git -C "$GSQ_DIR" apply --recount --check "$(pwd)/$PATCH"; then
-  git -C "$GSQ_DIR" apply --recount "$(pwd)/$PATCH"
-elif ! git -C "$GSQ_DIR" apply --recount --reverse --check "$(pwd)/$PATCH"; then
-  echo "ABORT: local GSQ compatibility patch neither applies nor is already applied." >&2
-  exit 1
-fi
+# The checkout is a disposable, pinned dependency under ignored .round14.
+# Force it back to the audited revision so an updated compatibility patch can
+# replace the previous one deterministically after a project git pull.
+git -C "$GSQ_DIR" checkout --force --detach "$PIN"
+git -C "$GSQ_DIR" apply --recount --check "$(pwd)/$PATCH"
+git -C "$GSQ_DIR" apply --recount "$(pwd)/$PATCH"
 cp experiments/rounds/r14_refinement_gsq/wandb.py "$GSQ_DIR/wandb.py"
 
 "$PYTHON" - <<'PY'
@@ -54,4 +53,21 @@ for package, expected in {
 import compressed_tensors, lion_pytorch, torch, yaml  # noqa: F401
 print(f"torch=={torch.__version__}")
 print("Round 14 setup passed; pinned GSQ source and compatibility patch are ready.")
+PY
+
+PYTHONPATH="$GSQ_DIR" "$PYTHON" - <<'PY'
+from transformers import AutoConfig
+from src.models.qwen35 import Qwen35Wrapper
+
+config = AutoConfig.from_pretrained("Qwen/Qwen3.5-4B", trust_remote_code=True)
+text = getattr(config, "text_config", config)
+layer_types = list(getattr(text, "layer_types", ()))
+if len(layer_types) != int(text.num_hidden_layers):
+    raise SystemExit(f"Qwen3.5 layer-type metadata incomplete: {len(layer_types)}")
+wrapper = object.__new__(Qwen35Wrapper)
+wrapper.layer_types = layer_types
+linear = sum(wrapper._is_linear_attention_layer(i) for i in range(len(layer_types)))
+if linear != 24 or len(layer_types) - linear != 8:
+    raise SystemExit(f"unexpected Qwen3.5 layer split: linear={linear}, full={len(layer_types)-linear}")
+print("GSQ Qwen3.5 layer routing smoke passed: 24 linear-attention + 8 full-attention.")
 PY

@@ -61,11 +61,98 @@ index 5a13d3a..b7b1b9f 100644
 +
  def create_dataloader(dataset_name, tokenizer, batch_size, train_samples, val_samples, gpt_samples, num_workers, max_length, **kwargs):
      return globals()[dataset_name](tokenizer, batch_size, train_samples, val_samples, gpt_samples, num_workers, max_length, **kwargs)
+diff --git a/src/models/base.py b/src/models/base.py
+index f6b0456..9b2a679 100644
+--- a/src/models/base.py
++++ b/src/models/base.py
+@@ -595,7 +595,7 @@ class BaseModelWrapper(ABC):
+         os.makedirs(self.save_dir, exist_ok=True)
+         if "self_attn" in exclude:
+             current_layer = self.get_layer_module(self.current_layer_idx)
+-            if getattr(current_layer, "layer_type", None) == "linear_attn":
++            if hasattr(current_layer, "linear_attn"):
+                 exclude.append("linear_attn")
+         prefixes = [p for p in prefixes if not any(x in p for x in exclude)]
+         for pfx in prefixes:
 diff --git a/src/models/qwen35.py b/src/models/qwen35.py
-index 13b78e8..c482dc5 100644
+index 13b78e8..c3bf6e2 100644
 --- a/src/models/qwen35.py
 +++ b/src/models/qwen35.py
-@@ -266,11 +266,10 @@ class Qwen35Wrapper(BaseModelWrapper):
+@@ -18,7 +18,14 @@ class Qwen35Wrapper(BaseModelWrapper):
+         super().__init__(model_name, tokenizer, batch_size, seqlen, device, dtype)
+-
+         self.layer_prefix = "model.language_model.layers"
+         self.num_layers = len(self.model.model.layers)
+-
++        config = getattr(self.model.config, "text_config", self.model.config)
++        self.layer_types = list(getattr(config, "layer_types", ()))
++
++    def _is_linear_attention_layer(self, layer_idx):
++        if layer_idx < len(self.layer_types):
++            return self.layer_types[layer_idx] == "linear_attention"
++        return hasattr(self.get_layer_module(layer_idx), "linear_attn")
++
+     def get_layer_module(self, idx):
+         return self.model.model.layers[idx]
+@@ -34,3 +41,3 @@ class Qwen35Wrapper(BaseModelWrapper):
+         if is_attn:
+-            if current_layer.layer_type != "full_attention":
++            if self._is_linear_attention_layer(self.current_layer_idx):
+                 base_prefix = f"{self.get_current_layer()}.linear_attn"
+@@ -128,3 +135,3 @@ class Qwen35Wrapper(BaseModelWrapper):
+         residual = batch
+         hidden_states = current_layer.input_layernorm(batch)
+-        if current_layer.layer_type == "linear_attention":
++        if self._is_linear_attention_layer(self.current_layer_idx):
+             hidden_states = current_layer.linear_attn(hidden_states=hidden_states, attention_mask=additional_layer_inputs['attention_mask'])
+@@ -146,9 +153,7 @@ class Qwen35Wrapper(BaseModelWrapper):
+     def _layer_prefixes(self, layer_name):
+         layer_idx = int(layer_name.split(".")[-1])
+         base = f"{self.layer_prefix}.{layer_idx}"
+-        layer = self.get_layer_module(layer_idx)
+-
+-        if layer.layer_type == "linear_attention":
++        if self._is_linear_attention_layer(layer_idx):
+             non_mlp = [
+                 f"{base}.input_layernorm",
+                 f"{base}.linear_attn",
+@@ -208,7 +213,7 @@ class Qwen35Wrapper(BaseModelWrapper):
+         try:
+             if quantized_weights is not None:
+                 if self_attn:
+-                    if current_layer.layer_type != "full_attention":
++                    if self._is_linear_attention_layer(self.current_layer_idx):
+                         layer = current_layer.linear_attn
+                     else:
+                         layer = current_layer.self_attn
+@@ -218,7 +223,7 @@ class Qwen35Wrapper(BaseModelWrapper):
+                 for name, module in layer.named_modules():
+                     if isinstance(module, torch.nn.Linear):
+                         if self_attn:
+-                            if current_layer.layer_type != "full_attention":
++                            if self._is_linear_attention_layer(self.current_layer_idx):
+                                 key = f"{self.get_current_layer()}.linear_attn.{name}"
+                             else:
+                                 key = f"{self.get_current_layer()}.self_attn.{name}"
+@@ -227,7 +232,7 @@ class Qwen35Wrapper(BaseModelWrapper):
+                         if key in quantized_weights:
+                             hooks.append(LinearWeightHook(module, quantized_weights[key]))
+             else:
+-                if current_layer.layer_type != "full_attention":
++                if self._is_linear_attention_layer(self.current_layer_idx):
+                     for name, module in current_layer.linear_attn.named_modules():
+                         key = f"{self.get_current_layer()}.linear_attn.{name}"
+                         if key in self.temp_weights:
+@@ -253,7 +258,7 @@ class Qwen35Wrapper(BaseModelWrapper):
+         os.makedirs(self.save_dir, exist_ok=True)
+         to_save = {}
+         current_layer = self.get_layer_module(self.current_layer_idx)
+-        if current_layer.layer_type == "linear_attention":
++        if self._is_linear_attention_layer(self.current_layer_idx):
+             pfx = pfx.replace("self_attn", "linear_attn")
+             compressed_attn_layers = ['in_proj_qkv', 'in_proj_z', 'out_proj']
+             non_compressed_attn_layers = ['conv1d', 'in_proj_a', 'in_proj_b', 'norm']
+@@ -266,19 +271,18 @@ class Qwen35Wrapper(BaseModelWrapper):
              module = self.model.get_submodule(base.replace(".language_model", ""))
              if isinstance(self.temp_weights[f"{base}.scale"], tuple):
                  self.temp_weights[f"{base}.scale"] = self.temp_weights[f"{base}.scale"][0]
@@ -83,3 +170,10 @@ index 13b78e8..c482dc5 100644
              to_save[base + ".weight_shape"]  = compressed["weight_shape"]
          for name in non_compressed_attn_layers:
              base = f"{pfx}.{name}"
+             module = self.model.get_submodule(base.replace(".language_model", ""))
+             to_save[base + ".weight"] = module.weight.data.detach().cpu()
+-        if current_layer.layer_type == "linear_attention":
++        if self._is_linear_attention_layer(self.current_layer_idx):
+             to_save[f"{pfx}.A_log"] = current_layer.linear_attn.A_log.data
+             to_save[f"{pfx}.dt_bias"] = current_layer.linear_attn.dt_bias.data
+         safe = pfx.replace('.', '_')
