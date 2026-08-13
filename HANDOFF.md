@@ -15,7 +15,7 @@ independently inside three size bands, with no reward for being below a ceiling:
 |---|--:|---|
 | A | 0.84 GB | no viable candidate |
 | B | 1.68 GB | 1.626 GB W3/W4/W8 artifact / **0.879 at n=560** |
-| C | 3.36 GB | 3.349 GB short activation allocation / **0.923 at n=560** |
+| C | 3.36 GB | 3.350 GB block-64 activation allocation / **0.929 at n=560** |
 
 Retraining and custom compression/decompression are allowed. Working generation
 cap is 32,768 tokens. The conservative denominator is 8.41 GB of text-only BF16
@@ -56,10 +56,13 @@ damaging completed answers.
 
 ### Bucket C
 
-Round-13 short2500 plus activation-weighted allocation: 3,348,948,992 bytes,
-**0.923 at n=560**, parse .961, truncation .041, and 7,817 mean generated
-tokens. Its matched weight-MSE allocator scores .914. The older fixed
-`m5l6a8e4` checkpoint at 2.86 GB/.916 remains the compact fallback.
+Round-14 short2500 plus row-block-64 activation allocation: 3,349,966,080
+charged bytes, **0.929 at n=560**, parse .961, truncation .046, and 7,622 mean
+generated tokens. Row-block 16 and 4 score .925 and .921, establishing a
+moderate-locality optimum rather than a monotone gain from finer allocation.
+Round-13 per-tensor .923 and fixed `m5l6a8e4` 2.86 GB/.916 remain fallbacks.
+The six-problem improvement is the empirical frontier; paired flips or a repeat
+sensitivity seed are still required for a statistical mechanism claim.
 
 ### Bucket B
 
@@ -106,6 +109,12 @@ No candidate. A zero-accuracy object is not a frontier merely because it fits.
 12. Physical zlib savings rise to 164.46 MB for W3/W4/W8, funding B=.879.
 13. Activation-weighted ternary, sigma-delta and rank-4/rank-8 residual A all
     fail the n=12 coherence gate; training-free A representation search is closed.
+14. Round-14 block-64 allocation raises C .923→.929; block16/block4 regress,
+    so sensitivity estimates become noisy or fragmented at very fine granularity.
+15. More B input rows and W9 attention do not beat .879; W10/W11 and 100k-W3
+    exceed the physical ceiling. Capacity-only B refinement is closed.
+16. Learned GSQ four-level weights regain partial coherence (parse .583), but
+    remain 0/12 and 195 MB outside A; in-band ternary/binary remain zero-parse.
 
 ---
 
@@ -130,7 +139,7 @@ experiment as raw sharing.
 
 ---
 
-## 6. Rounds 11–13 are complete; Round 14 is next
+## 6. Rounds 11–14 are complete; global distillation is next
 
 Round 11 deliberately paused B optimization and ran an extensive A funnel:
 
@@ -165,6 +174,23 @@ winning paths. Every A row—including post-projection LoRA recovery—remains z
 accuracy and zero parse at n=12. Zlib audit savings are about 101.18 MB.
 Full evidence: `experiments/rounds/r12_learned_cross_band/ROUND.md`.
 
+Round 13 then raised C to .923 with short-source activation allocation and B to
+.879 with a physical W3/W4/W8 entropy-coded artifact. Round 14 refined C to
+**.929** at row block 64, but every B capacity-reinvestment row stayed below
+.879. Its learned GSQ control is the first sub-2-bit route to recover partial
+parse behavior, yet it remained wrong and out of band; in-band ternary and
+binary remained fully collapsed. The durable mechanism-by-mechanism audit is
+`TECHNIQUE-RETROSPECTIVE.md`.
+
+The next A premise is global reasoning-aware quantization. First recover
+nonzero correctness in the out-of-band four-level GSQ control using token- or
+sequence-level BF16-teacher distillation on verified math traces. Only after it
+passes n=12 should the least-sensitive blocks be annealed to binary. The
+measured representation endpoints permit roughly 56% four-level blocks under
+840 MB before exact scale/metadata accounting. If the control still scores
+zero, stop scalar-grid work and move to an architecture-changing learned
+codebook or progressively trained alignment mechanism.
+
 `PLAN.md` is the live strategy document. `experiments/rounds/<round>/ROUND.md`
 holds per-round evidence. `experiments/records/*.json` is the durable result
 ledger. Generated `RESULTS.md` and `EXPERIMENTS.md` are gitignored.
@@ -181,7 +207,7 @@ The verified one-environment stack is installed by `scripts/setup_round8.sh`.
 Do not install the combined quantization extra: GPTQModel and vLLM have an
 audited protobuf metadata conflict handled by that setup script.
 
-Run final Round 14 on Pandu with:
+Round 14 can be reproduced on Pandu with:
 
 ```bash
 git pull
@@ -190,8 +216,6 @@ unset CUDA_VISIBLE_DEVICES
 ./scripts/run_round14.sh 2,3 data/traces.jsonl
 ```
 
-Round 13 moved C to .923 and B to .879; all five A rows failed at n=12. Round
-14 has 12 arms: three block-adaptive C allocators, six physical B reinvestment
-probes, and learned 2-bit/ternary/binary GSQ bodies for A. Expected duration is
-roughly 80–220 hours. The runner is candidate- and layer-resumable and deletes
-reproducible losers. Full protocol: `experiments/rounds/r14_refinement_gsq/ROUND.md`.
+The runner is candidate- and layer-resumable and deletes reproducible losers.
+Full evidence and protocol:
+`experiments/rounds/r14_refinement_gsq/ROUND.md`.

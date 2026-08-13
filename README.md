@@ -13,6 +13,7 @@ real CUDA speedup story).
 | **RESULTS.md** | one row per checkpoint — generated, run `python scripts/results.py` |
 | **EXPERIMENTS.md** | decision tree — generated, run `python scripts/render_tree.py` |
 | **[out-of-the-box.md](out-of-the-box.md)** | cross-domain idea forest — generated, run `python scripts/render_out_of_box.py` |
+| **[TECHNIQUE-RETROSPECTIVE.md](TECHNIQUE-RETROSPECTIVE.md)** | what worked, failed, and which premise is next |
 | **[PLAN.md](PLAN.md)** | workstreams, priorities, open questions, decision log |
 
 Checkpoint documents are frozen snapshots. Checkpoint 4 freezes rounds 8–10;
@@ -27,7 +28,7 @@ within the band**. Three bands × two tracks = six submissions selected weekly.
 |---|---|---|---|---|
 | **A** | ≤10% | ≤0.84 GB | ≤1.60 | **No viable candidate; ordinary recovery closed** |
 | **B** | 10–20% | 0.84–1.68 GB | 1.60–3.20 | **1.626 GB / 0.879 at n=560** |
-| **C** | 20–40% | 1.68–3.36 GB | 3.20–6.40 | **3.349 GB / 0.923 at n=560** |
+| **C** | 20–40% | 1.68–3.36 GB | 3.20–6.40 | **3.350 GB / 0.929 at n=560** |
 
 The scoring inverts the usual objective: **there is no reward for being smaller
 than your bucket allows**, so every submission should sit just under its ceiling.
@@ -39,10 +40,11 @@ the full 9.31 GB repo, every limit is ~11% looser.
 bf16 baseline is **8.41 GB / 0.940** (`bf16_rp120`, greedy + rp=1.20 — bf16's
 actual optimum; the earlier 0.950 at rp=1.10 matched no run and was retired).
 
-Bucket C's frontier is Round 13 `short_c_activation`: **3.349 GB / 0.923 at
-n=560**, parse .961 and truncation .041. Its matched weight-MSE allocator scored
-.914. Activation weighting only helped on the short2500 source, so the measured
-gain is an interaction between learned brevity and task-aware byte allocation.
+Bucket C's frontier is Round 14 `short_c_block64_activation`: **3.349966 GB /
+0.929 at n=560**, parse .961 and truncation .046. It improves Round 13's
+per-tensor activation allocator by six problems. Row blocks 16 and 4 regress to
+.925 and .921, so moderate locality is useful while finer sensitivity estimates
+overfit or fragment the byte allocation.
 
 The next gain in bucket C costs no bytes. On AIME25 the model answered **19 of
 19 finished problems correctly** — every loss is truncation, so the score there
@@ -183,11 +185,12 @@ unset CUDA_VISIBLE_DEVICES
 ./scripts/run_round12.sh 2,3 data/traces.jsonl
 ```
 
-Round 13 is complete. It moved C to **.923** and B to **.879** at n=560; all
-five A mechanisms failed the n=12 coherence gate. Round 14 now has 12 arms:
-three block-adaptive C allocators, six physically coded B reinvestment probes,
-and three learned GSQ A bodies. Setup pins the upstream source and adds only the
-lightweight Lion optimizer without replacing the verified runtime:
+Round 13 moved C to .923 and B to **.879** at n=560. Round 14 is now complete:
+row-block-64 activation allocation moved C again to **.929**, none of six B
+reinvestment probes beat .879, and learned GSQ binary/ternary remained zero at
+n=12. The out-of-band four-level control regained partial parse/termination but
+no correctness, making global reasoning-aware distillation—not more local GSQ—
+the next Bucket-A premise. The setup remains available for reproduction:
 
 ```bash
 git pull

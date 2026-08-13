@@ -29,7 +29,7 @@ input/output vocabulary storage.
 |   |         gate: Count streams, tables and decoder; exact code hash is mandatory.
 |   `-- [+] Reinvest entropy savings  [bucket A/B]
 |             why: Upgrade only groups with the largest activation-weighted distortion per added byte.
-|             gate: Round 13 passed: 164.46 MB funded W3/W4/W8 and B=.879; Round 14 searches the W9+ boundary.
+|             gate: Round 13 passed: 164.46 MB funded W3/W4/W8 and B=.879. Round 14 then closed extra rows/W9+: best .868.
 |-- [ ] Progressive A→B→C correction stream  [bucket A/B/C]
 |         why: JPEG2000-style base representation plus distortion-ranked enhancement passes at each band boundary.
 |         gate: Calibration KL must improve monotonically at every physical prefix.
@@ -46,7 +46,7 @@ Sources: [Asymmetric numeral systems](https://arxiv.org/abs/1311.2540), [Success
 |     why: The useful transfer is adaptive allocation and prediction, not generic transforms.
 |-- [+] Per-group rate–distortion water-filling  [bucket A/B/C]
 |   |     why: Measure activation-weighted distortion for binary/ternary/2/3/4/6/8-bit choices and solve the exact byte knapsack.
-|   |     gate: Round 13 activation allocation beat weight MSE .923 vs .914; Round 14 implements row-block 64/16/4 refinements.
+|   |     gate: Round 14 row-block 64 passed at C=.929; block16=.925 and block4=.921 show sensitivity noise below the useful scale.
 |   |-- [+] Per-tensor activation-weighted allocator  [bucket C]
 |   |         why: Round 13 short-source activation allocation scored .923 vs .914 for matched weight MSE under 3.35 GB.
 |   |         gate: PASSED; the interaction failed on original Qwen but earned block-level refinement on short2500.
@@ -55,7 +55,7 @@ Sources: [Asymmetric numeral systems](https://arxiv.org/abs/1311.2540), [Success
 |             gate: Promote only if block-output cosine and recurrence drift survive scale reconstruction.
 |-- [+] Tokenizer-string predictive embedding fill  [bucket B]
 |         why: The 701,760-byte dictionary enabled the Round-13 physical W3/W4/W8 frontier at .879.
-|         gate: PASSED at n=560; retained in every Round-14 B candidate while omitted output IDs remain suppressed.
+|         gate: PASSED and retained. Round 14 closed further exact input-row expansion as a primary accuracy lever.
 |-- [x] Activation-ordered first-order sigma–delta  [bucket A]
 |         why: Noise-shape binary/ternary error after ordering coordinates by calibration activation structure; storage is unchanged.
 |         gate: FAILED Round 13 n=12: zero accuracy/parse; weight error also worsened to .640079.
@@ -136,21 +136,24 @@ Sources: [TensorGPT](https://arxiv.org/abs/2307.00526), [Model fusion via optima
 |         why: Match gate/up rows and down columns using activation-aware signatures before inter-layer prediction.
 |         gate: Permutation-only logits must match; aligned residual error must improve ≥25%.
 |-- [+] Global multiple-choice bit knapsack  [bucket A/B/C]
-|         why: Round 13's per-tensor allocator passed; Round 14 builds row-block 64/16/4 physical selection metadata.
-|         gate: Block refinement must exceed the .923 n=560 frontier, not merely lower calibration distortion.
+|         why: Round 13's per-tensor allocator passed and Round 14's block-64 refinement established the C=.929 frontier.
+|         gate: PASSED at block64; reject finer selectors unless larger/bootstrap sensitivity reverses the measured .925/.921 regression.
 |-- [x] Structured residual reconstruction  [bucket A]
 |         why: Round 13 preserves rank-4/rank-8 MLP subspaces in BF16 and ternarizes only each matrix residual.
 |         gate: FAILED Round 13: rank 4/8 slightly lowered weight error but both scored zero/zero-parse at n=12.
-|-- [+] GSQ learned discrete grid  [bucket A]
-|         why: Round 14 trains 2-bit, ternary and binary weights per layer after every cold sub-2-bit representation failed.
-|         gate: Pinned source, one-layer integration smoke, exact projected bytes, then n=12 coherence before promotion.
+|-- [x] GSQ learned discrete grid  [bucket A]
+|         why: Local layer-output learning improved four-level coherence, but it remained 0/12 and 195 MB over A; ternary/binary were zero-parse.
+|         gate: FAILED as a local objective. Global reasoning-aware distillation is a different open premise.
+|-- [ ] Global reasoning-aware 1/2-bit annealing  [bucket A]
+|         why: Recover the four-level control against BF16 token/sequence behavior, then anneal low-sensitivity blocks to binary under the same objective.
+|         gate: Require nonzero n=12 accuracy before packing; exact endpoint arithmetic permits about 56% four-level blocks under 840 MB.
 |-- [x] Plain global low rank / unaligned deltas
 |         why: Round 10 measured relative errors around 1.36 and zero accuracy; symmetry alignment must materially change the premise.
 `-- [x] Compressed sensing without signal sparsity
           why: Dense learned weights lack the required known sparse basis; direct sparse residuals are cheaper and testable.
 ```
 
-Sources: [Optimal-transport model fusion](https://proceedings.neurips.cc/paper/2020/hash/fb2697869f56484404c8ceee2985b01d-Abstract.html), [Cross-layer equalization](https://arxiv.org/abs/2008.05767), [Structured residual reconstruction](https://arxiv.org/abs/2602.02001).
+Sources: [Optimal-transport model fusion](https://proceedings.neurips.cc/paper/2020/hash/fb2697869f56484404c8ceee2985b01d-Abstract.html), [Cross-layer equalization](https://arxiv.org/abs/2008.05767), [Structured residual reconstruction](https://arxiv.org/abs/2602.02001), [Reasoning-QAT](https://arxiv.org/abs/2601.14888).
 
 ## Neuroscience and biology
 

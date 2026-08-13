@@ -44,7 +44,7 @@ FIELDS: list[dict] = [
                             "status": "BUILT",
                             "bucket": "A/B",
                             "note": "Upgrade only groups with the largest activation-weighted distortion per added byte.",
-                            "gate": "Round 13 passed: 164.46 MB funded W3/W4/W8 and B=.879; Round 14 searches the W9+ boundary.",
+                            "gate": "Round 13 passed: 164.46 MB funded W3/W4/W8 and B=.879. Round 14 then closed extra rows/W9+: best .868.",
                         },
                     ],
                 },
@@ -81,7 +81,7 @@ FIELDS: list[dict] = [
                     "status": "BUILT",
                     "bucket": "A/B/C",
                     "note": "Measure activation-weighted distortion for binary/ternary/2/3/4/6/8-bit choices and solve the exact byte knapsack.",
-                    "gate": "Round 13 activation allocation beat weight MSE .923 vs .914; Round 14 implements row-block 64/16/4 refinements.",
+                    "gate": "Round 14 row-block 64 passed at C=.929; block16=.925 and block4=.921 show sensitivity noise below the useful scale.",
                     "children": [
                         {
                             "label": "Per-tensor activation-weighted allocator",
@@ -104,7 +104,7 @@ FIELDS: list[dict] = [
                     "status": "BUILT",
                     "bucket": "B",
                     "note": "The 701,760-byte dictionary enabled the Round-13 physical W3/W4/W8 frontier at .879.",
-                    "gate": "PASSED at n=560; retained in every Round-14 B candidate while omitted output IDs remain suppressed.",
+                    "gate": "PASSED and retained. Round 14 closed further exact input-row expansion as a primary accuracy lever.",
                 },
                 {
                     "label": "Activation-ordered first-order sigma–delta",
@@ -274,8 +274,8 @@ FIELDS: list[dict] = [
                     "label": "Global multiple-choice bit knapsack",
                     "status": "BUILT",
                     "bucket": "A/B/C",
-                    "note": "Round 13's per-tensor allocator passed; Round 14 builds row-block 64/16/4 physical selection metadata.",
-                    "gate": "Block refinement must exceed the .923 n=560 frontier, not merely lower calibration distortion.",
+                    "note": "Round 13's per-tensor allocator passed and Round 14's block-64 refinement established the C=.929 frontier.",
+                    "gate": "PASSED at block64; reject finer selectors unless larger/bootstrap sensitivity reverses the measured .925/.921 regression.",
                 },
                 {
                     "label": "Structured residual reconstruction",
@@ -286,10 +286,17 @@ FIELDS: list[dict] = [
                 },
                 {
                     "label": "GSQ learned discrete grid",
-                    "status": "BUILT",
+                    "status": "DEAD",
                     "bucket": "A",
-                    "note": "Round 14 trains 2-bit, ternary and binary weights per layer after every cold sub-2-bit representation failed.",
-                    "gate": "Pinned source, one-layer integration smoke, exact projected bytes, then n=12 coherence before promotion.",
+                    "note": "Local layer-output learning improved four-level coherence, but it remained 0/12 and 195 MB over A; ternary/binary were zero-parse.",
+                    "gate": "FAILED as a local objective. Global reasoning-aware distillation is a different open premise.",
+                },
+                {
+                    "label": "Global reasoning-aware 1/2-bit annealing",
+                    "status": "OPEN",
+                    "bucket": "A",
+                    "note": "Recover the four-level control against BF16 token/sequence behavior, then anneal low-sensitivity blocks to binary under the same objective.",
+                    "gate": "Require nonzero n=12 accuracy before packing; exact endpoint arithmetic permits about 56% four-level blocks under 840 MB.",
                 },
                 {
                     "label": "Plain global low rank / unaligned deltas",
@@ -307,6 +314,7 @@ FIELDS: list[dict] = [
             ("Optimal-transport model fusion", "https://proceedings.neurips.cc/paper/2020/hash/fb2697869f56484404c8ceee2985b01d-Abstract.html"),
             ("Cross-layer equalization", "https://arxiv.org/abs/2008.05767"),
             ("Structured residual reconstruction", "https://arxiv.org/abs/2602.02001"),
+            ("Reasoning-QAT", "https://arxiv.org/abs/2601.14888"),
         ],
     },
     {

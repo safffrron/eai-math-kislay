@@ -30,7 +30,7 @@ CP1 is 30% of the course grade; its leaderboard component ~18%.
 
 | Bucket | Ours | Best published | Verdict |
 |---|---|---|---|
-| **C** | **3.349 GB / 0.923 at n=560** | Red Hat W4A16, 5.2 GB | **short + activation allocation frontier** |
+| **C** | **3.350 GB / 0.929 at n=560** | Red Hat W4A16, 5.2 GB | **short + block-64 activation allocation frontier** |
 | **B** | physical W3/W4/W8 **0.879 at n=560** | unsloth UD-IQ2_XXS, 1.52 GB, usable | **entropy-funded body precision wins** |
 | **A** | nothing | nothing published | open field |
 
@@ -39,10 +39,11 @@ Round 8 removed the central uncertainty below 3.2 bpw: exact recipe
 the exact-code, 30k-row artifact is 1.664393 GB and scores 0.786 over 560
 problems. Round 10 spent almost all remaining B bytes on 36k rows and retuned
 decoding; the result is 0.787, effectively identical. Round 12 raised B to .834
-and C to .916 with short2500. Round 13 advances them again: activation allocation
-reaches C=.923 and a physical W3/W4/W8 artifact reaches B=.879. Bucket A remains
-zero after activation weighting, sigma-delta and structured-residual screens;
-Round 14 makes learned discrete weights the primary A branch.
+and C to .916 with short2500. Round 13 advanced them again: activation allocation
+reached C=.923 and a physical W3/W4/W8 artifact reached B=.879. Round 14 moved
+C to .929 with row-block-64 allocation, but neither B capacity reinvestment nor
+local learned GSQ produced another frontier. A now requires global reasoning-aware
+training of the compact representation.
 
 ---
 
@@ -382,14 +383,36 @@ less than the body upgrade. All five A rows fail n=12; sigma-delta and rank-4/8
 structured residuals are closed. Full evidence:
 [`experiments/rounds/r13_discrete_allocation/ROUND.md`](experiments/rounds/r13_discrete_allocation/ROUND.md).
 
-### W8d — Block refinement and learned discrete A *(Round 14 final)*
+### W8d — Block refinement and learned discrete A *(Round 14 complete)*
 
-Round 14 has 12 arms. C refines the winning activation allocator at row-block
-64/16/4. B crosses 60k/100k/160k input storage with W9/W10/W11 full-attention
-boundary probes under measured physical zlib size. A trains 2-bit, ternary and
-binary GSQ weights per layer using the pinned dense Qwen3.5 implementation; a
-one-layer smoke and `progress.json` precede every full run. Full protocol:
+Round 14's row-block-64 allocator moved C from .923 to **.929** at n=560;
+row-block 16 and 4 scored .925/.921, so sensitivity locality has a measured
+sweet spot rather than a “finer is better” law. B's best row was W9 at .868,
+below the .879 frontier, while three larger artifacts were size-rejected. More
+input rows and more attention bits are closed as capacity-only B levers.
+
+GSQ's four-level control improved coherence to parse=.583/truncation=.667, but
+remained 0/12 and 195 MB over A. In-band ternary and binary were both 0/12 with
+zero parse. Local layer-output reconstruction is therefore closed as A's
+training objective; global token/sequence distillation and bit annealing remain
+materially different open mechanisms. Full evidence:
 [`experiments/rounds/r14_refinement_gsq/ROUND.md`](experiments/rounds/r14_refinement_gsq/ROUND.md).
+
+### W8e — Global reasoning-aware quantization *(next)*
+
+Use the out-of-band learned four-level GSQ model only as a recovery control.
+Train it end-to-end on verified math completions against the BF16 teacher's
+token/sequence behavior. It must answer at least one n=12 problem correctly
+before any expensive exact-band export. If it passes, progressively anneal the
+least-sensitive blocks to binary while retaining the same global objective.
+The measured binary and four-level representations imply an upper bound of
+about 56% four-level / 44% binary under 840 MB; the actual packer must charge
+every scale and side stream.
+
+The same infrastructure then gives B a depth experiment: quantization-aware
+brevity/reasoning distillation of the R13 W3/W4/W8 frontier. C needs only a
+small robustness study around block 64 (larger/bootstrap sensitivity, block
+32/128 controls) rather than another broad precision sweep.
 
 ### W9 — Track 2 / Track 2+ *(parallel, lower urgency)*
 
@@ -424,15 +447,16 @@ Humming smoke is isolated from accuracy experiments.
 
 ## 7. Order of operations
 
-1. Round 13 is complete; treat .923 C/.879 B as the same-suite baselines.
-2. Run Round 14's 12-arm block/reinvestment/GSQ portfolio.
-3. Let n=12 → 30 → 100 → 560 expand only coherent rows; retain reports and raw
-   generations while deleting losing expanded checkpoints.
-4. Require block-level C to beat .923; lower calibration distortion alone is not
-   evidence.
-5. Use B's physical W9+ boundary to decide between attention and vocabulary.
-6. If learned GSQ still has no n=12 signal, move A to architecture-changing
-   learned codebooks/alignment rather than another scalar projection.
+1. Adopt R14 block-64 C=.929 and retain R13 B=.879 as the frontiers.
+2. Build one global-distillation pipeline around the four-level A control; do
+   not confuse local layer MSE with reasoning recovery.
+3. Require nonzero n=12 A accuracy before exact mixed 1/2-bit annealing.
+4. If the control passes, allocate at most roughly 56% four-level blocks under
+   exact A accounting and anneal the rest to binary during training.
+5. Reuse the proven objective on B; stop adding rows or attention bits.
+6. Confirm C block 64 with a small robustness sweep, not another overnight tree.
+7. If global 2-bit remains zero, move A to architecture-changing learned
+   codebooks or progressively trained, permutation-aligned recurrence.
 
 Checkpoint 4 now freezes rounds 8–10. Round 11 starts from this order.
 
@@ -513,3 +537,7 @@ Checkpoint 4 now freezes rounds 8–10. Round 11 starts from this order.
 | Aug 12 | **Adopt physical W3/W4/W8 for B** | 1,626,481,790 bytes and .879; 164.46 MB lossless savings fund body precision more effectively than extra input rows |
 | Aug 12 | **Close remaining training-free A transforms** | activation weighting, sigma-delta and rank-4/rank-8 structured residuals all fail n=12 coherence |
 | Aug 12 | **Round 14 learns the sub-2-bit representation** | pinned GSQ supplies Qwen3.5 binary/ternary/2-bit training; one-layer smoke and per-layer resume bound integration risk |
+| Aug 13 | **Adopt block-64 activation allocation for C** | .929 beats per-tensor .923; block16=.925 and block4=.921 show that finer sensitivity is not automatically better |
+| Aug 13 | **Close capacity-only Bucket-B refinement** | more input rows and W9 attention top out at .868 versus the R13 .879 frontier; W10/W11 and 100k-W3 exceed the ceiling |
+| Aug 13 | **Replace local A reconstruction with global reasoning distillation** | GSQ four-level improves parse to .583 but remains 0/12 and out of band; local ternary/binary remain fully collapsed |
+| Aug 13 | **Gate mixed 1/2-bit A behind a recovered 2-bit control** | the endpoint sizes allow ~56% four-level blocks, but allocating them is pointless until global training produces nonzero correctness |

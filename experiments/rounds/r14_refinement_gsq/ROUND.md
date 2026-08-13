@@ -1,11 +1,62 @@
 # Round 14 — local allocation, B reinvestment, learned sub-2-bit A
 
-**Status:** final runner built from complete Round-13 evidence
+**Status:** complete — all 12 quality arms collected
 
 **Command:** `./scripts/run_round14.sh 2,3 data/traces.jsonl`
 
 **Expected duration:** roughly 80–220 hours. GSQ is the dominant and most
 variable phase; every completed layer is resumable.
+
+## Final result
+
+Round 14 established a new Bucket-C frontier. The 64-row activation allocator
+scored **0.929 at n=560** (parse .961, truncation .046) in 3,349,966,080
+charged bytes. It improves six problems over Round 13's per-tensor .923 while
+remaining only 33,920 bytes below the 3.35 GB experimental budget. Refining to
+16 rows scored .925 and refining to 4 rows scored .921. Local allocation is
+therefore validated, but the monotone decline below 64 rows says that the
+32-trace sensitivity estimate may become too noisy or fragmented at very fine
+granularity. Block 64, not the finest selector, is the measured operating point.
+The +.006 over Round 13 is an empirical frontier, not yet a statistical claim:
+paired flips or a repeat sensitivity seed should confirm a six-problem gain.
+
+Bucket B did not move. The best Round-14 row was the W9 attention artifact at
+**.868**, below Round 13's W8 .879 frontier despite consuming 1,680,340,381
+physical bytes. The 60k-W4 and 160k-W2 asymmetric-input rows scored .866 and
+.855. The 100k-W3, W10, and W11 streams exceeded the conservative ceiling and
+were correctly rejected before generation. Entropy coding remains a useful
+enabler, but both obvious ways of reinvesting its remaining capacity—more input
+rows and more full-attention bits—are now empirically exhausted.
+
+GSQ made one diagnostic improvement without producing a Bucket-A candidate.
+The learned four-level 2-bit control parsed 7/12 and truncated 8/12, substantially
+more coherent than the cold 2-bit controls, but answered 0/12 and projected to
+1,035,007,552 bytes, 195,007,552 over A. In-band learned ternary and binary
+bodies both scored 0/12 with zero parse and full truncation. This closes local
+layer-output reconstruction as the objective for A; it does not close global
+reasoning-aware distillation or an exact mixed 1/2-bit representation.
+
+## Final evidence
+
+| candidate | band | bytes | n | accuracy | parse | truncation | mean tokens | acc\|finished |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `short_c_block64_activation` | C | 3,349,966,080 | 560 | **.929** | .961 | .046 | 7,622 | .972 |
+| `short_c_block16_activation` | C | 3,349,992,448 | 560 | .925 | .961 | .046 | 7,551 | .968 |
+| `short_c_block4_activation` | C | 3,349,999,616 | 560 | .921 | .954 | .048 | 7,363 | .968 |
+| `short_b_m3l4a8e8_i60e4_token_zlib` | B | 1,659,732,029 | 560 | .866 | .943 | .054 | 8,276 | .913 |
+| `short_b_m3l4a8e8_i100e3_token_zlib` | B | 1,688,249,496 | — | size rejected | — | — | — | — |
+| `short_b_m3l4a8e8_i160e2_token_zlib` | B | 1,668,090,592 | 560 | .855 | .907 | .087 | 9,024 | .935 |
+| `short_b_m3l4a9e8_body_token_zlib` | B | 1,680,340,381 | 560 | .868 | .963 | .043 | 7,592 | .907 |
+| `short_b_m3l4a10e8_body_token_zlib` | B | 1,716,200,619 | — | size rejected | — | — | — | — |
+| `short_b_m3l4a11e8_body_token_zlib` | B | 1,753,661,569 | — | size rejected | — | — | — | — |
+| `gsq_2bit_a` | control | 1,035,007,552 | 12 | .000 | .583 | .667 | 22,523 | .000 |
+| `gsq_ternary_a` | A | 828,896,832 | 12 | .000 | .000 | 1.000 | 32,768 | — |
+| `gsq_binary_a` | A | 589,362,752 | 12 | .000 | .000 | 1.000 | 32,768 | — |
+
+The three successful B streams saved 170,933,198, 211,775,275, and
+147,302,963 bytes respectively relative to their raw artifacts. The three C
+selector streams cost 17,664, 70,656, and 282,624 bytes. Diagnostics reported
+no residual errors.
 
 ## Decision from Round 13
 
