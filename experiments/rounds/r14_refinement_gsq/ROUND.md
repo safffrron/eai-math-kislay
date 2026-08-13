@@ -66,7 +66,7 @@ The three arms train all MLP, GDN-major, and full-attention linear weights:
 | arm | learned levels | role |
 |---|---|---|
 | `gsq_2bit_a` | four | cold-start control; may exceed A |
-| `gsq_ternary_a` | {-1, 0, +1} | primary in-band candidate |
+| `gsq_ternary_a` | {-1, 0, +1}, group 256 | primary in-band candidate; larger groups keep charged scales below A |
 | `gsq_binary_a` | {-1, +1} | maximum compression/control |
 
 Training uses 128 train chunks, 16 validation chunks, and 128 GPTQ calibration

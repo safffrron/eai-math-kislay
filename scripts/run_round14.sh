@@ -175,10 +175,13 @@ for kind in 2bit ternary binary; do
     CUDA_VISIBLE_DEVICES="$BUILD_GPU" "$PYTHON" "$GSQ_SOURCE/main.py" --config "$config" --resume --max-layers 1
     CUDA_VISIBLE_DEVICES="$BUILD_GPU" "$PYTHON" "$GSQ_SOURCE/main.py" --config "$config" --resume
     run_dir="$($PYTHON -c 'import pathlib,sys; p=pathlib.Path(sys.argv[1]); rows=[q.parent for q in p.glob("*/progress.json")]; print(max(rows,key=lambda q:q.stat().st_mtime))' "$root")"
+    group_size=128
+    [[ "$kind" != ternary ]] || group_size=256
     clean_path "$model"
     CUDA_VISIBLE_DEVICES="$BUILD_GPU" "$PYTHON" scripts/34_export_gsq_dense.py \
       --gsq-source "$GSQ_SOURCE" --run-dir "$run_dir" --model "$SHORT_SOURCE" \
-      --kind "$kind" --traces "$TRACES" --predictor-device cuda:0 --out "$model"
+      --kind "$kind" --traces "$TRACES" --group-size "$group_size" \
+      --predictor-device cuda:0 --out "$model"
     cp "$model/gsq_a_report.json" "$ROUND_DIR/live-$tag-build.json"
     run_a "$model" "$tag" "$model/gsq_a_keep_ids.json"
     screen="$ROUND_DIR/${tag}_screen_n12_t32768_rp120/summary.json"

@@ -74,6 +74,35 @@ index f6b0456..9b2a679 100644
                  exclude.append("linear_attn")
          prefixes = [p for p in prefixes if not any(x in p for x in exclude)]
          for pfx in prefixes:
+diff --git a/src/prior/gptq.py b/src/prior/gptq.py
+index 5fb63b8..f21cb2a 100644
+--- a/src/prior/gptq.py
++++ b/src/prior/gptq.py
+@@ -16,2 +16,10 @@
++def hessian_weighted_loss(reference, quantized, hessian):
++    """Stable mixed-precision loss used by binary/ternary grid training."""
++    residual = reference.float() - quantized.float()
++    product = residual @ hessian.float()
++    return torch.linalg.norm(product, ord='fro') ** 2
++
++
+ def rtn_quantize(layer, config, device, dtype):
+@@ -227,4 +235,4 @@ class GPTQ:
+             Q = W.clone()
+             W = self.layer.weight.data.clone()
+-            gptq_loss = torch.linalg.norm((W - Q.to(self.dtype)) @ self.H, ord='fro')**2
++            gptq_loss = hessian_weighted_loss(W, Q, self.H)
+             self.last_gptq_loss = gptq_loss.item()
+@@ -270,3 +278,3 @@ class GPTQ:
+                 W_q = quantizer.forward(temperature, scale)
+-                loss = torch.linalg.norm((W - W_q) @ self.H, ord='fro')**2
++                loss = hessian_weighted_loss(W, W_q, self.H)
+                 loss.backward()
+@@ -277,3 +285,3 @@ class GPTQ:
+             W_q, scales = quantizer.get_hard_weights()
+-            final_loss = torch.linalg.norm((W - W_q) @ self.H, ord='fro')**2
++            final_loss = hessian_weighted_loss(W, W_q, self.H)
+             if logging is not None:
 diff --git a/src/models/qwen35.py b/src/models/qwen35.py
 index 13b78e8..c3bf6e2 100644
 --- a/src/models/qwen35.py

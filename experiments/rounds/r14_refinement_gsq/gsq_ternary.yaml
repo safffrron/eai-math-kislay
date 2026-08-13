@@ -18,7 +18,7 @@ quantization:
   std: 0.01
   temperature: [2.0, 0.05]
   scale: [100, 500]
-  groupsize: 128
+  groupsize: 256
   strength: 6
   logits_dtype: "bfloat16"
 training:
@@ -39,7 +39,7 @@ gptq:
   trits: true
   percdamp: 0.1
   blocksize: 128
-  groupsize: 128
+  groupsize: 256
   static_groups: false
   prunen: 0
   prunem: 0

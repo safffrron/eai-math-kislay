@@ -57,7 +57,9 @@ PY
 
 PYTHONPATH="$GSQ_DIR" "$PYTHON" - <<'PY'
 from transformers import AutoConfig
+import torch
 from src.models.qwen35 import Qwen35Wrapper
+from src.prior.gptq import hessian_weighted_loss
 
 config = AutoConfig.from_pretrained("Qwen/Qwen3.5-4B", trust_remote_code=True)
 text = getattr(config, "text_config", config)
@@ -70,4 +72,13 @@ linear = sum(wrapper._is_linear_attention_layer(i) for i in range(len(layer_type
 if linear != 24 or len(layer_types) - linear != 8:
     raise SystemExit(f"unexpected Qwen3.5 layer split: linear={linear}, full={len(layer_types)-linear}")
 print("GSQ Qwen3.5 layer routing smoke passed: 24 linear-attention + 8 full-attention.")
+
+reference = torch.zeros((2, 3), dtype=torch.bfloat16)
+quantized = torch.ones((2, 3), dtype=torch.float32, requires_grad=True)
+hessian = torch.eye(3, dtype=torch.bfloat16)
+loss = hessian_weighted_loss(reference, quantized, hessian)
+loss.backward()
+if not torch.isfinite(loss) or quantized.grad is None or not torch.isfinite(quantized.grad).all():
+    raise SystemExit("GSQ mixed-precision Hessian loss smoke failed")
+print("GSQ ternary mixed-precision loss/gradient smoke passed.")
 PY
