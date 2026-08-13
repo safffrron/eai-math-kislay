@@ -20,6 +20,10 @@ real CUDA speedup story).
 
 Checkpoint documents are frozen snapshots. Checkpoint 4 freezes rounds 8–10;
 Checkpoint 5 freezes rounds 11–14 and the first weekly submission decision.
+The Week-1 Track-1_40 finalization is implemented by
+`scripts/run_weekly_checkpoint1.sh`: it writes the real adaptive artifact,
+restores it through the submission path, verifies gate/checkpoint quality, runs
+the selected model's one sealed holdout, and emits a hashed evidence manifest.
 
 ## Submission structure
 
@@ -59,10 +63,10 @@ bankable. Before submission, verify the form's exact size definition and the
 physical upload/model artifact; Round 14's charged C representation is only
 33,920 bytes below its 3.35 GB experimental budget.
 
-That C result is currently an expanded BF16 evaluation checkpoint plus exact
-analytical packed accounting. Week 1 cannot be submitted until the block-64
-codes/scales/selectors are physically packed, restored through the required
-`code.py` API, and measured by the supplied end-to-end evaluator.
+That C result's physical packer/decompressor and weekly safety workflow are now
+implemented locally. Week 1 cannot be submitted until the workflow has run on
+Pandu and its exact file bytes, tensor bytes, restored accuracy, and hash have
+been recorded.
 
 The next gain in bucket C costs no bytes. On AIME25 the model answered **19 of
 19 finished problems correctly** — every loss is truncation, so the score there
@@ -148,6 +152,22 @@ bf16, and byte-audit the adapter before spending GPU time.
 python scripts/08_generate_traces.py --num-problems 1500 --k 4   # ~5.5 h
 python scripts/09_brevity_sft.py --traces data/traces.jsonl      # ~2 h
 ```
+
+## Week-1 finalization
+
+On Pandu, physical GPU IDs are passed directly to the runner; do not export a
+CUDA mask first:
+
+```bash
+git pull
+conda activate eai
+unset CUDA_VISIBLE_DEVICES
+./scripts/run_weekly_checkpoint1.sh 2,3 data/traces.jsonl
+```
+
+The run is resumable. It retains the 3.35 GB compressed artifact and restored
+HF checkpoint needed for upload and verification; reproducible source/build
+intermediates can be cleaned only after the submission is frozen.
 
 ## Setup
 

@@ -1,6 +1,6 @@
 # Weekly checkpoint 1 — Track-1 submission record
 
-**Status:** open; candidate roster frozen, physical C artifact/evaluator proof pending
+**Status:** open; candidate roster frozen, implementation complete, Pandu evidence pending
 
 **Week:** 1
 
@@ -30,10 +30,10 @@ official evaluation result.
 | **checkpoint** | MATH-500 + AIME25 + HMMT Feb25 | 560 | weekly candidate ranking and selection |
 | **holdout** | AIME26 + HMMT Feb26 | 63 | sealed final audit |
 
-The gate is contained in the checkpoint data. For deterministic decoding, derive
-its metrics from the same raw checkpoint generations rather than generating the
-same problems twice. Preserve one prediction file per candidate/dataset and
-derive every aggregate from those immutable rows.
+The gate is contained in the checkpoint data. Existing round evidence preserves
+both the original gate and checkpoint generation files; the weekly collector
+hashes both and uses checkpoint rows for paired comparisons. Future weeks should
+derive the gate slice from checkpoint rows to avoid redundant generation.
 
 ### Holdout rule
 
@@ -203,6 +203,47 @@ Before this weekly checkpoint can close:
 The supplied evaluator reports both quantities but the written guidelines do
 not identify which one defines the 10/20/40 target. Ask the TA before relying on
 the 33,920-byte analytical margin.
+
+### Implemented physical proof
+
+The local implementation is complete; this subsection remains pending only
+until its Pandu output is pasted back:
+
+- `eaimath-block-adaptive-c-v1` stores a flat tensor payload so the starter's
+  immediate `state_dict` audit counts every packed byte;
+- selected row blocks are grouped by width and stored as dense integer codes,
+  FP16 group scales, and one uint8 selector per block;
+- tied aliases are recorded without charging their storage twice;
+- unallocated text tensors, extra allocation rows, selector-byte mismatches,
+  and tensor-byte mismatches are hard failures;
+- omitted vision/MTP tensors are restored as zeros solely to satisfy the
+  multimodal wrapper expected by vLLM;
+- the packer quantizes the unquantized short2500 source once and compares its
+  restoration to the evaluated Round-14 expanded fake-quant checkpoint;
+- both physical tensor bytes and the actual `.pt` file must remain below
+  3,360,000,000 bytes.
+
+The finalization runner evaluates the restored artifact on gate and checkpoint
+before opening holdout. It aborts if checkpoint accuracy is below .91 or the
+paired net loss versus the expanded checkpoint exceeds six answers. Only after
+those checks does it run the one precommitted holdout.
+
+Run on Pandu from a clean, updated checkout:
+
+```bash
+cd ~/projects/eai-math-kislay
+git pull
+conda activate eai
+unset CUDA_VISIBLE_DEVICES
+./scripts/run_weekly_checkpoint1.sh 2,3 data/traces.jsonl
+```
+
+Paste the complete output of:
+
+```bash
+python scripts/39_collect_weekly_checkpoint1.py
+sha256sum checkpoints/week01_track1_40_block64.pt
+```
 
 ---
 

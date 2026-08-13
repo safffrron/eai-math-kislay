@@ -478,6 +478,19 @@ Each submission week also gets a separate immutable operational checkpoint.
 the checkpoint generations, seals holdout until the submission is precommitted,
 and records exact Git/Hugging Face revisions, hashes, form values, and receipt.
 
+The Week-1 implementation has three concrete layers:
+
+1. `adaptive_artifact.py` physically packs the selected block-64 allocation and
+   proves exact charged tensor bytes;
+2. `run_weekly_checkpoint1.sh` reconstructs if necessary, packs, restores,
+   quality-checks, then opens only the selected holdout;
+3. `40_prepare_week1_submission.py` materializes the prescribed private
+   `CS6013/<enrollment>/Week01/Track1_40/Submission01` tree after evidence exists.
+
+The third step refuses to overwrite an existing submission and does not copy
+the multi-gigabyte model into Git. It records its SHA and byte count; the exact
+artifact itself belongs in the prescribed Hugging Face repository.
+
 ## 8. Open questions
 
 | # | Question | Why it matters | Status |

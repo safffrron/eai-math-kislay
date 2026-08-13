@@ -5,6 +5,14 @@ from collections import Counter
 import numpy as np
 import torch
 
+from eaimath.adaptive_artifact import (
+    FORMAT as ADAPTIVE_FORMAT,
+    load_block_adaptive_artifact,
+    pack_block_adaptive_state,
+    save_block_adaptive_artifact,
+    tensor_payload_bytes,
+    unpack_block_adaptive_state,
+)
 from eaimath.artifact import (
     _decode_gptq_qzeros,
     add_input_embedding_extension,
@@ -35,6 +43,116 @@ class TinyTokenizer:
 
     def convert_tokens_to_ids(self, token: str) -> int | None:
         return self.get_vocab().get(token)
+
+
+def _adaptive_fixture() -> tuple[dict[str, torch.Tensor], dict]:
+    embedding = torch.randn(8, 4, dtype=torch.bfloat16)
+    mlp = torch.randn(6, 4, dtype=torch.bfloat16)
+    linear = torch.randn(5, 4, dtype=torch.bfloat16)
+    norm = torch.randn(4, dtype=torch.bfloat16)
+    state = {
+        "model.embed_tokens.weight": embedding,
+        "lm_head.weight": embedding,
+        "model.layers.0.mlp.up_proj.weight": mlp,
+        "model.layers.0.linear_attn.out_proj.weight": linear,
+        "model.layers.0.input_layernorm.weight": norm,
+    }
+    selected = {
+        "model.embed_tokens.weight": [4],
+        "model.layers.0.mlp.up_proj.weight": [4, 8, 16],
+        "model.layers.0.linear_attn.out_proj.weight": [5, 5, 6],
+        "model.layers.0.input_layernorm.weight": [16],
+    }
+    block = 2
+    group = 4
+    total = 0
+    selectors = 0
+    for name, tensor in state.items():
+        if name == "lm_head.weight":
+            continue
+        widths = selected[name]
+        adaptive = ".mlp." in name or "linear_attn" in name
+        if adaptive:
+            selectors += len(widths)
+            total += len(widths)
+            for block_index, bits in enumerate(widths):
+                rows = min(block, tensor.shape[0] - block_index * block)
+                total += quantized_bytes((rows, tensor.shape[1]), bits, group)
+        else:
+            total += quantized_bytes(tuple(tensor.shape), widths[0], group)
+    report = {
+        "format": ADAPTIVE_FORMAT,
+        "model": "tiny",
+        "budget": total + 17,
+        "total_bytes": total,
+        "margin_bytes": 17,
+        "row_block": block,
+        "group_size": group,
+        "selector_bytes": selectors,
+        "selected_bits": selected,
+    }
+    return state, report
+
+
+def test_block_adaptive_artifact_has_exact_flat_tensor_bytes(tmp_path) -> None:
+    state, allocation = _adaptive_fixture()
+    payload, report = pack_block_adaptive_state(state, allocation)
+    assert report["tensor_bytes"] == allocation["total_bytes"]
+    assert report["selector_bytes"] == allocation["selector_bytes"]
+    assert tensor_payload_bytes(payload["state_dict"]) == allocation["total_bytes"]
+    assert all(isinstance(value, torch.Tensor) for value in payload["state_dict"].values())
+
+    restored = unpack_block_adaptive_state(payload)
+    assert restored["lm_head.weight"].data_ptr() == restored["model.embed_tokens.weight"].data_ptr()
+    for name, original in state.items():
+        assert restored[name].shape == original.shape
+        assert (restored[name].float() - original.float()).abs().max() < 0.5
+
+    artifact = tmp_path / "adaptive.pt"
+    disk_report = save_block_adaptive_artifact(payload, artifact)
+    loaded = load_block_adaptive_artifact(artifact)
+    assert disk_report["disk_bytes"] == artifact.stat().st_size
+    assert disk_report["sha256"]
+    assert tensor_payload_bytes(loaded["state_dict"]) == allocation["total_bytes"]
+
+
+def test_block_adaptive_artifact_measures_expanded_reference_error() -> None:
+    state, allocation = _adaptive_fixture()
+    initial, _ = pack_block_adaptive_state(state, allocation)
+    expanded = unpack_block_adaptive_state(initial)
+    payload, report = pack_block_adaptive_state(
+        state,
+        allocation,
+        reference_state_dict=expanded,
+    )
+    assert report["error_reference"] == "expanded_fake_quant"
+    assert report["max_abs_repack_error"] == 0.0
+    assert torch.equal(
+        unpack_block_adaptive_state(payload)["model.layers.0.mlp.up_proj.weight"],
+        expanded["model.layers.0.mlp.up_proj.weight"],
+    )
+
+
+def test_block_adaptive_artifact_rejects_uncharged_or_wrong_size() -> None:
+    state, allocation = _adaptive_fixture()
+    missing = dict(allocation)
+    missing["selected_bits"] = dict(allocation["selected_bits"])
+    missing["selected_bits"].pop("model.layers.0.input_layernorm.weight")
+    try:
+        pack_block_adaptive_state(state, missing)
+    except KeyError as exc:
+        assert "uncharged passthrough" in str(exc)
+    else:
+        raise AssertionError("missing allocation was accepted")
+
+    wrong = dict(allocation)
+    wrong["total_bytes"] = allocation["total_bytes"] + 1
+    try:
+        pack_block_adaptive_state(state, wrong)
+    except ValueError as exc:
+        assert "do not match allocation" in str(exc)
+    else:
+        raise AssertionError("wrong charged size was accepted")
 
 
 def test_pack_bits_round_trip_above_uint8() -> None:

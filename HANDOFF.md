@@ -52,6 +52,13 @@ Evaluation is generation-based, greedy plus a configured repetition penalty:
 | checkpoint | MATH-500 + AIME25 + HMMT Feb25 | 560 |
 | holdout | AIME26 + HMMT Feb26 | 63 |
 
+The Week-1 selected candidate is frozen as R14
+`short_c_block64_activation`. The repository now contains a real flat-payload
+block-adaptive packer/decompressor, a resumable weekly runner, a paired evidence
+collector, and a generator for the prescribed private CS6013 submission tree.
+Do not mark physical size, restored-model parity, or holdout complete until
+`run_weekly_checkpoint1.sh` finishes on Pandu.
+
 Track accuracy, parse rate, truncation, generated tokens, and accuracy when
 finished. Gate noise is roughly ±5 points; n=560 or paired flips decide small
 differences.
