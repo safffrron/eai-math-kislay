@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Data-parallel eval: one full copy of the model per GPU, examples split N ways.
 #
-#   ./scripts/run_sharded.sh 2,3 --datasets gate --max-new-tokens 32768
+#   ./scripts/run_sharded.sh 2,3 --datasets gate --max-new-tokens 65536
 #   ./scripts/run_sharded.sh 0   --datasets gate            # single GPU
 #
 # First arg is a COMMA-SEPARATED LIST OF PHYSICAL GPU IDS (see nvidia-smi);

@@ -43,7 +43,7 @@ def generate(
     tokenizer,
     prompts: Sequence[str],
     *,
-    max_new_tokens: int = 32768,
+    max_new_tokens: int = 65536,
     temperature: float = 0.0,
     top_p: float = 0.95,
     top_k: int = 20,

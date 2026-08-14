@@ -8,8 +8,8 @@ cd "$ROOT"
 
 unset CUDA_VISIBLE_DEVICES
 ./scripts/run_sharded.sh "$GPUS" --backend vllm --model "$MODEL" \
-  --datasets checkpoint --max-new-tokens 32768 --repetition-penalty 1.20 \
-  --round submission_week01 --run-name checkpoint_t32768_rp120
+  --datasets checkpoint --max-new-tokens 65536 --repetition-penalty 1.20 \
+  --round submission_week01 --run-name checkpoint_t65536_rp120
 python scripts/03_merge_shards.py \
   --experiments-dir experiments/rounds/submission_week01 \
-  --prefix checkpoint_t32768_rp120
+  --prefix checkpoint_t65536_rp120

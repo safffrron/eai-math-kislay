@@ -73,8 +73,10 @@ silently substituted because reconstruction is inconvenient.
 
 ## 3. Weekly evaluation matrix
 
-Use repetition penalty 1.20 and max new tokens 32,768 unless the submission form
-specifies evaluator-controlled settings. Record exact raw-generation paths and
+The recorded weekly evidence used repetition penalty 1.20 and max new tokens
+32,768. The submitted evaluation script defaults to 65,536 tokens as a
+truncation-rescue setting; these values are kept separate so the historical
+32K measurements are not mislabeled. Record exact raw-generation paths and
 hashes in the manifest below.
 
 ### Gate — n=100
@@ -171,7 +173,7 @@ No field is inferred from a floating `main` branch after submission.
 | charged representation | 3,349,966,080 bytes |
 | measured artifact file | 3,350,387,629 bytes |
 | declared form size | 3,350,387,629 bytes on disk; 3,349,966,080 tensor payload |
-| max new tokens | working value 32,768; evaluator control pending |
+| max new tokens | submitted default 65,536; recorded evidence used 32,768; evaluator control pending |
 | repetition penalty | working value 1.20; evaluator control pending |
 | tokenizer revision/hash | pending |
 | compression artifact SHA256 | `662c5d2d170b18e23297b27fc0099831f1dcce1c836109d0e5d45dd85ff37d09` |

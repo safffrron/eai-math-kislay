@@ -57,9 +57,9 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--max-new-tokens",
         type=int,
-        default=32768,
-        help="Qwen recommends 32768 for thinking mode. Lower it to probe the "
-        "truncation cliff (e.g. 4096) — that sweep is the point of this script.",
+        default=65536,
+        help="Submission default: 65536 tokens. Override it explicitly for "
+        "controlled truncation sweeps (for example, 32768 or 4096).",
     )
     parser.add_argument("--batch-size", type=int, default=8, help="HF backend only")
     parser.add_argument(

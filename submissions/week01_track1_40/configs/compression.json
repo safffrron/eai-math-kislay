@@ -17,7 +17,7 @@
     "protected": [16]
   },
   "generation": {
-    "max_new_tokens": 32768,
+    "max_new_tokens": 65536,
     "repetition_penalty": 1.2
   }
 }

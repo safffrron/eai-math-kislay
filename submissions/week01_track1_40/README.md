@@ -19,7 +19,10 @@ payload bytes. SHA256:
 
 The physically restored checkpoint scored .980 on the n=100 gate, .914 on the
 n=560 checkpoint suite, and .540 on the sealed n=63 holdout. Exact metrics are
-in `results/week01-results.json`.
+in `results/week01-results.json`. Those recorded evaluations used a 32,768-token
+generation cap. The submitted public evaluation pipeline defaults to 65,536
+new tokens to reduce truncation on long reasoning traces; callers can override
+the cap explicitly.
 
 ## Method in plain language
 
