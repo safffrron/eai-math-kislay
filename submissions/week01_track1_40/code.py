@@ -19,6 +19,8 @@ from eaimath.adaptive_artifact import (
 )
 from eaimath.model import load_model
 
+SUBMISSION_HF_REPO = "safffrron/25M2111-Week01-Track1-40-Submission01"
+
 
 def _allocation_path(source: str) -> Path:
     configured = os.environ.get("EAIMATH_BLOCK64_REPORT")
@@ -28,12 +30,17 @@ def _allocation_path(source: str) -> Path:
         path = Path(__file__).with_name("configs") / "block_adaptive_report.json"
     else:
         local = Path(source)
-        if local.is_dir():
+        if local.is_dir() and (local / "block_adaptive_report.json").is_file():
             path = local / "block_adaptive_report.json"
         else:
             from huggingface_hub import hf_hub_download
 
-            path = Path(hf_hub_download(source, "block_adaptive_report.json"))
+            # The exact selector map is stored beside the compressed checkpoint.
+            # Training/reallocation can regenerate it, but the pinned submission
+            # copy makes the course conversion API deterministic and self-contained.
+            path = Path(
+                hf_hub_download(SUBMISSION_HF_REPO, "block_adaptive_report.json")
+            )
     if not path.is_file():
         raise FileNotFoundError(f"block64 allocation report not found: {path}")
     return path

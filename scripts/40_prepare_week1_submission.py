@@ -16,6 +16,8 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--enrollment", required=True)
     parser.add_argument("--github-root", type=Path, required=True)
+    parser.add_argument("--github-username", default="safffrron")
+    parser.add_argument("--hf-username", default="safffrron")
     parser.add_argument(
         "--artifact", type=Path, default=Path("checkpoints/week01_track1_40_block64.pt")
     )
@@ -26,6 +28,13 @@ def parse_args() -> argparse.Namespace:
         "--allocation-report",
         type=Path,
         default=Path("checkpoints/r14_short_c_block64_activation/block_adaptive_report.json"),
+    )
+    parser.add_argument("--artifact-sha256", default=None)
+    parser.add_argument("--artifact-disk-bytes", type=int, default=None)
+    parser.add_argument(
+        "--allow-remote-inputs",
+        action="store_true",
+        help="Build Git contents from recorded hashes when artifact/evidence live only on Pandu.",
     )
     return parser.parse_args()
 
@@ -49,8 +58,14 @@ def main() -> None:
         raise SystemExit("enrollment may contain only letters, digits, underscore, and hyphen")
     required = (args.artifact, args.evidence, args.allocation_report)
     missing = [str(path) for path in required if not path.is_file()]
-    if missing:
+    if missing and not args.allow_remote_inputs:
         raise SystemExit("missing finalized inputs:\n  " + "\n  ".join(missing))
+    if not args.artifact.is_file() and (
+        not args.artifact_sha256 or args.artifact_disk_bytes is None
+    ):
+        raise SystemExit(
+            "missing local artifact requires --artifact-sha256 and --artifact-disk-bytes"
+        )
 
     target = (
         args.github_root
@@ -62,6 +77,19 @@ def main() -> None:
     if target.exists() and any(target.iterdir()):
         raise SystemExit(f"refusing to overwrite non-empty submission: {target}")
     target.mkdir(parents=True, exist_ok=True)
+
+    root_readme = args.github_root / "README.md"
+    if not root_readme.exists():
+        root_readme.write_text(
+            f"# CS6013 submissions — {args.enrollment}\n\n"
+            "Private weekly Efficient AI project submissions.\n\n"
+            f"- [Week 01 / Track 1 / 40%]({args.enrollment}/Week01/Track1_40/Submission01)\n"
+        )
+    root_gitignore = args.github_root / ".gitignore"
+    if not root_gitignore.exists():
+        root_gitignore.write_text(
+            "__pycache__/\n*.pyc\n*.pt\n*.ptz\n*.safetensors\n.env\n"
+        )
 
     scaffold = Path("submissions/week01_track1_40")
     for source in scaffold.rglob("*"):
@@ -85,8 +113,10 @@ def main() -> None:
         "run_sharded.sh",
     ):
         copy_file(Path("scripts") / script, target / "scripts" / script)
-    copy_file(args.evidence, target / "results/weekly-evidence.json")
-    copy_file(args.allocation_report, target / "configs/block_adaptive_report.json")
+    if args.evidence.is_file():
+        copy_file(args.evidence, target / "results/weekly-evidence.json")
+    if args.allocation_report.is_file():
+        copy_file(args.allocation_report, target / "configs/block_adaptive_report.json")
 
     sidecar = args.artifact.with_suffix(args.artifact.suffix + ".json")
     manifest = {
@@ -96,10 +126,24 @@ def main() -> None:
         "week": 1,
         "track": 1,
         "compression_target": 40,
+        "github_url": (
+            f"https://github.com/{args.github_username}/CS6013/tree/main/"
+            f"{args.enrollment}/Week01/Track1_40/Submission01"
+        ),
         "hf_repository_name": f"{args.enrollment}-Week01-Track1-40-Submission01",
+        "hf_url": (
+            f"https://huggingface.co/{args.hf_username}/"
+            f"{args.enrollment}-Week01-Track1-40-Submission01"
+        ),
         "artifact_filename": args.artifact.name,
-        "artifact_sha256": sha256(args.artifact),
-        "artifact_disk_bytes": args.artifact.stat().st_size,
+        "artifact_sha256": (
+            sha256(args.artifact) if args.artifact.is_file() else args.artifact_sha256
+        ),
+        "artifact_disk_bytes": (
+            args.artifact.stat().st_size
+            if args.artifact.is_file()
+            else args.artifact_disk_bytes
+        ),
         "artifact_sidecar": json.loads(sidecar.read_text()) if sidecar.is_file() else None,
         "artifact_location": "Hugging Face repository; intentionally not copied into Git",
         "selection_commit": "c16ef5088336541c2a4ca7889e1936081cfab4ed",

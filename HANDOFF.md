@@ -66,6 +66,13 @@ holdout because historical Round-14 raw generations had been cleaned, not due
 to a model/evaluation failure. The resumed runner accepts the authoritative
 physical n=560 result and proceeds to the sealed holdout.
 
+The resumed run completed the sealed holdout at .540 (34/63): AIME26=.667 and
+HMMT Feb26=.424, with .317 truncation and .791 accuracy among finished rows.
+The prescribed GitHub submission is pushed at commit
+`54ab701d8598616db476bbc602bf642d29b631df` under
+`25M2111/Week01/Track1_40/Submission01`. The Hugging Face artifact upload and
+form receipt remain the only external Week-1 closure steps.
+
 Track accuracy, parse rate, truncation, generated tokens, and accuracy when
 finished. Gate noise is roughly ±5 points; n=560 or paired flips decide small
 differences.

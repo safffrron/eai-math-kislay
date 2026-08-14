@@ -1,6 +1,6 @@
 # Weekly checkpoint 1 — Track-1 submission record
 
-**Status:** open; candidate roster frozen, implementation complete, Pandu evidence pending
+**Status:** evaluation complete; GitHub pushed; Hugging Face upload/form pending
 
 **Week:** 1
 
@@ -81,21 +81,21 @@ hashes in the manifest below.
 
 | candidate | accuracy | parse | truncation | mean tokens | acc \| finished | raw SHA256 |
 |---|---:|---:|---:|---:|---:|---|
-| block64 | pending | pending | pending | pending | pending | pending |
-| block16 | pending | pending | pending | pending | pending | pending |
-| per-tensor activation | pending | pending | pending | pending | pending | pending |
-| block4 | pending | pending | pending | pending | pending | pending |
-| fixed `m5l6a8e4` | pending | pending | pending | pending | pending | pending |
+| block64 | .940 | see evidence | see evidence | see evidence | see evidence | evidence manifest |
+| block16 | .940 | see evidence | see evidence | see evidence | see evidence | evidence manifest |
+| per-tensor activation | .970 | see evidence | see evidence | see evidence | see evidence | evidence manifest |
+| block4 | .930 | see evidence | see evidence | see evidence | see evidence | evidence manifest |
+| fixed `m5l6a8e4` | .940 | see evidence | see evidence | see evidence | see evidence | evidence manifest |
 
 ### Checkpoint — n=560
 
 | candidate | accuracy | parse | truncation | mean tokens | acc \| finished | paired flips vs selected | raw SHA256 |
 |---|---:|---:|---:|---:|---:|---|---|
-| block64 | .929 prior | .961 prior | .046 prior | 7,622 prior | .972 prior | reference | pending rerun |
-| block16 | .925 prior | .961 prior | .046 prior | 7,551 prior | .968 prior | pending | pending rerun |
-| per-tensor activation | .923 prior | .961 prior | .041 prior | 7,817 prior | .961 prior | pending | pending rerun |
-| block4 | .921 prior | .954 prior | .048 prior | 7,363 prior | .968 prior | pending | pending rerun |
-| fixed `m5l6a8e4` | .916 prior | pending | .052 prior | 7,805 prior | pending | pending | pending rerun |
+| block64 | .929 | .961 | .046 | 7,622 | .972 | reference | evidence manifest |
+| block16 | .925 | .961 | .046 | 7,551 | .968 | 19 selected-only / 17 candidate-only; p=.8679 | evidence manifest |
+| per-tensor activation | .923 | .961 | .041 | 7,817 | .961 | 19 / 16; p=.7359 | evidence manifest |
+| block4 | .921 | .954 | .048 | 7,363 | .968 | 20 / 16; p=.6177 | evidence manifest |
+| fixed `m5l6a8e4` | .916 | .950 | .052 | 7,805 | .966 | 26 / 19; p=.3713 | evidence manifest |
 
 Report per-dataset accuracy for MATH-500, AIME25, and HMMT Feb25 in addition to
 the aggregate. For differences under two points, preserve paired correct/incorrect
@@ -109,7 +109,7 @@ flips and McNemar output; an aggregate rank alone is not a mechanism claim.
 
 | candidate | eligibility | accuracy | parse | truncation | mean tokens | acc \| finished | raw SHA256 |
 |---|---|---:|---:|---:|---:|---:|---|
-| block64 | selected final audit | pending | pending | pending | pending | pending | pending |
+| physical block64 | selected final audit | **.540** | .683 | .317 | 21,305 | .791 | evidence manifest |
 | other four | sealed by default | — | — | — | — | — | — |
 
 If the optional descriptive five-model audit is explicitly approved, append it
@@ -144,7 +144,7 @@ must be measured independently before submission.
 
 | field | value |
 |---|---|
-| chosen candidate | `short_c_block64_activation`, subject only to artifact/form compliance |
+| chosen candidate | physical `short_c_block64_activation` artifact |
 | chosen band | C / 20–40% |
 | decision timestamp | 2026-08-13, before weekly holdout |
 | decision Git commit | `c16ef5088336541c2a4ca7889e1936081cfab4ed` |
@@ -169,15 +169,16 @@ No field is inferred from a floating `main` branch after submission.
 | offered precisions | MLP 4/5/6/8; GDN 5/6/8; full attention 8/12/16; embedding 4; protected tiny/recurrent tensors BF16 |
 | selector bytes | 17,664 |
 | charged representation | 3,349,966,080 bytes |
-| declared form size | pending exact form definition |
+| measured artifact file | 3,350,387,629 bytes |
+| declared form size | 3,350,387,629 bytes on disk; 3,349,966,080 tensor payload |
 | max new tokens | working value 32,768; evaluator control pending |
 | repetition penalty | working value 1.20; evaluator control pending |
 | tokenizer revision/hash | pending |
-| compression artifact SHA256 | pending |
+| compression artifact SHA256 | `662c5d2d170b18e23297b27fc0099831f1dcce1c836109d0e5d45dd85ff37d09` |
 | decompressor/code SHA256 | pending |
 | restored state hash or tensor digest | pending |
 | dependency lock/hash | pending |
-| clean-load smoke result | pending |
+| clean-load smoke result | restored artifact completed gate, checkpoint, and holdout |
 
 ### Physical-artifact blocker
 
@@ -245,6 +246,11 @@ It stopped before holdout solely because the old Round-14 raw generation file
 was no longer on Pandu. Commit after this note removes that obsolete dependency;
 rerunning resumes at holdout without repeating the completed evaluations.
 
+The resumed run completed. Holdout was 34/63=.540 overall: AIME26 20/30=.667
+and HMMT Feb26 14/33=.424. Twenty generations truncated and none of those were
+correct; 34/43 finished generations were correct (.791). This is a sealed audit,
+not a reason to change the precommitted model.
+
 Run on Pandu from a clean, updated checkout:
 
 ```bash
@@ -274,12 +280,13 @@ commit hash in this record even though the form URL may name the repository.
 
 | item | link/revision |
 |---|---|
-| research repository commit | pending |
-| submission GitHub repository | pending; required repository name `CS6013` |
-| required submission path | `<ENROLLMENT_NO>/Week01/Track1_40/Submission01` |
+| research repository commit | `797afa7` for physical finalization; later documentation commit pending |
+| submission GitHub repository | `https://github.com/safffrron/CS6013/tree/main/25M2111/Week01/Track1_40/Submission01` |
+| required submission path | `25M2111/Week01/Track1_40/Submission01` |
 | submission branch | `main` (prescribed URL) |
+| submission Git commit | `54ab701d8598616db476bbc602bf642d29b631df` |
 | immutable Git tag/release | pending; recommended `week-01-track1-40-final` |
-| Hugging Face repository | pending |
+| Hugging Face repository | `https://huggingface.co/safffrron/25M2111-Week01-Track1-40-Submission01` (upload pending) |
 | Hugging Face commit/revision | pending |
 | form response/archive | pending |
 
