@@ -8,6 +8,8 @@ import json
 import re
 from pathlib import Path
 
+from eaimath.workspace import round_log_files
+
 from eaimath.buckets import BY_NAME
 
 ROUND = "r10_extensive_ab"
@@ -154,9 +156,7 @@ def main() -> None:
             print_metrics(full_run, summary(full_run))
 
     diagnostics: list[str] = []
-    logs = [Path("experiments/logs") / f"{ROUND}_runner.log"]
-    logs.extend(sorted(Path("experiments/logs").glob("b[12]_pf*_shard*.log")))
-    logs.extend(sorted(Path("experiments/logs").glob("a_delta_f*_shard*.log")))
+    logs = round_log_files(ROUND, ("b[12]_pf*shard*.log", "a_delta_f*shard*.log"))
     for path in logs:
         if not path.is_file():
             continue

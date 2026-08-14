@@ -12,14 +12,16 @@ BUILD_GPU="${GPU_IDS%%,*}"
 PYTHON="${ROUND12_PYTHON:-$(command -v python)}"
 ROUND="r12_learned_cross_band"
 ROUND_DIR="experiments/rounds/${ROUND}"
-RUNNER_LOG="experiments/logs/${ROUND}_runner.log"
+LOG_DIR="$ROUND_DIR/logs"
+RUNNER_LOG="$LOG_DIR/runner.log"
+export EAIMATH_LOG_DIR="$LOG_DIR"
 
 if [[ -n "${CUDA_VISIBLE_DEVICES:-}" ]]; then
   echo "Clearing inherited CUDA_VISIBLE_DEVICES='${CUDA_VISIBLE_DEVICES}'."
   unset CUDA_VISIBLE_DEVICES
 fi
 
-mkdir -p experiments/logs "$ROUND_DIR"
+mkdir -p "$LOG_DIR"
 exec > >(tee "$RUNNER_LOG") 2>&1
 
 echo "ROUND 12 PREFLIGHT"

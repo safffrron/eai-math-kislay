@@ -244,6 +244,11 @@ Round 15. Expanded restores, diagnostics, and losing artifacts are reproducible.
 Audit with `python scripts/41_cleanup_checkpoints.py --post-submission` before
 applying that script's exact allow-list.
 
+From Round 15 onward, logs live under each round's `logs/` directory and new
+checkpoints use `checkpoints/rNN/` subdirectories. The historical flat logs can
+be moved without deletion using `scripts/46_workspace_hygiene.py`; exact rules
+and legacy exceptions are in `NAMING-CONVENTIONS.md`.
+
 The verified one-environment stack is installed by `scripts/setup_round8.sh`.
 Do not install the combined quantization extra: GPTQModel and vLLM have an
 audited protobuf metadata conflict handled by that setup script.

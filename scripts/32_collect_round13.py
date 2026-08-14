@@ -7,9 +7,10 @@ import json
 import re
 from pathlib import Path
 
+from eaimath.workspace import round_log_files
+
 ROUND = "r13_discrete_allocation"
 ROUND_DIR = Path("experiments/rounds") / ROUND
-LOG = Path("experiments/logs") / f"{ROUND}_runner.log"
 DIAGNOSTIC = re.compile(r"ERROR|WARNING|Traceback|fallback|ABORT|FAILED", re.IGNORECASE)
 CANDIDATES = (
     ("orig_c_activation", "C"),
@@ -124,10 +125,10 @@ def main() -> None:
 
     print("\nDIAGNOSTICS")
     rows = []
-    if LOG.is_file():
-        for number, line in enumerate(LOG.read_text(errors="replace").splitlines(), 1):
+    for log in round_log_files(ROUND):
+        for number, line in enumerate(log.read_text(errors="replace").splitlines(), 1):
             if DIAGNOSTIC.search(line):
-                rows.append(f"{LOG.name}:{number}: {line}")
+                rows.append(f"{log.name}:{number}: {line}")
     print("\n".join(rows[:100]) if rows else "none")
 
 

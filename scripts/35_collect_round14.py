@@ -7,9 +7,10 @@ import json
 import re
 from pathlib import Path
 
+from eaimath.workspace import round_log_files
+
 ROUND = "r14_refinement_gsq"
 ROOT = Path("experiments/rounds") / ROUND
-LOG = Path("experiments/logs") / f"{ROUND}_runner.log"
 DIAGNOSTIC = re.compile(r"ERROR|WARNING|Traceback|fallback|ABORT|FAILED", re.I)
 CANDIDATES = (
     *((f"short_c_block{block}_activation", "C") for block in (64, 16, 4)),
@@ -58,8 +59,12 @@ def main() -> None:
             print(f"  projected representation {report['projected_representation_bytes']:,}; margin {report['margin_bytes']:,}; packed tensors {report['body']['packed_tensors']}; predictor cosine {report['predictor']['heldout_mean_cosine']:.6f}")
     print("\nDIAGNOSTICS")
     rows = []
-    if LOG.is_file():
-        rows = [f"{LOG.name}:{i}: {line}" for i, line in enumerate(LOG.read_text(errors="replace").splitlines(), 1) if DIAGNOSTIC.search(line)]
+    for log in round_log_files(ROUND):
+        rows.extend(
+            f"{log.name}:{i}: {line}"
+            for i, line in enumerate(log.read_text(errors="replace").splitlines(), 1)
+            if DIAGNOSTIC.search(line)
+        )
     print("\n".join(rows[:120]) if rows else "none")
 
 

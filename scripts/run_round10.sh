@@ -11,15 +11,17 @@ QUANT_GPU="${GPU_IDS%%,*}"
 PYTHON="${ROUND10_PYTHON:-$(command -v python)}"
 ROUND="r10_extensive_ab"
 ROUND_DIR="experiments/rounds/${ROUND}"
+LOG_DIR="$ROUND_DIR/logs"
 GPTQ_SOURCE="checkpoints/r08_gptq_m3l3a8e8"
-RUNNER_LOG="experiments/logs/${ROUND}_runner.log"
+RUNNER_LOG="$LOG_DIR/runner.log"
+export EAIMATH_LOG_DIR="$LOG_DIR"
 
 if [[ -n "${CUDA_VISIBLE_DEVICES:-}" ]]; then
   echo "Clearing inherited CUDA_VISIBLE_DEVICES='${CUDA_VISIBLE_DEVICES}'."
   unset CUDA_VISIBLE_DEVICES
 fi
 
-mkdir -p experiments/logs "$ROUND_DIR"
+mkdir -p "$LOG_DIR"
 # Start a clean log on every invocation. Individual run summaries make the
 # experiment resumable; stale tracebacks from an earlier attempt are not evidence.
 exec > >(tee "$RUNNER_LOG") 2>&1

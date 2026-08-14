@@ -9,6 +9,8 @@ import re
 import shutil
 from pathlib import Path
 
+from eaimath.workspace import round_log_files
+
 ROUND = "r12_learned_cross_band"
 ROUND_DIR = Path("experiments/rounds") / ROUND
 CHECKPOINTS = Path("checkpoints")
@@ -281,11 +283,10 @@ def main() -> None:
                 )
 
     diagnostics: dict[str, str] = {}
-    logs = [Path("experiments/logs") / f"{ROUND}_runner.log"]
-    logs.extend(sorted(Path("experiments/logs").glob("*r12*_shard*.log")))
-    logs.extend(sorted(Path("experiments/logs").glob("short2500*_shard*.log")))
-    logs.extend(sorted(Path("experiments/logs").glob("balanced6000*_shard*.log")))
-    logs.extend(sorted(Path("experiments/logs").glob("paro_int4*_shard*.log")))
+    logs = round_log_files(
+        ROUND,
+        ("*r12*shard*.log", "short2500*shard*.log", "balanced6000*shard*.log", "paro_int4*shard*.log"),
+    )
     for path in logs:
         if not path.is_file():
             continue

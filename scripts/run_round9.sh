@@ -11,6 +11,7 @@ QUANT_GPU="${GPU_IDS%%,*}"
 PYTHON="${ROUND9_PYTHON:-$(command -v python)}"
 ROUND="r09_bucket_b_artifact"
 ROUND_DIR="experiments/rounds/${ROUND}"
+LOG_DIR="$ROUND_DIR/logs"
 SOURCE_ATTN="checkpoints/r08_source_a8e8"
 GPTQ_SOURCE="checkpoints/r08_gptq_m3l3a8e8"
 ARTIFACT="checkpoints/r09_b0_m3l3a8e8_v30000.pt"
@@ -18,14 +19,15 @@ KEEP_IDS="${ARTIFACT}.keep_ids.json"
 PRIMARY="checkpoints/r09_b0_zero_hf"
 MEAN_CONTROL="checkpoints/r09_b0_mean_hf"
 BASE_CONTROL="checkpoints/r09_b0_base_hf"
-RUNNER_LOG="experiments/logs/${ROUND}_runner.log"
+RUNNER_LOG="$LOG_DIR/runner.log"
+export EAIMATH_LOG_DIR="$LOG_DIR"
 
 if [[ -n "${CUDA_VISIBLE_DEVICES:-}" ]]; then
   echo "Clearing inherited CUDA_VISIBLE_DEVICES='${CUDA_VISIBLE_DEVICES}'."
   unset CUDA_VISIBLE_DEVICES
 fi
 
-mkdir -p experiments/logs "$ROUND_DIR"
+mkdir -p "$LOG_DIR"
 exec > >(tee -a "$RUNNER_LOG") 2>&1
 
 echo "ROUND 9 PREFLIGHT"

@@ -17,6 +17,7 @@ restricted to techniques with a real CUDA speedup story), each at 20% and 40%.
 | **[out-of-the-box.md](out-of-the-box.md)** | cross-domain idea forest — generated, run `python scripts/render_out_of_box.py` |
 | **[TECHNIQUE-RETROSPECTIVE.md](TECHNIQUE-RETROSPECTIVE.md)** | what worked, failed, and which premise is next |
 | **[PLAN.md](PLAN.md)** | workstreams, priorities, open questions, decision log |
+| **[NAMING-CONVENTIONS.md](NAMING-CONVENTIONS.md)** | canonical Round-15+ workspace layout and retention rules |
 
 Checkpoint documents are frozen snapshots. Checkpoint 4 freezes rounds 8–10;
 Checkpoint 5 freezes rounds 11–14 and the first weekly submission decision.
@@ -191,6 +192,30 @@ python scripts/41_cleanup_checkpoints.py --post-submission --apply  # after revi
 This never deletes by glob. It preserves both final compressed artifacts and
 the selected C/B sources needed for Round 15. Expanded HF models are caches and
 can be regenerated.
+
+## Workspace organization
+
+Round 15 onward stores raw logs beside its round instead of mixing every run in
+`experiments/logs/`. Audit the complete Pandu workspace at any time:
+
+```bash
+python scripts/46_workspace_hygiene.py
+```
+
+To archive old direct children of the flat log directory, first inspect the
+move-only plan. Files modified in the last 12 hours are skipped by default:
+
+```bash
+python scripts/46_workspace_hygiene.py --archive-legacy-logs
+python scripts/46_workspace_hygiene.py --archive-legacy-logs --apply
+```
+
+The organizer moves logs to
+`experiments/logs/archive/pre_round15/`; it deletes nothing and never renames a
+checkpoint. Existing checkpoint names and historical round names remain stable
+because records, sidecars, and resume logic refer to them. New work follows
+[`NAMING-CONVENTIONS.md`](NAMING-CONVENTIONS.md), including nested
+`checkpoints/r15/` and `.work/r15/` paths.
 
 ## Setup
 

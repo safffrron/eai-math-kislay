@@ -43,7 +43,8 @@ echo "requested GPUs:"
 nvidia-smi -i "$GPUS" --query-gpu=index,name,memory.used,memory.total \
   --format=csv,noheader 2>/dev/null | sed 's/^/  /' || true
 
-mkdir -p experiments/logs
+LOG_DIR="${EAIMATH_LOG_DIR:-experiments/adhoc/logs}"
+mkdir -p "$LOG_DIR"
 pids=()
 
 # POSIX gives commands started with `&` in a non-interactive shell SIGINT set to
@@ -70,7 +71,8 @@ trap cleanup INT TERM EXIT
 
 for i in "${!GPU_LIST[@]}"; do
   gpu="${GPU_LIST[$i]}"
-  log="experiments/logs/${RUN_TAG}_shard${i}of${NUM_SHARDS}_gpu${gpu}.log"
+  shard_number=$((i + 1))
+  log="$LOG_DIR/${RUN_TAG}__shard-${shard_number}-of-${NUM_SHARDS}__gpu-${gpu}.log"
   echo "launching shard $i on physical GPU $gpu -> $log"
   CUDA_VISIBLE_DEVICES="$gpu" python scripts/02_baseline_eval.py \
     --device cuda:0 \
@@ -89,7 +91,7 @@ done
 trap - INT TERM EXIT
 
 if [[ $status -ne 0 ]]; then
-  echo "at least one shard failed -- check experiments/logs/" >&2
+  echo "at least one shard failed -- check $LOG_DIR/" >&2
   exit 1
 fi
 echo "all shards done. Merge with: python scripts/03_merge_shards.py --prefix <run_name>"

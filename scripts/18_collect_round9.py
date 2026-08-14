@@ -7,6 +7,8 @@ import json
 import re
 from pathlib import Path
 
+from eaimath.workspace import round_log_files
+
 from eaimath.buckets import BY_NAME
 
 ROUND = "r09_bucket_b_artifact"
@@ -76,8 +78,7 @@ def main() -> None:
         )
 
     diagnostics: list[str] = []
-    logs = [Path("experiments/logs") / f"{ROUND}_runner.log"]
-    logs.extend(sorted(Path("experiments/logs").glob("artifact_b0_*_shard*.log")))
+    logs = round_log_files(ROUND, ("artifact_b0_*shard*.log",))
     for path in logs:
         if not path.is_file():
             continue

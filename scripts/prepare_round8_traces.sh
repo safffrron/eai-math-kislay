@@ -18,7 +18,8 @@ fi
 IFS=',' read -ra GPU_LIST <<<"$GPU_IDS"
 NUM_SHARDS=${#GPU_LIST[@]}
 PART_DIR="data/round8_trace_parts"
-mkdir -p "$PART_DIR" experiments/logs
+LOG_DIR="experiments/rounds/r08_extensive_ab/logs"
+mkdir -p "$PART_DIR" "$LOG_DIR"
 pids=()
 parts=()
 
@@ -34,7 +35,8 @@ echo "Generating a 768-problem Math-train calibration pool on $NUM_SHARDS GPU(s)
 for i in "${!GPU_LIST[@]}"; do
   gpu="${GPU_LIST[$i]}"
   part="$PART_DIR/traces_shard${i}of${NUM_SHARDS}.jsonl"
-  log="experiments/logs/r08_trace_shard${i}of${NUM_SHARDS}_gpu${gpu}.log"
+  shard_number=$((i + 1))
+  log="$LOG_DIR/trace_generation__shard-${shard_number}-of-${NUM_SHARDS}__gpu-${gpu}.log"
   parts+=("$part")
   echo "  shard $i -> physical GPU $gpu ($log)"
   CUDA_VISIBLE_DEVICES="$gpu" "$PYTHON" scripts/08_generate_traces.py \
@@ -53,7 +55,7 @@ for pid in "${pids[@]}"; do
 done
 trap - INT TERM EXIT
 if [[ $status -ne 0 ]]; then
-  echo "Trace generation failed; inspect experiments/logs/r08_trace_shard*.log" >&2
+  echo "Trace generation failed; inspect $LOG_DIR/trace_generation__shard-*.log" >&2
   exit 1
 fi
 

@@ -35,12 +35,14 @@ hf_cache/
 # engine chatter here; the distilled ROUND.md beside it IS tracked.
 experiments/logs/
 experiments/rounds/**/logs/
+experiments/adhoc/logs/
 checkpoints/
 data/
 .round11/
 .round12/
 .round13/
 .round14/
+.work/
 
 # Generated documents. Both are fully derived -- RESULTS.md from the records,
 # EXPERIMENTS.md from render_tree.py plus the records -- and both were being

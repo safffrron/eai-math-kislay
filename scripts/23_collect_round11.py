@@ -7,10 +7,11 @@ import json
 import re
 from pathlib import Path
 
+from eaimath.workspace import round_log_files
+
 
 ROUND = "r11_extensive_a"
 ROUND_DIR = Path("experiments/rounds") / ROUND
-LOG_DIR = Path("experiments/logs")
 DIAGNOSTIC = re.compile(r"ERROR|WARNING|Traceback|fallback|ABORT|FAILED", re.IGNORECASE)
 
 CONTROLS = (
@@ -121,9 +122,8 @@ def main() -> None:
     )
 
     diagnostics: dict[str, str] = {}
-    logs = [LOG_DIR / f"{ROUND}_runner.log"]
-    for tag in CONTROLS + EXTREME:
-        logs.extend(sorted(LOG_DIR.glob(f"{tag}_*_shard*.log")))
+    patterns = tuple(f"{tag}_*shard*.log" for tag in CONTROLS + EXTREME)
+    logs = round_log_files(ROUND, patterns)
     for path in logs:
         if not path.is_file():
             continue

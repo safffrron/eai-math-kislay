@@ -15,14 +15,16 @@ QUANT_GPU="${GPU_IDS%%,*}"
 PYTHON="${ROUND8_PYTHON:-$(command -v python)}"
 ROUND="r08_extensive_ab"
 ROUND_DIR="experiments/rounds/${ROUND}"
-RUNNER_LOG="experiments/logs/${ROUND}_runner.log"
+LOG_DIR="$ROUND_DIR/logs"
+RUNNER_LOG="$LOG_DIR/runner.log"
+export EAIMATH_LOG_DIR="$LOG_DIR"
 
 if [[ -n "${CUDA_VISIBLE_DEVICES:-}" ]]; then
   echo "Clearing inherited CUDA_VISIBLE_DEVICES='${CUDA_VISIBLE_DEVICES}'."
   unset CUDA_VISIBLE_DEVICES
 fi
 
-mkdir -p experiments/logs
+mkdir -p "$LOG_DIR"
 exec > >(tee -a "$RUNNER_LOG") 2>&1
 
 if ! "$PYTHON" -c "import gptqmodel, vllm" >/dev/null 2>&1; then
@@ -118,10 +120,10 @@ eval_sharded() {
   echo "Diagnostics captured for $run_name:"
   if command -v rg >/dev/null 2>&1; then
     rg -n "WARNING|ERROR|fallback|Fallback|Traceback" \
-      experiments/logs/"${run_name}"_shard*.log || true
+      "$LOG_DIR"/"${run_name}"*shard*.log || true
   else
     grep -nE "WARNING|ERROR|fallback|Fallback|Traceback" \
-      experiments/logs/"${run_name}"_shard*.log || true
+      "$LOG_DIR"/"${run_name}"*shard*.log || true
   fi
 }
 

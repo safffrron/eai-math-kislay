@@ -9,18 +9,20 @@ BUILD_GPU="${GPU_IDS%%,*}"
 PYTHON="${ROUND14_PYTHON:-$(command -v python)}"
 ROUND="r14_refinement_gsq"
 ROUND_DIR="experiments/rounds/$ROUND"
+LOG_DIR="$ROUND_DIR/logs"
 STATE_DIR=".round14"
 SHORT_SOURCE="checkpoints/r14_qwen3.5_short2500"
 SENSITIVITY="checkpoints/r14_short_sensitivity.pt"
 GSQ_SOURCE="$STATE_DIR/GSQ"
 GSQ_ROOT="$(pwd)/$STATE_DIR/gsq_runs"
+export EAIMATH_LOG_DIR="$LOG_DIR"
 
 if [[ -n "${CUDA_VISIBLE_DEVICES:-}" ]]; then
   echo "Clearing inherited CUDA_VISIBLE_DEVICES='${CUDA_VISIBLE_DEVICES}'."
   unset CUDA_VISIBLE_DEVICES
 fi
-mkdir -p experiments/logs "$ROUND_DIR" "$STATE_DIR" "$GSQ_ROOT"
-exec > >(tee "experiments/logs/${ROUND}_runner.log") 2>&1
+mkdir -p "$LOG_DIR" "$STATE_DIR" "$GSQ_ROOT"
+exec > >(tee "$LOG_DIR/runner.log") 2>&1
 
 clean_path() {
   local target="$1"

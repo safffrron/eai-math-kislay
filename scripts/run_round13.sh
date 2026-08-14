@@ -9,7 +9,9 @@ BUILD_GPU="${GPU_IDS%%,*}"
 PYTHON="${ROUND13_PYTHON:-$(command -v python)}"
 ROUND="r13_discrete_allocation"
 ROUND_DIR="experiments/rounds/${ROUND}"
-RUNNER_LOG="experiments/logs/${ROUND}_runner.log"
+LOG_DIR="$ROUND_DIR/logs"
+RUNNER_LOG="$LOG_DIR/runner.log"
+export EAIMATH_LOG_DIR="$LOG_DIR"
 STATE_DIR=".round13"
 SHORT_SOURCE="checkpoints/r13_train_short2500"
 ORIG_SENSITIVITY="checkpoints/r13_sensitivity_original.pt"
@@ -19,7 +21,7 @@ if [[ -n "${CUDA_VISIBLE_DEVICES:-}" ]]; then
   echo "Clearing inherited CUDA_VISIBLE_DEVICES='${CUDA_VISIBLE_DEVICES}'."
   unset CUDA_VISIBLE_DEVICES
 fi
-mkdir -p experiments/logs "$ROUND_DIR" "$STATE_DIR"
+mkdir -p "$LOG_DIR" "$STATE_DIR"
 exec > >(tee "$RUNNER_LOG") 2>&1
 
 clean_path() {
