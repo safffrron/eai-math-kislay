@@ -1,7 +1,7 @@
 [project]
 name = "cs6013-week01-track1-20"
 version = "0.1.0"
-requires-python = ">=3.11"
+requires-python = ">=3.11,<3.12"
 dependencies = [
   "torch>=2.6",
   "transformers>=5.0",

@@ -9,9 +9,33 @@ by the course interface.
 from __future__ import annotations
 
 import json
+import importlib.util
 import os
 import sys
+import sysconfig
 from pathlib import Path
+
+# This file name is required by the course interface, but ``code`` is also a
+# Python standard-library module used by ``pdb`` during PyTorch import.  When a
+# user runs a wrapper from this directory, Python can resolve this file for both
+# names.  Publish the stdlib API before importing torch so that the recursive
+# ``pdb -> code`` import remains valid.
+if __name__ == "code":
+    _stdlib_code_path = Path(sysconfig.get_path("stdlib")) / "code.py"
+    _stdlib_code_spec = importlib.util.spec_from_file_location(
+        "_cs6013_stdlib_code", _stdlib_code_path
+    )
+    if _stdlib_code_spec is None or _stdlib_code_spec.loader is None:
+        raise ImportError(f"could not load Python stdlib code module: {_stdlib_code_path}")
+    _stdlib_code = importlib.util.module_from_spec(_stdlib_code_spec)
+    _stdlib_code_spec.loader.exec_module(_stdlib_code)
+    for _stdlib_name in (
+        "InteractiveInterpreter",
+        "InteractiveConsole",
+        "interact",
+        "compile_command",
+    ):
+        globals()[_stdlib_name] = getattr(_stdlib_code, _stdlib_name)
 
 LOCAL_SRC = Path(__file__).resolve().parent / "src"
 if LOCAL_SRC.is_dir() and str(LOCAL_SRC) not in sys.path:
