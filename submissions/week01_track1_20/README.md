@@ -30,6 +30,16 @@ any quantized code or scale.
 Recorded evidence used a 32,768-token cap. The submitted evaluation script
 defaults to 65,536 new tokens and repetition penalty 1.20.
 
+## Required API
+
+- `convert_from_hf_checkpoint(model_name, output_path, sparsity=0.5)`
+- `convert_to_hf_checkpoint(model_name, checkpoint_path, output_path)`
+
+`sparsity=0.5` is part of the supplied starter evaluator's function signature.
+It controls the starter's toy column-pruning example, but is deliberately
+ignored by this GPTQ recipe. This model is not 50% sparse; its size comes from
+mixed-bit quantization, compact vocabulary rows, and lossless serialization.
+
 ## Reproduction
 
 ```bash
@@ -44,5 +54,6 @@ python dequantize_to_bf16.py Qwen/Qwen3.5-4B compressed.ptz restored_hf
 ./evaluation/run_public_eval.sh restored_hf 0 compressed.ptz.keep_ids.json
 ```
 
-The Hugging Face repository stores the compressed `.ptz` artifact, its JSON
-sidecar, and the exact `keep_ids` JSON used by evaluation.
+The public Hugging Face repository stores the compressed `.ptz` artifact, its
+JSON sidecar, the exact `keep_ids` JSON, root-level `code.py`, `pyproject.toml`,
+and the sibling `src/eaimath` runtime imported by `code.py`.

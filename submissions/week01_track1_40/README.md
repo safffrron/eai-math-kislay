@@ -51,6 +51,11 @@ Required API:
 - `convert_from_hf_checkpoint(model_name, output_path, sparsity=0.5)`
 - `convert_to_hf_checkpoint(model_name, checkpoint_path, output_path)`
 
+`sparsity=0.5` is inherited from the supplied starter evaluator and controls
+only its toy column-pruning example. The block64 implementation accepts the
+argument for API compatibility and intentionally ignores it. This artifact is
+not a 50%-sparse model; compression comes from mixed-width packed weights.
+
 To recreate the compressed checkpoint, set:
 
 ```bash
@@ -74,4 +79,7 @@ python dequantize_to_bf16.py Qwen/Qwen3.5-4B compressed.pt restored_hf
 The dedicated `CS6013` repository vendors the required `eaimath`
 packing/restoration package, evaluation scripts, experiment configuration,
 quantitative results, and immutable artifact manifest. The multi-gigabyte
-checkpoint itself is stored in the prescribed Hugging Face repository, not Git.
+checkpoint itself is stored in the prescribed public Hugging Face repository,
+not Git. The Hugging Face repository also contains root-level `code.py`,
+`pyproject.toml`, sibling `src/eaimath`, and `block_adaptive_report.json`, so the
+conversion entry point can be imported from a downloaded Hub snapshot.

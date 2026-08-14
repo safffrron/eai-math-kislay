@@ -60,6 +60,8 @@ Week 1 no longer needs to choose between B and C: both eligible targets can be
 submitted. The C physical artifact is 3,350,387,629 on-disk bytes with a .914
 n=560 physical score; B is 1,626,481,790 bytes with a .879 physical score. The
 same artifacts are used for Track 2 with explicit packed-CUDA execution notes.
+The four Hugging Face repositories are public and package root-level `code.py`
+plus its sibling `src/eaimath` runtime alongside each compressed artifact.
 
 The next gain in bucket C costs no bytes. On AIME25 the model answered **19 of
 19 finished problems correctly** — every loss is truncation, so the score there

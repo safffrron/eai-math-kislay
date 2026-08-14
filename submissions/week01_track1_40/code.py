@@ -10,7 +10,12 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 from pathlib import Path
+
+LOCAL_SRC = Path(__file__).resolve().parent / "src"
+if LOCAL_SRC.is_dir() and str(LOCAL_SRC) not in sys.path:
+    sys.path.insert(0, str(LOCAL_SRC))
 
 from eaimath.adaptive_artifact import (
     pack_block_adaptive_state,
