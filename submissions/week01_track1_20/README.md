@@ -22,8 +22,12 @@ pass the `.ptz` file directly to Transformers or vLLM.
 ### 1. Install
 
 Python 3.11 and a CUDA-capable machine are recommended for evaluation.
+If starting from a fresh machine, clone the private submission repository using
+an account that has been added as a collaborator:
 
 ```bash
+git clone https://github.com/safffrron/CS6013.git
+cd CS6013/25M2111/Week01/Track1_20/Submission01
 python -m pip install -e '.[eval]'
 ```
 
@@ -117,4 +121,4 @@ serialized artifact from 1,790,943,184 to 1,626,481,790 bytes.
 The physical restoration scored 0.879 accuracy, 0.970 parse rate, and 0.037
 truncation rate on the 560-problem checkpoint suite at a recorded 32,768-token
 cap. Machine-readable configuration and evidence are in `configs/` and
-`results/`.
+`results/` in this GitHub submission.

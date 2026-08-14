@@ -22,8 +22,12 @@ pass the `.pt` file directly to Transformers or vLLM.
 ### 1. Install
 
 Python 3.11 and a CUDA-capable machine are recommended for evaluation.
+If starting from a fresh machine, clone the private submission repository using
+an account that has been added as a collaborator:
 
 ```bash
+git clone https://github.com/safffrron/CS6013.git
+cd CS6013/25M2111/Week01/Track1_40/Submission01
 python -m pip install -e '.[eval]'
 ```
 
@@ -112,4 +116,4 @@ The physical restoration scored 0.914 accuracy on the 560-problem checkpoint
 suite, 0.980 on the 100-problem gate, and 0.540 on the sealed 63-problem
 holdout. These recorded evaluations used a 32,768-token cap; the submitted
 evaluation script defaults to 65,536. Machine-readable configuration and
-evidence are in `configs/` and `results/`.
+evidence are in `configs/` and `results/` in this GitHub submission.
