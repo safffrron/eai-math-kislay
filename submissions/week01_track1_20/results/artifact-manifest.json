@@ -9,7 +9,6 @@
   "hf_url": "https://huggingface.co/safffrron/25M2111-Week01-Track1-20-Submission01",
   "artifact_filename": "r13_short_b_m3l4a8e8_body_token_zlib.ptz",
   "artifact_disk_bytes": 1626481790,
-  "artifact_sha256": null,
-  "artifact_sha256_status": "fill from retained Pandu artifact before freezing Hugging Face repository",
+  "artifact_sha256": "2b63ba3af765f54baf78536c0b46b4a8ccf9f6ac2b294001b7653e9069410091",
   "artifact_location": "Hugging Face repository; intentionally not copied into Git"
 }

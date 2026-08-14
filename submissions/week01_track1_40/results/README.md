@@ -1,6 +1,7 @@
 # Results
 
-`weekly-evidence.json` and `artifact-manifest.json` are populated by
-`scripts/40_prepare_week1_submission.py` only after the physical artifact and
-all weekly evaluations exist. Never replace them with manually transcribed
-numbers.
+`week01-results.json` contains the artifact hash and byte accounting, exact
+generation settings, physical gate/checkpoint/holdout evaluations, and the
+expanded candidate comparison used for selection.
+
+The README in the parent directory contains the complete evaluator procedure.

@@ -27,6 +27,20 @@ the selected model's one sealed holdout, and emits a hashed evidence manifest.
 
 ## Submission structure
 
+The canonical TA-facing instructions live in each `Submission01` README in the
+dedicated `CS6013` repository. Each starts with the same four-step path:
+install, download and hash-check the Hub artifact, restore BF16, then smoke-test
+and evaluate. Reproduction is deliberately separated because it is not needed
+to evaluate an uploaded checkpoint.
+
+After changing submission READMEs or small runtime metadata, refresh all four
+public Hugging Face model cards without re-uploading the model artifacts:
+
+```bash
+git pull
+./scripts/45_refresh_week1_hf_readmes.sh
+```
+
 The August 14 clarification permits submissions at any or all of the 10%, 20%,
 and 40% targets. One Google Form response may contain at most one Track 1 and
 one Track 2 model, both at the same target. A Track 1 artifact may also be used

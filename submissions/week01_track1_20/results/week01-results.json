@@ -8,6 +8,7 @@
   "artifact": {
     "filename": "r13_short_b_m3l4a8e8_body_token_zlib.ptz",
     "format": "eaimath-r09-v1",
+    "sha256": "2b63ba3af765f54baf78536c0b46b4a8ccf9f6ac2b294001b7653e9069410091",
     "disk_bytes": 1626481790,
     "raw_artifact_bytes": 1790943184,
     "lossless_savings_bytes": 164461394,

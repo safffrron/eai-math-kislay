@@ -95,7 +95,11 @@ def add_cuda_document(target: Path, source: Path) -> None:
 
 def update_root_readme(root: Path, enrollment: str) -> None:
     readme = root / "README.md"
-    header = f"# CS6013 submissions — {enrollment}\n\nPrivate weekly Efficient AI project submissions.\n"
+    header = (
+        f"# CS6013 submissions — {enrollment}\n\n"
+        "Week 01 evaluation and reproduction packages. Compressed artifacts "
+        "are stored in the linked public Hugging Face repositories.\n"
+    )
     links = [
         ("Week 01 / Track 1 / 20%", f"{enrollment}/Week01/Track1_20/Submission01"),
         ("Week 01 / Track 1 / 40%", f"{enrollment}/Week01/Track1_40/Submission01"),
@@ -103,7 +107,18 @@ def update_root_readme(root: Path, enrollment: str) -> None:
         ("Week 01 / Track 2 / 40%", f"{enrollment}/Week01/Track2_40/Submission01"),
     ]
     body = "\n".join(f"- [{label}]({path})" for label, path in links) + "\n"
-    readme.write_text(header + "\n" + body)
+    evaluator = (
+        "\n## Evaluator starting point\n\n"
+        "Open the required `Submission01` directory and follow its **Evaluate "
+        "the submitted artifact** section. Evaluation requires installation, "
+        "artifact download and hash verification, BF16 restoration, and then "
+        "the smoke/evaluation commands. Retraining and recompression are "
+        "documented separately and are not required to evaluate the uploaded "
+        "checkpoint.\n\n"
+        "The starter evaluator's `sparsity` argument is accepted for interface "
+        "compatibility but is not used by either submitted method.\n"
+    )
+    readme.write_text(header + "\n" + body + evaluator)
 
 
 def main() -> None:

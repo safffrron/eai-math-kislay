@@ -1,85 +1,115 @@
 # Week 01 — Track 1 — 40% target
 
-Selected model: Round-14 `short_c_block64_activation`.
+This directory is a complete evaluator and reproduction package for enrollment
+`25M2111`.
 
-Enrollment: `25M2111`
+| Item | Value |
+|---|---|
+| Base model | `Qwen/Qwen3.5-4B` |
+| Compressed artifact | `week01_track1_40_block64.pt` |
+| Exact size | 3,350,387,629 bytes |
+| SHA256 | `662c5d2d170b18e23297b27fc0099831f1dcce1c836109d0e5d45dd85ff37d09` |
+| Recorded checkpoint accuracy | 0.914 on 560 problems |
+| GitHub | <https://github.com/safffrron/CS6013/tree/main/25M2111/Week01/Track1_40/Submission01> |
+| Hugging Face | <https://huggingface.co/safffrron/25M2111-Week01-Track1-40-Submission01> |
 
-Required repositories:
+## Evaluate the submitted artifact
 
-- GitHub: `https://github.com/safffrron/CS6013/tree/main/25M2111/Week01/Track1_40/Submission01`
-- Hugging Face: `https://huggingface.co/safffrron/25M2111-Week01-Track1-40-Submission01`
+The following is the shortest complete evaluator path. Run it from this
+`Submission01` directory. The compressed artifact is restored first; do not
+pass the `.pt` file directly to Transformers or vLLM.
 
-The physical checkpoint contains densely packed mixed-width integer codes,
-FP16 group scales, uint8 row-block selectors, and BF16 protected tensors. It
-restores to an ordinary BF16 Hugging Face checkpoint through `code.py`.
+### 1. Install
 
-Measured artifact: 3,350,387,629 on-disk bytes and 3,349,966,080 tensor
-payload bytes. SHA256:
-`662c5d2d170b18e23297b27fc0099831f1dcce1c836109d0e5d45dd85ff37d09`.
+Python 3.11 and a CUDA-capable machine are recommended for evaluation.
 
-The physically restored checkpoint scored .980 on the n=100 gate, .914 on the
-n=560 checkpoint suite, and .540 on the sealed n=63 holdout. Exact metrics are
-in `results/week01-results.json`. Those recorded evaluations used a 32,768-token
-generation cap. The submitted public evaluation pipeline defaults to 65,536
-new tokens to reduce truncation on long reasoning traces; callers can override
-the cap explicitly.
+```bash
+python -m pip install -e '.[eval]'
+```
 
-## Method in plain language
+### 2. Download and verify the checkpoint
 
-A transformer matrix is not equally sensitive everywhere. Instead of assigning
-one precision to an entire tensor, this method divides each large output matrix
-into blocks of 64 rows. Calibration traces estimate how much model behavior
-changes if each block is stored at each allowed precision. An exact byte-budget
-allocator then spends extra bits on the blocks where they prevent the most
-activation error, while insensitive blocks stay cheaper.
+```bash
+mkdir -p hf_checkpoint
+hf download safffrron/25M2111-Week01-Track1-40-Submission01 \
+  week01_track1_40_block64.pt \
+  week01_track1_40_block64.pt.json \
+  block_adaptive_report.json \
+  --local-dir hf_checkpoint
+sha256sum hf_checkpoint/week01_track1_40_block64.pt
+```
 
-The artifact stores one byte identifying the chosen width for each block, dense
-integer codes, and FP16 scales. Decompression reconstructs ordinary BF16 tensors
-before inference. Block size 64 won empirically: whole-tensor allocation was too
-coarse, while blocks of 16 or 4 added selectors and fitted noise from only 32
-sensitivity traces. Their n=560 accuracies were .923, .925, and .921 versus
-.929 for block64 in the expanded selection evaluation.
+The printed digest must equal the SHA256 in the table above.
 
-Uniform INT8 was not eligible for the 40% target. With group-128 FP16 scale overhead,
-the 4.206B-parameter text model would occupy about 4.27 GB, or 50.8% of the
-8.412 GB BF16 denominator. Component experiments nevertheless showed GDN at
-8-bit was effectively lossless, so the allocator retains high precision where
-useful while compressing the dominant MLP and embedding more aggressively.
+### 3. Restore an ordinary BF16 Hugging Face checkpoint
 
-Required API:
+```bash
+python dequantize_to_bf16.py \
+  Qwen/Qwen3.5-4B \
+  hf_checkpoint/week01_track1_40_block64.pt \
+  restored_hf
+```
 
-- `convert_from_hf_checkpoint(model_name, output_path, sparsity=0.5)`
+Restoration is deterministic. `restored_hf/submission_report.json` records the
+restoration details.
+
+### 4. Smoke-test and evaluate
+
+```bash
+python inference/smoke.py restored_hf
+./evaluation/run_public_eval.sh restored_hf 0
+```
+
+The `0` is the physical GPU id. Multiple GPUs may be supplied as `0,1`. The
+evaluation script clears any inherited CUDA mask, runs the checkpoint suite
+with `max_new_tokens=65536` and repetition penalty `1.20`, then merges shards.
+
+## Course conversion API
+
+`code.py` provides both required functions:
+
+- `convert_from_hf_checkpoint(model_name, output_path, sparsity)`
 - `convert_to_hf_checkpoint(model_name, checkpoint_path, output_path)`
 
-`sparsity=0.5` is inherited from the supplied starter evaluator and controls
-only its toy column-pruning example. The block64 implementation accepts the
-argument for API compatibility and intentionally ignores it. This artifact is
-not a 50%-sparse model; compression comes from mixed-width packed weights.
+The `sparsity` argument is accepted only for compatibility with the supplied
+course evaluator and is ignored by this compression method.
 
-To recreate the compressed checkpoint, set:
+The command-line wrappers are `convert_from_hf_checkpoint.py` and
+`dequantize_to_bf16.py`. Evaluating the uploaded artifact requires only the
+dequantization wrapper. Rebuilding the artifact from the base model is the
+longer optional process below.
 
-```bash
-export EAIMATH_BLOCK64_SOURCE=/path/to/checkpoints/r14_qwen3.5_short2500
-export EAIMATH_BLOCK64_REPORT=/path/to/checkpoints/r14_short_c_block64_activation/block_adaptive_report.json
-python convert_from_hf_checkpoint.py "$EAIMATH_BLOCK64_SOURCE" compressed.pt
-```
+## Rebuild the compressed artifact from source
 
-The exact `block_adaptive_report.json` is stored beside the compressed artifact
-in the Hugging Face repository and is downloaded automatically when a local
-report is not supplied. To recreate the selected learned weights rather than a
-base-model quantization control, first run `training/reproduce_source.sh` and
-pass that merged source through `EAIMATH_BLOCK64_SOURCE` as above.
-
-To restore:
+This reproduces the short-reasoning source and repacks it with the exact
+row-block allocation stored on Hugging Face. It requires the verified trace
+JSONL and a GPU.
 
 ```bash
-python dequantize_to_bf16.py Qwen/Qwen3.5-4B compressed.pt restored_hf
+python -m pip install -e '.[train,eval]'
+./training/reproduce_source.sh \
+  data/traces.jsonl work/short2500 0
+export EAIMATH_BLOCK64_SOURCE="$PWD/work/short2500"
+export EAIMATH_BLOCK64_REPORT="$PWD/hf_checkpoint/block_adaptive_report.json"
+python convert_from_hf_checkpoint.py \
+  Qwen/Qwen3.5-4B reproduced.pt
 ```
 
-The dedicated `CS6013` repository vendors the required `eaimath`
-packing/restoration package, evaluation scripts, experiment configuration,
-quantitative results, and immutable artifact manifest. The multi-gigabyte
-checkpoint itself is stored in the prescribed public Hugging Face repository,
-not Git. The Hugging Face repository also contains root-level `code.py`,
-`pyproject.toml`, sibling `src/eaimath`, and `block_adaptive_report.json`, so the
-conversion entry point can be imported from a downloaded Hub snapshot.
+`block_adaptive_report.json` contains the exact selected precision for every
+row block. It is supplied with the submitted checkpoint and is also downloaded
+automatically by `code.py` when no local report is configured.
+
+## Method and evidence
+
+The model first receives a small completion-only adaptation that encourages
+shorter correct reasoning. Compression then divides each large output matrix
+into blocks of 64 rows. Calibration measures the activation error for each
+allowed precision, and an exact byte-budget allocator assigns more bits to the
+blocks where they matter most. The artifact stores dense mixed-width integer
+codes, FP16 group scales, one-byte block selectors, and protected BF16 tensors.
+
+The physical restoration scored 0.914 accuracy on the 560-problem checkpoint
+suite, 0.980 on the 100-problem gate, and 0.540 on the sealed 63-problem
+holdout. These recorded evaluations used a 32,768-token cap; the submitted
+evaluation script defaults to 65,536. Machine-readable configuration and
+evidence are in `configs/` and `results/`.
