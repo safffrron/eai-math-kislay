@@ -21,20 +21,21 @@ pass the `.ptz` file directly to Transformers or vLLM.
 
 ### 1. Install
 
-Python 3.11 and a CUDA-capable machine are required for the tested evaluation
-environment. Confirm that the activated environment is not Conda `base` before
-installing:
+Python 3.11 or later and a CUDA-capable machine are required. Any Conda or
+virtual environment may be used; its name is irrelevant. The following creates
+an isolated environment for a clean evaluation. If an equivalent environment
+is already active, skip the two environment-creation lines.
 If starting from a fresh machine, clone the private submission repository using
 an account that has been added as a collaborator:
 
 ```bash
 git clone https://github.com/safffrron/CS6013.git
 cd CS6013/25M2111/Week01/Track1_20/Submission01
+python -m venv .venv
+source .venv/bin/activate
 python --version
 python -m pip install -e '.[eval]'
 ```
-
-`python --version` must report Python 3.11.
 
 ### 2. Download and verify the checkpoint
 
