@@ -35,7 +35,8 @@ def deepest(tag: str):
 def main() -> None:
     print("ROUND 14 EVIDENCE")
     header = f"{'candidate':<47}{'band':>10}{'tier':>8}{'n':>6}{'acc':>8}{'parse':>8}{'trunc':>8}{'mean tok':>11}{'acc|fin':>10}"
-    print(header); print("-" * len(header))
+    print(header)
+    print("-" * len(header))
     for tag, band in CANDIDATES:
         result = deepest(tag)
         report = load(ROOT / f"live-{tag}-{'artifact' if band == 'B' else 'build'}.json")

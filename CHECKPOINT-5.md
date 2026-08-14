@@ -10,6 +10,12 @@
 > frontiers. The Track-1 form interpretation is user-reported and should be
 > checked against its exact wording before the final upload.
 
+> **POST-CHECKPOINT CORRECTION — AUGUST 14.** A later TA clarification allowed
+> any or all targets and one Track 1 plus one Track 2 model of the same target
+> per form response. Week 1 ultimately submitted both B/20% and C/40% to both
+> tracks. The selection narrative below is retained as the frozen state before
+> that clarification; see `WEEKLY-CHECKPOINT-1.md` for the final record.
+
 ---
 
 ## 1. Frontier at this checkpoint

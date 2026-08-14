@@ -1,4 +1,4 @@
-# Handoff — state of the project at checkpoint 5
+# Handoff — checkpoint 5 plus completed Week-1 submission
 
 A factual briefing for someone picking this up cold. Detailed evidence for
 rounds 11–14 and the week-1 submission decision is frozen in
@@ -22,13 +22,15 @@ independently inside three size bands, with no reward for being below a ceiling:
 | B | 1.68 GB | 1.626 GB W3/W4/W8 artifact / **0.879 at n=560** |
 | C | 3.36 GB | 3.350 GB block-64 activation allocation / **0.929 at n=560** |
 
-The week-1 Track-1 form clarified that A/B/C are **alternative choices**: submit
-one model in one band, not three models. Lower bands have an undisclosed point
-advantage. Week-1 Track 1 therefore selects C=.929; B=.879 remains the
-lower-band challenger, and A is paused as a submission priority.
+The final TA clarification allowed any or all targets, with one Track 1 and one
+Track 2 model of the same target per form response. Week 1 submitted physical
+B/20% and C/40% artifacts to both tracks. Lower targets have an undisclosed
+point advantage; official evaluation will determine how it trades against
+accuracy. A is paused because every candidate remains at zero accuracy.
 
-Retraining and custom compression/decompression are allowed. Working generation
-cap is 32,768 tokens. The conservative denominator is 8.41 GB of text-only BF16
+Retraining and custom compression/decompression are allowed. Research runs use
+a 32,768-token cap; the submitted evaluator defaults to 65,536 while remaining
+configurable. The conservative denominator is 8.41 GB of text-only BF16
 parameters; whether the course measures that or the full 9.31 GB repository is
 still unresolved.
 
@@ -52,12 +54,12 @@ Evaluation is generation-based, greedy plus a configured repetition penalty:
 | checkpoint | MATH-500 + AIME25 + HMMT Feb25 | 560 |
 | holdout | AIME26 + HMMT Feb26 | 63 |
 
-The Week-1 selected candidate is frozen as R14
-`short_c_block64_activation`. The repository now contains a real flat-payload
+The Week-1 C candidate is frozen as R14 `short_c_block64_activation`; the B
+candidate is R13 `short_b_m3l4a8e8_body_token_zlib`. The repository contains a real flat-payload
 block-adaptive packer/decompressor, a resumable weekly runner, a paired evidence
 collector, and a generator for the prescribed private CS6013 submission tree.
-Do not mark physical size, restored-model parity, or holdout complete until
-`run_weekly_checkpoint1.sh` finishes on Pandu.
+The full weekly runner finished on Pandu, including physical size, restoration,
+n=560 evaluation, and the selected C holdout.
 
 The first physical run measured 3,350,387,629 on-disk bytes and 3,349,966,080
 tensor bytes, SHA256 `662c5d2d170b18e23297b27fc0099831f1dcce1c836109d0e5d45dd85ff37d09`.
@@ -68,10 +70,10 @@ physical n=560 result and proceeds to the sealed holdout.
 
 The resumed run completed the sealed holdout at .540 (34/63): AIME26=.667 and
 HMMT Feb26=.424, with .317 truncation and .791 accuracy among finished rows.
-The prescribed GitHub submission is pushed at commit
-`54ab701d8598616db476bbc602bf642d29b631df` under
-`25M2111/Week01/Track1_40/Submission01`. The Hugging Face artifact upload and
-form receipt remain the only external Week-1 closure steps.
+All four prescribed GitHub folders and public Hugging Face repositories are
+live, and the user confirmed both 20% and 40% form responses were submitted on
+August 14. Official acceptance/accuracy is pending. Exact URLs, artifact hashes,
+and the clean-room C40 restore record are in `WEEKLY-CHECKPOINT-1.md`.
 
 Track accuracy, parse rate, truncation, generated tokens, and accuracy when
 finished. Gate noise is roughly ±5 points; n=560 or paired flips decide small
@@ -222,16 +224,11 @@ measured representation endpoints permit roughly 56% four-level blocks under
 zero, stop scalar-grid work and move to an architecture-changing learned
 codebook or progressively trained alignment mechanism.
 
-Immediate submission work supersedes that research order: verify the exact
-Track-1 form fields and size definition, materialize/audit the C artifact, and
-submit the Round-14 block-64 candidate. It has only 33,920 bytes of margin under
-the 3.35 GB experimental budget, so charged size alone is not a substitute for
-measuring whatever object the form actually accepts.
-
-The starter evaluator loads `code.py` functions `convert_from_hf_checkpoint`
-and `convert_to_hf_checkpoint` and prints both disk and tensor-payload sizes.
-Round-14 C is still simulated-quantized into expanded BF16 for evaluation; its
-block-adaptive physical packer/dequantizer is the immediate submission blocker.
+Week-1 submission work is closed. Do not modify the submitted folders except
+for a genuinely necessary evaluator fix, and record any such correction. The
+next research work is Round 15: C robustness/replication plus global
+quantization-aware training for the physical B frontier. Round 15 has not been
+built yet.
 
 `PLAN.md` is the live strategy document. `experiments/rounds/<round>/ROUND.md`
 holds per-round evidence. `experiments/records/*.json` is the durable result
@@ -241,9 +238,11 @@ ledger. Generated `RESULTS.md` and `EXPERIMENTS.md` are gitignored.
 
 ## 7. Operational state
 
-Keep only `checkpoints/r08_gptq_m3l3a8e8` and the selected physical B artifact.
-Expanded restores, diagnostic checkpoints, and losing artifacts are reproducible.
-Audit with `python scripts/21_cleanup_checkpoints.py` before applying cleanup.
+Keep both compressed Week-1 artifacts, the selected C/B source checkpoints,
+the block64 allocation/sensitivity state, and the short2500 source needed for
+Round 15. Expanded restores, diagnostics, and losing artifacts are reproducible.
+Audit with `python scripts/41_cleanup_checkpoints.py --post-submission` before
+applying that script's exact allow-list.
 
 The verified one-environment stack is installed by `scripts/setup_round8.sh`.
 Do not install the combined quantization extra: GPTQModel and vLLM have an

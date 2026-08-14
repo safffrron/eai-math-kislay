@@ -44,18 +44,18 @@ LOCAL_SRC = Path(__file__).resolve().parent / "src"
 if LOCAL_SRC.is_dir() and str(LOCAL_SRC) not in sys.path:
     sys.path.insert(0, str(LOCAL_SRC))
 
-from eaimath.artifact import (
+from eaimath.artifact import (  # noqa: E402
     dequantize_gptq_model,
     pack_model_state,
     read_trace_corpus,
     restore_artifact,
     save_artifact,
 )
-from eaimath.buckets import BY_NAME
-from eaimath.embedding_predictor import fit_token_predictor
-from eaimath.model import load_tokenizer
-from eaimath.pack import state_dict_bytes
-from eaimath.vocab import build_keep_set, token_frequencies
+from eaimath.buckets import BY_NAME  # noqa: E402
+from eaimath.embedding_predictor import fit_token_predictor  # noqa: E402
+from eaimath.model import load_tokenizer  # noqa: E402
+from eaimath.pack import state_dict_bytes  # noqa: E402
+from eaimath.vocab import build_keep_set, token_frequencies  # noqa: E402
 
 SUBMISSION_HF_REPO = "safffrron/25M2111-Week01-Track1-20-Submission01"
 EXPECTED_BITS = {"mlp": 3, "linear_attn": 4, "full_attn": 8, "embed": 8}

@@ -7,11 +7,11 @@ Working document. Every claim should be traceable to `RESULTS.md`,
 
 ## 1. What we are optimizing
 
-Week-1 Track 1 accepts **one model in one selected band**, not one model per
-band. Lower compression bands earn more points, but the band bonus is not
-disclosed; accuracy distinguishes entries within a band. The week-1 Track-1
-decision is therefore Bucket C=.929. Track-2 form semantics remain a separate
-validation item.
+The final Week-1 clarification allowed any or all targets. One form response
+could contain one Track 1 and one Track 2 model at the same target. Week 1
+therefore submitted physical B/20% and C/40% artifacts to both tracks. Lower
+targets earn more points, but the target bonus remains undisclosed; official
+evaluation will reveal how to trade B's size advantage against C's accuracy.
 
 | Bucket | Band | Size | bits/weight | Aim for |
 |---|---|---|---|---|
@@ -313,7 +313,7 @@ statistics at each loop position, and error compounds multiplicatively along the
 recurrence. Only ~5% of transform parameters need to be loop-specific, so the
 storage cost is negligible; skipping it is not an option.
 
-### W7 — Brevity training *(685-trace dataset built; SFT not yet run)*
+### W7 — Brevity training *(short2500 adopted; direct quantized QAT remains open)*
 
 Round 8 retained 685/763 verified traces (89.8%), mean 4,976 tokens and about
 3.41 M tokens total. Selected traces are 60% as long as the longest candidate,
@@ -325,6 +325,11 @@ reasons correctly when it finishes (`acc|finished` 0.957–0.971). Therefore the
 old conclusion "brevity is dead for B" is **retracted for GPTQ B**. It remains
 true only for the broken RTN checkpoint. A small adapter trained directly on the
 restored quantized model is now the highest-likelihood learned B improvement.
+
+Round 12 trained the short2500 prior and adopted it across the live frontiers:
+C rose from .905 to .916 and physical B from .787 to .834. This validates a
+brevity prior, but it does not replace direct quantization-aware distillation
+of the final W3/W4/W8 behavior, which remains the next depth experiment for B.
 
 Sequencing correction: **train the quantized model too, not only bf16.** Brevity
 in bf16 transfers as a general verbosity prior, but quantization-*induced*
@@ -417,11 +422,10 @@ brevity/reasoning distillation of the R13 W3/W4/W8 frontier. C needs only a
 small robustness study around block 64 (larger/bootstrap sensitivity, block
 32/128 controls) rather than another broad precision sweep.
 
-**Priority correction after the week-1 form:** this A work is technically the
-next viable A premise, but it is no longer the next submission task. Only one
-Track-1 band can be entered, so A is paused until either its accuracy becomes
-nonzero or the band bonus is disclosed. Harden C first; keep B as the lower-band
-challenger.
+**Priority correction after the final Week-1 clarification:** A remains the
+next viable A premise, but not the next compute priority. B/20% and C/40% were
+both submitted. Harden C's robustness and train B's quantized behavior; pause A
+until its out-of-band precursor becomes nonzero or scoring makes 10% compelling.
 
 ### W9 — Track 2 / Track 2+ *(parallel, lower urgency)*
 
@@ -456,15 +460,14 @@ Humming smoke is isolated from accuracy experiments.
 
 ## 7. Order of operations
 
-1. Submit R14 block-64 C=.929 for week-1 Track 1, subject to exact form/artifact
-   validation; retain R13 B=.879 as the lower-band challenger.
-2. Build the physical block-adaptive packer/dequantizer and run the supplied
-   `eval_submission.py`; it currently exists only as BF16 simulation plus exact
-   analytical accounting. Record both disk and tensor-payload bytes.
-3. Confirm C block 64 with paired flips or a repeat sensitivity seed. Its
-   experimental analytical margin is 33,920 B, not yet a submission margin.
-4. Continue accuracy work on C; use B only to learn whether the undisclosed band
-   bonus can overcome C's five-point accuracy advantage.
+1. Keep the four Week-1 repositories frozen while official evaluation is pending.
+2. Confirm C block 64 with paired flips, block32/128 controls, bootstrap
+   sensitivity, and a repeat capture seed; distinguish the .929 expanded result
+   from the .914 physically restored audit.
+3. Apply global quantization-aware brevity/reasoning distillation to the physical
+   B W3/W4/W8 frontier; capacity-only reinvestment is already closed.
+4. Use official Week-1 scoring to decide the Week-2 balance between B/20% and
+   C/40%, while keeping both artifact paths reproducible.
 5. Pause A while it has zero accuracy. If scoring later justifies A research,
    build one global-distillation pipeline around the four-level control.
 6. In that future A branch, require nonzero n=12 accuracy before exact mixed
@@ -572,6 +575,8 @@ artifact itself belongs in the prescribed Hugging Face repository.
 | Aug 13 | **Close capacity-only Bucket-B refinement** | more input rows and W9 attention top out at .868 versus the R13 .879 frontier; W10/W11 and 100k-W3 exceed the ceiling |
 | Aug 13 | **Replace local A reconstruction with global reasoning distillation** | GSQ four-level improves parse to .583 but remains 0/12 and out of band; local ternary/binary remain fully collapsed |
 | Aug 13 | **Gate mixed 1/2-bit A behind a recovered 2-bit control** | the endpoint sizes allow ~56% four-level blocks, but allocating them is pointless until global training produces nonzero correctness |
-| Aug 13 | **Correct submission count: choose one Track-1 band** | the week-1 form offers A/B/C as alternatives, not three simultaneous entries; prior live-plan assumption is retracted |
-| Aug 13 | **Select Bucket C for week-1 Track 1** | C=.929 vs B=.879 and A=.000; the lower-band point bonus is undisclosed, so C minimizes first-submission model risk |
-| Aug 13 | **Pause A as a submission priority** | global 1/2-bit distillation remains the next A mechanism, but a zero-accuracy band cannot justify compute while only one Track-1 model is accepted |
+| Aug 13 | **Correct submission count: choose one Track-1 band — RETRACTED** | later TA clarification allowed any/all targets and one T1+T2 model at the same target per form |
+| Aug 13 | **Select Bucket C for week-1 Track 1 — EXPANDED** | C remained the 40% selection, while the later clarification also admitted B at 20% |
+| Aug 13 | **Pause A as a submission priority** | global 1/2-bit distillation remains the next A mechanism, but a zero-accuracy artifact does not justify Week-1 submission compute |
+| Aug 14 | **Submit B/20% and C/40% to both tracks** | the same physical artifact may enter Track 2 when its packed representation has a credible CUDA path |
+| Aug 14 | **Freeze Week-1 repositories after clean-room validation** | C40 imported and restored from a clean clone; subsequent work belongs to Round 15, not the submitted folders |

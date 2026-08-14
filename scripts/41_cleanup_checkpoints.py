@@ -2,8 +2,9 @@
 """Dry-run-first cleanup of reproducible checkpoints after Week-1 packing.
 
 The script never deletes by glob. It has an explicit allow-list, verifies that
-the final physical artifact and restored checkpoint exist, and defaults to a
-size report. Pass ``--apply`` only after reviewing every printed target.
+the final physical artifact exists, and defaults to a size report. Pass
+``--apply`` only after reviewing every printed target. Once the submission is
+confirmed, ``--post-submission`` also offers two reproducible expanded models.
 """
 
 from __future__ import annotations
@@ -43,18 +44,23 @@ SAFE_TO_REMOVE = (
     "r14_short_source_m16l16a11e8",
 )
 
-KEEP_UNTIL_SUBMITTED = (
+KEEP_FOR_REPRODUCTION_AND_ROUND15 = (
     "week01_track1_40_block64.pt",
     "week01_track1_40_block64.pt.json",
-    "week01_track1_40_block64_restored",
     "r14_qwen3.5_short2500",
     "r14_short_c_block64_activation",
     "r14_short_sensitivity.pt",
     "r14_short_sensitivity.pt.json",
-    "r12_short2500_c_m5l6a8e4",
     "r13_short_b_m3l4a8e8_body_token_zlib.ptz",
     "r13_short_b_m3l4a8e8_body_token_zlib.ptz.json",
     "r13_short_b_m3l4a8e8_body_token_zlib.ptz.keep_ids.json",
+)
+
+POST_SUBMISSION_REMOVE = (
+    # Both are ordinary expanded HF models that can be reconstructed from the
+    # retained compact artifacts/recipes. They are never selected by default.
+    "week01_track1_40_block64_restored",
+    "r12_short2500_c_m5l6a8e4",
 )
 
 
@@ -62,6 +68,11 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path("checkpoints"))
     parser.add_argument("--apply", action="store_true")
+    parser.add_argument(
+        "--post-submission",
+        action="store_true",
+        help="also target explicit reproducible expanded models after form submission",
+    )
     return parser.parse_args()
 
 
@@ -76,18 +87,21 @@ def main() -> None:
     root = args.root.resolve()
     if root.name != "checkpoints" or not root.is_dir():
         raise SystemExit(f"refusing unexpected checkpoint root: {root}")
-    required = (root / "week01_track1_40_block64.pt", root / "week01_track1_40_block64_restored")
+    required = (root / "week01_track1_40_block64.pt",)
     missing = [str(path) for path in required if not path.exists()]
     if missing:
-        raise SystemExit("final artifact/restore missing; cleanup is locked:\n  " + "\n  ".join(missing))
+        raise SystemExit("final compressed artifact missing; cleanup is locked:\n  " + "\n  ".join(missing))
 
-    print("KEEP THROUGH WEEK-1 SUBMISSION")
-    for name in KEEP_UNTIL_SUBMITTED:
+    print("KEEP FOR SUBMISSION REPRODUCTION AND ROUND 15")
+    for name in KEEP_FOR_REPRODUCTION_AND_ROUND15:
         path = root / name
         if path.exists():
             print(f"  KEEP   {bytes_used(path) / 1e9:8.3f} GB  {name}")
 
-    targets = [root / name for name in SAFE_TO_REMOVE if (root / name).exists()]
+    allowed = list(SAFE_TO_REMOVE)
+    if args.post_submission:
+        allowed.extend(POST_SUBMISSION_REMOVE)
+    targets = [root / name for name in allowed if (root / name).exists()]
     total = sum(bytes_used(path) for path in targets)
     print("\nEXPLICIT REPRODUCIBLE CLEANUP TARGETS")
     for path in targets:
@@ -95,7 +109,8 @@ def main() -> None:
               f"{bytes_used(path) / 1e9:8.3f} GB  {path.name}")
     print(f"\nrecoverable: {total / 1e9:.3f} GB across {len(targets)} paths")
     if not args.apply:
-        print("dry run only; rerun with --apply after reviewing this exact list")
+        suffix = " --post-submission" if args.post_submission else ""
+        print(f"dry run only; rerun with{suffix} --apply after reviewing this exact list")
         return
 
     for path in targets:

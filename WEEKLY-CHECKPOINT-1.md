@@ -1,12 +1,12 @@
 # Weekly checkpoint 1 — Track-1 submission record
 
-**Status:** evaluation complete; GitHub pushed; Hugging Face upload/form pending
+**Status:** submitted at 20% and 40% to Tracks 1 and 2; official evaluation pending
 
 **Week:** 1
 
-**Track:** 1
+**Tracks:** 1 and 2
 
-**Chosen band:** C / 20–40%
+**Submitted targets:** B / 20% and C / 40%
 
 **Working submission:** `short_c_block64_activation`
 
@@ -408,7 +408,7 @@ for Track 2 when its compression technique can be leveraged for CUDA inference;
 the CUDA implementation itself is not required. This supersedes the earlier
 one-chosen-band interpretation without rewriting the pre-clarification record.
 
-Week 1 therefore prepares two form responses:
+Week 1 therefore prepared two form responses:
 
 | target | Track 1 | Track 2 | physical evidence |
 |---:|---|---|---|
@@ -420,3 +420,23 @@ The 20% CUDA argument is direct W3/W4/W8 weight-only execution plus a compact
 selected W4/W5/W6/W8 widths and dispatches packed WnA16 kernels, with 12/16-bit
 blocks falling back to BF16. Zlib is explicitly treated as storage transport,
 not as an inference acceleration method.
+
+#### August 14 submission closure
+
+The user confirmed that both target forms were submitted, each containing the
+same-target Track 1 and Track 2 entries. Exact confirmation receipt identifiers
+and timestamps were not pasted into the research repository.
+
+| target/track | GitHub | Hugging Face | artifact bytes | SHA256 |
+|---|---|---|---:|---|
+| 20% / T1 | [GitHub](https://github.com/safffrron/CS6013/tree/main/25M2111/Week01/Track1_20/Submission01) | [Hugging Face](https://huggingface.co/safffrron/25M2111-Week01-Track1-20-Submission01) | 1,626,481,790 | `2b63ba3af765f54baf78536c0b46b4a8ccf9f6ac2b294001b7653e9069410091` |
+| 20% / T2 | [GitHub](https://github.com/safffrron/CS6013/tree/main/25M2111/Week01/Track2_20/Submission01) | [Hugging Face](https://huggingface.co/safffrron/25M2111-Week01-Track2-20-Submission01) | 1,626,481,790 | same bytes as T1 |
+| 40% / T1 | [GitHub](https://github.com/safffrron/CS6013/tree/main/25M2111/Week01/Track1_40/Submission01) | [Hugging Face](https://huggingface.co/safffrron/25M2111-Week01-Track1-40-Submission01) | 3,350,387,629 | `662c5d2d170b18e23297b27fc0099831f1dcce1c836109d0e5d45dd85ff37d09` |
+| 40% / T2 | [GitHub](https://github.com/safffrron/CS6013/tree/main/25M2111/Week01/Track2_40/Submission01) | [Hugging Face](https://huggingface.co/safffrron/25M2111-Week01-Track2-40-Submission01) | 3,350,387,629 | same bytes as T1 |
+
+The C40 clean-room audit cloned the public GitHub repository, downloaded and
+hash-checked the public Hub artifact, imported the mandatory root-level
+`code.py`, restored the BF16 model, refused an accidental overwrite on a second
+restore, and completed a fixed smoke generation. The B20 path shares the same
+tested runtime design but was not independently restored end-to-end before the
+form submission; retain that distinction until official evaluation arrives.

@@ -41,7 +41,12 @@ done
 
 make_public_repo() {
   local repo="$1"
-  hf repo create "$repo" --exist-ok
+  if hf repos --help >/dev/null 2>&1; then
+    hf repos create "$repo" --exist-ok
+  else
+    # Compatibility with the Hugging Face CLI bundled on Pandu today.
+    hf repo create "$repo" --exist-ok
+  fi
   python -c 'import sys; from huggingface_hub import HfApi; HfApi().update_repo_settings(sys.argv[1], private=False)' "$repo"
 }
 

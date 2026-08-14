@@ -94,7 +94,8 @@ The promotion order is deliberate:
 5. if global 2-bit A still scores zero, move to architecture-changing learned
    codebooks or progressively trained, permutation-aligned recurrence.
 
-The week-1 submission form later clarified that only one Track-1 band is chosen.
-That changes priority without changing the technical diagnosis: submit/harden C
-first, retain B as a challenger, and pause this A sequence until the undisclosed
-band bonus or a nonzero A precursor makes it strategically relevant.
+A later TA clarification superseded the one-band interpretation: Week 1
+submitted B/20% and C/40% to both tracks. That changes submission coverage
+without changing the technical diagnosis: harden C, improve the physical B
+frontier through global quantization-aware training, and pause A until a
+nonzero precursor makes its extreme compression strategically credible.

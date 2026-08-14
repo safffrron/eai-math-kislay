@@ -41,12 +41,12 @@ LOCAL_SRC = Path(__file__).resolve().parent / "src"
 if LOCAL_SRC.is_dir() and str(LOCAL_SRC) not in sys.path:
     sys.path.insert(0, str(LOCAL_SRC))
 
-from eaimath.adaptive_artifact import (
+from eaimath.adaptive_artifact import (  # noqa: E402
     pack_block_adaptive_state,
     restore_block_adaptive_artifact,
     save_block_adaptive_artifact,
 )
-from eaimath.model import load_model
+from eaimath.model import load_model  # noqa: E402
 
 SUBMISSION_HF_REPO = "safffrron/25M2111-Week01-Track1-40-Submission01"
 

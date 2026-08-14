@@ -1,8 +1,8 @@
 # CS6013 Efficient AI — Qwen3.5-4B, math domain
 
-Compressing `Qwen/Qwen3.5-4B` for a hidden math benchmark. Two submissions:
-**Track 1** (pure size) and **Track 2** (size, restricted to techniques with a
-real CUDA speedup story).
+Compressing `Qwen/Qwen3.5-4B` for a hidden math benchmark. Week 1 used two
+tracks and four repositories: **Track 1** (pure size) and **Track 2** (size,
+restricted to techniques with a real CUDA speedup story), each at 20% and 40%.
 
 | | |
 |---|---|
@@ -12,15 +12,15 @@ real CUDA speedup story).
 | **[CHECKPOINT-4.md](CHECKPOINT-4.md)** | calibrated GPTQ ships B; training-free sharing closes for A |
 | **[CHECKPOINT-5.md](CHECKPOINT-5.md)** | rounds 11–14; week-1 form correction and Track-1 C selection |
 | **[WEEKLY-CHECKPOINT-1.md](WEEKLY-CHECKPOINT-1.md)** | candidate bake-off, exact artifact manifest, submission links and receipt |
-| **RESULTS.md** | one row per checkpoint — generated, run `python scripts/results.py` |
-| **EXPERIMENTS.md** | decision tree — generated, run `python scripts/render_tree.py` |
+| **RESULTS.md** | untracked build artifact — run `python scripts/results.py` |
+| **EXPERIMENTS.md** | untracked decision-tree build — run `python scripts/render_tree.py` |
 | **[out-of-the-box.md](out-of-the-box.md)** | cross-domain idea forest — generated, run `python scripts/render_out_of_box.py` |
 | **[TECHNIQUE-RETROSPECTIVE.md](TECHNIQUE-RETROSPECTIVE.md)** | what worked, failed, and which premise is next |
 | **[PLAN.md](PLAN.md)** | workstreams, priorities, open questions, decision log |
 
 Checkpoint documents are frozen snapshots. Checkpoint 4 freezes rounds 8–10;
 Checkpoint 5 freezes rounds 11–14 and the first weekly submission decision.
-The Week-1 Track-1_40 finalization is implemented by
+The Week-1 Track-1_40 finalization was implemented by
 `scripts/run_weekly_checkpoint1.sh`: it writes the real adaptive artifact,
 restores it through the submission path, verifies gate/checkpoint quality, runs
 the selected model's one sealed holdout, and emits a hashed evidence manifest.
@@ -178,17 +178,19 @@ The run is resumable. It retains the 3.35 GB compressed artifact and restored
 HF checkpoint needed for upload and verification; reproducible source/build
 intermediates can be cleaned only after the submission is frozen.
 
-After the physical artifact and restored checkpoint exist, review the explicit
-checkpoint cleanup manifest before deleting anything:
+The Week-1 submission is complete. Review the explicit checkpoint cleanup
+manifest before deleting anything. The post-submission mode additionally
+offers the reproducible restored C model and old fixed C fallback:
 
 ```bash
 python scripts/41_cleanup_checkpoints.py
-python scripts/41_cleanup_checkpoints.py --apply  # only after reviewing dry run
+python scripts/41_cleanup_checkpoints.py --post-submission
+python scripts/41_cleanup_checkpoints.py --post-submission --apply  # after review
 ```
 
-This never deletes by glob. It preserves the final artifact, restored model,
-selected C sources, one C fallback, and the best physical B fallback through
-submission while removing obsolete/rejected builds.
+This never deletes by glob. It preserves both final compressed artifacts and
+the selected C/B sources needed for Round 15. Expanded HF models are caches and
+can be regenerated.
 
 ## Setup
 
@@ -286,8 +288,8 @@ The runner retains only `r08_gptq_m3l3a8e8` and the winning physical B artifact;
 the losing artifact, expanded restores, A probes, and interrupted partial builds
 are reproducible and removed.
 
-To audit old Round 8–10 intermediates already occupying `checkpoints/`, run the
-cleanup tool first without mutation, then apply its explicit allowlist:
+Historical Round 8–10 maintenance used the following narrower tool. For the
+current post-submission tree, prefer `scripts/41_cleanup_checkpoints.py` above:
 
 ```bash
 python scripts/21_cleanup_checkpoints.py
