@@ -27,17 +27,18 @@ the selected model's one sealed holdout, and emits a hashed evidence manifest.
 
 ## Submission structure
 
-The week-1 Track-1 form requires **one submission in one chosen compression
-band**, not one submission in every band. Lower bands earn an undisclosed point
-advantage; accuracy ranks models within a band. Until that tradeoff is exposed,
-the week-1 Track-1 selection is Bucket C. Track-2 form details are tracked
-separately rather than inferred from the Track-1 form.
+The August 14 clarification permits submissions at any or all of the 10%, 20%,
+and 40% targets. One Google Form response may contain at most one Track 1 and
+one Track 2 model, both at the same target. A Track 1 artifact may also be used
+for Track 2 when its representation has a credible CUDA execution path; the
+CUDA kernel itself is not required. Week 1 therefore submits the B model at 20%
+and the C model at 40% to both tracks, using one form response per target.
 
 | Bucket | Band | Size | bits/weight | Status |
 |---|---|---|---|---|
 | **A** | ≤10% | ≤0.84 GB | ≤1.60 | **No viable candidate; ordinary recovery closed** |
-| **B** | 10–20% | 0.84–1.68 GB | 1.60–3.20 | **1.626 GB / 0.879 at n=560** |
-| **C** | 20–40% | 1.68–3.36 GB | 3.20–6.40 | **3.350 GB / 0.929 at n=560** |
+| **B** | 10–20% | 0.84–1.68 GB | 1.60–3.20 | **1.626 GB / 0.879 physical at n=560** |
+| **C** | 20–40% | 1.68–3.36 GB | 3.20–6.40 | **3.350 GB / 0.914 physical at n=560; .929 expanded selection run** |
 
 The scoring inverts the usual objective: **there is no reward for being smaller
 than your bucket allows**, so every submission should sit just under its ceiling.
@@ -55,18 +56,10 @@ per-tensor activation allocator by roughly three to four problems. Row blocks 16
 .925 and .921, so moderate locality is useful while finer sensitivity estimates
 overfit or fragment the byte allocation.
 
-For week 1, C is the conservative scoring choice: .929 versus B=.879 and no
-viable A. If scoring were a simple accuracy multiplier, B's band factor would
-need to be more than `0.929 / 0.879 = 1.057` times C's merely to offset the
-accuracy gap. Because the actual bonus is undisclosed, that upside is not yet
-bankable. Before submission, verify the form's exact size definition and the
-physical upload/model artifact; Round 14's charged C representation is only
-33,920 bytes below its 3.35 GB experimental budget.
-
-That C result's physical packer/decompressor and weekly safety workflow are now
-implemented locally. Week 1 cannot be submitted until the workflow has run on
-Pandu and its exact file bytes, tensor bytes, restored accuracy, and hash have
-been recorded.
+Week 1 no longer needs to choose between B and C: both eligible targets can be
+submitted. The C physical artifact is 3,350,387,629 on-disk bytes with a .914
+n=560 physical score; B is 1,626,481,790 bytes with a .879 physical score. The
+same artifacts are used for Track 2 with explicit packed-CUDA execution notes.
 
 The next gain in bucket C costs no bytes. On AIME25 the model answered **19 of
 19 finished problems correctly** — every loss is truncation, so the score there
@@ -368,10 +361,11 @@ Pin to one GPU with `--device cuda:N`; never `device_map="auto"`, which
 pipeline-shards an 8.4 GB model across GPUs for no benefit. `00_env_check.py`
 prints free memory per GPU so you can pick idle ones.
 
-**Track 2 portability:** Ada (sm_89) has FP8, Ampere (sm_80) does not, and
-neither has Blackwell microscaling. To stay defensible on both boxes, keep the
-Track 2 core on **INT4 weight-only + INT8 + 2:4 sparsity**, with FP8 only as a
-secondary Ada-specific argument.
+**Track 2 portability:** both submitted artifacts use packed integer
+weight-only representations with BF16 activations. W3/W4/W5/W6/W8 tiles can be
+dequantized inside CUDA GEMM kernels on SM80+; Humming provides a concrete
+INT1–INT8 WnA16 path. Zlib is only an at-load storage wrapper and is not claimed
+as an inference acceleration technique.
 
 ## Results files
 

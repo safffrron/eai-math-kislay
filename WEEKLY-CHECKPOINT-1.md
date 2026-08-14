@@ -399,4 +399,24 @@ Complete after results are released without rewriting the pre-submission record.
 
 ### Corrections appendix
 
-None.
+#### August 14 submission clarification
+
+The TA subsequently clarified that students may submit at any or all of the
+10%, 20%, and 40% targets. One Google Form response may contain at most one
+Track 1 and one Track 2 model at the same target. A Track 1 model may be reused
+for Track 2 when its compression technique can be leveraged for CUDA inference;
+the CUDA implementation itself is not required. This supersedes the earlier
+one-chosen-band interpretation without rewriting the pre-clarification record.
+
+Week 1 therefore prepares two form responses:
+
+| target | Track 1 | Track 2 | physical evidence |
+|---:|---|---|---|
+| 20% | `Track1_20/Submission01` | identical artifact at `Track2_20/Submission01` | 1,626,481,790 B; .879 n=560 |
+| 40% | `Track1_40/Submission01` | identical artifact at `Track2_40/Submission01` | 3,350,387,629 B; .914 physical n=560 |
+
+The 20% CUDA argument is direct W3/W4/W8 weight-only execution plus a compact
+30k-row output projection. The 40% argument groups block64 rows by their
+selected W4/W5/W6/W8 widths and dispatches packed WnA16 kernels, with 12/16-bit
+blocks falling back to BF16. Zlib is explicitly treated as storage transport,
+not as an inference acceleration method.

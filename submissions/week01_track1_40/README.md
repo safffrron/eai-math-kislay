@@ -40,7 +40,7 @@ coarse, while blocks of 16 or 4 added selectors and fitted noise from only 32
 sensitivity traces. Their n=560 accuracies were .923, .925, and .921 versus
 .929 for block64 in the expanded selection evaluation.
 
-Uniform INT8 was not eligible for Track1_40. With group-128 FP16 scale overhead,
+Uniform INT8 was not eligible for the 40% target. With group-128 FP16 scale overhead,
 the 4.206B-parameter text model would occupy about 4.27 GB, or 50.8% of the
 8.412 GB BF16 denominator. Component experiments nevertheless showed GDN at
 8-bit was effectively lossless, so the allocator retains high precision where

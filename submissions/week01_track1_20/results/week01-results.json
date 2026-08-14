@@ -1,0 +1,35 @@
+{
+  "schema": "cs6013-weekly-results-v1",
+  "enrollment": "25M2111",
+  "week": 1,
+  "track": 1,
+  "compression_target": 20,
+  "selected_candidate": "short_b_m3l4a8e8_body_token_zlib",
+  "artifact": {
+    "filename": "r13_short_b_m3l4a8e8_body_token_zlib.ptz",
+    "format": "eaimath-r09-v1",
+    "disk_bytes": 1626481790,
+    "raw_artifact_bytes": 1790943184,
+    "lossless_savings_bytes": 164461394,
+    "recipe": "m3l4a8e8",
+    "output_vocab_rows": 30000,
+    "embedding_predictor_bytes": 701760
+  },
+  "generation": {
+    "recorded_max_new_tokens": 32768,
+    "submitted_default_max_new_tokens": 65536,
+    "repetition_penalty": 1.2,
+    "temperature": 0.0,
+    "output_vocabulary": "30,000 retained original token ids"
+  },
+  "physical_evaluation": {
+    "checkpoint": {
+      "num_examples": 560,
+      "accuracy": 0.879,
+      "parse_rate": 0.970,
+      "truncation_rate": 0.037,
+      "mean_generated_tokens": 7533,
+      "accuracy_when_finished": 0.911
+    }
+  }
+}

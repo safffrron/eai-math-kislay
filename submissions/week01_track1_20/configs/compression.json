@@ -1,0 +1,26 @@
+{
+  "schema": "eaimath-week01-track1-20-v1",
+  "base_model": "Qwen/Qwen3.5-4B",
+  "selected_candidate": "short_b_m3l4a8e8_body_token_zlib",
+  "source_adaptation": "short2500 completion LoRA merged before GPTQ",
+  "format": "eaimath-r09-v1 with zlib transport",
+  "physical_artifact_bytes": 1626481790,
+  "conservative_ceiling_bytes": 1682400000,
+  "group_size": 128,
+  "recipe": {
+    "mlp_bits": 3,
+    "linear_attention_bits": 4,
+    "full_attention_bits": 8,
+    "embedding_bits": 8,
+    "protected_bits": 16,
+    "output_rows": 30000,
+    "omitted_row_predictor_bytes": 701760,
+    "lossless_codec": "zlib",
+    "zlib_level": 6
+  },
+  "generation": {
+    "max_new_tokens": 65536,
+    "repetition_penalty": 1.2,
+    "output_keep_ids": "compressed.ptz.keep_ids.json"
+  }
+}

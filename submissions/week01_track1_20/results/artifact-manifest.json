@@ -1,0 +1,15 @@
+{
+  "schema": "eaimath-submission-manifest-v1",
+  "enrollment": "25M2111",
+  "week": 1,
+  "track": 1,
+  "compression_target": 20,
+  "github_url": "https://github.com/safffrron/CS6013/tree/main/25M2111/Week01/Track1_20/Submission01",
+  "hf_repository_name": "25M2111-Week01-Track1-20-Submission01",
+  "hf_url": "https://huggingface.co/safffrron/25M2111-Week01-Track1-20-Submission01",
+  "artifact_filename": "r13_short_b_m3l4a8e8_body_token_zlib.ptz",
+  "artifact_disk_bytes": 1626481790,
+  "artifact_sha256": null,
+  "artifact_sha256_status": "fill from retained Pandu artifact before freezing Hugging Face repository",
+  "artifact_location": "Hugging Face repository; intentionally not copied into Git"
+}
