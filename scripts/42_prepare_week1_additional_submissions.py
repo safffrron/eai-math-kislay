@@ -128,7 +128,6 @@ def main() -> None:
     add_cuda_document(track2_40, Path("submissions/track2/CUDA_ACCELERATION_40.md"))
 
     update_root_readme(args.github_root, args.enrollment)
-    copy_file(Path("scripts/44_upload_week1_hf.sh"), args.github_root / "upload_week01_hf.sh")
     print(track1_20)
     print(track2_20)
     print(track2_40)
