@@ -1,12 +1,86 @@
 # Round 15 — robust allocation and reasoning-aware B recovery
 
-**Status:** built; awaiting Pandu evidence
+**Status:** complete — all 10 candidates reached n=560
 
 **Command:** `./scripts/run_round15.sh 2,3 data/traces.jsonl`
 
 **Scale:** 10 quality candidates: six Bucket-C allocation arms and four
 Bucket-B recovery arms. Four activation captures and two deterministic cache
 merges are supporting measurements rather than scored candidates.
+
+## Final result
+
+Round 15 confirms the Bucket-C mechanism but rejects both attempted extensions.
+The two independent 96-trace, row-block-64 allocations score **.930** and
+**.927**, bracketing Round 14's .929 within roughly two problems. Block-local
+activation allocation at scale 64 is therefore reproducible across trace
+samples. The .930 seed-1501 model is the new expanded frontier by one problem,
+not a statistically meaningful leap over .929.
+
+Equal-averaging the two fields regresses to .920. On that consensus field,
+blocks 32 and 128 both score .918; more traces neither rescue finer allocation
+nor simplify to broader blocks. The first/last-completion boundary blend falls
+further to .912. The safe conclusion is specific: independent full-sequence
+activation fields support block 64, while raw moment averaging and positional
+blending are rejected. We cannot infer from these six runs that larger
+calibration sets are generally harmful—the allocation is discrete and the
+train/evaluation distributions may differ—but “more moments” is not a free
+improvement.
+
+Bucket B does not move. Uniform and tail hard-target adaptation tie at .841;
+early scores .832 and boundary .838, all far below the physical .879 frontier.
+The loss profiles move failure modes without recovering total correctness:
+tail has the best accuracy when finished (.955) but the worst truncation (.120),
+whereas boundary has the best truncation (.093) but the weakest conditional
+accuracy (.921). All four also parse less and generate more than the .879 base.
+
+This B result has one important causal limitation. Every adapted arm was
+re-GPTQ-calibrated with seed 1505, whereas the Round-13 frontier used the
+default seed 0; Round 15 did not include an untrained seed-1505 re-GPTQ control.
+The regression is therefore adaptation **plus** calibration-seed change, not a
+clean estimate of adaptation alone. The approximately 3.25 MB increase in each
+physical artifact shows the learned/recalibrated code streams changed, but does
+not identify which stage caused the accuracy loss. Round 16 must isolate that
+before paying for soft distillation.
+
+## Final evidence
+
+| candidate | band | bytes | n | accuracy | parse | truncation | mean tokens | acc\|finished |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `c_seq_seed1501_b64` | C | 3,349,982,464 | 560 | **.930** | .954 | .048 | 7,589 | .977 |
+| `c_seq_seed1502_b64` | C | 3,349,998,848 | 560 | .927 | .955 | .052 | 7,833 | .976 |
+| `c_seq_consensus_b64` | C | 3,349,998,848 | 560 | .920 | .948 | .059 | 7,867 | .975 |
+| `c_seq_consensus_b32` | C | 3,349,991,936 | 560 | .918 | .948 | .055 | 7,703 | .972 |
+| `c_seq_consensus_b128` | C | 3,349,940,864 | 560 | .918 | .959 | .046 | 7,488 | .963 |
+| `c_boundary_blend_b64` | C | 3,349,998,848 | 560 | .912 | .954 | .050 | 7,591 | .961 |
+| `b_qadapt_uniform` | B | 1,629,752,242 | 560 | .841 | .905 | .109 | 8,940 | .936 |
+| `b_qadapt_early` | B | 1,629,741,078 | 560 | .832 | .905 | .114 | 8,961 | .929 |
+| `b_qadapt_tail` | B | 1,629,736,595 | 560 | .841 | .896 | .120 | 9,392 | .955 |
+| `b_qadapt_boundary` | B | 1,629,745,876 | 560 | .838 | .914 | .093 | 8,547 | .921 |
+
+The six sensitivity caches cover 248 Linear modules. The sequence fields saw
+318,764 and 296,565 positions; head and tail each saw 32,768. All GPTQ exports
+captured 168 modules with exact-code error zero. The `fallback` diagnostic hits
+are serialized JSON fields, not runtime fallbacks. Four Accelerate warnings
+report untied restored weights but did not affect loading, exact-code capture,
+packing, restoration, or completion. There were no tracebacks or aborts.
+
+## Decisions
+
+1. Adopt row block 64 as the validated C allocation scale.
+2. Treat seed1501 .930 as the expanded candidate, but do not claim a meaningful
+   accuracy improvement over Round 14 .929 without paired flips.
+3. Reject equal-moment consensus, block 32/128 on that field, and the boundary
+   activation blend.
+4. Keep Round-13 physical B at .879; delete/rebuild Round-15 B artifacts only as
+   diagnostics, not candidates.
+5. Close position-weighted hard-target adaptation under the tested 15-step
+   LoRA/re-GPTQ premise.
+6. Before soft QAT, run a no-update re-GPTQ seed control and measure the adapted
+   BF16 model both before and after packing.
+7. Physicalize the seed1501 C allocation through an exact-code path. The Week-1
+   physical block64 scored .914 versus .929 expanded, so expanded .930 is not a
+   submission improvement until code/scale equivalence and physical n=560 pass.
 
 **Expected duration:** approximately 100–240 hours on two RTX 6000 Ada GPUs.
 Long 32k generation is the largest uncertainty. Construction/training uses the

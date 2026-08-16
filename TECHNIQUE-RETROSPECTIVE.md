@@ -1,6 +1,6 @@
-# Technique retrospective after Round 14
+# Technique retrospective after Round 15
 
-This is the mechanism-level view of rounds 1–14. It complements the chronological
+This is the mechanism-level view of rounds 1–15. It complements the chronological
 round records: a method is counted as working only when generation accuracy or a
 required physical constraint improved, not when weight error or perplexity moved.
 
@@ -14,7 +14,7 @@ required physical constraint improved, not when weight error or perplexity moved
 | token-string embedding prediction | matched B .814 → .834 for 701,760 bytes | keep in physical B |
 | exact lossless code storage | 164.46 MB funded the R13 W3/W4/W8 artifact | codec is an enabling storage layer |
 | activation-aware byte allocation | R13 per-tensor C .923 vs weight-MSE .914 | task-aware distortion beats weight error |
-| moderate block-local allocation | R14 row-64 C **.929**, versus per-tensor .923 | empirical frontier; paired confirmation pending |
+| moderate block-local allocation | R14 row-64 C .929; independent R15 row-64 seeds **.930/.927** | reproducible expanded-model mechanism; exact physical equivalence still open |
 | strict generation funnel | repeatedly rejected attractive low-MSE A objects | retain n=12 → 30 → 100 → 560 |
 
 The common feature is that each winner changes a measured failure mode: GPTQ
@@ -31,6 +31,7 @@ calibration activations make errors consequential.
 | GSQ four-level learning | parse .583/trunc .667 versus much weaker cold 2-bit controls | local learning improves coherence, but not correctness or size |
 | entropy headroom | makes higher-precision physical artifacts fit | saved bytes help only if spent on a useful component |
 | finer block allocation | row16 .925 and row4 .921 | confirms locality, but exposes sensitivity-estimation noise |
+| position-weighted recovery loss | R15 early/tail/boundary arms trade parse, truncation, and `acc|finished` | useful diagnosis, but no accuracy gain |
 
 ## What failed under the tested premise
 
@@ -46,6 +47,8 @@ calibration activations make errors consequential.
 | sigma-delta and structured low-rank residual | 13 | all A rows 0/12 and zero parse | closed |
 | more B vocabulary/attention precision | 14 | best R14 .868 versus R13 .879; three rows size-rejected | capacity-only B search closed |
 | local GSQ binary/ternary | 14 | both in-band rows 0/12, zero parse, full truncation | close local layer-MSE objective for A |
+| raw sensitivity consensus / boundary blending | 15 | consensus block64 .920; block32/128 .918; boundary blend .912 | close equal-mean consensus and first/last activation proxy as tested |
+| short hard-target B adaptation | 15 | all four arms .832–.841 versus physical .879 | reject candidates; causal mechanism remains confounded with GPTQ calibration seed |
 
 “Closed” is premise-specific. For example, global distillation with bit
 annealing is not the same experiment as local GSQ, and progressive
@@ -57,12 +60,15 @@ permutation-aligned sharing is not the same experiment as mean-merging layers.
 |---|---|---:|---:|---|
 | A | none | ≤0.840 GB required | .000 best | representation must be learned end-to-end |
 | B | R13 W3/W4/W8 + short2500 + predictor + zlib | 1.626481790 GB | **.879** | 6.1 points to BF16; more bytes did not help |
-| C | R14 short2500 block-64 activation allocator | 3.349966080 GB | **.929** | 1.1 points / about six problems to BF16 |
+| C (expanded) | R15 short2500 block-64, sensitivity seed 1501 | 3.349982464 GB charged | **.930** | one problem above R14; replicate seed scored .927 |
+| C (physical) | Week-1 R14 block-64 artifact | 3.350387629 GB on disk | **.914** | exact-code export/evaluation gap must be resolved |
 
-C's +.006 over the prior allocator is smaller than an unpaired n=560 confidence
-interval. It is the best observed score and a sensible selected candidate, but
-we should not call the mechanism statistically settled until paired flips or a
-repeat sensitivity seed agrees.
+The independent R15 sensitivity seeds bracket the R14 result (.930 and .927),
+so the moderate block-64 allocation mechanism is reproducible. The one-problem
+lead of seed 1501 is not evidence that this seed is intrinsically better. More
+importantly, the currently tested physical artifact scored .914, not .929/.930.
+The next C experiment must capture and restore the exact selected codes/scales
+and evaluate that physical object before treating .930 as a submission gain.
 
 ## Next A hypothesis, if that band is revisited
 
@@ -79,19 +85,28 @@ Linear interpolation of the measured representations permits about **56% of the
 binary body to remain four-level** under 840 MB, subject to exact accounting.
 This is materially different from both cold mixed precision and local GSQ.
 
-Round 15 now implements the lower-risk precursor on the live bands. For B it
-starts from the restored physical W3/W4/W8 frontier, adapts verified short
-completions with uniform/early/tail/boundary token weighting, and requires the
-gain to survive re-GPTQ plus physical packing. For C it uses two independent
-96-trace fields, their consensus, block 32/64/128, and a first/last-completion
-activation blend. This is hard-target quantized-source adaptation, not yet
-soft teacher-distribution QAT.
+Round 15 completed that lower-risk precursor. C's independent block-64 seeds
+score .930/.927, confirming robustness, while equal-mean consensus (.920),
+block32/128 (.918), and boundary blending (.912) lose. B's four hard-target
+adaptation profiles score .832–.841 and are rejected. Tail weighting has the
+best `acc|finished` (.955) but the worst truncation (.120); boundary weighting
+has the best truncation (.093) but weakest `acc|finished` (.921). This shows a
+real behavioral trade, not a frontier gain.
+
+Round 15 did not isolate why B regressed. Every arm was re-GPTQ calibrated with
+seed 1505, while the .879 Round-13 frontier used the default seed, and no
+zero-update seed-1505 control was run. The next B work therefore starts with a
+small causal matrix: reproduce the base at seed 0, re-GPTQ it unchanged at seed
+1505, and adapt with seed 0. It must also evaluate the merged BF16 adapter before
+re-GPTQ and record code-change fractions/layerwise divergence. Only then is
+soft-logit QAT justified.
 
 The promotion order is deliberate:
 
-1. confirm or reject C's block-64 mechanism across sensitivity seeds;
-2. test whether PTQ-initialized hard-target adaptation moves physical B;
-3. if B does not move, implement soft KL/generalized-JSD teacher distillation;
+1. physicalize the exact seed-1501 C codes/scales and require restore equality;
+2. isolate B calibration-seed variance from the adaptation effect;
+3. if hard-target adaptation is truly negative, implement fake-quantized
+   KL/generalized-JSD teacher distillation with an unchanged-base control;
 4. recover out-of-band 2-bit A correctness only after that objective is proven;
 5. then anneal to an exact mixed 1/2-bit A representation;
 6. if global 2-bit A still scores zero, move to architecture-changing learned

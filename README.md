@@ -65,11 +65,11 @@ the full 9.31 GB repo, every limit is ~11% looser.
 bf16 baseline is **8.41 GB / 0.940** (`bf16_rp120`, greedy + rp=1.20 — bf16's
 actual optimum; the earlier 0.950 at rp=1.10 matched no run and was retired).
 
-Bucket C's frontier is Round 14 `short_c_block64_activation`: **3.349966 GB /
-0.929 at n=560**, parse .961 and truncation .046. It improves Round 13's
-per-tensor activation allocator by roughly three to four problems. Row blocks 16 and 4 regress to
-.925 and .921, so moderate locality is useful while finer sensitivity estimates
-overfit or fragment the byte allocation.
+Bucket C's expanded-model frontier is Round 15 `c_seq_seed1501_b64`:
+**3.349982 GB / 0.930 at n=560**. A fully independent block-64 seed scores
+.927, bracketing Round 14's .929 and confirming the mechanism. The last
+physical C artifact still scores .914, so exact-code physical export—not
+another allocation sweep—is the next gate.
 
 Week 1 no longer needs to choose between B and C: both eligible targets can be
 submitted. The C physical artifact is 3,350,387,629 on-disk bytes with a .914
@@ -288,12 +288,13 @@ unset CUDA_VISIBLE_DEVICES
 See
 [`experiments/rounds/r14_refinement_gsq/ROUND.md`](experiments/rounds/r14_refinement_gsq/ROUND.md).
 
-Round 15 begins Week 2 with ten quality arms. Six C candidates replicate the
-block-64 result across independent 96-trace samples, test a consensus field at
-blocks 32/64/128, and add a first/last-reasoning activation blend. Four B
-candidates start from the restored physical W3/W4/W8 frontier, adapt it with
-uniform/early/tail/boundary completion loss, then recalibrate, physically pack,
-restore, and evaluate the result. No new dependency stack is installed:
+Round 15 completed ten quality arms. Independent C block-64 seeds scored
+.930/.927, while consensus, block32/128 and boundary blending scored
+.912–.920. All four physical B recovery arms scored .832–.841 versus the .879
+frontier. Because those B arms changed the adaptation and GPTQ calibration seed
+together, the next B experiment first runs unchanged-seed controls. The next C
+experiment exports the exact winning codes/scales and closes the expanded to
+physical evaluation gap. Reproduce Round 15 with:
 
 ```bash
 git pull
@@ -303,8 +304,7 @@ unset CUDA_VISIBLE_DEVICES
 ```
 
 The round is resumable and deletes expanded C checkpoints and B intermediates.
-Budget approximately 100–240 hours on two Ada GPUs. Full matrix and research
-rationale:
+Full evidence and causal interpretation:
 [`experiments/rounds/r15_reasoning_aware/ROUND.md`](experiments/rounds/r15_reasoning_aware/ROUND.md).
 
 Round 9 reuses the surviving Round 8 GPTQ checkpoint and trace pool:

@@ -1,0 +1,43 @@
+{
+  "round": "r15_reasoning_aware",
+  "status": "complete",
+  "frontiers": {
+    "A": null,
+    "B": {
+      "candidate": "short_b_m3l4a8e8_body_token_zlib",
+      "round": 13,
+      "bytes": 1626481790,
+      "accuracy": 0.879
+    },
+    "C": {
+      "candidate": "c_seq_seed1501_b64",
+      "bytes": 3349982464,
+      "accuracy": 0.930,
+      "representation": "expanded"
+    }
+  },
+  "sensitivity": {
+    "seq_seed1501": {"traces": 96, "positions": 318764, "linear_modules": 248},
+    "seq_seed1502": {"traces": 96, "positions": 296565, "linear_modules": 248},
+    "head_seed1503": {"traces": 64, "positions": 32768, "linear_modules": 248},
+    "tail_seed1504": {"traces": 64, "positions": 32768, "linear_modules": 248},
+    "seq_consensus": {"traces": 192, "positions": 615329, "linear_modules": 248},
+    "boundary_blend": {"traces": 320, "positions": 680865, "linear_modules": 248}
+  },
+  "candidates": [
+    {"name":"c_seq_seed1501_b64","band":"C","n":560,"accuracy":0.930,"parse_rate":0.954,"truncation_rate":0.048,"mean_tokens":7589,"accuracy_when_finished":0.977,"bytes":3349982464,"margin_bytes":17536,"selector_bytes":17664,"row_block":64},
+    {"name":"c_seq_seed1502_b64","band":"C","n":560,"accuracy":0.927,"parse_rate":0.955,"truncation_rate":0.052,"mean_tokens":7833,"accuracy_when_finished":0.976,"bytes":3349998848,"margin_bytes":1152,"selector_bytes":17664,"row_block":64},
+    {"name":"c_seq_consensus_b64","band":"C","n":560,"accuracy":0.920,"parse_rate":0.948,"truncation_rate":0.059,"mean_tokens":7867,"accuracy_when_finished":0.975,"bytes":3349998848,"margin_bytes":1152,"selector_bytes":17664,"row_block":64},
+    {"name":"c_seq_consensus_b32","band":"C","n":560,"accuracy":0.918,"parse_rate":0.948,"truncation_rate":0.055,"mean_tokens":7703,"accuracy_when_finished":0.972,"bytes":3349991936,"margin_bytes":8064,"selector_bytes":35328,"row_block":32},
+    {"name":"c_seq_consensus_b128","band":"C","n":560,"accuracy":0.918,"parse_rate":0.959,"truncation_rate":0.046,"mean_tokens":7488,"accuracy_when_finished":0.963,"bytes":3349940864,"margin_bytes":59136,"selector_bytes":8832,"row_block":128},
+    {"name":"c_boundary_blend_b64","band":"C","n":560,"accuracy":0.912,"parse_rate":0.954,"truncation_rate":0.050,"mean_tokens":7591,"accuracy_when_finished":0.961,"bytes":3349998848,"margin_bytes":1152,"selector_bytes":17664,"row_block":64},
+    {"name":"b_qadapt_uniform","band":"B","n":560,"accuracy":0.841,"parse_rate":0.905,"truncation_rate":0.109,"mean_tokens":8940,"accuracy_when_finished":0.936,"bytes":1629752242,"raw_bytes":1790930444,"lossless_saving":161178202,"loss_profile":"uniform","optimizer_steps":15},
+    {"name":"b_qadapt_early","band":"B","n":560,"accuracy":0.832,"parse_rate":0.905,"truncation_rate":0.114,"mean_tokens":8961,"accuracy_when_finished":0.929,"bytes":1629741078,"raw_bytes":1790929170,"lossless_saving":161188092,"loss_profile":"early","optimizer_steps":15},
+    {"name":"b_qadapt_tail","band":"B","n":560,"accuracy":0.841,"parse_rate":0.896,"truncation_rate":0.120,"mean_tokens":9392,"accuracy_when_finished":0.955,"bytes":1629736595,"raw_bytes":1790928533,"lossless_saving":161191938,"loss_profile":"tail","optimizer_steps":15},
+    {"name":"b_qadapt_boundary","band":"B","n":560,"accuracy":0.838,"parse_rate":0.914,"truncation_rate":0.093,"mean_tokens":8547,"accuracy_when_finished":0.921,"bytes":1629745876,"raw_bytes":1790931081,"lossless_saving":161185205,"loss_profile":"boundary","optimizer_steps":15}
+  ],
+  "diagnostics": {
+    "critical_errors": 0,
+    "notes": "fallback matches were JSON fields; four Accelerate untied-weight warnings were non-fatal; every GPTQ capture reported exact-code error 0"
+  }
+}

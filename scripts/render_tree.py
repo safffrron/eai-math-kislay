@@ -340,8 +340,8 @@ TREE: dict = {
 # ceiling -- not points on a shared frontier.
 BUCKET_TREES: dict[str, dict] = {
     "C": {
-        "label": "BUCKET C — 20–40% (1.68–3.36 GB) — short-source frontier validated on n=560",
-        "note": "Round 12 raises the same m5l6a8e4 representation from 0.905 to 0.916",
+        "label": "BUCKET C — 20–40% (1.68–3.36 GB) — block-64 mechanism reproduced",
+        "note": "Expanded frontier .930; last packed/restored artifact .914, so exact-code export equivalence is the next gate",
         "status": "ADOPTED",
         "children": [
             {
@@ -359,7 +359,20 @@ BUCKET_TREES: dict[str, dict] = {
                     {"key": "r12_paro_int4_checkpoint", "label": "Round 12: official Qwen3.5 PARO INT4 control", "note": "0.886 on n=560 and public 3.82 GB repository; rejected", "status": "DEAD"},
                     {"key": "r12_hadamard_c_checkpoint", "label": "Round 12: Hadamard coefficient coding", "note": "0.887; fixed transform loses to ordinary m5l6a8e4", "status": "DEAD"},
                     {"key": "r12_short2500_gauge_c_checkpoint", "label": "Round 12: exact SwiGLU gauge", "note": "0.909 vs ordinary short2500 0.916; zero-byte symmetry does not improve this quantizer", "status": "DEAD"},
-                    {"label": "Round 13: original/short x activation/weight allocation", "note": "four 3.35 GB arms preserve the Round-12 source winner while isolating task-aware rate distortion", "status": "OPEN"},
+                    {"key": "r13_short_c_activation_checkpoint", "label": "Round 13: short-source activation allocator", "note": "3.349 GB / .923; activation-weighted rate distortion beats weight MSE .914", "status": "ADOPTED"},
+                    {"key": "r14_short_c_block64_checkpoint", "label": "Round 14: row-block-64 activation allocator", "note": "3.350 GB / .929 expanded; block16=.925 and block4=.921", "status": "ADOPTED"},
+                    {
+                        "key": "r15_c_seq_seed1501_b64_checkpoint",
+                        "label": "Round 15: independent block-64 sensitivity seeds",
+                        "note": "seed1501=.930 and seed1502=.927 confirm the expanded mechanism; one-problem lead is not meaningful",
+                        "status": "ADOPTED",
+                        "children": [
+                            {"key": "r15_c_seq_consensus_b64_checkpoint", "label": "equal-mean sensitivity consensus", "note": ".920; more raw moments did not improve this discrete allocation", "status": "DEAD"},
+                            {"key": "r15_c_seq_consensus_b32_checkpoint", "label": "consensus block32 / block128", "note": "both .918; finer and coarser selectors rejected", "status": "DEAD"},
+                            {"key": "r15_c_boundary_blend_b64_checkpoint", "label": "first/last-position boundary blend", "note": ".912; position proxy rejected", "status": "DEAD"},
+                            {"label": "exact-code physical export of seed1501", "note": "capture codes/scales, restore without requantization, then require n=560 equivalence", "status": "OPEN"},
+                        ],
+                    },
                 ],
             },
         ],
@@ -400,7 +413,19 @@ BUCKET_TREES: dict[str, dict] = {
                     {"key": "r10_b2_pf36_rp125", "label": "rp=1.25 over-penalty control", "note": "truncation 0.18→0.14, but acc|finished 0.988→0.860; shorter and worse", "status": "DEAD"},
                     {"key": "r12_short2500_b_token_checkpoint", "label": "Round 12: short2500 + tokenizer-predictive fill <- NEW B FRONTIER", "note": "0.834 on n=560 vs zero fill 0.814; 701,760-byte predictor earns its storage", "status": "ADOPTED"},
                     {"label": "Round 12: exact entropy audit", "note": "about 101.18 MB exact zlib saving and 114.25 MB zero-order headroom; physical reinvestment earned", "status": "ADOPTED"},
-                    {"label": "Round 13: physical zlib reinvestment", "note": "four short-source arms buy 60k/100k input coverage or m3l4a6e4/m3l4a8e8 body precision; actual file must fit", "status": "OPEN"},
+                    {"key": "r13_b_m3l4a8_body_checkpoint", "label": "Round 13: physical W3/W4/W8 zlib reinvestment", "note": "1.626 GB / .879; current physical B frontier", "status": "ADOPTED"},
+                    {"label": "Round 14: more rows / W9+ attention", "note": "best .868 and larger arms exceed the ceiling; capacity-only path closed", "status": "DEAD"},
+                    {
+                        "key": "r15_b_qadapt_uniform_checkpoint",
+                        "label": "Round 15: hard-target quantized-source recovery",
+                        "note": "uniform/tail=.841, boundary=.838, early=.832; all rejected versus .879",
+                        "status": "DEAD",
+                        "children": [
+                            {"key": "r15_b_qadapt_tail_checkpoint", "label": "tail weighting", "note": "acc|finished .955 but truncation .120; trades failure modes without improving total accuracy", "status": "DEAD"},
+                            {"key": "r15_b_qadapt_boundary_checkpoint", "label": "boundary weighting", "note": "best truncation .093 but acc|finished .921", "status": "DEAD"},
+                            {"label": "calibration-seed causal controls", "note": "unchanged seed0 vs unchanged seed1505 vs adapted seed0; Round15 changed seed and training together", "status": "OPEN"},
+                        ],
+                    },
                 ],
             },
             {"label": "EfficientQAT / KD", "note": "now an improvement path after B0 ships, not a prerequisite for viability", "status": "OPEN"},

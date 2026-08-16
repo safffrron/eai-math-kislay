@@ -33,7 +33,7 @@ CP1 is 30% of the course grade; its leaderboard component ~18%.
 
 | Bucket | Ours | Best published | Verdict |
 |---|---|---|---|
-| **C** | **3.350 GB / 0.929 at n=560** | Red Hat W4A16, 5.2 GB | **short + block-64 activation allocation frontier** |
+| **C** | **3.350 GB / 0.930 expanded; 0.914 physical at n=560** | Red Hat W4A16, 5.2 GB | **block-64 is reproducible; exact physical export is next** |
 | **B** | physical W3/W4/W8 **0.879 at n=560** | unsloth UD-IQ2_XXS, 1.52 GB, usable | **entropy-funded body precision wins** |
 | **A** | nothing | nothing published | open field |
 
@@ -45,8 +45,10 @@ decoding; the result is 0.787, effectively identical. Round 12 raised B to .834
 and C to .916 with short2500. Round 13 advanced them again: activation allocation
 reached C=.923 and a physical W3/W4/W8 artifact reached B=.879. Round 14 moved
 C to .929 with row-block-64 allocation, but neither B capacity reinvestment nor
-local learned GSQ produced another frontier. A now requires global reasoning-aware
-training of the compact representation.
+local learned GSQ produced another frontier. Round 15 reproduced block64 at
+.930/.927, rejected consensus/boundary extensions, and found no B gain from
+short hard-target adaptation. A still requires global reasoning-aware training
+of the compact representation.
 
 ---
 
@@ -406,22 +408,36 @@ training objective; global token/sequence distillation and bit annealing remain
 materially different open mechanisms. Full evidence:
 [`experiments/rounds/r14_refinement_gsq/ROUND.md`](experiments/rounds/r14_refinement_gsq/ROUND.md).
 
-### W8e — Robust allocation and quantized-source recovery *(Round 15 built)*
+### W8e — Robust allocation and quantized-source recovery *(Round 15 complete)*
 
-Round 15 makes the next live-frontier test before reopening A. Six C arms use
-two independent 96-trace activation fields, their consensus, block 32/64/128,
-and a first/last-completion blend. This distinguishes a reproducible block-64
-mechanism from a lucky 32-trace allocation. Four B arms restore the physical
-W3/W4/W8 artifact, adapt its quantized behavior with uniform, early, tail, or
-boundary-weighted completion loss, then independently re-GPTQ and repack it.
+Independent C block-64 sensitivity seeds scored .930 and .927, bracketing the
+R14 .929 and confirming the mechanism. Equal-mean consensus scored .920,
+block32/128 .918, and boundary blend .912, so more raw moments and finer or
+coarser selectors did not help. The four physical B recovery profiles scored
+.832–.841 versus .879 and are rejected. Tail weighting raised conditional
+correctness to .955 while worsening truncation to .120; boundary weighting cut
+truncation to .093 but conditional correctness fell to .921.
 
-This is PTQ-initialized, hard-target sequence adaptation—not full fake-quant
-QAT or soft-logit distillation. If none of the B arms beats .879, the next
-training step must add teacher distributions (KL/generalized JSD) or on-policy
-quantized traces rather than increasing LoRA dose blindly. Full protocol:
+The B causal conclusion is deliberately limited: all four arms also changed
+the GPTQ calibration seed, and the round omitted a no-update seed-1505 control.
+The regression cannot yet be assigned wholly to adaptation. Full evidence:
 [`experiments/rounds/r15_reasoning_aware/ROUND.md`](experiments/rounds/r15_reasoning_aware/ROUND.md).
 
-### W8f — Global reasoning-aware quantization for A *(gated after Round 15)*
+### W8f — Physical equivalence and causal B isolation *(next)*
+
+First, export the exact C seed-1501 codes/scales, restore them without a second
+quantization pass, require exact-code equality, and run n=560 on the physical
+artifact. The current .930 expanded score is not a new submission frontier
+until it survives this path; the last physical C score is .914.
+
+Second, run a compact B causal matrix: unchanged base re-GPTQ at seed 0,
+unchanged base re-GPTQ at seed 1505, and uniform adaptation re-GPTQ at seed 0.
+Evaluate the merged BF16 adapted source before packing, and record quantized
+code-change fractions plus layerwise/logit divergence. If adaptation is still
+negative after calibration is controlled, replace hard labels with teacher
+top-k distributions and generalized-JSD/KL under fake/projected quantization.
+
+### W8g — Global reasoning-aware quantization for A *(gated after W8f)*
 
 Use the out-of-band learned four-level GSQ model only as a recovery control.
 Train it end-to-end on verified math completions against the BF16 teacher's
@@ -433,8 +449,8 @@ about 56% four-level / 44% binary under 840 MB; the actual packer must charge
 every scale and side stream.
 
 **Priority after the final Week-1 clarification:** A remains the next viable A
-premise, but not the current compute priority. Round 15 first hardens C and
-trains B's quantized behavior. A stays paused until that evidence arrives, its
+premise, but not the current compute priority. Physical C equivalence and the
+B causal controls come first. A stays paused until that evidence arrives, its
 out-of-band precursor becomes nonzero, or scoring makes 10% compelling.
 
 ### W9 — Track 2 / Track 2+ *(parallel, lower urgency)*
@@ -591,3 +607,5 @@ artifact itself belongs in the prescribed Hugging Face repository.
 | Aug 14 | **Submit B/20% and C/40% to both tracks** | the same physical artifact may enter Track 2 when its packed representation has a credible CUDA path |
 | Aug 14 | **Freeze Week-1 repositories after clean-room validation** | C40 imported and restored from a clean clone; subsequent work belongs to Round 15, not the submitted folders |
 | Aug 16 | **Round 15 tests robustness plus behavioral recovery** | six C arms replicate/merge position-conditioned sensitivity; four B arms adapt the restored physical frontier and survive an exact requantize/repack test |
+| Aug 17 | **Treat C block64 as reproducible, not yet physically promoted** | independent seeds score .930/.927, but the last physical artifact scores .914; exact-code export is the next gate |
+| Aug 17 | **Reject all Round-15 B artifacts without overclaiming causality** | .832–.841 loses to .879, but adaptation and GPTQ calibration seed changed together; run no-update seed controls before changing objectives |

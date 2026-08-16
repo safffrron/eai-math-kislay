@@ -1,4 +1,4 @@
-# Handoff — checkpoint 5 plus completed Week-1 submission
+# Handoff — checkpoint 5, Week-1 submission, and Round 15
 
 A factual briefing for someone picking this up cold. Detailed evidence for
 rounds 11–14 and the week-1 submission decision is frozen in
@@ -20,7 +20,7 @@ independently inside three size bands, with no reward for being below a ceiling:
 |---|--:|---|
 | A | 0.84 GB | no viable candidate |
 | B | 1.68 GB | 1.626 GB W3/W4/W8 artifact / **0.879 at n=560** |
-| C | 3.36 GB | 3.350 GB block-64 activation allocation / **0.929 at n=560** |
+| C | 3.36 GB | 3.350 GB block-64 allocation / **0.930 expanded; 0.914 physical at n=560** |
 
 The final TA clarification allowed any or all targets, with one Track 1 and one
 Track 2 model of the same target per form response. Week 1 submitted physical
@@ -89,13 +89,18 @@ damaging completed answers.
 
 ### Bucket C
 
-Round-14 short2500 plus row-block-64 activation allocation: 3,349,966,080
-charged bytes, **0.929 at n=560**, parse .961, truncation .046, and 7,622 mean
-generated tokens. Row-block 16 and 4 score .925 and .921, establishing a
-moderate-locality optimum rather than a monotone gain from finer allocation.
-Round-13 per-tensor .923 and fixed `m5l6a8e4` 2.86 GB/.916 remain fallbacks.
-The roughly three-to-four-problem improvement is the empirical frontier; paired flips or a repeat
-sensitivity seed are still required for a statistical mechanism claim.
+Round 15 independently repeated the short2500 row-block-64 allocator. Seeds
+1501 and 1502 score **.930/.927 at n=560**, bracketing Round 14's .929 and
+confirming that the mechanism is not a one-sample accident. Equal-mean
+consensus scored .920, block32 and block128 .918, and boundary blend .912.
+More calibration moments and finer/coarser allocation were not better under
+the tested estimator.
+
+The distinction between expanded and physical evaluation is now critical.
+Seed 1501 is the best expanded candidate at 3,349,982,464 charged bytes, but
+the last fully packed/restored C artifact scored .914. Do not promote .930 as a
+new submission artifact until the exact selected codes/scales are packed,
+restored without requantization drift, and evaluated at n=560.
 
 ### Bucket B
 
@@ -111,6 +116,14 @@ truncates only .037. Historical rows:
 
 B2 and B0/B1 are historical fallbacks. Exact zlib audit of the Round-12 B stream
 saves about 101.18 MB, which Round 13 now physically reinvests.
+
+Round 15's four hard-target recovery profiles all lost: uniform/tail .841,
+boundary .838, and early .832. Tail produced the best conditional accuracy
+(.955) but worst truncation (.120); boundary produced the best truncation
+(.093) but conditional accuracy fell to .921. None is retained. These runs do
+not cleanly prove adaptation caused the regression: every arm also re-GPTQ
+calibrated with seed 1505, while the .879 frontier used the default seed, and
+there was no unchanged seed-1505 control.
 
 ### Bucket A
 
@@ -209,10 +222,11 @@ Full evidence: `experiments/rounds/r12_learned_cross_band/ROUND.md`.
 
 Round 13 then raised C to .923 with short-source activation allocation and B to
 .879 with a physical W3/W4/W8 entropy-coded artifact. Round 14 refined C to
-**.929** at row block 64, but every B capacity-reinvestment row stayed below
-.879. Its learned GSQ control is the first sub-2-bit route to recover partial
-parse behavior, yet it remained wrong and out of band; in-band ternary and
-binary remained fully collapsed. The durable mechanism-by-mechanism audit is
+.929 at row block 64, and Round 15 independently reproduced it at .930/.927.
+Round 15 rejected raw sensitivity consensus, boundary blending, and every
+hard-target B recovery artifact. Its B regression is calibration-seed
+confounded, so the next work is controlled attribution rather than a larger
+training dose. The durable mechanism-by-mechanism audit is
 `TECHNIQUE-RETROSPECTIVE.md`.
 
 If A is revisited, its next premise is global reasoning-aware quantization. First recover
@@ -225,11 +239,9 @@ zero, stop scalar-grid work and move to an architecture-changing learned
 codebook or progressively trained alignment mechanism.
 
 Week-1 submission work is closed. Do not modify the submitted folders except
-for a genuinely necessary evaluator fix, and record any such correction. Round
-15 is built for Week 2: six C robustness/position-allocation arms plus four
-physical-B quantized-source recovery arms. It deliberately uses hard-target
-completion adaptation rather than claiming full soft-logit QAT. Detailed
-hypotheses, promotion gates, storage behavior, and sources are in
+for a genuinely necessary evaluator fix, and record any such correction.
+Round 15 is complete. Its detailed evidence, promotion decisions, and causal
+limitation are in
 `experiments/rounds/r15_reasoning_aware/ROUND.md`.
 
 `PLAN.md` is the live strategy document. `experiments/rounds/<round>/ROUND.md`
@@ -241,8 +253,8 @@ ledger. Generated `RESULTS.md` and `EXPERIMENTS.md` are gitignored.
 ## 7. Operational state
 
 Keep both compressed Week-1 artifacts, the selected C/B source checkpoints,
-the block64 allocation/sensitivity state, and the short2500 source needed for
-Round 15. Expanded restores, diagnostics, and losing artifacts are reproducible.
+the Round-15 seed1501 allocation/sensitivity state, and the short2500 source.
+Expanded restores, diagnostics, and losing artifacts are reproducible.
 Audit with `python scripts/41_cleanup_checkpoints.py --post-submission` before
 applying that script's exact allow-list.
 
@@ -268,7 +280,7 @@ The runner is candidate- and layer-resumable and deletes reproducible losers.
 Full evidence and protocol:
 `experiments/rounds/r14_refinement_gsq/ROUND.md`.
 
-Start or resume Round 15 with:
+Round 15 can be reproduced with:
 
 ```bash
 git pull
@@ -280,3 +292,10 @@ unset CUDA_VISIBLE_DEVICES
 Its two sensitivity replicates use the first two GPUs concurrently;
 construction/training uses the first GPU and evaluation uses every supplied
 GPU. Regenerate paste-ready evidence with `python scripts/48_collect_round15.py`.
+
+Next, physicalize the exact C seed-1501 representation and run the three-arm B
+causal matrix: unchanged re-GPTQ at seed 0, unchanged re-GPTQ at seed 1505, and
+uniform adaptation re-GPTQ at seed 0. Also score the merged BF16 adapted model
+before quantization and record code-change fractions/layerwise divergence.
+Only after those controls should a large soft-logit fake-quant QAT round be
+built.

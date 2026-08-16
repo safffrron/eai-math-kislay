@@ -281,8 +281,8 @@ FIELDS: list[dict] = [
                             "label": "Bootstrap sensitivity consensus",
                             "status": "BUILT",
                             "bucket": "C",
-                            "note": "Round 15 independently samples two 96-trace activation fields, averages them, and compares block 32/64/128 under identical bytes.",
-                            "gate": "Seed agreement and consensus must match or beat the .929 frontier at n=560; otherwise the Round-14 gain is selection noise.",
+                            "note": "Independent block-64 seeds score .930/.927 and validate the mechanism; equal-mean consensus scores .920 and block32/128 score .918.",
+                            "gate": "Replication PASSED. Consensus and alternate block sizes are rejected; physical exact-code export remains open.",
                         }
                     ],
                 },
@@ -349,10 +349,10 @@ FIELDS: list[dict] = [
                     "children": [
                         {
                             "label": "Reasoning-boundary activation proxy",
-                            "status": "BUILT",
+                            "status": "DEAD",
                             "bucket": "B/C",
-                            "note": "Round 15 weights first/last completion activations in C allocation and first/last completion losses in B recovery.",
-                            "gate": "Must beat matched full-sequence allocation or uniform recovery; it is only a proxy until gradient-level attribution is implemented.",
+                            "note": "Round 15's C boundary blend scores .912 and B boundary recovery .838; neither beats its matched baseline.",
+                            "gate": "FAILED as a first/last-position proxy. Gradient-level attribution would be a materially different premise.",
                         }
                     ],
                 },
