@@ -26,7 +26,7 @@ import torch
 
 from .model import load_model, save_checkpoint
 from .pack import pack_tensor, unpack_tensor
-from .quantize import EXCLUDED
+from .quantize import EXCLUDED, QuantSpec, quantize_dequantize
 
 FORMAT = "eaimath-block-adaptive-c-v1"
 EXCLUDED_RE = re.compile(EXCLUDED)
@@ -105,6 +105,7 @@ def pack_block_adaptive_state(
     allocation_report: Mapping[str, Any],
     *,
     reference_state_dict: Mapping[str, torch.Tensor] | None = None,
+    scale_normalization: str = "none",
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     """Pack a block-adaptive BF16 state dict and verify exact byte accounting.
 
@@ -132,6 +133,8 @@ def pack_block_adaptive_state(
     reported_names: set[str] = set()
     max_abs_error = 0.0
     max_rmse = 0.0
+    max_abs_scale_error = 0.0
+    max_scale_rmse = 0.0
     worst_tensor = ""
     canonical_index = 0
 
@@ -171,12 +174,32 @@ def pack_block_adaptive_state(
             for bit_width in sorted(set(int(value) for value in widths.tolist())):
                 ids = _row_ids(widths, bit_width, tensor.shape[0], block)
                 selected = tensor.detach().cpu().index_select(0, ids)
-                packed = pack_tensor(selected, bit_width, group_size=group_size)
+                packed = pack_tensor(
+                    selected,
+                    bit_width,
+                    group_size=group_size,
+                    scale_normalization=scale_normalization,
+                )
                 groups[str(bit_width)] = {
                     "rows": int(ids.numel()),
                     "entry": _store_entry(packed, tensors, f"{prefix}.b{bit_width}"),
                 }
-                reconstructed.index_copy_(0, ids, unpack_tensor(packed).to(reconstructed.dtype))
+                unpacked = unpack_tensor(packed).to(reconstructed.dtype)
+                reconstructed.index_copy_(0, ids, unpacked)
+                if bit_width < 16:
+                    ideal = quantize_dequantize(
+                        selected,
+                        QuantSpec(".*", bit_width, group_size),
+                    )
+                    scale_delta = ideal.float() - unpacked.float()
+                    if scale_delta.numel():
+                        max_abs_scale_error = max(
+                            max_abs_scale_error, float(scale_delta.abs().max())
+                        )
+                        max_scale_rmse = max(
+                            max_scale_rmse,
+                            float(scale_delta.square().mean().sqrt()),
+                        )
             entries[name] = {
                 "kind": "adaptive_rows",
                 "shape": list(tensor.shape),
@@ -186,13 +209,32 @@ def pack_block_adaptive_state(
             }
         else:
             bit_width = int(widths[0])
-            packed = pack_tensor(tensor.detach().cpu(), bit_width, group_size=group_size)
+            packed = pack_tensor(
+                tensor.detach().cpu(),
+                bit_width,
+                group_size=group_size,
+                scale_normalization=scale_normalization,
+            )
             entries[name] = {
                 "kind": "tensor",
                 "bits": bit_width,
                 "entry": _store_entry(packed, tensors, prefix),
             }
             reconstructed = unpack_tensor(packed)
+            if bit_width < 16:
+                ideal = quantize_dequantize(
+                    tensor.detach().cpu(),
+                    QuantSpec(".*", bit_width, group_size),
+                )
+                scale_delta = ideal.float() - reconstructed.float()
+                if scale_delta.numel():
+                    max_abs_scale_error = max(
+                        max_abs_scale_error, float(scale_delta.abs().max())
+                    )
+                    max_scale_rmse = max(
+                        max_scale_rmse,
+                        float(scale_delta.square().mean().sqrt()),
+                    )
 
         comparison = tensor
         if reference_state_dict is not None:
@@ -244,12 +286,15 @@ def pack_block_adaptive_state(
         "selector_bytes": selector_bytes,
         "max_abs_repack_error": max_abs_error,
         "max_repack_rmse": max_rmse,
+        "max_abs_scale_storage_error": max_abs_scale_error,
+        "max_scale_storage_rmse": max_scale_rmse,
         "worst_tensor": worst_tensor,
         "error_reference": (
             "expanded_fake_quant" if reference_state_dict is not None else "packing_source"
         ),
         "row_block": block,
         "group_size": group_size,
+        "scale_normalization": scale_normalization,
         "source_budget": int(allocation_report.get("budget", charged_bytes)),
         "source_margin": int(allocation_report.get("margin_bytes", 0)),
     }

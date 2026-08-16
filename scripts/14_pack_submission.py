@@ -157,6 +157,7 @@ def main() -> None:
     payload["report"]["source_gptq_linears"] = replaced
     payload["report"]["gptq_code_capture_error"] = capture_error
     payload["report"]["training_token_coverage"] = keep.get("token_coverage")
+    payload["report"]["source_gptq_seed"] = int(source_config.get("seed", 0))
 
     if args.input_vocab_size is not None:
         row_names = [

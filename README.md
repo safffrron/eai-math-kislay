@@ -307,6 +307,29 @@ The round is resumable and deletes expanded C checkpoints and B intermediates.
 Full evidence and causal interpretation:
 [`experiments/rounds/r15_reasoning_aware/ROUND.md`](experiments/rounds/r15_reasoning_aware/ROUND.md).
 
+Round 16 is the physical/causal correction round. It compares ordinary FP16
+group scales with a same-byte power-of-two-normalized scale stream on the exact
+seed-1501 C allocation, and evaluates only restored physical artifacts. It also
+runs the missing B controls: unchanged GPTQ seed 0 versus seed 1505, followed
+by the adapted source before GPTQ and after controlled seed-0 GPTQ. Every long
+stage reports persistent weighted progress, elapsed time, active work, and ETA:
+
+```bash
+git pull
+./scripts/setup_round16.sh
+unset CUDA_VISIBLE_DEVICES
+./scripts/run_round16.sh 2,3 data/traces.jsonl
+```
+
+From another terminal:
+
+```bash
+python scripts/49_round_progress.py show --state .work/r16/progress.json
+```
+
+Full design and precommitted interpretations:
+[`experiments/rounds/r16_physical_causal/ROUND.md`](experiments/rounds/r16_physical_causal/ROUND.md).
+
 Round 9 reuses the surviving Round 8 GPTQ checkpoint and trace pool:
 
 ```bash

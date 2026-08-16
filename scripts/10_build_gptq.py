@@ -354,6 +354,7 @@ def main() -> None:
         "group_size": args.group_size,
         "sym": True,
         "activation_order": args.activation_order,
+        "seed": args.seed,
         "dynamic": dynamic,
         "calibration": calibration_report,
         "quantization_seconds": round(elapsed, 1),

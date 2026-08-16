@@ -100,6 +100,13 @@ FIELDS: list[dict] = [
                     ],
                 },
                 {
+                    "label": "Block-floating scale normalization",
+                    "status": "BUILT",
+                    "bucket": "C",
+                    "note": "Round 16 moves tiny group scales into FP16's normal range with one exact power-of-two exponent per packed entry; tensor bytes are unchanged.",
+                    "gate": "Raw and normalized artifacts must have identical code/scale tensor bytes; promote only by physical n=560 and paired flips.",
+                },
+                {
                     "label": "Tokenizer-string predictive embedding fill",
                     "status": "BUILT",
                     "bucket": "B",

@@ -17,6 +17,7 @@ would silently inflate 3-bit to 4-bit and make our size claims wrong.
 
 from __future__ import annotations
 
+import math
 from typing import Any
 
 import numpy as np
@@ -69,8 +70,39 @@ def unpack_bits(packed: np.ndarray, bits: int, count: int) -> np.ndarray:
     return _unpack_uint8_chunked(packed, bits, count)
 
 
+def _store_scale(
+    scale: torch.Tensor,
+    normalization: str,
+) -> tuple[torch.Tensor, int]:
+    """Encode a positive scale field in two bytes per group.
+
+    ``pow2`` is a block-floating representation: one exact power-of-two
+    exponent is shared by the tensor entry, while every group retains an FP16
+    mantissa.  It costs the same tensor bytes as raw FP16 scales but prevents
+    the tiny scales used by 9--12 bit weights from falling into FP16's
+    subnormal range.
+    """
+    if normalization == "none":
+        return scale.reshape(-1).to(torch.float16), 0
+    if normalization != "pow2":
+        raise ValueError(
+            f"unsupported scale normalization {normalization!r}; expected none or pow2"
+        )
+    maximum = float(scale.detach().abs().max()) if scale.numel() else 0.0
+    exponent = 0 if maximum <= 0.0 else -math.floor(math.log2(maximum))
+    # A normalized maximum in [1, 2) is comfortably inside FP16's normal
+    # range.  The exponent is metadata (one small integer per entry), while
+    # the charged scale stream remains one FP16 value per group.
+    normalized = scale * math.ldexp(1.0, exponent)
+    return normalized.reshape(-1).to(torch.float16), int(exponent)
+
+
 def pack_tensor(
-    weight: torch.Tensor, bits: int, group_size: int = 128, symmetric: bool = True
+    weight: torch.Tensor,
+    bits: int,
+    group_size: int = 128,
+    symmetric: bool = True,
+    scale_normalization: str = "none",
 ) -> dict[str, Any]:
     """Quantize and pack one tensor into buffers whose bytes are the real cost."""
     if bits >= 16:
@@ -94,16 +126,19 @@ def pack_tensor(
         codes = torch.clamp(torch.round(flat / scale) + zero, 0, qmax).to(torch.int64)
 
     packed = pack_bits(codes.numpy().astype(np.uint32), bits)
+    stored_scale, scale_exponent = _store_scale(scale, scale_normalization)
     entry = {
         "kind": "quant",
         "packed": torch.from_numpy(packed),  # uint8 -> 1 byte each, honestly counted
-        "scale": scale.reshape(-1).to(torch.float16),
+        "scale": stored_scale,
         "shape": shape,
         "bits": bits,
         "group": group,
         "symmetric": symmetric,
         "dtype": str(weight.dtype),
+        "scale_normalization": scale_normalization,
     }
+    entry["scale_exponent"] = scale_exponent
     if zero is not None:
         entry["zero"] = zero.reshape(-1).to(torch.float16)
     return entry
@@ -118,6 +153,7 @@ def unpack_tensor(entry: dict[str, Any]) -> torch.Tensor:
     codes = unpack_bits(entry["packed"].numpy(), bits, count)
     codes = torch.from_numpy(codes.astype(np.int64)).reshape(-1, group)
     scale = entry["scale"].float().reshape(-1, 1)
+    scale = scale * math.ldexp(1.0, -int(entry.get("scale_exponent", 0)))
 
     if entry["symmetric"]:
         qmax = 2 ** (bits - 1) - 1

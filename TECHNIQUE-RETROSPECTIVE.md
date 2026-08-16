@@ -70,6 +70,14 @@ importantly, the currently tested physical artifact scored .914, not .929/.930.
 The next C experiment must capture and restore the exact selected codes/scales
 and evaluate that physical object before treating .930 as a submission gain.
 
+The physical audit sharpened the mechanism: the expanded grid applies FP32
+group scales and saves BF16 weights, whereas the artifact reconstructs from
+stored FP16 scales. Its measured max mismatch was .0185546875. Round 16 tests
+ordinary physical FP16 scales against same-byte power-of-two-normalized FP16
+scales. This is a block-floating source-coding experiment, not another local
+bit-allocation sweep, and both candidates are evaluated only after restoration
+from the physical artifact.
+
 ## Next A hypothesis, if that band is revisited
 
 The next major experiment should share one new principle across the bands:

@@ -299,3 +299,18 @@ uniform adaptation re-GPTQ at seed 0. Also score the merged BF16 adapted model
 before quantization and record code-change fractions/layerwise divergence.
 Only after those controls should a large soft-logit fake-quant QAT round be
 built.
+
+Round 16 now implements that work in
+`experiments/rounds/r16_physical_causal/ROUND.md`. It adds a raw physical C
+control and a same-byte block-floating FP16-scale candidate, unchanged B GPTQ
+seed-0/seed-1505 controls, and pre/post-GPTQ adaptation measurements. Run:
+
+```bash
+git pull
+./scripts/setup_round16.sh
+unset CUDA_VISIBLE_DEVICES
+./scripts/run_round16.sh 2,3 data/traces.jsonl
+```
+
+The terminal prints a progress heartbeat every 60 seconds. A second terminal
+can query `.work/r16/progress.json` with `scripts/49_round_progress.py show`.

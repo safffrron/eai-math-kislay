@@ -72,7 +72,8 @@ if [[ ! -f "$ARTIFACT" ]]; then
     --reference-model "$EXPANDED" \
     --allocation-report "$EXPANDED/block_adaptive_report.json" --out "$ARTIFACT"
 fi
-"$PYTHON" scripts/38_validate_block_adaptive_c.py --artifact "$ARTIFACT"
+"$PYTHON" scripts/38_validate_block_adaptive_c.py --artifact "$ARTIFACT" \
+  --expected-tensor-bytes 3349966080 --expected-scale-normalization none
 
 echo "[3/7] restoring the artifact through the submitted path"
 if [[ ! -f "$RESTORED/block_adaptive_restore.json" ]]; then

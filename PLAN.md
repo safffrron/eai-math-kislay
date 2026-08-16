@@ -437,6 +437,15 @@ code-change fractions plus layerwise/logit divergence. If adaptation is still
 negative after calibration is controlled, replace hard labels with teacher
 top-k distributions and generalized-JSD/KL under fake/projected quantization.
 
+**Implemented as Round 16.** The physical audit found a concrete codec mismatch:
+expanded allocation applies FP32 scales before BF16 weight serialization, while
+the artifact stores FP16 scales. Round 16 therefore compares the raw physical
+codec against a new same-byte block-floating scale codec that normalizes every
+entry's FP16 scales by an exact power of two. It also adds the missing unchanged
+seed-0/seed-1505 B controls and measures adaptation before and after seed-0
+requantization. See
+[`experiments/rounds/r16_physical_causal/ROUND.md`](experiments/rounds/r16_physical_causal/ROUND.md).
+
 ### W8g — Global reasoning-aware quantization for A *(gated after W8f)*
 
 Use the out-of-band learned four-level GSQ model only as a recovery control.
@@ -609,3 +618,5 @@ artifact itself belongs in the prescribed Hugging Face repository.
 | Aug 16 | **Round 15 tests robustness plus behavioral recovery** | six C arms replicate/merge position-conditioned sensitivity; four B arms adapt the restored physical frontier and survive an exact requantize/repack test |
 | Aug 17 | **Treat C block64 as reproducible, not yet physically promoted** | independent seeds score .930/.927, but the last physical artifact scores .914; exact-code export is the next gate |
 | Aug 17 | **Reject all Round-15 B artifacts without overclaiming causality** | .832–.841 loses to .879, but adaptation and GPTQ calibration seed changed together; run no-update seed controls before changing objectives |
+| Aug 17 | **Make Round 16 physical-first and globally balanced** | resolve C scale serialization and B seed causality while adding same-byte block-floating scale normalization as a new signal-processing transfer |
+| Aug 17 | **Add persistent weighted progress to long rounds** | 28 resumable stages report percent, elapsed time, active stage, heartbeat, and calibrated ETA instead of leaving a quiet terminal ambiguous |

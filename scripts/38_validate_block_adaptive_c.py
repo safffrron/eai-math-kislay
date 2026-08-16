@@ -20,7 +20,10 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--artifact", type=Path, required=True)
     parser.add_argument("--ceiling-bytes", type=int, default=3_360_000_000)
     parser.add_argument("--expected-row-block", type=int, default=64)
-    parser.add_argument("--expected-tensor-bytes", type=int, default=3_349_966_080)
+    parser.add_argument("--expected-tensor-bytes", type=int)
+    parser.add_argument(
+        "--expected-scale-normalization", choices=("none", "pow2"), default="none"
+    )
     return parser.parse_args()
 
 
@@ -35,15 +38,24 @@ def main() -> None:
         problems.append(f"wrong format: {payload.get('format')}")
     if int(report.get("row_block", -1)) != args.expected_row_block:
         problems.append(f"wrong row block: {report.get('row_block')}")
-    if tensor_bytes != args.expected_tensor_bytes:
+    if args.expected_tensor_bytes is not None and tensor_bytes != args.expected_tensor_bytes:
         problems.append(
             f"tensor bytes {tensor_bytes:,} != expected {args.expected_tensor_bytes:,}"
+        )
+    if report.get("scale_normalization", "none") != args.expected_scale_normalization:
+        problems.append(
+            "wrong scale normalization: "
+            f"{report.get('scale_normalization', 'none')} != "
+            f"{args.expected_scale_normalization}"
         )
     if tensor_bytes >= args.ceiling_bytes or disk_bytes >= args.ceiling_bytes:
         problems.append(
             f"size outside ceiling {args.ceiling_bytes:,}: tensor={tensor_bytes:,}, disk={disk_bytes:,}"
         )
-    if float(report.get("max_abs_repack_error", 1.0)) > 0.02:
+    if (
+        report.get("error_reference") == "expanded_fake_quant"
+        and float(report.get("max_abs_repack_error", 1.0)) > 0.02
+    ):
         problems.append(f"repack error too large: {report.get('max_abs_repack_error')}")
     summary = {
         "format": payload.get("format"),
@@ -58,6 +70,9 @@ def main() -> None:
         "selector_bytes": report.get("selector_bytes"),
         "max_abs_repack_error": report.get("max_abs_repack_error"),
         "max_repack_rmse": report.get("max_repack_rmse"),
+        "max_abs_scale_storage_error": report.get("max_abs_scale_storage_error"),
+        "max_scale_storage_rmse": report.get("max_scale_storage_rmse"),
+        "scale_normalization": report.get("scale_normalization", "none"),
     }
     print(json.dumps(summary, indent=2))
     if problems:
@@ -70,4 +85,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-

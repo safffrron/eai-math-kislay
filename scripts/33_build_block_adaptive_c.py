@@ -38,6 +38,11 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--device", default="cuda:0")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--cache-dir", default=None)
+    parser.add_argument(
+        "--report-only",
+        action="store_true",
+        help="Write the exact allocation report without materializing a BF16 checkpoint.",
+    )
     return parser.parse_args()
 
 
@@ -193,7 +198,7 @@ def main() -> None:
                 histogram[info["component"]][choice.bits] += 1
                 component_bytes[info["component"]] += choice.bytes
                 total_distortion += choice.distortion
-            if min(widths) >= 16:
+            if args.report_only or min(widths) >= 16:
                 continue
             target = parameter.data.to(args.device)
             output = target.clone()
@@ -214,7 +219,10 @@ def main() -> None:
             parameter.data.copy_(output.to(parameter.device))
             del target, output
 
-    save_checkpoint(model, args.out, source_model=args.model, cache_dir=args.cache_dir)
+    if args.report_only:
+        args.out.mkdir(parents=True, exist_ok=True)
+    else:
+        save_checkpoint(model, args.out, source_model=args.model, cache_dir=args.cache_dir)
     report = {
         "format": "eaimath-block-adaptive-c-v1",
         "model": args.model,
@@ -234,6 +242,7 @@ def main() -> None:
             for label, values in histogram.items()
         },
         "selected_bits": selected_report,
+        "report_only": args.report_only,
     }
     (args.out / "block_adaptive_report.json").write_text(json.dumps(report, indent=2))
     print(json.dumps({key: value for key, value in report.items() if key != "selected_bits"}, indent=2))

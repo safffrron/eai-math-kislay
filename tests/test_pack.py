@@ -29,7 +29,7 @@ from eaimath.extreme_quant import (
     apply_extreme_recipe,
     quantize_tensor,
 )
-from eaimath.pack import pack_bits, pack_rows, unpack_bits, unpack_rows
+from eaimath.pack import pack_bits, pack_rows, pack_tensor, unpack_bits, unpack_rows, unpack_tensor
 from eaimath.rate_distortion import Choice, allocate, quantized_bytes
 from eaimath.vocab import build_keep_set
 from eaimath.vllm_backend import _checkpoint_dtype
@@ -131,6 +131,33 @@ def test_block_adaptive_artifact_measures_expanded_reference_error() -> None:
         unpack_block_adaptive_state(payload)["model.layers.0.mlp.up_proj.weight"],
         expanded["model.layers.0.mlp.up_proj.weight"],
     )
+
+
+def test_pow2_scale_normalization_is_same_byte_and_reduces_subnormal_error() -> None:
+    weight = torch.linspace(-0.001, 0.001, 4096).reshape(32, 128)
+    raw = pack_tensor(weight, 12, 128, scale_normalization="none")
+    normalized = pack_tensor(weight, 12, 128, scale_normalization="pow2")
+
+    assert raw["packed"].numel() == normalized["packed"].numel()
+    assert raw["scale"].numel() == normalized["scale"].numel()
+    assert raw["scale"].element_size() == normalized["scale"].element_size() == 2
+    assert normalized["scale_exponent"] > 0
+    raw_error = (unpack_tensor(raw).float() - weight).abs().max()
+    normalized_error = (unpack_tensor(normalized).float() - weight).abs().max()
+    assert normalized_error < raw_error / 10
+
+
+def test_block_adaptive_pow2_scales_do_not_change_tensor_bytes() -> None:
+    state, allocation = _adaptive_fixture()
+    raw, raw_report = pack_block_adaptive_state(state, allocation)
+    normalized, normalized_report = pack_block_adaptive_state(
+        state, allocation, scale_normalization="pow2"
+    )
+    assert tensor_payload_bytes(raw["state_dict"]) == tensor_payload_bytes(
+        normalized["state_dict"]
+    )
+    assert raw_report["scale_normalization"] == "none"
+    assert normalized_report["scale_normalization"] == "pow2"
 
 
 def test_block_adaptive_artifact_rejects_uncharged_or_wrong_size() -> None:

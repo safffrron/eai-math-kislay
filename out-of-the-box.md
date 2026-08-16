@@ -53,6 +53,9 @@ Sources: [Asymmetric numeral systems](https://arxiv.org/abs/1311.2540), [Success
 |   `-- [ ] Log-scale DPCM  [bucket A]
 |             why: Six-bit log-scale residuals could free about 16.45 MB in a ternary-A body, funding 2-bit upgrades for ~351M weights.
 |             gate: Promote only if block-output cosine and recurrence drift survive scale reconstruction.
+|-- [+] Block-floating scale normalization  [bucket C]
+|         why: Round 16 moves tiny group scales into FP16's normal range with one exact power-of-two exponent per packed entry; tensor bytes are unchanged.
+|         gate: Raw and normalized artifacts must have identical code/scale tensor bytes; promote only by physical n=560 and paired flips.
 |-- [+] Tokenizer-string predictive embedding fill  [bucket B]
 |         why: The 701,760-byte dictionary enabled the Round-13 physical W3/W4/W8 frontier at .879.
 |         gate: PASSED and retained. Round 14 closed further exact input-row expansion as a primary accuracy lever.

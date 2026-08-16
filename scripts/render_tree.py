@@ -370,7 +370,15 @@ BUCKET_TREES: dict[str, dict] = {
                             {"key": "r15_c_seq_consensus_b64_checkpoint", "label": "equal-mean sensitivity consensus", "note": ".920; more raw moments did not improve this discrete allocation", "status": "DEAD"},
                             {"key": "r15_c_seq_consensus_b32_checkpoint", "label": "consensus block32 / block128", "note": "both .918; finer and coarser selectors rejected", "status": "DEAD"},
                             {"key": "r15_c_boundary_blend_b64_checkpoint", "label": "first/last-position boundary blend", "note": ".912; position proxy rejected", "status": "DEAD"},
-                            {"label": "exact-code physical export of seed1501", "note": "capture codes/scales, restore without requantization, then require n=560 equivalence", "status": "OPEN"},
+                            {
+                                "label": "Round 16: physical-first scale-stream pair",
+                                "note": "raw FP16 scales versus same-byte power-of-two-normalized FP16 scales; both evaluated only after artifact restoration",
+                                "status": "OPEN",
+                                "children": [
+                                    {"label": "raw physical seed1501 control", "note": "establish the actual physical score for the replicated allocation", "status": "OPEN"},
+                                    {"label": "block-floating scale normalization", "note": "protect tiny high-bit group scales without adding tensor bytes", "status": "OPEN"},
+                                ],
+                            },
                         ],
                     },
                 ],
@@ -423,7 +431,11 @@ BUCKET_TREES: dict[str, dict] = {
                         "children": [
                             {"key": "r15_b_qadapt_tail_checkpoint", "label": "tail weighting", "note": "acc|finished .955 but truncation .120; trades failure modes without improving total accuracy", "status": "DEAD"},
                             {"key": "r15_b_qadapt_boundary_checkpoint", "label": "boundary weighting", "note": "best truncation .093 but acc|finished .921", "status": "DEAD"},
-                            {"label": "calibration-seed causal controls", "note": "unchanged seed0 vs unchanged seed1505 vs adapted seed0; Round15 changed seed and training together", "status": "OPEN"},
+                            {
+                                "label": "Round 16: calibration/adaptation causal controls",
+                                "note": "unchanged seed0 vs unchanged seed1505, then adapted pre-GPTQ vs adapted seed0 physical",
+                                "status": "OPEN",
+                            },
                         ],
                     },
                 ],

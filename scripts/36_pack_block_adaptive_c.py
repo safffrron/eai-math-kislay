@@ -30,6 +30,12 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--cache-dir", default=None)
     parser.add_argument(
+        "--scale-normalization",
+        choices=("none", "pow2"),
+        default="none",
+        help="Store raw FP16 scales or same-byte power-of-two-normalized FP16 scales.",
+    )
+    parser.add_argument(
         "--ceiling-bytes",
         type=int,
         default=3_360_000_000,
@@ -63,6 +69,7 @@ def main() -> None:
         model.state_dict(),
         allocation,
         reference_state_dict=reference.state_dict() if reference is not None else None,
+        scale_normalization=args.scale_normalization,
     )
     saved = save_block_adaptive_artifact(payload, args.out)
     combined = {**report, **saved, "artifact": str(args.out)}
@@ -74,7 +81,7 @@ def main() -> None:
         )
     if int(combined["disk_bytes"]) >= args.ceiling_bytes:
         problems.append(f"disk file {combined['disk_bytes']:,} >= ceiling {args.ceiling_bytes:,}")
-    if float(combined["max_abs_repack_error"]) > 0.02:
+    if args.reference_model and float(combined["max_abs_repack_error"]) > 0.02:
         problems.append(
             "repacking changed the evaluated BF16 source by more than 0.02: "
             f"{combined['max_abs_repack_error']:.8g}"
@@ -90,7 +97,8 @@ def main() -> None:
     print(
         "physical block-adaptive C ready: "
         f"tensor={combined['tensor_bytes']:,}, disk={combined['disk_bytes']:,}, "
-        f"margin={args.ceiling_bytes - max(combined['tensor_bytes'], combined['disk_bytes']):,}"
+        f"margin={args.ceiling_bytes - max(combined['tensor_bytes'], combined['disk_bytes']):,}, "
+        f"scale_error={combined['max_abs_scale_storage_error']:.8g}"
     )
 
 
