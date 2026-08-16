@@ -79,19 +79,22 @@ Linear interpolation of the measured representations permits about **56% of the
 binary body to remain four-level** under 840 MB, subject to exact accounting.
 This is materially different from both cold mixed precision and local GSQ.
 
-For B, reuse the same global quantization-aware distillation infrastructure on
-the R13 W3/W4/W8 frontier. The target is completed-answer correctness and short
-reasoning, not more stored rows or W9 attention. For C, keep block 64 and test
-whether a larger/bootstrap sensitivity capture makes the three-to-four-problem gain
-repeatable; block 32/128 are cheap local controls, not an overnight search.
+Round 15 now implements the lower-risk precursor on the live bands. For B it
+starts from the restored physical W3/W4/W8 frontier, adapts verified short
+completions with uniform/early/tail/boundary token weighting, and requires the
+gain to survive re-GPTQ plus physical packing. For C it uses two independent
+96-trace fields, their consensus, block 32/64/128, and a first/last-completion
+activation blend. This is hard-target quantized-source adaptation, not yet
+soft teacher-distribution QAT.
 
 The promotion order is deliberate:
 
-1. recover out-of-band 2-bit A correctness with global distillation;
-2. only then anneal to an exact mixed 1/2-bit A representation;
-3. apply the proven training objective to B;
-4. spend a small evaluation budget confirming C's block-64 frontier;
-5. if global 2-bit A still scores zero, move to architecture-changing learned
+1. confirm or reject C's block-64 mechanism across sensitivity seeds;
+2. test whether PTQ-initialized hard-target adaptation moves physical B;
+3. if B does not move, implement soft KL/generalized-JSD teacher distillation;
+4. recover out-of-band 2-bit A correctness only after that objective is proven;
+5. then anneal to an exact mixed 1/2-bit A representation;
+6. if global 2-bit A still scores zero, move to architecture-changing learned
    codebooks or progressively trained, permutation-aligned recurrence.
 
 A later TA clarification superseded the one-band interpretation: Week 1

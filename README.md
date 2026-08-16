@@ -288,6 +288,25 @@ unset CUDA_VISIBLE_DEVICES
 See
 [`experiments/rounds/r14_refinement_gsq/ROUND.md`](experiments/rounds/r14_refinement_gsq/ROUND.md).
 
+Round 15 begins Week 2 with ten quality arms. Six C candidates replicate the
+block-64 result across independent 96-trace samples, test a consensus field at
+blocks 32/64/128, and add a first/last-reasoning activation blend. Four B
+candidates start from the restored physical W3/W4/W8 frontier, adapt it with
+uniform/early/tail/boundary completion loss, then recalibrate, physically pack,
+restore, and evaluate the result. No new dependency stack is installed:
+
+```bash
+git pull
+./scripts/setup_round15.sh
+unset CUDA_VISIBLE_DEVICES
+./scripts/run_round15.sh 2,3 data/traces.jsonl
+```
+
+The round is resumable and deletes expanded C checkpoints and B intermediates.
+Budget approximately 100–240 hours on two Ada GPUs. Full matrix and research
+rationale:
+[`experiments/rounds/r15_reasoning_aware/ROUND.md`](experiments/rounds/r15_reasoning_aware/ROUND.md).
+
 Round 9 reuses the surviving Round 8 GPTQ checkpoint and trace pool:
 
 ```bash

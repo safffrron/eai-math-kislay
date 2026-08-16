@@ -13,7 +13,9 @@ import os
 os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
 
 import argparse  # noqa: E402
+import hashlib  # noqa: E402
 import json  # noqa: E402
+import random  # noqa: E402
 import re  # noqa: E402
 import time  # noqa: E402
 from pathlib import Path  # noqa: E402
@@ -34,6 +36,23 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--num-samples", type=int, default=32)
     parser.add_argument("--max-length", type=int, default=2048)
+    parser.add_argument(
+        "--seed",
+        type=int,
+        help="Shuffle usable train traces deterministically before selecting samples.",
+    )
+    parser.add_argument(
+        "--position-region",
+        choices=("sequence", "completion", "completion_head", "completion_tail"),
+        default="sequence",
+        help="Token positions whose Linear inputs contribute to the second moment.",
+    )
+    parser.add_argument(
+        "--completion-window",
+        type=int,
+        default=512,
+        help="Window used by completion_head and completion_tail.",
+    )
     parser.add_argument("--device", default="cuda:0")
     parser.add_argument("--cache-dir", default=None)
     return parser.parse_args()
@@ -43,14 +62,19 @@ def main() -> None:
     args = parse_args()
     if args.out.exists():
         raise SystemExit(f"refusing to overwrite sensitivity cache: {args.out}")
+    if args.num_samples < 1:
+        raise SystemExit("--num-samples must be positive")
+    if args.completion_window < 1:
+        raise SystemExit("--completion-window must be positive")
     records = []
     with args.traces.open() as handle:
         for line in handle:
             row = json.loads(line)
             if row.get("problem") and row.get("completion"):
                 records.append(row)
-            if len(records) >= args.num_samples:
-                break
+    if args.seed is not None:
+        random.Random(args.seed).shuffle(records)
+    records = records[: args.num_samples]
     if len(records) < min(8, args.num_samples):
         raise SystemExit(f"need at least 8 usable traces, found {len(records)}")
 
@@ -65,10 +89,20 @@ def main() -> None:
     sums: dict[str, torch.Tensor] = {}
     counts: dict[str, int] = {}
     hooks = []
+    active_bounds: tuple[int, int] | None = None
 
     def capture(name: str):
         def hook(_module, inputs) -> None:
-            values = inputs[0].detach().float().reshape(-1, inputs[0].shape[-1])
+            values = inputs[0].detach().float()
+            if active_bounds is not None:
+                start, stop = active_bounds
+                if values.ndim >= 3:
+                    values = values[..., start:stop, :]
+                else:
+                    values = values[start:stop, :]
+            values = values.reshape(-1, values.shape[-1])
+            if not values.numel():
+                return
             moment = values.square().sum(dim=0).cpu()
             sums[name] = sums.get(name, torch.zeros_like(moment)) + moment
             counts[name] = counts.get(name, 0) + values.shape[0]
@@ -87,6 +121,7 @@ def main() -> None:
 
     started = time.time()
     token_count = 0
+    captured_positions = 0
     with torch.inference_mode():
         for index, record in enumerate(records, 1):
             prompt = tokenizer.apply_chat_template(
@@ -106,6 +141,29 @@ def main() -> None:
                 max_length=args.max_length,
                 return_tensors="pt",
             )
+            sequence_length = int(encoded["input_ids"].shape[-1])
+            prompt_length = min(
+                len(tokenizer(prompt, add_special_tokens=False)["input_ids"]),
+                sequence_length,
+            )
+            if args.position_region == "sequence":
+                active_bounds = None
+                captured_positions += sequence_length
+            elif args.position_region == "completion":
+                active_bounds = (prompt_length, sequence_length)
+                captured_positions += max(0, sequence_length - prompt_length)
+            elif args.position_region == "completion_head":
+                active_bounds = (
+                    prompt_length,
+                    min(sequence_length, prompt_length + args.completion_window),
+                )
+                captured_positions += max(0, active_bounds[1] - active_bounds[0])
+            else:
+                active_bounds = (
+                    max(prompt_length, sequence_length - args.completion_window),
+                    sequence_length,
+                )
+                captured_positions += max(0, active_bounds[1] - active_bounds[0])
             encoded = {key: value.to(args.device) for key, value in encoded.items()}
             token_count += int(encoded["input_ids"].numel())
             model(**encoded, use_cache=False)
@@ -126,7 +184,19 @@ def main() -> None:
         "traces": str(args.traces),
         "num_samples": len(records),
         "max_length": args.max_length,
+        "seed": args.seed,
+        "position_region": args.position_region,
+        "completion_window": args.completion_window,
         "tokens": token_count,
+        "captured_positions": captured_positions,
+        "selection_sha256": hashlib.sha256(
+            "\n".join(
+                hashlib.sha256(
+                    (str(row["problem"]) + "\0" + str(row["completion"])).encode()
+                ).hexdigest()
+                for row in records
+            ).encode()
+        ).hexdigest(),
         "second_moments": second_moments,
         "counts": counts,
     }

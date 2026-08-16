@@ -33,7 +33,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--sensitivity-cache", type=Path, required=True)
     parser.add_argument("--objective", choices=("activation", "weight"), default="activation")
     parser.add_argument("--budget", type=int, default=3_350_000_000)
-    parser.add_argument("--row-block", type=int, choices=(4, 16, 64), required=True)
+    parser.add_argument("--row-block", type=int, choices=(4, 16, 32, 64, 128), required=True)
     parser.add_argument("--group-size", type=int, default=128)
     parser.add_argument("--device", default="cuda:0")
     parser.add_argument("--out", type=Path, required=True)

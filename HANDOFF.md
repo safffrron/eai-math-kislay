@@ -225,10 +225,12 @@ zero, stop scalar-grid work and move to an architecture-changing learned
 codebook or progressively trained alignment mechanism.
 
 Week-1 submission work is closed. Do not modify the submitted folders except
-for a genuinely necessary evaluator fix, and record any such correction. The
-next research work is Round 15: C robustness/replication plus global
-quantization-aware training for the physical B frontier. Round 15 has not been
-built yet.
+for a genuinely necessary evaluator fix, and record any such correction. Round
+15 is built for Week 2: six C robustness/position-allocation arms plus four
+physical-B quantized-source recovery arms. It deliberately uses hard-target
+completion adaptation rather than claiming full soft-logit QAT. Detailed
+hypotheses, promotion gates, storage behavior, and sources are in
+`experiments/rounds/r15_reasoning_aware/ROUND.md`.
 
 `PLAN.md` is the live strategy document. `experiments/rounds/<round>/ROUND.md`
 holds per-round evidence. `experiments/records/*.json` is the durable result
@@ -265,3 +267,16 @@ unset CUDA_VISIBLE_DEVICES
 The runner is candidate- and layer-resumable and deletes reproducible losers.
 Full evidence and protocol:
 `experiments/rounds/r14_refinement_gsq/ROUND.md`.
+
+Start or resume Round 15 with:
+
+```bash
+git pull
+./scripts/setup_round15.sh
+unset CUDA_VISIBLE_DEVICES
+./scripts/run_round15.sh 2,3 data/traces.jsonl
+```
+
+Its two sensitivity replicates use the first two GPUs concurrently;
+construction/training uses the first GPU and evaluation uses every supplied
+GPU. Regenerate paste-ready evidence with `python scripts/48_collect_round15.py`.

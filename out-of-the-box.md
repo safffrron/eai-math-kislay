@@ -136,8 +136,11 @@ Sources: [TensorGPT](https://arxiv.org/abs/2307.00526), [Model fusion via optima
 |         why: Match gate/up rows and down columns using activation-aware signatures before inter-layer prediction.
 |         gate: Permutation-only logits must match; aligned residual error must improve ≥25%.
 |-- [+] Global multiple-choice bit knapsack  [bucket A/B/C]
-|         why: Round 13's per-tensor allocator passed and Round 14's block-64 refinement established the C=.929 frontier.
-|         gate: PASSED at block64; reject finer selectors unless larger/bootstrap sensitivity reverses the measured .925/.921 regression.
+|   |     why: Round 13's per-tensor allocator passed and Round 14's block-64 refinement established the C=.929 frontier.
+|   |     gate: PASSED at block64; reject finer selectors unless larger/bootstrap sensitivity reverses the measured .925/.921 regression.
+|   `-- [+] Bootstrap sensitivity consensus  [bucket C]
+|             why: Round 15 independently samples two 96-trace activation fields, averages them, and compares block 32/64/128 under identical bytes.
+|             gate: Seed agreement and consensus must match or beat the .929 frontier at n=560; otherwise the Round-14 gain is selection noise.
 |-- [x] Structured residual reconstruction  [bucket A]
 |         why: Round 13 preserves rank-4/rank-8 MLP subspaces in BF16 and ternarizes only each matrix residual.
 |         gate: FAILED Round 13: rank 4/8 slightly lowered weight error but both scored zero/zero-parse at n=12.
@@ -164,8 +167,11 @@ Sources: [Optimal-transport model fusion](https://proceedings.neurips.cc/paper/2
 |         why: Store quantization residuals ranked by cross-family importance × residual², with a short consolidation-aware recovery pass.
 |         gate: Beat magnitude selection in every held-out family; C must exceed 0.905 on n=560.
 |-- [ ] Answer/termination engram  [bucket B/C]
-|         why: Separate importance from answer and stop-token gradients to protect the failure mode that dominates viable models.
-|         gate: Causal ablation must improve answer/termination KL without harming long reasoning traces.
+|   |     why: Separate importance from answer and stop-token gradients to protect the failure mode that dominates viable models.
+|   |     gate: Causal ablation must improve answer/termination KL without harming long reasoning traces.
+|   `-- [+] Reasoning-boundary activation proxy  [bucket B/C]
+|             why: Round 15 weights first/last completion activations in C allocation and first/last completion losses in B recovery.
+|             gate: Must beat matched full-sequence allocation or uniform recovery; it is only a proxy until gradient-level attribution is implemented.
 `-- [x] Magnitude-only 'important synapse' proxy
           why: It collapses the biological premise back into ordinary outlier retention; must remain a matched control only.
 ```

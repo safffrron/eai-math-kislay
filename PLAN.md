@@ -406,7 +406,22 @@ training objective; global token/sequence distillation and bit annealing remain
 materially different open mechanisms. Full evidence:
 [`experiments/rounds/r14_refinement_gsq/ROUND.md`](experiments/rounds/r14_refinement_gsq/ROUND.md).
 
-### W8e — Global reasoning-aware quantization *(next)*
+### W8e — Robust allocation and quantized-source recovery *(Round 15 built)*
+
+Round 15 makes the next live-frontier test before reopening A. Six C arms use
+two independent 96-trace activation fields, their consensus, block 32/64/128,
+and a first/last-completion blend. This distinguishes a reproducible block-64
+mechanism from a lucky 32-trace allocation. Four B arms restore the physical
+W3/W4/W8 artifact, adapt its quantized behavior with uniform, early, tail, or
+boundary-weighted completion loss, then independently re-GPTQ and repack it.
+
+This is PTQ-initialized, hard-target sequence adaptation—not full fake-quant
+QAT or soft-logit distillation. If none of the B arms beats .879, the next
+training step must add teacher distributions (KL/generalized JSD) or on-policy
+quantized traces rather than increasing LoRA dose blindly. Full protocol:
+[`experiments/rounds/r15_reasoning_aware/ROUND.md`](experiments/rounds/r15_reasoning_aware/ROUND.md).
+
+### W8f — Global reasoning-aware quantization for A *(gated after Round 15)*
 
 Use the out-of-band learned four-level GSQ model only as a recovery control.
 Train it end-to-end on verified math completions against the BF16 teacher's
@@ -417,15 +432,10 @@ The measured binary and four-level representations imply an upper bound of
 about 56% four-level / 44% binary under 840 MB; the actual packer must charge
 every scale and side stream.
 
-The same infrastructure then gives B a depth experiment: quantization-aware
-brevity/reasoning distillation of the R13 W3/W4/W8 frontier. C needs only a
-small robustness study around block 64 (larger/bootstrap sensitivity, block
-32/128 controls) rather than another broad precision sweep.
-
-**Priority correction after the final Week-1 clarification:** A remains the
-next viable A premise, but not the next compute priority. B/20% and C/40% were
-both submitted. Harden C's robustness and train B's quantized behavior; pause A
-until its out-of-band precursor becomes nonzero or scoring makes 10% compelling.
+**Priority after the final Week-1 clarification:** A remains the next viable A
+premise, but not the current compute priority. Round 15 first hardens C and
+trains B's quantized behavior. A stays paused until that evidence arrives, its
+out-of-band precursor becomes nonzero, or scoring makes 10% compelling.
 
 ### W9 — Track 2 / Track 2+ *(parallel, lower urgency)*
 
@@ -580,3 +590,4 @@ artifact itself belongs in the prescribed Hugging Face repository.
 | Aug 13 | **Pause A as a submission priority** | global 1/2-bit distillation remains the next A mechanism, but a zero-accuracy artifact does not justify Week-1 submission compute |
 | Aug 14 | **Submit B/20% and C/40% to both tracks** | the same physical artifact may enter Track 2 when its packed representation has a credible CUDA path |
 | Aug 14 | **Freeze Week-1 repositories after clean-room validation** | C40 imported and restored from a clean clone; subsequent work belongs to Round 15, not the submitted folders |
+| Aug 16 | **Round 15 tests robustness plus behavioral recovery** | six C arms replicate/merge position-conditioned sensitivity; four B arms adapt the restored physical frontier and survive an exact requantize/repack test |

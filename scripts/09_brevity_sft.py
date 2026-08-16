@@ -61,6 +61,27 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--cache-dir", default=None)
     parser.add_argument("--seed", type=int, default=6013)
     parser.add_argument(
+        "--loss-profile",
+        choices=("uniform", "early", "tail", "boundary"),
+        default="uniform",
+        help=(
+            "Weight all completion tokens equally, emphasize the first reasoning "
+            "tokens, the final tokens, or both boundaries."
+        ),
+    )
+    parser.add_argument(
+        "--focus-tokens",
+        type=int,
+        default=512,
+        help="Number of completion tokens emphasized at each selected boundary.",
+    )
+    parser.add_argument(
+        "--focus-weight",
+        type=float,
+        default=2.0,
+        help="Relative loss weight for tokens selected by --loss-profile.",
+    )
+    parser.add_argument(
         "--target-profile",
         choices=("full", "mlp"),
         default="full",
@@ -97,11 +118,17 @@ class TraceDataset(Dataset):
         tokenizer,
         max_length: int,
         allowed_token_ids: set[int] | None = None,
+        loss_profile: str = "uniform",
+        focus_tokens: int = 512,
+        focus_weight: float = 2.0,
     ):
         self.records = records
         self.tokenizer = tokenizer
         self.max_length = max_length
         self.allowed_token_ids = allowed_token_ids
+        self.loss_profile = loss_profile
+        self.focus_tokens = focus_tokens
+        self.focus_weight = focus_weight
 
     def __len__(self) -> int:
         return len(self.records)
@@ -124,24 +151,43 @@ class TraceDataset(Dataset):
                 token_id if token_id == IGNORE or token_id in self.allowed_token_ids else IGNORE
                 for token_id in labels
             ]
+        prompt_kept = min(len(prompt_ids), len(input_ids))
+        completion_kept = len(input_ids) - prompt_kept
+        completion_weights = torch.ones(completion_kept, dtype=torch.float32)
+        if completion_kept and self.loss_profile != "uniform":
+            focused = torch.zeros(completion_kept, dtype=torch.bool)
+            width = min(self.focus_tokens, completion_kept)
+            if self.loss_profile in {"early", "boundary"}:
+                focused[:width] = True
+            if self.loss_profile in {"tail", "boundary"}:
+                focused[-width:] = True
+            completion_weights[focused] = self.focus_weight
+        loss_weights = torch.cat(
+            [torch.zeros(prompt_kept, dtype=torch.float32), completion_weights]
+        )
         return {
             "input_ids": torch.tensor(input_ids),
             "labels": torch.tensor(labels),
+            "loss_weights": loss_weights,
         }
 
 
 def collate(batch, pad_id: int):
     width = max(len(b["input_ids"]) for b in batch)
-    input_ids, labels, mask = [], [], []
+    input_ids, labels, mask, loss_weights = [], [], [], []
     for item in batch:
         pad = width - len(item["input_ids"])
         input_ids.append(torch.cat([item["input_ids"], torch.full((pad,), pad_id)]))
         labels.append(torch.cat([item["labels"], torch.full((pad,), IGNORE)]))
         mask.append(torch.cat([torch.ones(len(item["input_ids"])), torch.zeros(pad)]))
+        loss_weights.append(
+            torch.cat([item["loss_weights"], torch.zeros(pad, dtype=torch.float32)])
+        )
     return {
         "input_ids": torch.stack(input_ids).long(),
         "labels": torch.stack(labels).long(),
         "attention_mask": torch.stack(mask).long(),
+        "loss_weights": torch.stack(loss_weights).float(),
     }
 
 
@@ -150,6 +196,10 @@ def main() -> None:
     from peft import LoraConfig, get_peft_model
 
     random.seed(args.seed)
+    if args.focus_tokens < 1:
+        raise SystemExit("--focus-tokens must be positive")
+    if args.focus_weight < 1:
+        raise SystemExit("--focus-weight must be at least 1")
     torch.manual_seed(args.seed)
     if torch.cuda.is_available():
         torch.cuda.manual_seed_all(args.seed)
@@ -175,7 +225,15 @@ def main() -> None:
             raise SystemExit("--vocab-keep-file must contain a non-empty unique JSON id list")
         allowed_token_ids = set(raw_ids)
         print(f"      restricted training vocabulary: {len(allowed_token_ids):,} tokens")
-    dataset = TraceDataset(kept, tokenizer, args.max_length, allowed_token_ids)
+    dataset = TraceDataset(
+        kept,
+        tokenizer,
+        args.max_length,
+        allowed_token_ids,
+        loss_profile=args.loss_profile,
+        focus_tokens=args.focus_tokens,
+        focus_weight=args.focus_weight,
+    )
     generator = torch.Generator()
     generator.manual_seed(args.seed)
     loader = DataLoader(
@@ -274,28 +332,30 @@ def main() -> None:
     for epoch in range(args.epochs):
         for i, batch in enumerate(loader):
             batch = {k: v.to(model.device) for k, v in batch.items()}
-            if allowed_vocab_mask is None:
-                loss = peft_model(**batch).loss
-            else:
-                # The physical A checkpoint has zero-filled omitted rows and
-                # evaluation excludes those IDs. Exclude them from both the
-                # target labels and the softmax denominator during recovery.
-                outputs = peft_model(
-                    input_ids=batch["input_ids"],
-                    attention_mask=batch["attention_mask"],
-                    use_cache=False,
-                )
-                shift_logits = outputs.logits[:, :-1, :].contiguous()
+            outputs = peft_model(
+                input_ids=batch["input_ids"],
+                attention_mask=batch["attention_mask"],
+                use_cache=False,
+            )
+            shift_logits = outputs.logits[:, :-1, :].contiguous()
+            if allowed_vocab_mask is not None:
+                # A vocabulary-truncated physical checkpoint cannot emit omitted
+                # ids. Match that denominator during quantized-source recovery.
                 shift_logits = shift_logits.masked_fill(
                     ~allowed_vocab_mask.view(1, 1, -1),
                     torch.finfo(shift_logits.dtype).min,
                 )
-                shift_labels = batch["labels"][:, 1:].contiguous()
-                loss = F.cross_entropy(
-                    shift_logits.view(-1, shift_logits.size(-1)),
-                    shift_labels.view(-1),
-                    ignore_index=IGNORE,
-                )
+            shift_labels = batch["labels"][:, 1:].contiguous()
+            weights = batch["loss_weights"][:, 1:].contiguous()
+            token_loss = F.cross_entropy(
+                shift_logits.view(-1, shift_logits.size(-1)),
+                shift_labels.view(-1),
+                ignore_index=IGNORE,
+                reduction="none",
+            ).view_as(shift_labels)
+            valid = shift_labels.ne(IGNORE)
+            weighted = weights * valid
+            loss = (token_loss * weighted).sum() / weighted.sum().clamp_min(1.0)
             loss = loss / args.grad_accum
             loss.backward()
             running += loss.item()
@@ -364,6 +424,9 @@ def main() -> None:
         "max_length": args.max_length,
         "max_trace_tokens": args.max_trace_tokens,
         "seed": args.seed,
+        "loss_profile": args.loss_profile,
+        "focus_tokens": args.focus_tokens,
+        "focus_weight": args.focus_weight,
         "target_profile": args.target_profile,
         "target_modules": targets,
         "trainable_parameters": trainable_parameters,

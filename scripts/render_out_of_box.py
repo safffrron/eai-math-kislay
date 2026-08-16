@@ -276,6 +276,15 @@ FIELDS: list[dict] = [
                     "bucket": "A/B/C",
                     "note": "Round 13's per-tensor allocator passed and Round 14's block-64 refinement established the C=.929 frontier.",
                     "gate": "PASSED at block64; reject finer selectors unless larger/bootstrap sensitivity reverses the measured .925/.921 regression.",
+                    "children": [
+                        {
+                            "label": "Bootstrap sensitivity consensus",
+                            "status": "BUILT",
+                            "bucket": "C",
+                            "note": "Round 15 independently samples two 96-trace activation fields, averages them, and compares block 32/64/128 under identical bytes.",
+                            "gate": "Seed agreement and consensus must match or beat the .929 frontier at n=560; otherwise the Round-14 gain is selection noise.",
+                        }
+                    ],
                 },
                 {
                     "label": "Structured residual reconstruction",
@@ -337,6 +346,15 @@ FIELDS: list[dict] = [
                     "bucket": "B/C",
                     "note": "Separate importance from answer and stop-token gradients to protect the failure mode that dominates viable models.",
                     "gate": "Causal ablation must improve answer/termination KL without harming long reasoning traces.",
+                    "children": [
+                        {
+                            "label": "Reasoning-boundary activation proxy",
+                            "status": "BUILT",
+                            "bucket": "B/C",
+                            "note": "Round 15 weights first/last completion activations in C allocation and first/last completion losses in B recovery.",
+                            "gate": "Must beat matched full-sequence allocation or uniform recovery; it is only a proxy until gradient-level attribution is implemented.",
+                        }
+                    ],
                 },
                 {
                     "label": "Magnitude-only 'important synapse' proxy",
