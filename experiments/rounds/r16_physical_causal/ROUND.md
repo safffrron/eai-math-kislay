@@ -122,7 +122,7 @@ Show progress from another terminal with:
 python scripts/49_round_progress.py show --state .work/r16/progress.json
 ```
 
-The baseline manifest totals about 104 GPU-hours of sequential wall-clock work;
+The baseline manifest totals about 104 hours of scheduled wall-clock work;
 actual duration can vary roughly 60–160 hours because generation length
 dominates. Evaluations use every supplied GPU. GPTQ, training, packing, and
 restoration are single-candidate operations on the first GPU or CPU.
