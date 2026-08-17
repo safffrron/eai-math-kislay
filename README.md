@@ -319,10 +319,13 @@ Full evidence:
 
 [`experiments/rounds/r16_physical_causal/ROUND.md`](experiments/rounds/r16_physical_causal/ROUND.md).
 
-Round 17 crosses a new completion-gradient/Fisher importance signal with the
-9.59 MB of real file headroom revealed by Round 16. It builds four physical C
-artifacts: activation at 3.359 GB, Fisher at 3.350 and 3.359 GB, and tempered
-Fisher at 3.359 GB. Long-command heartbeats are now every ten minutes:
+Round 17 completed four physical C arms in 3h38m. None beats `.932`: activation
+at 3.359 GB scores `.909`, Fisher at 3.350/3.359 GB scores `.912/.925`, and
+tempered Fisher scores `.921`. The activation headroom row loses significantly
+to Round 16 (23 versus 10 paired flips, p=.035); Fisher-3359 is statistically
+tied but lower (17 versus 13, p=.585). Global bit reallocation and diagonal
+Fisher replacement are closed. Fisher remains only a possible ranking signal
+for a future **frozen-base, upgrade-only** correction stream. Reproduce with:
 
 ```bash
 git pull
@@ -337,7 +340,7 @@ From another terminal:
 python scripts/49_round_progress.py show --state .work/r17/progress.json
 ```
 
-Full design and precommitted interpretations:
+Full evidence and decisions:
 [`experiments/rounds/r17_fisher_physical/ROUND.md`](experiments/rounds/r17_fisher_physical/ROUND.md).
 
 Round 9 reuses the surviving Round 8 GPTQ checkpoint and trace pool:

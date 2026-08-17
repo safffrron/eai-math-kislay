@@ -1,11 +1,68 @@
 # Round 17 — gradient-aware physical allocation and capacity reinvestment
 
-**Status:** built; awaiting Pandu evidence
+**Status:** complete — all four candidates reached n=560 in 3h38m
 
 **Command:** `./scripts/run_round17.sh 2,3 data/traces.jsonl`
 
 **Scale:** one completion-loss Fisher capture and four physical Bucket-C
 candidates. Every surviving candidate follows n=30 → n=100 → n=560.
+
+## Final result
+
+Round 17 does **not** move the physical C frontier. Round 16 raw block64 remains
+best at `.932`; all four new physical artifacts score `.909–.925` and were
+correctly deleted by the retention policy.
+
+The strongest new row is full Fisher at the larger budget: `.925`, with the
+best parse (`.961`) and truncation (`.041`) in the round. Against Round 16 it
+loses 17 paired examples and wins 13 (exact McNemar p=.585), so it is
+statistically compatible with the baseline but supplies no evidence of an
+improvement. Its lower `acc|finished` (`.965` versus `.981`) exactly offsets
+the termination improvement: completion gradients moved the failure mode but
+did not increase total correctness.
+
+Blindly spending the extra bytes is actively unsafe. Re-running the proven
+activation objective at 3.359 GB falls from `.932` to `.909`; Round 16 wins 23
+paired examples and the new row only 10 (p=.035). A larger global knapsack can
+swap bit assignments rather than merely upgrade the old representation, and
+the imperfect activation proxy prefers a lower-generation-accuracy solution.
+“More precision” is not monotonic when the whole allocation is reoptimized.
+
+Fisher changes that interaction in a useful but non-frontier way. At the same
+3.359 GB budget it scores `.925` versus activation's `.909`; at 3.350 GB it
+scores only `.912`. These are descriptive comparisons because the evidence
+block does not contain direct candidate-to-candidate paired flips. They show
+that output gradients make better use of added capacity than the activation
+proxy, not that Fisher beats the existing model. Square-root tempering reaches
+`.921`, below raw Fisher, so the tested shrinkage is not preferred.
+
+| candidate | disk bytes | accuracy | parse | truncation | acc\|finished | paired p vs R16 |
+|---|---:|---:|---:|---:|---:|---:|
+| `c_act_b3359` | 3,359,383,872 | .909 | .952 | .052 | .957 | **.035** |
+| `c_fisher_b3350` | 3,350,467,711 | .912 | .945 | .059 | .970 | .108 |
+| `c_fisher_b3359` | 3,359,471,759 | **.925** | **.961** | **.041** | .965 | .585 |
+| `c_fisher_sqrt_b3359` | 3,359,416,740 | .921 | .950 | .052 | **.970** | .392 |
+
+The capture is technically healthy: 32 train traces, 32,377 positions, 29,362
+supervised tokens, all 248 text Linears, and all 200 adaptive tensors with both
+input and output statistics. Every artifact is below the physical ceiling; the
+tightest disk margin is 528,241 bytes. There are no critical diagnostics. The
+collector printed 22/23 because it runs before marking its own stage complete;
+the final persisted state is 23/23.
+
+## Decisions
+
+1. Keep Round 16 raw physical C at `.932`; retain no Round-17 artifact.
+2. Close fresh global allocation as a way to spend C's final bytes. The old
+   selection must be frozen before any enhancement is added.
+3. Close 32-trace diagonal completion-Fisher as a replacement objective for
+   global bit allocation. More traces or a full matrix are not justified by
+   this result alone.
+4. Keep Fisher available only as a **secondary ranking signal** for monotonic,
+   upgrade-only corrections: start from the exact Round-16 bits and add bytes
+   without downgrading or swapping any existing block.
+5. The next major gain should come from a new representation/training premise,
+   not another activation/Fisher mixture or another 3.35–3.359 GB knapsack.
 
 ## Why this is the next global step
 

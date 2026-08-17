@@ -31,8 +31,8 @@ input/output vocabulary storage.
 |             why: Upgrade only groups with the largest activation-weighted distortion per added byte.
 |             gate: Round 13 passed: 164.46 MB funded W3/W4/W8 and B=.879. Round 14 then closed extra rows/W9+: best .868.
 |-- [ ] Progressive A→B→C correction stream  [bucket A/B/C]
-|         why: JPEG2000-style base representation plus distortion-ranked enhancement passes at each band boundary.
-|         gate: Calibration KL must improve monotonically at every physical prefix.
+|         why: JPEG2000-style frozen base plus distortion-ranked enhancement passes; Round 17 shows why upgrades must be nested instead of globally reallocating bits.
+|         gate: Freeze the R16 physical codes, spend only the 9.59 MB headroom, and require physical-prefix generation never to regress.
 `-- [x] Error-correcting codes
           why: They add redundancy against corruption; storage corruption is not the objective.
 ```
@@ -166,9 +166,9 @@ Sources: [Optimal-transport model fusion](https://proceedings.neurips.cc/paper/2
 ```text
 [ ] Preserve task-stable synapses, not merely large residuals
 |     why: Useful only when importance is stable across math families and beats magnitude at identical bytes.
-|-- [+] Fisher/SI synaptic-consolidation residual  [bucket C first; then A/B]
-|         why: Round 17 implements diagonal completion-loss Fisher allocation: input activation moments × output-gradient moments × quantization residual².
-|         gate: Cross matched 3.350 GB and headroom-funded 3.359 GB physical artifacts; promote only above the raw physical .932 baseline with paired flips.
+|-- [x] Fisher/SI synaptic-consolidation residual  [bucket C first; then A/B]
+|         why: Round 17's diagonal completion-loss Fisher allocation scores .912 at 3.350 GB and .925 at 3.359 GB, below raw physical .932.
+|         gate: FAILED as a replacement global allocator. Fisher may rank an upgrade-only side stream, but that is a new nested premise.
 |-- [ ] Answer/termination engram  [bucket B/C]
 |   |     why: Separate importance from answer and stop-token gradients to protect the failure mode that dominates viable models.
 |   |     gate: Causal ablation must improve answer/termination KL without harming long reasoning traces.

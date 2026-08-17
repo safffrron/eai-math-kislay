@@ -454,7 +454,7 @@ to .870; the seed is not the adaptation regression. The adapted source ties
 p=.011. Future B recovery must optimize through the code grid or charge a
 separate correction stream; merge-then-re-GPTQ is closed.
 
-### W8g — Completion-gradient allocation and physical headroom *(Round 17 built)*
+### W8g — Completion-gradient allocation and physical headroom *(Round 17 complete)*
 
 Round 17 spends the 9,590,802 bytes left below C's exact file ceiling and adds
 output-gradient importance. It crosses activation versus diagonal Fisher at
@@ -463,6 +463,19 @@ Fisher robustness arm. All four candidates are physically packed before the
 generation funnel. This distinguishes capacity, importance signal, and their
 interaction rather than making another local one-variable sweep. See
 [`experiments/rounds/r17_fisher_physical/ROUND.md`](experiments/rounds/r17_fisher_physical/ROUND.md).
+
+All four rows lose to the `.932` physical frontier. Activation at 3.359 GB
+scores `.909` and its paired regression is significant (p=.035). Fisher scores
+`.912` at 3.350 GB and `.925` at 3.359 GB; the larger row is statistically tied
+to the baseline (p=.585) but not better. Tempered Fisher scores `.921`.
+
+This closes two premises: spare bytes are not safely spent by rerunning a
+global knapsack, and 32-trace diagonal completion Fisher is not a replacement
+allocation objective. The useful residual observation is narrower: Fisher
+descriptively mitigates the larger-budget activation failure. If those last
+bytes are revisited, freeze every Round-16 selected width and permit only
+monotonic upgrades or an explicitly charged correction stream. Do not let the
+allocator swap/downgrade existing blocks.
 
 ### W8h — Global reasoning-aware quantization for A *(gated after live-frontier work)*
 
@@ -475,10 +488,11 @@ The measured binary and four-level representations imply an upper bound of
 about 56% four-level / 44% binary under 840 MB; the actual packer must charge
 every scale and side stream.
 
-**Priority after the final Week-1 clarification:** A remains the next viable A
-premise, but not the current compute priority. Physical C equivalence and the
-B causal controls come first. A stays paused until that evidence arrives, its
-out-of-band precursor becomes nonzero, or scoring makes 10% compelling.
+**Priority after Round 17:** A remains the next viable A premise, but not the
+automatic compute priority. Physical C equivalence, B causality, and global C
+headroom allocation are now resolved. Choose between B quantization-aware
+distillation, a nested C correction stream, and the out-of-band A precursor
+based on Week-1 scoring and implementation risk.
 
 ### W9 — Track 2 / Track 2+ *(parallel, lower urgency)*
 
@@ -514,8 +528,8 @@ Humming smoke is isolated from accuracy experiments.
 ## 7. Order of operations
 
 1. Keep the four Week-1 repositories frozen while official evaluation is pending.
-2. Run Round 17's physical activation/Fisher × byte-budget matrix against the
-   `.932` Round-16 artifact; use paired flips before trusting small deltas.
+2. Keep the `.932` Round-16 C artifact fixed. Any final-byte experiment must be
+   nested/upgrade-only; do not rerun global activation or Fisher allocation.
 3. Apply global quantization-aware brevity/reasoning distillation to the physical
    B W3/W4/W8 frontier; capacity-only reinvestment is already closed.
 4. Use official Week-1 scoring to decide the Week-2 balance between B/20% and
@@ -641,3 +655,6 @@ artifact itself belongs in the prescribed Hugging Face repository.
 | Aug 17 | **Reject same-byte block-floating scales** | .923 versus raw .932, identical max scale error, raw-only 16 vs normalized-only 11 (p=.442) |
 | Aug 17 | **Close hard-target adaptation followed by re-GPTQ** | adapted BF16 .879 falls to physical .841; paired 42 vs 21 flips (p=.011), while seed1505 itself is not harmful |
 | Aug 17 | **Build Round 17 Fisher × capacity matrix** | completion-loss output gradients are crossed with 3.350/3.359 GB physical budgets; heartbeats reduced from one to ten minutes |
+| Aug 17 | **Keep Round-16 C after Round 17** | all new physical rows score .909–.925 versus .932; every generated artifact is deleted under the retention rule |
+| Aug 17 | **Reject blind physical-headroom reallocation** | activation-3359 falls to .909 with paired p=.035; more nominal bits are not monotonic when the whole allocation changes |
+| Aug 17 | **Close diagonal Fisher as global allocator** | Fisher-3359 is the best challenger at .925 (p=.585 vs baseline), useful only as a possible upgrade-ranking signal |

@@ -1,4 +1,4 @@
-# Handoff — checkpoint 5, Week-1 submission, and Round 16
+# Handoff — checkpoint 5, Week-1 submission, and Round 17
 
 A factual briefing for someone picking this up cold. Detailed evidence for
 rounds 11–14 and the week-1 submission decision is frozen in
@@ -101,6 +101,13 @@ after physical packing and restoration, at 3,350,409,198 bytes, and is now the
 C frontier. The matched power-of-two scale codec scores .923. Raw wins 16
 paired examples versus 11 for normalization (p=.442), while maximum reported
 scale-storage error is identical; normalization is closed.
+
+Round 17 does not advance it. Activation-3359=.909, Fisher-3350=.912,
+Fisher-3359=.925, and tempered-Fisher-3359=.921. The capacity-only activation
+row is significantly worse than Round 16 (p=.035); the closest Fisher row is
+statistically tied but lower (p=.585). This closes fresh global reallocation as
+a way to spend C's last bytes. A later enhancement must keep the Round-16
+allocation immutable and add only nested upgrades or a charged residual.
 
 ### Bucket B
 
@@ -294,11 +301,13 @@ Its two sensitivity replicates use the first two GPUs concurrently;
 construction/training uses the first GPU and evaluation uses every supplied
 GPU. Regenerate paste-ready evidence with `python scripts/48_collect_round15.py`.
 
-Next, run Round 17's physical C matrix. It spends the real 9.59 MB headroom and
-crosses the proven activation objective with diagonal completion-loss Fisher
-at matched and larger budgets. Do not spend another round on scale
-normalization, calibration-seed sweeps, capacity-only B, or hard-label
-merge-then-GPTQ adaptation. Run:
+Round 17 is complete. Activation at 3.359 GB scores `.909`; Fisher at
+3.350/3.359 GB scores `.912/.925`; tempered Fisher scores `.921`. None beats
+the `.932` Round-16 artifact, so all four artifacts were deleted. The
+activation headroom regression is paired-significant (p=.035), while the best
+Fisher row is statistically tied but lower (p=.585). Do not spend another
+round on a fresh global C knapsack. If the remaining bytes are revisited,
+freeze Round-16 bits and add only monotonic upgrades/corrections. Reproduce:
 
 ```bash
 git pull
@@ -309,4 +318,4 @@ unset CUDA_VISIBLE_DEVICES
 
 The terminal prints a progress heartbeat every ten minutes. A second terminal
 can query `.work/r17/progress.json` with `scripts/49_round_progress.py show`.
-Full design: `experiments/rounds/r17_fisher_physical/ROUND.md`.
+Full evidence: `experiments/rounds/r17_fisher_physical/ROUND.md`.

@@ -1,6 +1,6 @@
-# Technique retrospective after Round 16
+# Technique retrospective after Round 17
 
-This is the mechanism-level view of rounds 1–16. It complements the chronological
+This is the mechanism-level view of rounds 1–17. It complements the chronological
 round records: a method is counted as working only when generation accuracy or a
 required physical constraint improved, not when weight error or perplexity moved.
 
@@ -32,6 +32,7 @@ calibration activations make errors consequential.
 | entropy headroom | makes higher-precision physical artifacts fit | saved bytes help only if spent on a useful component |
 | finer block allocation | row16 .925 and row4 .921 | confirms locality, but exposes sensitivity-estimation noise |
 | position-weighted recovery loss | R15 early/tail/boundary arms trade parse, truncation, and `acc|finished` | useful diagnosis, but no accuracy gain |
+| completion-gradient Fisher | R17 Fisher-3359 .925 versus activation-3359 .909 | gradients mitigate a bad larger-budget allocation, but do not beat the .932 frontier |
 
 ## What failed under the tested premise
 
@@ -50,6 +51,8 @@ calibration activations make errors consequential.
 | raw sensitivity consensus / boundary blending | 15 | consensus block64 .920; block32/128 .918; boundary blend .912 | close equal-mean consensus and first/last activation proxy as tested |
 | short hard-target B adaptation | 15–16 | .879 before GPTQ, .841 after; paired p=.011 | reject merge-then-re-GPTQ; use QAT or a charged correction stream |
 | power-of-two scale normalization | 16 | .923 versus raw physical .932; identical max scale error | reject tested same-byte block-floating codec |
+| fresh global C headroom allocation | 17 | activation-3359 .909; paired p=.035 versus .932 | closed; freeze the base before spending residual bytes |
+| diagonal Fisher as global allocator | 17 | .912 at 3.350 GB, .925 at 3.359 GB | closed as replacement objective; possible secondary upgrade rank only |
 
 “Closed” is premise-specific. For example, global distillation with bit
 annealing is not the same experiment as local GSQ, and progressive
@@ -61,7 +64,7 @@ permutation-aligned sharing is not the same experiment as mean-merging layers.
 |---|---|---:|---:|---|
 | A | none | ≤0.840 GB required | .000 best | representation must be learned end-to-end |
 | B | R13 W3/W4/W8 + short2500 + predictor + zlib | 1.626481790 GB | **.879** | 6.1 points to BF16; more bytes did not help |
-| C (physical) | R16 raw seed-1501 block-64 artifact | 3.350409198 GB on disk | **.932** | 0.008 below BF16; spend 9.59 MB physical headroom |
+| C (physical) | R16 raw seed-1501 block-64 artifact | 3.350409198 GB on disk | **.932** | 0.008 below BF16; global headroom spending failed |
 
 The independent R15 sensitivity seeds bracket the R14 result (.930 and .927),
 and Round 16 converts the seed-1501 allocation into a `.932` physical artifact.
@@ -69,6 +72,15 @@ Physical packing is therefore not the generic cause of the Week-1 `.914`
 score. Power-of-two normalization scores .923 with the same tensor bytes and
 identical maximum scale error. The creative transplant was falsifiable and is
 now closed rather than retained because it sounded novel.
+
+Round 17 then shows that nominal precision is not monotonic under a fresh
+global allocation. Spending almost all remaining C bytes with the same
+activation objective drops `.932→.909` (paired p=.035), because the knapsack
+can exchange old bit assignments rather than simply add precision. Full
+completion Fisher improves that larger-budget failure to `.925` and cuts
+truncation to `.041`, but lowers conditional correctness and does not beat the
+baseline. Any later use of those bytes must be successive refinement: freeze
+the exact Round-16 codes/widths and add only upgrades or a charged residual.
 
 ## Next A hypothesis, if that band is revisited
 
@@ -102,9 +114,10 @@ another hard-label merge-then-GPTQ arm is not.
 
 The promotion order is deliberate:
 
-1. spend C's measured physical headroom and test output-gradient/Fisher allocation;
-2. if C stays within noise of .932, stop local allocation and build a physical
-   quantization-aware correction/distillation path;
+1. freeze the `.932` physical C artifact; if its headroom is revisited, use an
+   upgrade-only successive-refinement stream rather than global reallocation;
+2. stop activation/Fisher mixture sweeps and build a physical quantization-aware
+   correction/distillation path;
 3. implement fake-quantized KL/generalized-JSD teacher distillation on the
    canonical B artifact with an unchanged-base control;
 4. recover out-of-band 2-bit A correctness only after that objective is proven;

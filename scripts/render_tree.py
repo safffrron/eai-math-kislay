@@ -377,7 +377,17 @@ BUCKET_TREES: dict[str, dict] = {
                                 "status": "ADOPTED",
                                 "children": [
                                     {"key": "r16_c_physical_pow2_seed1501_checkpoint", "label": "same-byte power-of-two scale normalization", "note": ".923; raw-only=16 vs pow2-only=11 (p=.442), no accuracy or scale-error upside", "status": "DEAD"},
-                                    {"label": "Round 17: Fisher importance x physical headroom", "note": "cross activation/Fisher objectives with 3.350/3.359 GB tensor budgets; all candidates are packed before generation", "status": "OPEN"},
+                                    {
+                                        "key": "r17_c_fisher_b3359_checkpoint",
+                                        "label": "Round 17: Fisher importance x physical headroom",
+                                        "note": "best row .925; none beats .932. Fresh activation-3359 falls to .909 with paired p=.035",
+                                        "status": "DEAD",
+                                        "children": [
+                                            {"key": "r17_c_act_b3359_checkpoint", "label": "activation at 3.359 GB", "note": ".909; blind headroom spending through global reallocation is significantly harmful", "status": "DEAD"},
+                                            {"key": "r17_c_fisher_b3350_checkpoint", "label": "Fisher at matched 3.350 GB", "note": ".912; output gradients do not replace the activation objective", "status": "DEAD"},
+                                            {"key": "r17_c_fisher_sqrt_b3359_checkpoint", "label": "tempered Fisher at 3.359 GB", "note": ".921; shrinkage does not beat raw Fisher", "status": "DEAD"},
+                                        ],
+                                    },
                                 ],
                             },
                         ],

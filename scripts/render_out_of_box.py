@@ -52,8 +52,8 @@ FIELDS: list[dict] = [
                     "label": "Progressive A→B→C correction stream",
                     "status": "OPEN",
                     "bucket": "A/B/C",
-                    "note": "JPEG2000-style base representation plus distortion-ranked enhancement passes at each band boundary.",
-                    "gate": "Calibration KL must improve monotonically at every physical prefix.",
+                    "note": "JPEG2000-style frozen base plus distortion-ranked enhancement passes; Round 17 shows why upgrades must be nested instead of globally reallocating bits.",
+                    "gate": "Freeze the R16 physical codes, spend only the 9.59 MB headroom, and require physical-prefix generation never to regress.",
                 },
                 {
                     "label": "Error-correcting codes",
@@ -342,10 +342,10 @@ FIELDS: list[dict] = [
             "children": [
                 {
                     "label": "Fisher/SI synaptic-consolidation residual",
-                    "status": "BUILT",
+                    "status": "DEAD",
                     "bucket": "C first; then A/B",
-                    "note": "Round 17 implements diagonal completion-loss Fisher allocation: input activation moments × output-gradient moments × quantization residual².",
-                    "gate": "Cross matched 3.350 GB and headroom-funded 3.359 GB physical artifacts; promote only above the raw physical .932 baseline with paired flips.",
+                    "note": "Round 17's diagonal completion-loss Fisher allocation scores .912 at 3.350 GB and .925 at 3.359 GB, below raw physical .932.",
+                    "gate": "FAILED as a replacement global allocator. Fisher may rank an upgrade-only side stream, but that is a new nested premise.",
                 },
                 {
                     "label": "Answer/termination engram",
