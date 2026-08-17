@@ -41,7 +41,38 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--seed", type=int, default=1701)
     parser.add_argument("--device", default="cuda:0")
     parser.add_argument("--cache-dir", default=None)
+    parser.add_argument(
+        "--loss-region",
+        choices=("completion", "tail", "eos"),
+        default="completion",
+        help="Completion tokens whose loss defines the output-gradient importance field.",
+    )
+    parser.add_argument(
+        "--tail-tokens",
+        type=int,
+        default=128,
+        help="For --loss-region tail, supervise only the final N completion tokens.",
+    )
     return parser.parse_args()
+
+
+def mask_loss_region(
+    labels: torch.Tensor,
+    *,
+    prompt_length: int,
+    region: str,
+    tail_tokens: int,
+) -> torch.Tensor:
+    """Mask labels in-place to the completion region defining the Fisher loss."""
+    sequence_length = int(labels.shape[-1])
+    labels[:, :prompt_length] = -100
+    if region == "tail":
+        labels[:, : max(prompt_length, sequence_length - tail_tokens)] = -100
+    elif region == "eos":
+        labels[:, :-1] = -100
+    elif region != "completion":
+        raise ValueError(f"unknown loss region: {region}")
+    return labels
 
 
 def main() -> None:
@@ -50,6 +81,8 @@ def main() -> None:
         raise SystemExit(f"refusing to overwrite Fisher cache: {args.out}")
     if args.num_samples < 8:
         raise SystemExit("--num-samples must be at least 8")
+    if args.tail_tokens < 1:
+        raise SystemExit("--tail-tokens must be positive")
 
     records = []
     with args.traces.open() as handle:
@@ -146,7 +179,12 @@ def main() -> None:
             sequence_length,
         )
         labels = encoded["input_ids"].clone()
-        labels[:, :prompt_length] = -100
+        labels = mask_loss_region(
+            labels,
+            prompt_length=prompt_length,
+            region=args.loss_region,
+            tail_tokens=args.tail_tokens,
+        )
         encoded = {key: value.to(args.device) for key, value in encoded.items()}
         labels = labels.to(args.device)
         outputs = model(**encoded, use_cache=False)
@@ -207,6 +245,8 @@ def main() -> None:
         "num_samples": len(records),
         "max_length": args.max_length,
         "seed": args.seed,
+        "loss_region": args.loss_region,
+        "tail_tokens": args.tail_tokens if args.loss_region == "tail" else None,
         "tokens": token_count,
         "supervised_tokens": supervised_tokens,
         "mean_completion_loss": sum(losses) / max(len(losses), 1),

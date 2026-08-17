@@ -388,6 +388,11 @@ BUCKET_TREES: dict[str, dict] = {
                                             {"key": "r17_c_fisher_sqrt_b3359_checkpoint", "label": "tempered Fisher at 3.359 GB", "note": ".921; shrinkage does not beat raw Fisher", "status": "DEAD"},
                                         ],
                                     },
+                                    {
+                                        "label": "Round 18: frozen-base successive refinement",
+                                        "note": "QUEUED: activation, weight, full-Fisher and answer-tail Fisher may only upgrade R16 widths; no block can be downgraded",
+                                        "status": "OPEN",
+                                    },
                                 ],
                             },
                         ],
@@ -447,6 +452,11 @@ BUCKET_TREES: dict[str, dict] = {
                                 "label": "Round 16: calibration/adaptation causal controls",
                                 "note": "seed1505 improves unchanged rebuild .857→.870; adaptation ties .879 before GPTQ then falls to .841 after it (paired p=.011)",
                                 "status": "DEAD",
+                            },
+                            {
+                                "label": "Round 18: charged post-quantization distillation",
+                                "note": "QUEUED: exact R13 artifact plus rank-8 residual; hard CE vs KL vs mixed vs grouped JSD, with no re-GPTQ",
+                                "status": "OPEN",
                             },
                         ],
                     },

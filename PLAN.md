@@ -48,8 +48,13 @@ C to .929 with row-block-64 allocation, but neither B capacity reinvestment nor
 local learned GSQ produced another frontier. Round 15 reproduced block64 at
 .930/.927. Round 16 then established the raw **physical** artifact at .932,
 rejected block-floating scales, and showed that re-GPTQ—not calibration seed—
-destroys the tested B adapter. A still requires global reasoning-aware training
-of the compact representation.
+destroys the tested B adapter. Round 17 then closed fresh global C
+reallocation: all four physical challengers scored .909–.925. Round 18 is a
+checkpoint-quality two-track test. Its C branch makes every `.932` base width
+immutable and permits only upward transitions; its B branch stores a rank-8
+recovery stream beside the exact `.879` artifact and learns directly from hard
+targets or the teacher's retained-vocabulary distribution. A still requires
+global reasoning-aware training of the compact representation.
 
 ---
 

@@ -1,4 +1,4 @@
-# Handoff — checkpoint 5, Week-1 submission, and Round 17
+# Handoff — checkpoint 5, Week-1 submission, and Round 18 ready
 
 A factual briefing for someone picking this up cold. Detailed evidence for
 rounds 11–14 and the week-1 submission decision is frozen in
@@ -109,6 +109,12 @@ statistically tied but lower (p=.585). This closes fresh global reallocation as
 a way to spend C's last bytes. A later enhancement must keep the Round-16
 allocation immutable and add only nested upgrades or a charged residual.
 
+Round 18 implements that exact constraint. Its four C arms start from the saved
+Round-16 selected-width map and reject any downgrade before packing. The extra
+capacity is ranked independently by activation, weight MSE, full-completion
+Fisher, and last-128-token Fisher. Mechanism evidence includes width transitions,
+upgraded weights, proxy gain, and cross-objective upgrade-set overlap.
+
 ### Bucket B
 
 Round 13 supersedes the B0/B2/Round-12 plateau. Short2500 plus GPTQ W3 MLP/W4
@@ -131,6 +137,13 @@ after seed-0 GPTQ. Paired flips are 42 pre-GPTQ-only versus 21 physical-only
 (p=.011). Close merge-then-re-GPTQ recovery. The retained Round-13 `.879`
 artifact remains canonical because independently rebuilding short2500 did not
 reproduce the exact learned source.
+
+Round 18 avoids that failed projection step. Four rank-8 adapters train directly
+on a fresh restore of the canonical artifact, remain unmerged in the charged
+representation, and are merged only by the reconstruction path. Hard CE, KL,
+mixed CE/KL and grouped JSD share one top-64 teacher cache over the exact 30k
+output set. The validator charges the base artifact, keep ids, adapter tensors,
+configuration and manifest against 1,682,400,000 bytes.
 
 ### Bucket A
 
@@ -319,3 +332,17 @@ unset CUDA_VISIBLE_DEVICES
 The terminal prints a progress heartbeat every ten minutes. A second terminal
 can query `.work/r17/progress.json` with `scripts/49_round_progress.py show`.
 Full evidence: `experiments/rounds/r17_fisher_physical/ROUND.md`.
+
+Round 18 is ready as the next long run and checkpoint boundary:
+
+```bash
+git pull
+./scripts/setup_round18.sh
+./scripts/run_round18.sh 2,3 data/traces.jsonl
+python scripts/57_collect_round18.py
+```
+
+It has 46 resumable stages, a ten-minute heartbeat, four monotonic C arms and
+four charged post-quantization B distillation arms. The final collector prints
+mechanism diagnostics and mid-run evidence as well as headline scores. Design:
+`experiments/rounds/r18_checkpoint_refinement/ROUND.md`.

@@ -343,6 +343,27 @@ python scripts/49_round_progress.py show --state .work/r17/progress.json
 Full evidence and decisions:
 [`experiments/rounds/r17_fisher_physical/ROUND.md`](experiments/rounds/r17_fisher_physical/ROUND.md).
 
+Round 18 is the long checkpoint round. It does not restart either frontier.
+Four C candidates freeze every width in the `.932` Round-16 allocation and
+spend only the remaining bytes as monotonic upgrades, ranked by activation,
+plain weight error, full-completion Fisher, or answer-tail Fisher. Four B
+candidates attach an exactly charged rank-8 residual directly to the canonical
+`.879` physical artifact and compare hard CE, teacher KL, mixed CE/KL, and
+grouped JSD without a destructive re-GPTQ pass. Its collector includes training
+curves, allocation transitions, upgrade overlap, exact representation bytes,
+paired flips, per-dataset metrics, and stage timings. Run:
+
+```bash
+git pull
+./scripts/setup_round18.sh
+./scripts/run_round18.sh 2,3 data/traces.jsonl
+python scripts/57_collect_round18.py
+```
+
+The suite has 46 resumable stages and an intentionally low-frequency ten-minute
+heartbeat. Full design and promotion rules:
+[`experiments/rounds/r18_checkpoint_refinement/ROUND.md`](experiments/rounds/r18_checkpoint_refinement/ROUND.md).
+
 Round 9 reuses the surviving Round 8 GPTQ checkpoint and trace pool:
 
 ```bash

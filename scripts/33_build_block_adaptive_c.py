@@ -48,6 +48,15 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--cache-dir", default=None)
     parser.add_argument(
+        "--base-allocation",
+        type=Path,
+        help=(
+            "Optional prior block-adaptive report. Every block is constrained to "
+            "retain or increase its prior width, turning allocation into a physically "
+            "nested enhancement stream instead of a destructive global reshuffle."
+        ),
+    )
+    parser.add_argument(
         "--report-only",
         action="store_true",
         help="Write the exact allocation report without materializing a BF16 checkpoint.",
@@ -123,6 +132,23 @@ def main() -> None:
         raise SystemExit(
             f"objective {args.objective} requires output_grad_second_moments"
         )
+    base_report = None
+    base_selected: dict[str, list[int]] = {}
+    if args.base_allocation:
+        base_report = json.loads(args.base_allocation.read_text())
+        if base_report.get("format") != "eaimath-block-adaptive-c-v1":
+            raise SystemExit("--base-allocation is not a block-adaptive C report")
+        if int(base_report.get("row_block", -1)) != args.row_block:
+            raise SystemExit("--base-allocation row block does not match --row-block")
+        if int(base_report.get("group_size", -1)) != args.group_size:
+            raise SystemExit("--base-allocation group size does not match --group-size")
+        raw_selected = base_report.get("selected_bits")
+        if not isinstance(raw_selected, dict) or not raw_selected:
+            raise SystemExit("--base-allocation has no selected_bits")
+        base_selected = {
+            str(name): [int(bits) for bits in widths]
+            for name, widths in raw_selected.items()
+        }
     model = load_model(
         args.model,
         dtype="bfloat16",
@@ -136,6 +162,7 @@ def main() -> None:
     seen: set[int] = set()
     sensitivity_hits = 0
     output_sensitivity_hits = 0
+    base_choices: dict[str, Choice] = {}
 
     print(
         f"[block-adaptive-c] profiling row_block={args.row_block}, "
@@ -195,7 +222,24 @@ def main() -> None:
                 key = f"{name}#{block_index}"
                 keys.append(key)
                 choices = []
+                base_bits = None
+                if base_report is not None:
+                    if name not in base_selected:
+                        raise SystemExit(f"base allocation is missing parameter: {name}")
+                    if len(base_selected[name]) != block_count:
+                        raise SystemExit(
+                            f"base allocation block count mismatch for {name}: "
+                            f"{len(base_selected[name])} != {block_count}"
+                        )
+                    base_bits = base_selected[name][block_index]
+                    if base_bits not in bits_list:
+                        raise SystemExit(
+                            f"base width {base_bits} for {key} is not in current choices "
+                            f"{bits_list}"
+                        )
                 for bits in bits_list:
+                    if base_bits is not None and bits < base_bits:
+                        continue
                     if parameter.ndim >= 2:
                         stored = quantized_bytes(
                             (rows, parameter.shape[-1]), bits, args.group_size
@@ -210,6 +254,10 @@ def main() -> None:
                             bytes=stored,
                             distortion=errors_by_bits[bits][block_index],
                         )
+                    )
+                if base_bits is not None:
+                    base_choices[key] = next(
+                        choice for choice in choices if choice.bits == base_bits
                     )
                 options[key] = choices
             layout[name] = {
@@ -232,6 +280,12 @@ def main() -> None:
     component_bytes = defaultdict(int)
     total_distortion = 0.0
     selected_report: dict[str, list[int]] = {}
+    transition_histogram: Counter = Counter()
+    upgraded_blocks = 0
+    downgraded_blocks = 0
+    upgraded_weights = 0
+    base_total_bytes = sum(choice.bytes for choice in base_choices.values())
+    base_total_distortion = sum(choice.distortion for choice in base_choices.values())
     named_parameters = dict(model.named_parameters())
     with torch.no_grad():
         for name, info in layout.items():
@@ -243,6 +297,17 @@ def main() -> None:
                 histogram[info["component"]][choice.bits] += 1
                 component_bytes[info["component"]] += choice.bytes
                 total_distortion += choice.distortion
+            if base_report is not None:
+                prior_widths = base_selected[name]
+                for block_index, (before, after) in enumerate(zip(prior_widths, widths)):
+                    transition_histogram[f"{before}->{after}"] += 1
+                    if after > before:
+                        upgraded_blocks += 1
+                        start = block_index * info["block"]
+                        rows = min(info["block"], parameter.shape[0] - start)
+                        upgraded_weights += rows * parameter.shape[-1]
+                    elif after < before:
+                        downgraded_blocks += 1
             if args.report_only or min(widths) >= 16:
                 continue
             target = parameter.data.to(args.device)
@@ -288,6 +353,21 @@ def main() -> None:
             for label, values in histogram.items()
         },
         "selected_bits": selected_report,
+        "base_allocation": None if args.base_allocation is None else str(args.base_allocation),
+        "base_total_bytes": None if base_report is None else base_total_bytes,
+        "added_bytes": None if base_report is None else total_bytes - base_total_bytes,
+        "base_total_distortion": None
+        if base_report is None
+        else base_total_distortion,
+        "distortion_reduction": None
+        if base_report is None
+        else base_total_distortion - total_distortion,
+        "upgrade_blocks": None if base_report is None else upgraded_blocks,
+        "downgrade_blocks": None if base_report is None else downgraded_blocks,
+        "upgraded_weights": None if base_report is None else upgraded_weights,
+        "transition_histogram": None
+        if base_report is None
+        else dict(sorted(transition_histogram.items())),
         "report_only": args.report_only,
     }
     (args.out / "block_adaptive_report.json").write_text(json.dumps(report, indent=2))
