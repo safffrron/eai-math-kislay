@@ -1,6 +1,6 @@
-# Technique retrospective after Round 15
+# Technique retrospective after Round 16
 
-This is the mechanism-level view of rounds 1–15. It complements the chronological
+This is the mechanism-level view of rounds 1–16. It complements the chronological
 round records: a method is counted as working only when generation accuracy or a
 required physical constraint improved, not when weight error or perplexity moved.
 
@@ -14,7 +14,7 @@ required physical constraint improved, not when weight error or perplexity moved
 | token-string embedding prediction | matched B .814 → .834 for 701,760 bytes | keep in physical B |
 | exact lossless code storage | 164.46 MB funded the R13 W3/W4/W8 artifact | codec is an enabling storage layer |
 | activation-aware byte allocation | R13 per-tensor C .923 vs weight-MSE .914 | task-aware distortion beats weight error |
-| moderate block-local allocation | R14 row-64 C .929; independent R15 row-64 seeds **.930/.927** | reproducible expanded-model mechanism; exact physical equivalence still open |
+| moderate block-local allocation | R14/R15 .929/.930/.927 expanded; R16 **.932 physical** | adopted physical C mechanism |
 | strict generation funnel | repeatedly rejected attractive low-MSE A objects | retain n=12 → 30 → 100 → 560 |
 
 The common feature is that each winner changes a measured failure mode: GPTQ
@@ -48,7 +48,8 @@ calibration activations make errors consequential.
 | more B vocabulary/attention precision | 14 | best R14 .868 versus R13 .879; three rows size-rejected | capacity-only B search closed |
 | local GSQ binary/ternary | 14 | both in-band rows 0/12, zero parse, full truncation | close local layer-MSE objective for A |
 | raw sensitivity consensus / boundary blending | 15 | consensus block64 .920; block32/128 .918; boundary blend .912 | close equal-mean consensus and first/last activation proxy as tested |
-| short hard-target B adaptation | 15 | all four arms .832–.841 versus physical .879 | reject candidates; causal mechanism remains confounded with GPTQ calibration seed |
+| short hard-target B adaptation | 15–16 | .879 before GPTQ, .841 after; paired p=.011 | reject merge-then-re-GPTQ; use QAT or a charged correction stream |
+| power-of-two scale normalization | 16 | .923 versus raw physical .932; identical max scale error | reject tested same-byte block-floating codec |
 
 “Closed” is premise-specific. For example, global distillation with bit
 annealing is not the same experiment as local GSQ, and progressive
@@ -60,23 +61,14 @@ permutation-aligned sharing is not the same experiment as mean-merging layers.
 |---|---|---:|---:|---|
 | A | none | ≤0.840 GB required | .000 best | representation must be learned end-to-end |
 | B | R13 W3/W4/W8 + short2500 + predictor + zlib | 1.626481790 GB | **.879** | 6.1 points to BF16; more bytes did not help |
-| C (expanded) | R15 short2500 block-64, sensitivity seed 1501 | 3.349982464 GB charged | **.930** | one problem above R14; replicate seed scored .927 |
-| C (physical) | Week-1 R14 block-64 artifact | 3.350387629 GB on disk | **.914** | exact-code export/evaluation gap must be resolved |
+| C (physical) | R16 raw seed-1501 block-64 artifact | 3.350409198 GB on disk | **.932** | 0.008 below BF16; spend 9.59 MB physical headroom |
 
 The independent R15 sensitivity seeds bracket the R14 result (.930 and .927),
-so the moderate block-64 allocation mechanism is reproducible. The one-problem
-lead of seed 1501 is not evidence that this seed is intrinsically better. More
-importantly, the currently tested physical artifact scored .914, not .929/.930.
-The next C experiment must capture and restore the exact selected codes/scales
-and evaluate that physical object before treating .930 as a submission gain.
-
-The physical audit sharpened the mechanism: the expanded grid applies FP32
-group scales and saves BF16 weights, whereas the artifact reconstructs from
-stored FP16 scales. Its measured max mismatch was .0185546875. Round 16 tests
-ordinary physical FP16 scales against same-byte power-of-two-normalized FP16
-scales. This is a block-floating source-coding experiment, not another local
-bit-allocation sweep, and both candidates are evaluated only after restoration
-from the physical artifact.
+and Round 16 converts the seed-1501 allocation into a `.932` physical artifact.
+Physical packing is therefore not the generic cause of the Week-1 `.914`
+score. Power-of-two normalization scores .923 with the same tensor bytes and
+identical maximum scale error. The creative transplant was falsifiable and is
+now closed rather than retained because it sounded novel.
 
 ## Next A hypothesis, if that band is revisited
 
@@ -101,20 +93,20 @@ best `acc|finished` (.955) but the worst truncation (.120); boundary weighting
 has the best truncation (.093) but weakest `acc|finished` (.921). This shows a
 real behavioral trade, not a frontier gain.
 
-Round 15 did not isolate why B regressed. Every arm was re-GPTQ calibrated with
-seed 1505, while the .879 Round-13 frontier used the default seed, and no
-zero-update seed-1505 control was run. The next B work therefore starts with a
-small causal matrix: reproduce the base at seed 0, re-GPTQ it unchanged at seed
-1505, and adapt with seed 0. It must also evaluate the merged BF16 adapter before
-re-GPTQ and record code-change fractions/layerwise divergence. Only then is
-soft-logit QAT justified.
+Round 16 isolates why B regressed. Seed1505 improves the unchanged rebuild
+from .857 to .870, so calibration seed is not the culprit. Adaptation ties the
+.879 frontier before GPTQ and falls to .841 after seed-0 GPTQ; paired p=.011.
+Reprojection onto the old three/four-bit grid erases useful small updates.
+Soft-logit QAT or a physically charged correction stream is now justified;
+another hard-label merge-then-GPTQ arm is not.
 
 The promotion order is deliberate:
 
-1. physicalize the exact seed-1501 C codes/scales and require restore equality;
-2. isolate B calibration-seed variance from the adaptation effect;
-3. if hard-target adaptation is truly negative, implement fake-quantized
-   KL/generalized-JSD teacher distillation with an unchanged-base control;
+1. spend C's measured physical headroom and test output-gradient/Fisher allocation;
+2. if C stays within noise of .932, stop local allocation and build a physical
+   quantization-aware correction/distillation path;
+3. implement fake-quantized KL/generalized-JSD teacher distillation on the
+   canonical B artifact with an unchanged-base control;
 4. recover out-of-band 2-bit A correctness only after that objective is proven;
 5. then anneal to an exact mixed 1/2-bit A representation;
 6. if global 2-bit A still scores zero, move to architecture-changing learned

@@ -33,7 +33,7 @@ CP1 is 30% of the course grade; its leaderboard component ~18%.
 
 | Bucket | Ours | Best published | Verdict |
 |---|---|---|---|
-| **C** | **3.350 GB / 0.930 expanded; 0.914 physical at n=560** | Red Hat W4A16, 5.2 GB | **block-64 is reproducible; exact physical export is next** |
+| **C** | **3.350409 GB / 0.932 physical at n=560** | Red Hat W4A16, 5.2 GB | **block-64 physically validated; 0.8 points from BF16** |
 | **B** | physical W3/W4/W8 **0.879 at n=560** | unsloth UD-IQ2_XXS, 1.52 GB, usable | **entropy-funded body precision wins** |
 | **A** | nothing | nothing published | open field |
 
@@ -46,8 +46,9 @@ and C to .916 with short2500. Round 13 advanced them again: activation allocatio
 reached C=.923 and a physical W3/W4/W8 artifact reached B=.879. Round 14 moved
 C to .929 with row-block-64 allocation, but neither B capacity reinvestment nor
 local learned GSQ produced another frontier. Round 15 reproduced block64 at
-.930/.927, rejected consensus/boundary extensions, and found no B gain from
-short hard-target adaptation. A still requires global reasoning-aware training
+.930/.927. Round 16 then established the raw **physical** artifact at .932,
+rejected block-floating scales, and showed that re-GPTQ—not calibration seed—
+destroys the tested B adapter. A still requires global reasoning-aware training
 of the compact representation.
 
 ---
@@ -423,12 +424,11 @@ the GPTQ calibration seed, and the round omitted a no-update seed-1505 control.
 The regression cannot yet be assigned wholly to adaptation. Full evidence:
 [`experiments/rounds/r15_reasoning_aware/ROUND.md`](experiments/rounds/r15_reasoning_aware/ROUND.md).
 
-### W8f — Physical equivalence and causal B isolation *(next)*
+### W8f — Physical equivalence and causal B isolation *(Round 16 complete)*
 
-First, export the exact C seed-1501 codes/scales, restore them without a second
-quantization pass, require exact-code equality, and run n=560 on the physical
-artifact. The current .930 expanded score is not a new submission frontier
-until it survives this path; the last physical C score is .914.
+The precommitted first test was to export the exact C seed-1501 codes/scales,
+restore them without a second quantization pass, and run n=560 on the physical
+artifact. Round 16 passed this gate at `.932` physical.
 
 Second, run a compact B causal matrix: unchanged base re-GPTQ at seed 0,
 unchanged base re-GPTQ at seed 1505, and uniform adaptation re-GPTQ at seed 0.
@@ -446,7 +446,25 @@ seed-0/seed-1505 B controls and measures adaptation before and after seed-0
 requantization. See
 [`experiments/rounds/r16_physical_causal/ROUND.md`](experiments/rounds/r16_physical_causal/ROUND.md).
 
-### W8g — Global reasoning-aware quantization for A *(gated after W8f)*
+The result resolves both gates. Raw physical C reaches **.932** at
+3,350,409,198 bytes, while power-of-two scales reach .923 with no measured
+scale-error benefit. For B, seed1505 improves the unchanged rebuild from .857
+to .870; the seed is not the adaptation regression. The adapted source ties
+.879 before GPTQ and drops to .841 after controlled seed-0 GPTQ, with paired
+p=.011. Future B recovery must optimize through the code grid or charge a
+separate correction stream; merge-then-re-GPTQ is closed.
+
+### W8g — Completion-gradient allocation and physical headroom *(Round 17 built)*
+
+Round 17 spends the 9,590,802 bytes left below C's exact file ceiling and adds
+output-gradient importance. It crosses activation versus diagonal Fisher at
+matched 3.350 GB and headroom-funded 3.359 GB tensor budgets, plus a tempered
+Fisher robustness arm. All four candidates are physically packed before the
+generation funnel. This distinguishes capacity, importance signal, and their
+interaction rather than making another local one-variable sweep. See
+[`experiments/rounds/r17_fisher_physical/ROUND.md`](experiments/rounds/r17_fisher_physical/ROUND.md).
+
+### W8h — Global reasoning-aware quantization for A *(gated after live-frontier work)*
 
 Use the out-of-band learned four-level GSQ model only as a recovery control.
 Train it end-to-end on verified math completions against the BF16 teacher's
@@ -496,9 +514,8 @@ Humming smoke is isolated from accuracy experiments.
 ## 7. Order of operations
 
 1. Keep the four Week-1 repositories frozen while official evaluation is pending.
-2. Confirm C block 64 with paired flips, block32/128 controls, bootstrap
-   sensitivity, and a repeat capture seed; distinguish the .929 expanded result
-   from the .914 physically restored audit.
+2. Run Round 17's physical activation/Fisher × byte-budget matrix against the
+   `.932` Round-16 artifact; use paired flips before trusting small deltas.
 3. Apply global quantization-aware brevity/reasoning distillation to the physical
    B W3/W4/W8 frontier; capacity-only reinvestment is already closed.
 4. Use official Week-1 scoring to decide the Week-2 balance between B/20% and
@@ -620,3 +637,7 @@ artifact itself belongs in the prescribed Hugging Face repository.
 | Aug 17 | **Reject all Round-15 B artifacts without overclaiming causality** | .832–.841 loses to .879, but adaptation and GPTQ calibration seed changed together; run no-update seed controls before changing objectives |
 | Aug 17 | **Make Round 16 physical-first and globally balanced** | resolve C scale serialization and B seed causality while adding same-byte block-floating scale normalization as a new signal-processing transfer |
 | Aug 17 | **Add persistent weighted progress to long rounds** | 28 resumable stages report percent, elapsed time, active stage, heartbeat, and calibrated ETA instead of leaving a quiet terminal ambiguous |
+| Aug 17 | **Promote raw physical block64 to C frontier** | Round 16 scores .932 at 3,350,409,198 bytes; the expanded/physical ambiguity is resolved |
+| Aug 17 | **Reject same-byte block-floating scales** | .923 versus raw .932, identical max scale error, raw-only 16 vs normalized-only 11 (p=.442) |
+| Aug 17 | **Close hard-target adaptation followed by re-GPTQ** | adapted BF16 .879 falls to physical .841; paired 42 vs 21 flips (p=.011), while seed1505 itself is not harmful |
+| Aug 17 | **Build Round 17 Fisher × capacity matrix** | completion-loss output gradients are crossed with 3.350/3.359 GB physical budgets; heartbeats reduced from one to ten minutes |

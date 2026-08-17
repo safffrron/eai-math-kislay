@@ -31,7 +31,16 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", default=DEFAULT_MODEL)
     parser.add_argument("--sensitivity-cache", type=Path, required=True)
-    parser.add_argument("--objective", choices=("activation", "weight"), default="activation")
+    parser.add_argument(
+        "--objective",
+        choices=("activation", "weight", "fisher", "fisher_sqrt"),
+        default="activation",
+        help=(
+            "weight uses plain squared error; activation weights input columns; "
+            "fisher also weights output rows by completion-loss gradients; "
+            "fisher_sqrt tempers the output-gradient field."
+        ),
+    )
     parser.add_argument("--budget", type=int, default=3_350_000_000)
     parser.add_argument("--row-block", type=int, choices=(4, 16, 32, 64, 128), required=True)
     parser.add_argument("--group-size", type=int, default=128)
@@ -73,14 +82,28 @@ def candidate_bits(name: str, tensor: torch.Tensor) -> tuple[int, ...]:
 def row_errors(
     original: torch.Tensor,
     restored: torch.Tensor,
-    importance: torch.Tensor | None,
+    input_importance: torch.Tensor | None,
+    output_importance: torch.Tensor | None = None,
+    *,
+    temper_output: bool = False,
 ) -> torch.Tensor:
     error = (original.float() - restored.float()).square()
-    if importance is not None and importance.numel() == original.shape[-1]:
-        weights = importance.to(error.device).float().clamp_min(0)
+    if input_importance is not None and input_importance.numel() == original.shape[-1]:
+        weights = input_importance.to(error.device).float().clamp_min(0)
         weights = weights / weights.mean().clamp_min(1e-12)
         error.mul_(weights.reshape(1, -1))
-    return error.sum(dim=1).cpu()
+    rows = error.sum(dim=1)
+    if output_importance is not None and output_importance.numel() == original.shape[0]:
+        weights = output_importance.to(error.device).float().clamp_min(0)
+        weights = weights / weights.mean().clamp_min(1e-30)
+        # A few completion tokens can create very large diagonal-Fisher
+        # outliers. Bound their leverage, then optionally temper the field.
+        weights = weights.clamp_max(100.0)
+        if temper_output:
+            weights = weights.sqrt()
+        weights = weights / weights.mean().clamp_min(1e-30)
+        rows.mul_(weights)
+    return rows.cpu()
 
 
 def aggregate(values: torch.Tensor, block: int) -> list[float]:
@@ -95,6 +118,11 @@ def main() -> None:
     moments = cache.get("second_moments")
     if not isinstance(moments, dict) or not moments:
         raise SystemExit("sensitivity cache has no second_moments")
+    gradient_moments = cache.get("output_grad_second_moments", {})
+    if args.objective.startswith("fisher") and not gradient_moments:
+        raise SystemExit(
+            f"objective {args.objective} requires output_grad_second_moments"
+        )
     model = load_model(
         args.model,
         dtype="bfloat16",
@@ -107,6 +135,7 @@ def main() -> None:
     layout: dict[str, dict] = {}
     seen: set[int] = set()
     sensitivity_hits = 0
+    output_sensitivity_hits = 0
 
     print(
         f"[block-adaptive-c] profiling row_block={args.row_block}, "
@@ -126,9 +155,18 @@ def main() -> None:
             block = args.row_block if adaptive else max(1, parameter.shape[0])
             block_count = math.ceil(parameter.shape[0] / block) if parameter.ndim else 1
             module_name = name.removesuffix(".weight")
-            importance = moments.get(module_name) if args.objective == "activation" else None
-            if adaptive and importance is not None:
+            input_importance = (
+                moments.get(module_name) if args.objective != "weight" else None
+            )
+            output_importance = (
+                gradient_moments.get(module_name)
+                if args.objective.startswith("fisher")
+                else None
+            )
+            if adaptive and input_importance is not None:
                 sensitivity_hits += 1
+            if adaptive and output_importance is not None:
+                output_sensitivity_hits += 1
             target = parameter.detach().to(args.device)
             errors_by_bits: dict[int, list[float]] = {}
             for bits in bits_list:
@@ -140,7 +178,14 @@ def main() -> None:
                         QuantSpec(".*", bits, args.group_size),
                     )
                     errors_by_bits[bits] = aggregate(
-                        row_errors(target, restored, importance), block
+                        row_errors(
+                            target,
+                            restored,
+                            input_importance,
+                            output_importance,
+                            temper_output=args.objective == "fisher_sqrt",
+                        ),
+                        block,
                     )
                     del restored
             keys = []
@@ -229,6 +274,7 @@ def main() -> None:
         "objective": args.objective,
         "sensitivity_cache": str(args.sensitivity_cache),
         "sensitivity_tensors_used": sensitivity_hits,
+        "output_sensitivity_tensors_used": output_sensitivity_hits,
         "budget": args.budget,
         "total_bytes": total_bytes,
         "margin_bytes": args.budget - total_bytes,

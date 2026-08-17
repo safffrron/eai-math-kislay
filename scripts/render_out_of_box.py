@@ -101,10 +101,10 @@ FIELDS: list[dict] = [
                 },
                 {
                     "label": "Block-floating scale normalization",
-                    "status": "BUILT",
+                    "status": "DEAD",
                     "bucket": "C",
-                    "note": "Round 16 moves tiny group scales into FP16's normal range with one exact power-of-two exponent per packed entry; tensor bytes are unchanged.",
-                    "gate": "Raw and normalized artifacts must have identical code/scale tensor bytes; promote only by physical n=560 and paired flips.",
+                    "note": "Round 16 moved tiny group scales into FP16's normal range at unchanged tensor bytes, but scored .923 versus raw physical .932.",
+                    "gate": "FAILED: raw-only=16, normalized-only=11 (p=.442), and measured maximum scale error was identical.",
                 },
                 {
                     "label": "Tokenizer-string predictive embedding fill",
@@ -342,10 +342,10 @@ FIELDS: list[dict] = [
             "children": [
                 {
                     "label": "Fisher/SI synaptic-consolidation residual",
-                    "status": "OPEN",
+                    "status": "BUILT",
                     "bucket": "C first; then A/B",
-                    "note": "Store quantization residuals ranked by cross-family importance × residual², with a short consolidation-aware recovery pass.",
-                    "gate": "Beat magnitude selection in every held-out family; C must exceed 0.905 on n=560.",
+                    "note": "Round 17 implements diagonal completion-loss Fisher allocation: input activation moments × output-gradient moments × quantization residual².",
+                    "gate": "Cross matched 3.350 GB and headroom-funded 3.359 GB physical artifacts; promote only above the raw physical .932 baseline with paired flips.",
                 },
                 {
                     "label": "Answer/termination engram",

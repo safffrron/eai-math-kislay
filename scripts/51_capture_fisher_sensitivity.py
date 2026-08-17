@@ -1,0 +1,246 @@
+#!/usr/bin/env python3
+"""Capture completion-loss diagonal-Fisher statistics for block allocation.
+
+For every text Linear, the cache stores E[x^2] for its input channels and
+E[(dL/dy)^2] for its output channels. Their product weights quantization error
+by both how often a direction is used and how strongly it affects the verified
+completion loss. No evaluation example is read or retained.
+"""
+
+from __future__ import annotations
+
+import os
+
+os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
+
+import argparse  # noqa: E402
+import hashlib  # noqa: E402
+import json  # noqa: E402
+import random  # noqa: E402
+import re  # noqa: E402
+import time  # noqa: E402
+from pathlib import Path  # noqa: E402
+
+import torch  # noqa: E402
+import torch.nn.functional as F  # noqa: E402
+
+from eaimath.data import MATH_PROMPT  # noqa: E402
+from eaimath.model import DEFAULT_MODEL, load_model, load_tokenizer  # noqa: E402
+
+TEXT_LINEAR = re.compile(r"\.mlp\.|linear_attn|self_attn")
+EXCLUDED = re.compile(r"visual|vision_tower|(^|\.)mtp\.")
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--model", default=DEFAULT_MODEL)
+    parser.add_argument("--traces", type=Path, default=Path("data/traces.jsonl"))
+    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--num-samples", type=int, default=32)
+    parser.add_argument("--max-length", type=int, default=1024)
+    parser.add_argument("--seed", type=int, default=1701)
+    parser.add_argument("--device", default="cuda:0")
+    parser.add_argument("--cache-dir", default=None)
+    return parser.parse_args()
+
+
+def main() -> None:
+    args = parse_args()
+    if args.out.exists():
+        raise SystemExit(f"refusing to overwrite Fisher cache: {args.out}")
+    if args.num_samples < 8:
+        raise SystemExit("--num-samples must be at least 8")
+
+    records = []
+    with args.traces.open() as handle:
+        for line in handle:
+            row = json.loads(line)
+            if row.get("problem") and row.get("completion"):
+                records.append(row)
+    random.Random(args.seed).shuffle(records)
+    records = records[: args.num_samples]
+    if len(records) < args.num_samples:
+        raise SystemExit(
+            f"requested {args.num_samples} usable traces, found {len(records)}"
+        )
+
+    tokenizer = load_tokenizer(args.model, cache_dir=args.cache_dir)
+    model = load_model(
+        args.model,
+        dtype="bfloat16",
+        device=args.device,
+        cache_dir=args.cache_dir,
+        multimodal=True,
+    )
+    model.eval()
+    if hasattr(model, "config"):
+        model.config.use_cache = False
+    for parameter in model.parameters():
+        parameter.requires_grad_(False)
+    if hasattr(model, "enable_input_require_grads"):
+        model.enable_input_require_grads()
+    else:
+        embedding = model.get_input_embeddings()
+        embedding.register_forward_hook(
+            lambda _module, _inputs, output: output.requires_grad_(True)
+        )
+
+    input_sums: dict[str, torch.Tensor] = {}
+    input_counts: dict[str, int] = {}
+    grad_sums: dict[str, torch.Tensor] = {}
+    grad_counts: dict[str, int] = {}
+    hooks = []
+
+    def capture(name: str):
+        def hook(_module, inputs, output) -> None:
+            values = inputs[0].detach().float().reshape(-1, inputs[0].shape[-1])
+            moment = values.square().sum(dim=0).cpu()
+            input_sums[name] = input_sums.get(name, torch.zeros_like(moment)) + moment
+            input_counts[name] = input_counts.get(name, 0) + values.shape[0]
+
+            if not isinstance(output, torch.Tensor) or not output.requires_grad:
+                return
+
+            def capture_gradient(gradient: torch.Tensor) -> None:
+                values = gradient.detach().float().reshape(-1, gradient.shape[-1])
+                moment = values.square().sum(dim=0).cpu()
+                grad_sums[name] = grad_sums.get(name, torch.zeros_like(moment)) + moment
+                grad_counts[name] = grad_counts.get(name, 0) + values.shape[0]
+
+            output.register_hook(capture_gradient)
+
+        return hook
+
+    for name, module in model.named_modules():
+        if (
+            isinstance(module, torch.nn.Linear)
+            and TEXT_LINEAR.search(name)
+            and not EXCLUDED.search(name)
+        ):
+            hooks.append(module.register_forward_hook(capture(name)))
+    if len(hooks) < 100:
+        raise SystemExit(
+            f"matched only {len(hooks)} text Linear modules; architecture is incomplete"
+        )
+
+    started = time.time()
+    token_count = 0
+    supervised_tokens = 0
+    losses = []
+    for index, record in enumerate(records, 1):
+        prompt = tokenizer.apply_chat_template(
+            [{"role": "user", "content": MATH_PROMPT.format(problem=record["problem"])}],
+            tokenize=False,
+            add_generation_prompt=True,
+        )
+        encoded = tokenizer(
+            prompt + record["completion"] + tokenizer.eos_token,
+            add_special_tokens=False,
+            truncation=True,
+            max_length=args.max_length,
+            return_tensors="pt",
+        )
+        sequence_length = int(encoded["input_ids"].shape[-1])
+        prompt_length = min(
+            len(tokenizer(prompt, add_special_tokens=False)["input_ids"]),
+            sequence_length,
+        )
+        labels = encoded["input_ids"].clone()
+        labels[:, :prompt_length] = -100
+        encoded = {key: value.to(args.device) for key, value in encoded.items()}
+        labels = labels.to(args.device)
+        outputs = model(**encoded, use_cache=False)
+        logits = outputs.logits[:, :-1, :]
+        shifted = labels[:, 1:]
+        valid = int(shifted.ne(-100).sum())
+        if valid == 0:
+            del outputs, logits, labels, encoded
+            continue
+        loss = F.cross_entropy(
+            logits.reshape(-1, logits.shape[-1]),
+            shifted.reshape(-1),
+            ignore_index=-100,
+            reduction="mean",
+        )
+        if not torch.isfinite(loss):
+            raise SystemExit(f"non-finite completion loss at trace {index}")
+        loss.backward()
+        losses.append(float(loss.detach()))
+        token_count += sequence_length
+        supervised_tokens += valid
+        del loss, outputs, logits, shifted, labels, encoded
+        if torch.cuda.is_available() and index % 4 == 0:
+            torch.cuda.empty_cache()
+        print(
+            f"[fisher] {index}/{len(records)} traces; {token_count:,} tokens; "
+            f"{supervised_tokens:,} supervised",
+            flush=True,
+        )
+
+    for hook in hooks:
+        hook.remove()
+    common = sorted(set(input_sums) & set(grad_sums))
+    if len(common) < 100:
+        raise SystemExit(
+            f"captured gradients for only {len(common)} Linear modules; backward graph incomplete"
+        )
+    second_moments = {
+        name: input_sums[name].div(max(input_counts[name], 1)).to(torch.float32)
+        for name in common
+    }
+    output_grad_second_moments = {
+        name: grad_sums[name].div(max(grad_counts[name], 1)).to(torch.float32)
+        for name in common
+    }
+    selection_hash = hashlib.sha256(
+        "\n".join(
+            hashlib.sha256(
+                (str(row["problem"]) + "\0" + str(row["completion"])).encode()
+            ).hexdigest()
+            for row in records
+        ).encode()
+    ).hexdigest()
+    payload = {
+        "format": "eaimath-fisher-sensitivity-v1",
+        "model": args.model,
+        "traces": str(args.traces),
+        "num_samples": len(records),
+        "max_length": args.max_length,
+        "seed": args.seed,
+        "tokens": token_count,
+        "supervised_tokens": supervised_tokens,
+        "mean_completion_loss": sum(losses) / max(len(losses), 1),
+        "selection_sha256": selection_hash,
+        "second_moments": second_moments,
+        "output_grad_second_moments": output_grad_second_moments,
+        "counts": {name: input_counts[name] for name in common},
+        "output_grad_counts": {name: grad_counts[name] for name in common},
+    }
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    torch.save(payload, args.out)
+    report = {
+        key: value
+        for key, value in payload.items()
+        if key
+        not in {
+            "second_moments",
+            "output_grad_second_moments",
+            "counts",
+            "output_grad_counts",
+        }
+    }
+    report.update(
+        {
+            "linear_modules": len(common),
+            "cache_bytes": args.out.stat().st_size,
+            "elapsed_seconds": round(time.time() - started, 1),
+        }
+    )
+    args.out.with_suffix(args.out.suffix + ".json").write_text(
+        json.dumps(report, indent=2) + "\n"
+    )
+    print(json.dumps(report, indent=2))
+
+
+if __name__ == "__main__":
+    main()

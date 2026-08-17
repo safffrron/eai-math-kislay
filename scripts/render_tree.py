@@ -340,8 +340,8 @@ TREE: dict = {
 # ceiling -- not points on a shared frontier.
 BUCKET_TREES: dict[str, dict] = {
     "C": {
-        "label": "BUCKET C — 20–40% (1.68–3.36 GB) — block-64 mechanism reproduced",
-        "note": "Expanded frontier .930; last packed/restored artifact .914, so exact-code export equivalence is the next gate",
+        "label": "BUCKET C — 20–40% (1.68–3.36 GB) — PHYSICAL .932 FRONTIER",
+        "note": "Round 16 physically packs and restores the replicated block-64 allocation at 3.350409 GB / .932",
         "status": "ADOPTED",
         "children": [
             {
@@ -371,12 +371,13 @@ BUCKET_TREES: dict[str, dict] = {
                             {"key": "r15_c_seq_consensus_b32_checkpoint", "label": "consensus block32 / block128", "note": "both .918; finer and coarser selectors rejected", "status": "DEAD"},
                             {"key": "r15_c_boundary_blend_b64_checkpoint", "label": "first/last-position boundary blend", "note": ".912; position proxy rejected", "status": "DEAD"},
                             {
-                                "label": "Round 16: physical-first scale-stream pair",
-                                "note": "raw FP16 scales versus same-byte power-of-two-normalized FP16 scales; both evaluated only after artifact restoration",
-                                "status": "OPEN",
+                                "key": "r16_c_physical_raw_seed1501_checkpoint",
+                                "label": "Round 16: raw physical seed1501 <- PHYSICAL FRONTIER",
+                                "note": "3.350409 GB / .932; physical packing reproduces the expanded mechanism",
+                                "status": "ADOPTED",
                                 "children": [
-                                    {"label": "raw physical seed1501 control", "note": "establish the actual physical score for the replicated allocation", "status": "OPEN"},
-                                    {"label": "block-floating scale normalization", "note": "protect tiny high-bit group scales without adding tensor bytes", "status": "OPEN"},
+                                    {"key": "r16_c_physical_pow2_seed1501_checkpoint", "label": "same-byte power-of-two scale normalization", "note": ".923; raw-only=16 vs pow2-only=11 (p=.442), no accuracy or scale-error upside", "status": "DEAD"},
+                                    {"label": "Round 17: Fisher importance x physical headroom", "note": "cross activation/Fisher objectives with 3.350/3.359 GB tensor budgets; all candidates are packed before generation", "status": "OPEN"},
                                 ],
                             },
                         ],
@@ -387,7 +388,7 @@ BUCKET_TREES: dict[str, dict] = {
     },
     "B": {
         "label": "BUCKET B — 10–20% (0.84–1.68 GB) — PHYSICAL CANDIDATE VALIDATED",
-        "note": "Round 12 short2500 + token fill is 0.834 on n=560; exact artifact bytes remain in the GPU-side sidecar",
+        "note": "Round 13 physical W3/W4/W8 + predictor + zlib is 1.626 GB / .879; Round 16 keeps it canonical",
         "status": "ADOPTED",
         "children": [
             {"key": "all3", "label": "all3 (RTN 3-bit)", "note": "0.000 at every penalty from 1.10 to 1.50 — decoding is exhausted here", "status": "DEAD"},
@@ -432,9 +433,10 @@ BUCKET_TREES: dict[str, dict] = {
                             {"key": "r15_b_qadapt_tail_checkpoint", "label": "tail weighting", "note": "acc|finished .955 but truncation .120; trades failure modes without improving total accuracy", "status": "DEAD"},
                             {"key": "r15_b_qadapt_boundary_checkpoint", "label": "boundary weighting", "note": "best truncation .093 but acc|finished .921", "status": "DEAD"},
                             {
+                                "key": "r16_b_adapt_uniform_seed0_checkpoint",
                                 "label": "Round 16: calibration/adaptation causal controls",
-                                "note": "unchanged seed0 vs unchanged seed1505, then adapted pre-GPTQ vs adapted seed0 physical",
-                                "status": "OPEN",
+                                "note": "seed1505 improves unchanged rebuild .857→.870; adaptation ties .879 before GPTQ then falls to .841 after it (paired p=.011)",
+                                "status": "DEAD",
                             },
                         ],
                     },

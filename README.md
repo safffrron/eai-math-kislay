@@ -53,7 +53,7 @@ and the C model at 40% to both tracks, using one form response per target.
 |---|---|---|---|---|
 | **A** | ≤10% | ≤0.84 GB | ≤1.60 | **No viable candidate; ordinary recovery closed** |
 | **B** | 10–20% | 0.84–1.68 GB | 1.60–3.20 | **1.626 GB / 0.879 physical at n=560** |
-| **C** | 20–40% | 1.68–3.36 GB | 3.20–6.40 | **3.350 GB / 0.914 physical at n=560; .929 expanded selection run** |
+| **C** | 20–40% | 1.68–3.36 GB | 3.20–6.40 | **3.350409 GB / 0.932 physical at n=560** |
 
 The scoring inverts the usual objective: **there is no reward for being smaller
 than your bucket allows**, so every submission should sit just under its ceiling.
@@ -65,15 +65,17 @@ the full 9.31 GB repo, every limit is ~11% looser.
 bf16 baseline is **8.41 GB / 0.940** (`bf16_rp120`, greedy + rp=1.20 — bf16's
 actual optimum; the earlier 0.950 at rp=1.10 matched no run and was retired).
 
-Bucket C's expanded-model frontier is Round 15 `c_seq_seed1501_b64`:
-**3.349982 GB / 0.930 at n=560**. A fully independent block-64 seed scores
-.927, bracketing Round 14's .929 and confirming the mechanism. The last
-physical C artifact still scores .914, so exact-code physical export—not
-another allocation sweep—is the next gate.
+Bucket C's frontier is now the Round-16 **physical**
+`c_physical_raw_seed1501`: **3,350,409,198 bytes / 0.932 at n=560**. It packs
+and restores the independently replicated row-block-64 allocation, removing
+the earlier expanded/physical ambiguity. The matched power-of-two scale codec
+scores .923 and is rejected; its paired difference is not significant, but it
+offers no size, error, termination, or accuracy advantage.
 
 Week 1 no longer needs to choose between B and C: both eligible targets can be
-submitted. The C physical artifact is 3,350,387,629 on-disk bytes with a .914
-n=560 physical score; B is 1,626,481,790 bytes with a .879 physical score. The
+submitted. The frozen **Week-1** C artifact is 3,350,387,629 on-disk bytes with
+a .914 n=560 physical score; the research frontier subsequently moved to the
+Round-16 `.932` artifact. B is 1,626,481,790 bytes with a .879 physical score. The
 same artifacts are used for Track 2 with explicit packed-CUDA execution notes.
 The four Hugging Face repositories are public and package root-level `code.py`
 plus its sibling `src/eaimath` runtime alongside each compressed artifact.
@@ -307,28 +309,36 @@ The round is resumable and deletes expanded C checkpoints and B intermediates.
 Full evidence and causal interpretation:
 [`experiments/rounds/r15_reasoning_aware/ROUND.md`](experiments/rounds/r15_reasoning_aware/ROUND.md).
 
-Round 16 is the physical/causal correction round. It compares ordinary FP16
-group scales with a same-byte power-of-two-normalized scale stream on the exact
-seed-1501 C allocation, and evaluates only restored physical artifacts. It also
-runs the missing B controls: unchanged GPTQ seed 0 versus seed 1505, followed
-by the adapted source before GPTQ and after controlled seed-0 GPTQ. Every long
-stage reports persistent weighted progress, elapsed time, active work, and ETA:
+Round 16 completed the physical/causal correction in 6h36m. Raw physical C
+scores **.932** and becomes the frontier; same-byte power-of-two normalization
+scores .923 and is closed. Unchanged B seed 1505 scores .870 versus seed 0's
+.857, so seed selection did not cause Round 15's failure. The adapted source
+scores .879 before GPTQ and .841 after controlled seed-0 GPTQ; the paired loss
+is significant (42 vs 21 flips, p=.011). Merge-then-re-GPTQ recovery is closed.
+Full evidence:
+
+[`experiments/rounds/r16_physical_causal/ROUND.md`](experiments/rounds/r16_physical_causal/ROUND.md).
+
+Round 17 crosses a new completion-gradient/Fisher importance signal with the
+9.59 MB of real file headroom revealed by Round 16. It builds four physical C
+artifacts: activation at 3.359 GB, Fisher at 3.350 and 3.359 GB, and tempered
+Fisher at 3.359 GB. Long-command heartbeats are now every ten minutes:
 
 ```bash
 git pull
-./scripts/setup_round16.sh
+./scripts/setup_round17.sh
 unset CUDA_VISIBLE_DEVICES
-./scripts/run_round16.sh 2,3 data/traces.jsonl
+./scripts/run_round17.sh 2,3 data/traces.jsonl
 ```
 
 From another terminal:
 
 ```bash
-python scripts/49_round_progress.py show --state .work/r16/progress.json
+python scripts/49_round_progress.py show --state .work/r17/progress.json
 ```
 
 Full design and precommitted interpretations:
-[`experiments/rounds/r16_physical_causal/ROUND.md`](experiments/rounds/r16_physical_causal/ROUND.md).
+[`experiments/rounds/r17_fisher_physical/ROUND.md`](experiments/rounds/r17_fisher_physical/ROUND.md).
 
 Round 9 reuses the surviving Round 8 GPTQ checkpoint and trace pool:
 

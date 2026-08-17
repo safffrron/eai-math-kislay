@@ -1,12 +1,67 @@
 # Round 16 — physical-first scale coding and causal Bucket-B isolation
 
-**Status:** built; awaiting Pandu evidence
+**Status:** complete — all six candidates reached n=560 in 6h36m
 
 **Command:** `./scripts/run_round16.sh 2,3 data/traces.jsonl`
 
 **Scale:** two physical Bucket-C artifacts, two unchanged physical Bucket-B
 calibration controls, one pre-GPTQ adaptation diagnostic, and one physical
 adapted-B artifact. Every promoted candidate reaches n=560.
+
+## Final result
+
+Round 16 converts the replicated block-64 result into the new **physical C
+frontier: .932 at 3,350,409,198 bytes**. Ordinary FP16 scales score two points
+above the Week-1 physical artifact and one problem above the Round-15 expanded
+proxy. Physical packing is therefore not intrinsically responsible for the
+earlier `.929 expanded -> .914 physical` gap; the saved allocation/source and
+run interaction was. The raw artifact now replaces every expanded proxy in
+frontier claims.
+
+Power-of-two scale normalization scores `.923` at the same tensor bytes. Raw
+wins 16 paired examples and normalized wins 11 (exact McNemar p=.442). The
+difference is not statistically decisive, but normalization has no upside: it
+does not reduce the reported maximum scale-storage error, makes five fewer net
+predictions correct, and slightly increases truncation. Close this exact
+same-byte normalization premise and keep raw scales.
+
+The Bucket-B causal matrix rejects calibration seed as the Round-15 failure.
+The unchanged rebuilt source scores `.857` at seed 0 and `.870` at seed 1505;
+the 29/36 paired flips are compatible with noise (p=.457). Neither rebuild
+reproduces the retained Round-13 `.879` artifact, showing that independently
+recreating the short2500 training pipeline did not recreate the exact learned
+source. The historical physical artifact remains the only canonical B base.
+
+Hard-target adaptation reaches `.879` before GPTQ but falls to `.841` after
+seed-0 GPTQ. Its paired loss is 42 BF16-only versus 21 physical-only examples
+(p=.011). Re-quantization, not seed 1505, destroys useful adapter changes. Do
+not repeat merge-then-GPTQ recovery. A future B training branch must either
+optimize through the quantizer or store a physically charged correction stream
+without reprojecting it onto the old code grid.
+
+| candidate | role | bytes | accuracy | parse | truncation | mean tokens |
+|---|---|---:|---:|---:|---:|---:|
+| `c_physical_raw_seed1501` | physical C | 3,350,409,198 | **.932** | .950 | .050 | 7,543 |
+| `c_physical_pow2_seed1501` | physical C | 3,350,410,253 | .923 | .950 | .055 | 7,617 |
+| `b_base_seed0` | physical B control | 1,626,470,423 | .857 | .934 | .064 | 8,185 |
+| `b_base_seed1505` | physical B control | 1,626,480,493 | .870 | .952 | .052 | 7,824 |
+| `b_adapt_uniform_bf16` | uncompressed diagnostic | — | .879 | .950 | .064 | 8,419 |
+| `b_adapt_uniform_seed0` | physical B | 1,629,746,101 | .841 | .921 | .093 | 8,646 |
+
+There were no critical errors. Every GPTQ capture had exact-code error zero;
+the `fallback` hits were serialized fields and untied-weight warnings were
+non-fatal.
+
+## Decisions
+
+1. Adopt `c_physical_raw_seed1501` as the only current C frontier.
+2. Reject power-of-two scale normalization under this codec.
+3. Retain the Round-13 `.879` B artifact; recreated sources are controls, not
+   replacements.
+4. Close hard-target LoRA followed by re-GPTQ. The paired post-GPTQ loss is the
+   only statistically clear causal change in this round.
+5. Reinvest C's real file headroom and test output-gradient/Fisher allocation
+   next; this changes both the physical capacity and the importance signal.
 
 ## Why this is globally directed rather than locally optimized
 
@@ -100,11 +155,12 @@ Interpretation is precommitted:
 - seed 0 itself fails to reproduce: first diagnose pipeline/source drift, not
   the training objective.
 
-## Progress and resumption
+## Progress and resumption (historical)
 
-`scripts/49_round_progress.py` maintains 28 weighted stages in
-`.work/r16/progress.json`. During every long build, pack, restore, training, or
-generation command the runner prints a heartbeat at least once per minute:
+`scripts/49_round_progress.py` maintained 28 weighted stages in
+`.work/r16/progress.json`. During long commands the runner printed a heartbeat
+once per minute. That was useful but too noisy; Round 17 changes the default to
+once per ten minutes while retaining milestone updates and on-demand status.
 
 ```text
 [R16 PROGRESS]  42.7% | 13/28 stages | elapsed 38h 12m | ETA ~51h 06m
@@ -122,10 +178,8 @@ Show progress from another terminal with:
 python scripts/49_round_progress.py show --state .work/r16/progress.json
 ```
 
-The baseline manifest totals about 104 hours of scheduled wall-clock work;
-actual duration can vary roughly 60–160 hours because generation length
-dominates. Evaluations use every supplied GPU. GPTQ, training, packing, and
-restoration are single-candidate operations on the first GPU or CPU.
+The pessimistic manifest totaled about 104 hours, while the measured run took
+6h36m on Pandu. Round-17 estimates are recalibrated from this observation.
 
 ## Storage policy
 

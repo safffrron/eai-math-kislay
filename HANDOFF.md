@@ -1,4 +1,4 @@
-# Handoff — checkpoint 5, Week-1 submission, and Round 15
+# Handoff — checkpoint 5, Week-1 submission, and Round 16
 
 A factual briefing for someone picking this up cold. Detailed evidence for
 rounds 11–14 and the week-1 submission decision is frozen in
@@ -20,7 +20,7 @@ independently inside three size bands, with no reward for being below a ceiling:
 |---|--:|---|
 | A | 0.84 GB | no viable candidate |
 | B | 1.68 GB | 1.626 GB W3/W4/W8 artifact / **0.879 at n=560** |
-| C | 3.36 GB | 3.350 GB block-64 allocation / **0.930 expanded; 0.914 physical at n=560** |
+| C | 3.36 GB | 3,350,409,198-byte block-64 artifact / **0.932 physical at n=560** |
 
 The final TA clarification allowed any or all targets, with one Track 1 and one
 Track 2 model of the same target per form response. Week 1 submitted physical
@@ -96,11 +96,11 @@ consensus scored .920, block32 and block128 .918, and boundary blend .912.
 More calibration moments and finer/coarser allocation were not better under
 the tested estimator.
 
-The distinction between expanded and physical evaluation is now critical.
-Seed 1501 is the best expanded candidate at 3,349,982,464 charged bytes, but
-the last fully packed/restored C artifact scored .914. Do not promote .930 as a
-new submission artifact until the exact selected codes/scales are packed,
-restored without requantization drift, and evaluated at n=560.
+Round 16 closes the expanded/physical distinction. Seed 1501 scores **.932**
+after physical packing and restoration, at 3,350,409,198 bytes, and is now the
+C frontier. The matched power-of-two scale codec scores .923. Raw wins 16
+paired examples versus 11 for normalization (p=.442), while maximum reported
+scale-storage error is identical; normalization is closed.
 
 ### Bucket B
 
@@ -117,13 +117,13 @@ truncates only .037. Historical rows:
 B2 and B0/B1 are historical fallbacks. Exact zlib audit of the Round-12 B stream
 saves about 101.18 MB, which Round 13 now physically reinvests.
 
-Round 15's four hard-target recovery profiles all lost: uniform/tail .841,
-boundary .838, and early .832. Tail produced the best conditional accuracy
-(.955) but worst truncation (.120); boundary produced the best truncation
-(.093) but conditional accuracy fell to .921. None is retained. These runs do
-not cleanly prove adaptation caused the regression: every arm also re-GPTQ
-calibrated with seed 1505, while the .879 frontier used the default seed, and
-there was no unchanged seed-1505 control.
+Round 15's four hard-target recovery profiles all lost. Round 16 resolves the
+confound: unchanged seed1505 scores `.870` versus seed0 `.857`, so seed1505 is
+not harmful. The adapted BF16 diagnostic reaches `.879`, then falls to `.841`
+after seed-0 GPTQ. Paired flips are 42 pre-GPTQ-only versus 21 physical-only
+(p=.011). Close merge-then-re-GPTQ recovery. The retained Round-13 `.879`
+artifact remains canonical because independently rebuilding short2500 did not
+reproduce the exact learned source.
 
 ### Bucket A
 
@@ -224,9 +224,9 @@ Round 13 then raised C to .923 with short-source activation allocation and B to
 .879 with a physical W3/W4/W8 entropy-coded artifact. Round 14 refined C to
 .929 at row block 64, and Round 15 independently reproduced it at .930/.927.
 Round 15 rejected raw sensitivity consensus, boundary blending, and every
-hard-target B recovery artifact. Its B regression is calibration-seed
-confounded, so the next work is controlled attribution rather than a larger
-training dose. The durable mechanism-by-mechanism audit is
+hard-target B recovery artifact. Round 16 promoted raw physical C to .932,
+rejected power-of-two scale normalization, and traced B's loss to re-GPTQ rather
+than calibration seed. The durable mechanism-by-mechanism audit is
 `TECHNIQUE-RETROSPECTIVE.md`.
 
 If A is revisited, its next premise is global reasoning-aware quantization. First recover
@@ -240,9 +240,10 @@ codebook or progressively trained alignment mechanism.
 
 Week-1 submission work is closed. Do not modify the submitted folders except
 for a genuinely necessary evaluator fix, and record any such correction.
-Round 15 is complete. Its detailed evidence, promotion decisions, and causal
-limitation are in
-`experiments/rounds/r15_reasoning_aware/ROUND.md`.
+Rounds 15 and 16 are complete. Round 15 established robustness and the B
+confound; Round 16 resolved it and promoted physical C. Detailed evidence is
+in `experiments/rounds/r15_reasoning_aware/ROUND.md` and
+`experiments/rounds/r16_physical_causal/ROUND.md`.
 
 `PLAN.md` is the live strategy document. `experiments/rounds/<round>/ROUND.md`
 holds per-round evidence. `experiments/records/*.json` is the durable result
@@ -293,24 +294,19 @@ Its two sensitivity replicates use the first two GPUs concurrently;
 construction/training uses the first GPU and evaluation uses every supplied
 GPU. Regenerate paste-ready evidence with `python scripts/48_collect_round15.py`.
 
-Next, physicalize the exact C seed-1501 representation and run the three-arm B
-causal matrix: unchanged re-GPTQ at seed 0, unchanged re-GPTQ at seed 1505, and
-uniform adaptation re-GPTQ at seed 0. Also score the merged BF16 adapted model
-before quantization and record code-change fractions/layerwise divergence.
-Only after those controls should a large soft-logit fake-quant QAT round be
-built.
-
-Round 16 now implements that work in
-`experiments/rounds/r16_physical_causal/ROUND.md`. It adds a raw physical C
-control and a same-byte block-floating FP16-scale candidate, unchanged B GPTQ
-seed-0/seed-1505 controls, and pre/post-GPTQ adaptation measurements. Run:
+Next, run Round 17's physical C matrix. It spends the real 9.59 MB headroom and
+crosses the proven activation objective with diagonal completion-loss Fisher
+at matched and larger budgets. Do not spend another round on scale
+normalization, calibration-seed sweeps, capacity-only B, or hard-label
+merge-then-GPTQ adaptation. Run:
 
 ```bash
 git pull
-./scripts/setup_round16.sh
+./scripts/setup_round17.sh
 unset CUDA_VISIBLE_DEVICES
-./scripts/run_round16.sh 2,3 data/traces.jsonl
+./scripts/run_round17.sh 2,3 data/traces.jsonl
 ```
 
-The terminal prints a progress heartbeat every 60 seconds. A second terminal
-can query `.work/r16/progress.json` with `scripts/49_round_progress.py show`.
+The terminal prints a progress heartbeat every ten minutes. A second terminal
+can query `.work/r17/progress.json` with `scripts/49_round_progress.py show`.
+Full design: `experiments/rounds/r17_fisher_physical/ROUND.md`.

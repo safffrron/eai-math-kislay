@@ -1,0 +1,47 @@
+{
+  "round": "r16_physical_causal",
+  "status": "complete",
+  "elapsed": "6h36m",
+  "frontiers": {
+    "A": null,
+    "B": {
+      "candidate": "short_b_m3l4a8e8_body_token_zlib",
+      "round": 13,
+      "bytes": 1626481790,
+      "accuracy": 0.879
+    },
+    "C": {
+      "candidate": "c_physical_raw_seed1501",
+      "round": 16,
+      "bytes": 3350409198,
+      "tensor_bytes": 3349982464,
+      "accuracy": 0.932,
+      "representation": "physical"
+    }
+  },
+  "candidates": [
+    {"name":"c_physical_raw_seed1501","role":"C-physical","n":560,"accuracy":0.932,"parse_rate":0.950,"truncation_rate":0.050,"mean_tokens":7543,"accuracy_when_finished":0.981,"bytes":3350409198,"tensor_bytes":3349982464,"scale_normalization":"none","max_source_error":0.01361084,"max_scale_error":0.001953125},
+    {"name":"c_physical_pow2_seed1501","role":"C-physical","n":560,"accuracy":0.923,"parse_rate":0.950,"truncation_rate":0.055,"mean_tokens":7617,"accuracy_when_finished":0.977,"bytes":3350410253,"tensor_bytes":3349982464,"scale_normalization":"pow2","max_source_error":0.01361084,"max_scale_error":0.001953125},
+    {"name":"b_base_seed0","role":"B-physical","n":560,"accuracy":0.857,"parse_rate":0.934,"truncation_rate":0.064,"mean_tokens":8185,"accuracy_when_finished":0.914,"bytes":1626470423,"lossless_saving":164457857,"gptq_seed":0},
+    {"name":"b_base_seed1505","role":"B-physical","n":560,"accuracy":0.870,"parse_rate":0.952,"truncation_rate":0.052,"mean_tokens":7824,"accuracy_when_finished":0.917,"bytes":1626480493,"lossless_saving":164449698,"gptq_seed":1505},
+    {"name":"b_adapt_uniform_bf16","role":"diagnostic","n":560,"accuracy":0.879,"parse_rate":0.950,"truncation_rate":0.064,"mean_tokens":8419,"accuracy_when_finished":0.937},
+    {"name":"b_adapt_uniform_seed0","role":"B-physical","n":560,"accuracy":0.841,"parse_rate":0.921,"truncation_rate":0.093,"mean_tokens":8646,"accuracy_when_finished":0.921,"bytes":1629746101,"lossless_saving":161187912,"gptq_seed":0}
+  ],
+  "paired_flips": {
+    "c_raw_vs_pow2": {"left_only":16,"right_only":11,"discordant":27,"exact_mcnemar_p":0.4420683384},
+    "b_seed0_vs_seed1505": {"left_only":29,"right_only":36,"discordant":65,"exact_mcnemar_p":0.4570207854},
+    "adapt_bf16_vs_physical": {"left_only":42,"right_only":21,"discordant":63,"exact_mcnemar_p":0.0111414074},
+    "b_seed0_vs_adapted_seed0": {"left_only":37,"right_only":28,"discordant":65,"exact_mcnemar_p":0.3210841357}
+  },
+  "decisions": [
+    "Adopt raw-FP16 physical block64 as the C frontier.",
+    "Reject power-of-two scale normalization under the tested same-byte codec.",
+    "Do not attribute the Round-15 B regression to GPTQ seed 1505.",
+    "Close hard-target adaptation followed by re-GPTQ; the post-GPTQ loss is paired-significant.",
+    "Treat the independently rebuilt short2500 source as non-identical to the retained Round-13 source/artifact."
+  ],
+  "diagnostics": {
+    "critical_errors": 0,
+    "notes": "all GPTQ captures had exact-code error 0; fallback hits were serialized fields; untied-weight warnings were non-fatal"
+  }
+}

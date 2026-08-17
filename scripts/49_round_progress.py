@@ -157,8 +157,9 @@ def display(state: dict) -> None:
     )
     eta = duration(remaining_expected * scale)
 
+    label = str(state.get("round", "ROUND")).upper()
     print(
-        f"[R16 PROGRESS] {percent:5.1f}% | {finished}/{len(tasks)} stages | "
+        f"[{label} PROGRESS] {percent:5.1f}% | {finished}/{len(tasks)} stages | "
         f"elapsed {duration(elapsed)} | ETA ~{eta}",
         flush=True,
     )
