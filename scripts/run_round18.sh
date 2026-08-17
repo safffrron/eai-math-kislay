@@ -68,12 +68,36 @@ run_heartbeat() {
     done
   ) &
   local monitor=$!
+  local interrupted=0
+  heartbeat_interrupt() {
+    interrupted=1
+    echo "[interrupt] stopping active stage: $label (pid $pid)" >&2
+    kill "$monitor" 2>/dev/null || true
+    # Commands launched from a non-interactive shell can ignore SIGINT. Send
+    # TERM explicitly to descendants and their parent so a packer/trainer does
+    # not survive the outer runner and race the next resume attempt.
+    pkill -TERM -P "$pid" 2>/dev/null || true
+    kill -TERM "$pid" 2>/dev/null || true
+  }
+  trap 'heartbeat_interrupt' INT TERM
   set +e
   wait "$pid"
   local status=$?
   set -e
+  trap - INT TERM
   kill "$monitor" 2>/dev/null || true
   wait "$monitor" 2>/dev/null || true
+  if (( interrupted )); then
+    # Give descendants a short grace period, then guarantee that none can keep
+    # a GPU or output path alive after this runner exits.
+    for _ in 1 2 3 4 5; do
+      kill -0 "$pid" 2>/dev/null || break
+      sleep 1
+    done
+    pkill -KILL -P "$pid" 2>/dev/null || true
+    kill -KILL "$pid" 2>/dev/null || true
+    return 130
+  fi
   return "$status"
 }
 
@@ -263,6 +287,11 @@ build_and_run_c() {
   local restore="$RESTORE_ROOT/$tag"
   local expected
   expected="$($PYTHON -c 'import json,sys; print(json.load(open(sys.argv[1]))["total_bytes"])' "$allocation")"
+  if [[ -f "$ROUND_DIR/${tag}_checkpoint_t32768_rp120/summary.json" ]]; then
+    echo "[resume] completed physical C candidate: $tag"
+    clean_path "$restore"
+    return
+  fi
   start_stage "${task}_pack"
   if [[ ! -f "$artifact" || ! -f "$artifact.json" ]]; then
     clean_artifact "$artifact"
@@ -295,6 +324,11 @@ build_and_run_b() {
   local adapter="$ADAPTER_ROOT/$tag"
   local package="$PACKAGE_ROOT/$tag.json"
   local candidate="$RESTORE_ROOT/$tag"
+  if [[ -f "$ROUND_DIR/${tag}_checkpoint_t32768_rp120/summary.json" ]]; then
+    echo "[resume] completed physical B candidate: $tag"
+    clean_path "$candidate"
+    return
+  fi
   start_stage "${task}_train"
   if [[ ! -f "$adapter/training_report.json" ]]; then
     clean_path "$adapter"

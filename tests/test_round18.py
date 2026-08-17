@@ -88,3 +88,12 @@ def test_round18_runner_uses_low_frequency_progress_and_exact_ceilings() -> None
     assert "--base-allocation \"$C_BASE_ALLOCATION\"" in runner
     assert "--ceiling-bytes 1682400000" in runner
     assert "--ceiling-bytes 3360000000" in runner
+    assert "heartbeat_interrupt" in runner
+    assert 'pkill -TERM -P "$pid"' in runner
+    assert "[resume] completed physical C candidate" in runner
+
+
+def test_round18_setup_does_not_require_pytest_at_runtime() -> None:
+    setup = (ROOT / "scripts/setup_round18.sh").read_text()
+    assert "./scripts/setup_round15.sh" in setup
+    assert "pytest is not installed; skipping developer-only unit tests" in setup
