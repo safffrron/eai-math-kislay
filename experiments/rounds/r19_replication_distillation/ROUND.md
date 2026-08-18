@@ -1,8 +1,69 @@
 # Round 19 — replication, termination fields, and distillation depth
 
-Status: **READY TO RUN**. Round 19 has eight physical candidates and is the
-first post-checkpoint round. It follows the project rule that each round must
-contain both depth from the previous winner and a genuinely new axis.
+Status: **COMPLETE** — 48/48 stages, eight n=560 candidates, 7h36m.
+
+## Final result
+
+Round 19 moves neither frontier, but it resolves two important uncertainties.
+The C result is a genuine negative replication: independent answer-tail Fisher
+scores `.914`, two-seed geometric consensus `.923`, EOS-only Fisher `.927`, and
+adding twelve independently chosen upgrades to the exact Round-18 map `.923`.
+All four are below both the Round-18 observed `.946` and the Round-16 robust
+physical `.932`. Tail replication, consensus, and tail-plus are paired-
+significant regressions versus Round 18 (p=.0029, .0241, and .0146). EOS is the
+best new C row but still loses 23 paired examples while winning 12 (p=.0895).
+
+This falsifies the broad claim that answer-tail Fisher is a reproducible C
+allocator. Round 18 remains the best *observed* physical artifact, but its
+`.946` should be treated as a sensitivity-sample outlier until independent
+evidence says otherwise. Round 16 `.932` is the safer robustness reference for
+hidden-distribution decisions. The failure of `c_tail_plus` is especially
+strong: every change was a precision upgrade and the model still lost 13 net
+paired answers, so proxy distortion and nominal precision are not monotonic in
+generation accuracy.
+
+Grouped-JSD B recovery approximately replicates. Rank-8 best-training-step
+retention scores `.891` versus Round 18 final-step `.896`, with 25 new-only and
+28 incumbent-only answers (p=.784). It supports the mechanism but shows that
+lowest training loss is not a useful checkpoint selector. Uniform rank 14
+lowers the training objective yet falls significantly to `.863` (p=.011): the
+remaining byte budget buys overfitting, not capacity. Top100/T1 restores rank
+14 to `.887`; tail-only supervision restores it to `.893` and cuts truncation
+to `.023`, but lowers `acc|finished` to `.914`. These are useful causal effects,
+not new frontiers, and they were confounded with rank in this round.
+
+| candidate | bytes | acc | parse | trunc | acc\|finished | paired p vs R18 |
+|---|---:|---:|---:|---:|---:|---:|
+| `c_tail_rep` | 3,359,397,335 | .914 | .952 | .052 | .964 | **.0029** |
+| `c_tail_consensus` | 3,359,429,397 | .923 | .959 | .045 | .966 | **.0241** |
+| `c_eos` | 3,359,359,884 | .927 | .959 | .048 | .972 | .0895 |
+| `c_tail_plus` | 3,359,915,322 | .923 | .959 | .041 | .963 | **.0146** |
+| `b_jsd_r8_best` | 1,657,231,224 | .891 | .963 | .041 | .929 | .7838 |
+| `b_jsd_r14_best` | 1,680,087,432 | .863 | .948 | .071 | .927 | **.0110** |
+| `b_jsd_r14_k100t1` | 1,680,087,462 | .887 | .968 | .037 | .922 | .5831 |
+| `b_jsd_r14_tail` | 1,680,087,426 | .893 | .977 | **.023** | .914 | .8854 |
+
+The per-dataset split supports this reading. Relative to Round 18 C
+(`.700/.667/.978` on AIME/HMMT/MATH), the new rows lose most consistently on
+HMMT and also lose 5–10 MATH-500 questions; this is not merely noisy AIME. In B,
+tail-only training improves finishing rather than reasoning: its excellent
+`.008` MATH truncation coexists with only `.914` conditional correctness.
+
+## Decisions after evidence
+
+1. Retain Round 18 `.946` C as best observed and Round 16 `.932` as robust C;
+   retain no Round-19 C artifact and stop sensitivity-field/final-byte search.
+2. Retain Round 18 `.896` B. Grouped JSD is replicated well enough to deepen,
+   but uniform rank above 8 and training-loss checkpoint selection are closed.
+3. Cross cache fidelity and position weighting at rank 8; use a held-out
+   teacher-distribution split for checkpoint selection.
+4. Do not use tail-only loss as the next default. Test a combined uniform plus
+   tail-weighted objective so termination gains cannot erase correctness.
+5. Put the next breadth budget into a different representation premise rather
+   than another C Fisher variant.
+
+The diagnostics contain only expected repack/scale audit fields. The collector
+printed 47/48 before completing its own stage; persisted progress is 48/48.
 
 ## Why this round
 

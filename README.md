@@ -366,12 +366,16 @@ heartbeat. It completed in 8h07 across an interruption/resume. Full design,
 mechanism evidence, physical retention and decisions:
 [`experiments/rounds/r18_checkpoint_refinement/ROUND.md`](experiments/rounds/r18_checkpoint_refinement/ROUND.md).
 
-Round 19 is the first post-checkpoint depth-plus-breadth suite. Four C arms test
-an independent answer-tail replication, geometric two-seed consensus, EOS-only
-Fisher, and a final-byte extension of the exact `.946` map. Four B arms correct
-Round 18's final-step retention, then cross rank 8/14, top64-T2/top100-T1
-teacher caches, and uniform/answer-tail positions. All eight candidates are
-physically packed or charged before evaluation. Run:
+Round 19 completed 48 stages in 7h36m and moved neither frontier. Its C rows
+score `.914/.923/.927/.923`; all are below the robust Round-16 `.932` and the
+best-observed Round-18 `.946`. Independent tail replication, consensus and
+tail-plus are paired-significant regressions, so answer-tail Fisher is closed
+as a reproducible allocator even though the exact Round-18 artifact remains the
+best observation. B rank-8 grouped JSD approximately replicates at `.891`
+versus `.896` (p=.784). Rank 14 significantly regresses to `.863` despite lower
+training loss; top100/T1 and tail-only recover `.887/.893` but do not win.
+Therefore extra uniform rank and training-loss checkpoint selection are closed.
+Reproduce or regenerate evidence with:
 
 ```bash
 git pull
@@ -380,9 +384,27 @@ git pull
 python scripts/59_collect_round19.py
 ```
 
-The suite has 48 resumable stages and a ten-minute heartbeat. Full research
-basis, causal matrix, promotion rules and evidence contract:
+Full evidence, paired tests, per-dataset diagnosis and decisions:
 [`experiments/rounds/r19_replication_distillation/ROUND.md`](experiments/rounds/r19_replication_distillation/ROUND.md).
+
+Round 20 fixes the selection flaw before changing the recovery premise again.
+Four rank-8 arms form a top64/T2 versus top100/T1 and uniform versus 2×-tail
+factorial. Two independent breadth arms concentrate rank-16 correction capacity
+in MLP-only or attention/GDN-only targets. Every arm uses the same deterministic
+197/32 train/held-out split, selects on uniform held-out teacher loss, and is
+physically charged below the exact B ceiling. Run:
+
+```bash
+git pull
+./scripts/setup_round20.sh
+./scripts/run_round20.sh 2,3 data/traces.jsonl
+python scripts/60_collect_round20.py
+```
+
+The suite has 35 resumable stages and a ten-minute heartbeat. Expected runtime
+is roughly 9–16 hours on two RTX 6000 Ada GPUs. Full causal design, promotion
+rules and interpretation matrix:
+[`experiments/rounds/r20_heldout_structural/ROUND.md`](experiments/rounds/r20_heldout_structural/ROUND.md).
 
 Round 9 reuses the surviving Round 8 GPTQ checkpoint and trace pool:
 

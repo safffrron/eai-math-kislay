@@ -340,8 +340,8 @@ TREE: dict = {
 # ceiling -- not points on a shared frontier.
 BUCKET_TREES: dict[str, dict] = {
     "C": {
-        "label": "BUCKET C — 20–40% (1.68–3.36 GB) — PHYSICAL .946 FRONTIER",
-        "note": "Round 18 monotonically upgrades the retained Round-16 allocation to 3.359426 GB / .946; replication is still required",
+        "label": "BUCKET C — 20–40% (1.68–3.36 GB) — OBSERVED .946 / ROBUST .932",
+        "note": "Round 18 remains the best observed artifact; Round 19 fails to reproduce its allocator, so Round 16 is the conservative hidden-distribution baseline",
         "status": "ADOPTED",
         "children": [
             {
@@ -390,8 +390,8 @@ BUCKET_TREES: dict[str, dict] = {
                                     },
                                     {
                                         "key": "r18_c_nested_tail_checkpoint",
-                                        "label": "Round 18: answer-tail Fisher successive refinement <- PHYSICAL FRONTIER",
-                                        "note": "3.359426 GB / .946; 212 blocks upgraded, no downgrade; 17 new-only vs 9 old-only (p=.169), so replicate before Week-2 freeze",
+                                        "label": "Round 18: answer-tail Fisher successive refinement <- BEST OBSERVED",
+                                        "note": "3.359426 GB / .946; 212 monotonic upgrades. Round 19 could not reproduce the mechanism, so retain the artifact but not the allocation rule",
                                         "status": "ADOPTED",
                                         "children": [
                                             {"key": "r18_c_nested_act_checkpoint", "label": "activation-ranked monotonic upgrades", "note": ".909; freezing widths alone does not rescue a poor ranking", "status": "DEAD"},
@@ -399,8 +399,8 @@ BUCKET_TREES: dict[str, dict] = {
                                             {"key": "r18_c_nested_fisher_checkpoint", "label": "full-completion Fisher upgrades", "note": ".925; shares 173 blocks with tail Fisher (J=.684) but misses its answer-specific gain", "status": "DEAD"},
                                             {
                                                 "label": "Round 19: independent tail replication / consensus / EOS / final bytes",
-                                                "note": "RUNNING: three independent termination fields rebuild from R16; one upgrade-only arm spends the final ~0.5 MB above the exact R18 map",
-                                                "status": "OPEN",
+                                                "note": "CLOSED: .914/.923/.927/.923, all below R16 .932 and R18 .946. Three are paired-significant regressions; tail-plus proves even monotonic precision can hurt generation",
+                                                "status": "DEAD",
                                                 "children": [
                                                     {"label": "two-sided KronQ allocation", "note": "NEXT BREADTH: input covariance x output-gradient covariance, with separate K-FAC metric and bidirectional-rotation ablations; this is not Round 17's diagonal Fisher", "status": "OPEN"},
                                                     {"label": "learned neural weight codec", "note": "LATER: train a shared column codec/hyperprior on Qwen weights, charge decoder+latents, and spend only physically verified savings as monotonic upgrades", "status": "OPEN"},
@@ -419,7 +419,7 @@ BUCKET_TREES: dict[str, dict] = {
     },
     "B": {
         "label": "BUCKET B — 10–20% (0.84–1.68 GB) — CHARGED PHYSICAL FRONTIER .896",
-        "note": "Round 18 adds a physically charged grouped-JSD rank-8 correction to the R13 W3/W4/W8 source: 1.657 GB / .896",
+        "note": "Round 18's grouped-JSD rank-8 correction remains the frontier; Round 19 approximately replicates the mechanism at .891 and rejects extra uniform rank",
         "status": "ADOPTED",
         "children": [
             {"key": "all3", "label": "all3 (RTN 3-bit)", "note": "0.000 at every penalty from 1.10 to 1.50 — decoding is exhausted here", "status": "DEAD"},
@@ -480,10 +480,12 @@ BUCKET_TREES: dict[str, dict] = {
                                     {"key": "r18_b_postq_mixed_r8_checkpoint", "label": "50/50 hard CE + KL", "note": ".887; positive but superseded by JSD", "status": "DEAD"},
                                     {
                                         "label": "Round 19: best-step JSD x rank/cache/position",
-                                        "note": "RUNNING: rank8 replication, near-ceiling rank14, top100/T1 teacher cache, and answer-tail-only rank14; every arm stores its best observed step",
-                                        "status": "OPEN",
+                                        "note": "rank8=.891 statistically ties .896; rank14=.863 significantly regresses despite lower loss; top100=.887 and tail=.893 rescue rank14 but not the frontier. Training loss is not a checkpoint selector",
+                                        "status": "ADOPTED",
                                         "children": [
-                                            {"label": "fold recovery into the frozen quantization grid", "note": "NEXT DEPTH if JSD replicates: update latent weights with teacher JSD, repack new integer codes under frozen scales, and compare against the charged LoRA side path; Qwen3.5 fixed-grid QAD has direct precedent", "status": "OPEN"},
+                                            {"label": "rank8 held-out JSD factorial", "note": "NEXT DEPTH: cross top64/T2 vs top100/T1 and uniform vs uniform+tail weighting at the known-good rank; select checkpoints on held-out teacher traces, not training loss", "status": "OPEN"},
+                                            {"label": "Round 20: held-out cache x position + structural allocation", "note": "READY: four rank8 factorial arms plus rank16 MLP-only and attention/GDN-only breadth arms; all select on 32 uniform held-out teacher traces", "status": "OPEN"},
+                                            {"label": "fold recovery into the frozen quantization grid", "note": "NEXT BREADTH: update latent weights with teacher JSD, repack new integer codes under frozen scales, and compare against the charged LoRA side path; Qwen3.5 fixed-grid QAD has direct precedent", "status": "OPEN"},
                                             {"label": "KronQ W2/W3 mixed body", "note": "NEXT BREADTH: two-sided Hessian quantization at roughly 2 bpw creates large B headroom; protect GDN and reinvest under the exact physical allocator", "status": "OPEN"},
                                             {"label": "QTIP / fractional-bit Q-Palette", "note": "NEXT BREADTH: ultra-high-dimensional trellis codes and 1.5/1.75/2.25-bit choices; first require an exact MLP+GDN decoder and matched-byte block win", "status": "OPEN"},
                                             {"label": "AAAC dual codebooks", "note": "CHEAP QWEN3.5 CONTROL: 64-byte learned W4 codebooks with selector hidden in scale sign; validate direct W4, then test a predeclared W3/W4 generalization at unchanged bytes", "status": "OPEN"},
@@ -495,7 +497,7 @@ BUCKET_TREES: dict[str, dict] = {
                     },
                 ],
             },
-            {"label": "EfficientQAT / KD", "note": "Round 18 validates teacher-distribution recovery after quantization; next depth step is best-checkpoint JSD and rank/budget scaling", "status": "ADOPTED"},
+            {"label": "EfficientQAT / KD", "note": "Rounds 18–19 validate teacher-distribution recovery after quantization; the next control fixes held-out selection and crosses cache/position at rank8", "status": "ADOPTED"},
         ],
     },
     "A": {

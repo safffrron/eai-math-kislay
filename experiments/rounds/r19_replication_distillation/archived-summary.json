@@ -1,0 +1,48 @@
+{
+  "round": 19,
+  "status": "complete",
+  "completed_stages": 48,
+  "elapsed_seconds": 27360,
+  "frontiers": {
+    "A": null,
+    "B": "r18_b_postq_jsd_r8_checkpoint",
+    "C_observed": "r18_c_nested_tail_checkpoint",
+    "C_robust": "r16_c_physical_raw_seed1501_checkpoint"
+  },
+  "candidates": {
+    "c_tail_rep": {"band":"C","bytes":3359397335,"accuracy":0.914,"parse":0.952,"truncation":0.052,"mean_tokens":7450,"accuracy_when_finished":0.964,"upgrade_blocks":214,"upgrade_weights":35913728,"same_vs_r18":17802,"changed_vs_r18":88,"proxy_gain":12.121},
+    "c_tail_consensus": {"band":"C","bytes":3359429397,"accuracy":0.923,"parse":0.959,"truncation":0.045,"mean_tokens":7604,"accuracy_when_finished":0.966,"upgrade_blocks":212,"upgrade_weights":36012032,"same_vs_r18":17832,"changed_vs_r18":58,"proxy_gain":11.9244},
+    "c_eos": {"band":"C","bytes":3359359884,"accuracy":0.927,"parse":0.959,"truncation":0.048,"mean_tokens":7574,"accuracy_when_finished":0.972,"upgrade_blocks":212,"upgrade_weights":36012032,"same_vs_r18":17702,"changed_vs_r18":188,"proxy_gain":12.8477},
+    "c_tail_plus": {"band":"C","bytes":3359915322,"accuracy":0.923,"parse":0.959,"truncation":0.041,"mean_tokens":7573,"accuracy_when_finished":0.963,"upgrade_blocks":12,"upgrade_weights":1966080,"same_vs_r18":17878,"changed_vs_r18":12,"proxy_gain":0.656022},
+    "b_jsd_r8_best": {"band":"B","bytes":1657231224,"accuracy":0.891,"parse":0.963,"truncation":0.041,"mean_tokens":7371,"accuracy_when_finished":0.929,"rank":8,"top_k":64,"temperature":2.0,"profile":"uniform","selected_step":23,"selected_loss":0.0160457842,"final_loss":0.0176031562},
+    "b_jsd_r14_best": {"band":"B","bytes":1680087432,"accuracy":0.863,"parse":0.948,"truncation":0.071,"mean_tokens":7853,"accuracy_when_finished":0.927,"rank":14,"top_k":64,"temperature":2.0,"profile":"uniform","selected_step":23,"selected_loss":0.0154433855,"final_loss":0.0168642105},
+    "b_jsd_r14_k100t1": {"band":"B","bytes":1680087462,"accuracy":0.887,"parse":0.968,"truncation":0.037,"mean_tokens":7466,"accuracy_when_finished":0.922,"rank":14,"top_k":100,"temperature":1.0,"profile":"uniform","selected_step":23,"selected_loss":0.0045110711,"final_loss":0.0049854831},
+    "b_jsd_r14_tail": {"band":"B","bytes":1680087426,"accuracy":0.893,"parse":0.977,"truncation":0.023,"mean_tokens":7102,"accuracy_when_finished":0.914,"rank":14,"top_k":64,"temperature":2.0,"profile":"tail","selected_step":26,"selected_loss":0.0124237500,"final_loss":0.0150253477}
+  },
+  "paired_against_r18": {
+    "c_tail_rep": {"incumbent_only":26,"new_only":8,"p":0.002935},
+    "c_tail_consensus": {"incumbent_only":21,"new_only":8,"p":0.024120},
+    "c_eos": {"incumbent_only":23,"new_only":12,"p":0.089531},
+    "c_tail_plus": {"incumbent_only":19,"new_only":6,"p":0.014633},
+    "b_jsd_r8_best": {"incumbent_only":28,"new_only":25,"p":0.783846},
+    "b_jsd_r14_best": {"incumbent_only":35,"new_only":16,"p":0.010974},
+    "b_jsd_r14_k100t1": {"incumbent_only":29,"new_only":24,"p":0.583132},
+    "b_jsd_r14_tail": {"incumbent_only":25,"new_only":23,"p":0.885433}
+  },
+  "decisions": [
+    "retain R18 C .946 as the best observed artifact but do not treat answer-tail Fisher as a reproducible allocator",
+    "retain R16 C .932 as the conservative robustness baseline for hidden-distribution decisions",
+    "stop local C sensitivity-field and final-byte optimization",
+    "retain R18 B .896; Round19 rank8 .891 approximately replicates grouped-JSD without improving it",
+    "reject uniform rank14 because it significantly regresses despite a lower training objective",
+    "training-objective checkpoint selection is not a model-quality selector; use held-out teacher validation next",
+    "cross top-k fidelity and tail supervision at rank8 before attributing their rank14 recoveries"
+  ],
+  "diagnostics": {
+    "critical_errors": false,
+    "repack_fields_are_audit_measurements": true,
+    "collector_precompletion_count": 47,
+    "persisted_completed_stages": 48,
+    "resume_safe": true
+  }
+}

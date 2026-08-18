@@ -41,16 +41,31 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--mix-alpha", type=float, default=0.5)
     parser.add_argument(
         "--position-profile",
-        choices=("uniform", "tail"),
+        choices=("uniform", "tail", "tail_boost"),
         default="uniform",
-        help="Use every cached completion position or only the final positions per trace.",
+        help="Use every position, only the tail, or every position with extra tail weight.",
     )
     parser.add_argument("--tail-positions", type=int, default=128)
+    parser.add_argument("--tail-weight", type=float, default=2.0)
+    parser.add_argument(
+        "--target-profile",
+        choices=("all", "mlp", "attention"),
+        default="all",
+        help="Allocate LoRA capacity to all large text linears, MLP only, or attention/GDN only.",
+    )
     parser.add_argument(
         "--save-best",
         action="store_true",
         help="Store the adapter state with the lowest observed training objective, not the final step.",
     )
+    parser.add_argument(
+        "--validation-records",
+        type=int,
+        default=0,
+        help="Deterministically hold out this many teacher traces for checkpoint selection.",
+    )
+    parser.add_argument("--validation-every", type=int, default=3)
+    parser.add_argument("--validation-seed", type=int, default=2001)
     parser.add_argument("--seed", type=int, default=1801)
     parser.add_argument("--device", default="cuda:0")
     parser.add_argument("--cache-dir", default=None)
@@ -75,11 +90,46 @@ def collate_one(batch: list[dict]) -> dict:
 
 
 def position_slice(length: int, profile: str, tail_positions: int) -> slice:
-    if profile == "uniform":
+    if profile in {"uniform", "tail_boost"}:
         return slice(None)
     if profile == "tail":
         return slice(max(0, length - tail_positions), None)
     raise ValueError(f"unknown position profile: {profile}")
+
+
+def position_weights(
+    length: int,
+    profile: str,
+    tail_positions: int,
+    tail_weight: float,
+) -> torch.Tensor | None:
+    if profile != "tail_boost":
+        return None
+    weights = torch.ones(length, dtype=torch.float32)
+    weights[max(0, length - tail_positions) :] = tail_weight
+    return weights
+
+
+def split_records(
+    records: list[dict], validation_records: int, seed: int
+) -> tuple[list[dict], list[dict]]:
+    if validation_records == 0:
+        return list(records), []
+    if validation_records < 0 or validation_records >= len(records):
+        raise ValueError("validation records must be in [0, number of records)")
+    indices = list(range(len(records)))
+    random.Random(seed).shuffle(indices)
+    held_out = set(indices[:validation_records])
+    return (
+        [record for index, record in enumerate(records) if index not in held_out],
+        [record for index, record in enumerate(records) if index in held_out],
+    )
+
+
+def weighted_mean(values: torch.Tensor, weights: torch.Tensor | None) -> torch.Tensor:
+    if weights is None:
+        return values.mean()
+    return (values * weights).sum() / weights.sum().clamp_min(1e-8)
 
 
 def grouped_losses(
@@ -89,8 +139,11 @@ def grouped_losses(
     top_probs: torch.Tensor,
     other_prob: torch.Tensor,
     temperature: float,
+    weights: torch.Tensor | None = None,
 ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, float]:
-    hard = F.cross_entropy(logits, labels_local.long())
+    hard = weighted_mean(
+        F.cross_entropy(logits, labels_local.long(), reduction="none"), weights
+    )
     student_log = F.log_softmax(logits / temperature, dim=-1)
     student_top_log = student_log.gather(-1, top_local.long())
     student_top = student_top_log.exp()
@@ -106,7 +159,7 @@ def grouped_losses(
     kl_other = teacher_other * (
         teacher_other.clamp_min(1e-8).log() - student_other.log()
     )
-    kl = (kl_top.sum(dim=-1) + kl_other).mean()
+    kl = weighted_mean(kl_top.sum(dim=-1) + kl_other, weights)
 
     mixture_top = 0.5 * (teacher_top + student_top)
     mixture_other = 0.5 * (teacher_other + student_other)
@@ -122,9 +175,61 @@ def grouped_losses(
     student_js = student_js.sum(dim=-1) + student_other * (
         student_other.log() - mixture_other.clamp_min(1e-8).log()
     )
-    jsd = 0.5 * (teacher_js + student_js).mean()
-    student_top_mass = float(student_top.detach().sum(dim=-1).mean())
+    jsd = 0.5 * weighted_mean(teacher_js + student_js, weights)
+    student_top_mass = float(
+        weighted_mean(student_top.detach().sum(dim=-1), weights).detach()
+    )
     return hard, kl, jsd, student_top_mass
+
+
+def objective_value(
+    objective: str,
+    hard: torch.Tensor,
+    kl: torch.Tensor,
+    jsd: torch.Tensor,
+    temperature: float,
+    mix_alpha: float,
+) -> torch.Tensor:
+    if objective == "hard":
+        return hard
+    if objective == "kl":
+        return kl * temperature**2
+    if objective == "mixed":
+        return (1 - mix_alpha) * hard + mix_alpha * kl * temperature**2
+    return jsd * temperature**2
+
+
+@torch.no_grad()
+def validation_objective(
+    model,
+    records: list[dict],
+    keep_gpu: torch.Tensor,
+    device: str,
+    temperature: float,
+    objective: str,
+    mix_alpha: float,
+) -> float:
+    """Uniform held-out teacher loss; deliberately independent of train profile."""
+    was_training = model.training
+    model.eval()
+    values = []
+    for batch in records:
+        input_ids = batch["input_ids"].long().to(device)[None]
+        positions = batch["positions"].long().to(device)
+        outputs = model(input_ids=input_ids, use_cache=False)
+        selected = outputs.logits[0, positions, :].index_select(-1, keep_gpu).float()
+        hard, kl, jsd, _mass = grouped_losses(
+            selected,
+            batch["labels_local"].long().to(device),
+            batch["top_local"].long().to(device),
+            batch["top_probs"].to(device),
+            batch["other_prob"].to(device),
+            temperature,
+        )
+        values.append(float(objective_value(objective, hard, kl, jsd, temperature, mix_alpha)))
+    if was_training:
+        model.train()
+    return sum(values) / len(values)
 
 
 def main() -> None:
@@ -139,6 +244,12 @@ def main() -> None:
         raise SystemExit("--mix-alpha must lie in [0, 1]")
     if args.tail_positions < 1:
         raise SystemExit("--tail-positions must be positive")
+    if args.tail_weight < 1:
+        raise SystemExit("--tail-weight must be at least one")
+    if args.validation_every < 1:
+        raise SystemExit("--validation-every must be positive")
+    if args.save_best and args.validation_records:
+        raise SystemExit("use either --save-best or held-out validation selection, not both")
     random.seed(args.seed)
     torch.manual_seed(args.seed)
     if torch.cuda.is_available():
@@ -155,16 +266,23 @@ def main() -> None:
         raise SystemExit("teacher cache has no retained vocabulary")
     temperature = float(cache["temperature"])
 
+    try:
+        train_records, validation_records = split_records(
+            records, args.validation_records, args.validation_seed
+        )
+    except ValueError as error:
+        raise SystemExit(str(error)) from error
     generator = torch.Generator().manual_seed(args.seed)
     loader = DataLoader(
-        CachedDataset(records),
+        CachedDataset(train_records),
         batch_size=1,
         shuffle=True,
         collate_fn=collate_one,
         generator=generator,
     )
     print(
-        f"[distill] objective={args.objective}; {len(records)} traces; "
+        f"[distill] objective={args.objective}; train={len(train_records)} traces; "
+        f"validation={len(validation_records)}; "
         f"top-k={cache['top_k']}; temperature={temperature}",
         flush=True,
     )
@@ -180,7 +298,7 @@ def main() -> None:
         model.gradient_checkpointing_enable(
             gradient_checkpointing_kwargs={"use_reentrant": False}
         )
-    targets = [
+    all_targets = [
         "gate_proj",
         "up_proj",
         "down_proj",
@@ -192,6 +310,12 @@ def main() -> None:
         "in_proj_z",
         "out_proj",
     ]
+    if args.target_profile == "mlp":
+        targets = ["gate_proj", "up_proj", "down_proj"]
+    elif args.target_profile == "attention":
+        targets = [target for target in all_targets if target not in {"gate_proj", "up_proj", "down_proj"}]
+    else:
+        targets = all_targets
     if prepare_dense_lora_dispatch(model):
         print("[distill] PEFT dense-LoRA compatibility dispatch enabled", flush=True)
     peft_model = get_peft_model(
@@ -247,6 +371,11 @@ def main() -> None:
             other_prob = batch["other_prob"][selection].to(args.device)
             outputs = peft_model(input_ids=input_ids, use_cache=False)
             selected = outputs.logits[0, positions, :].index_select(-1, keep_gpu).float()
+            weights = position_weights(
+                len(positions), args.position_profile, args.tail_positions, args.tail_weight
+            )
+            if weights is not None:
+                weights = weights.to(args.device)
             hard, kl, jsd, top_mass = grouped_losses(
                 selected,
                 labels_local,
@@ -254,15 +383,11 @@ def main() -> None:
                 top_probs,
                 other_prob,
                 temperature,
+                weights,
             )
-            if args.objective == "hard":
-                total = hard
-            elif args.objective == "kl":
-                total = kl * temperature**2
-            elif args.objective == "mixed":
-                total = (1 - args.mix_alpha) * hard + args.mix_alpha * kl * temperature**2
-            else:
-                total = jsd * temperature**2
+            total = objective_value(
+                args.objective, hard, kl, jsd, temperature, args.mix_alpha
+            )
             if not torch.isfinite(total):
                 raise SystemExit(f"non-finite {args.objective} loss at epoch {epoch}")
             (total / args.grad_accum).backward()
@@ -304,6 +429,29 @@ def main() -> None:
                         name: parameter.detach().cpu().clone()
                         for name, parameter in named_trainable.items()
                     }
+                if validation_records and (
+                    step % args.validation_every == 0 or step == optimizer_steps
+                ):
+                    row["validation_total"] = validation_objective(
+                        peft_model,
+                        validation_records,
+                        keep_gpu,
+                        args.device,
+                        temperature,
+                        args.objective,
+                        args.mix_alpha,
+                    )
+                    if row["validation_total"] < best_total:
+                        best_total = row["validation_total"]
+                        best_step = step
+                        best_parameters = {
+                            name: parameter.detach().cpu().clone()
+                            for name, parameter in named_trainable.items()
+                        }
+                    print(
+                        f"[distill] held-out step {step}: total={row['validation_total']:.6f}",
+                        flush=True,
+                    )
                 print(
                     f"[distill] {args.objective} step {step}/{optimizer_steps}: "
                     f"total={row['total']:.6f} hard={row['hard']:.6f} "
@@ -315,9 +463,9 @@ def main() -> None:
             del outputs, selected, hard, kl, jsd, total, input_ids
 
     selected_step = step
-    if args.save_best:
+    if args.save_best or validation_records:
         if best_parameters is None:
-            raise SystemExit("--save-best requested but no optimizer state was captured")
+            raise SystemExit("checkpoint selection requested but no adapter state was captured")
         with torch.no_grad():
             for name, parameter in named_trainable.items():
                 parameter.copy_(best_parameters[name].to(parameter.device, parameter.dtype))
@@ -337,16 +485,28 @@ def main() -> None:
         "objective": args.objective,
         "mix_alpha": args.mix_alpha,
         "position_profile": args.position_profile,
-        "tail_positions": args.tail_positions if args.position_profile == "tail" else None,
+        "tail_positions": args.tail_positions if args.position_profile != "uniform" else None,
+        "tail_weight": args.tail_weight if args.position_profile == "tail_boost" else None,
+        "target_profile": args.target_profile,
         "temperature": temperature,
         "top_k": cache["top_k"],
         "records": len(records),
-        "supervised_positions": sum(int(row["positions"].numel()) for row in records),
+        "training_records": len(train_records),
+        "validation_records": len(validation_records),
+        "validation_every": args.validation_every if validation_records else None,
+        "validation_seed": args.validation_seed if validation_records else None,
+        "supervised_positions": sum(int(row["positions"].numel()) for row in train_records),
         "epochs": args.epochs,
         "optimizer_steps": step,
         "selected_step": selected_step,
-        "checkpoint_selection": "best_training_objective" if args.save_best else "final",
-        "selected_training_objective": best_total if args.save_best else metrics[-1]["total"],
+        "checkpoint_selection": (
+            "best_uniform_heldout_teacher_objective" if validation_records
+            else "best_training_objective" if args.save_best else "final"
+        ),
+        "selected_objective": best_total if (args.save_best or validation_records) else metrics[-1]["total"],
+        "selected_training_objective": (
+            best_total if args.save_best else metrics[-1]["total"]
+        ),
         "gradient_accumulation": args.grad_accum,
         "learning_rate": args.lr,
         "lora_rank": args.lora_rank,
