@@ -50,10 +50,17 @@ FIELDS: list[dict] = [
                 },
                 {
                     "label": "Progressive A→B→C correction stream",
-                    "status": "OPEN",
+                    "status": "BUILT",
                     "bucket": "A/B/C",
-                    "note": "JPEG2000-style frozen base plus distortion-ranked enhancement passes; Round 17 shows why upgrades must be nested instead of globally reallocating bits.",
-                    "gate": "Freeze the R16 physical codes, spend only the 9.59 MB headroom, and require physical-prefix generation never to regress.",
+                    "note": "JPEG2000-style frozen base plus distortion-ranked enhancement passes; Round 18 answer-tail Fisher upgrades the physical C frontier from .932 to .946 without any downgrade.",
+                    "gate": "PASSED provisionally: 212 blocks / 36.01M weights upgraded with 9.003 MB. Paired 17 new-only vs 9 old-only (p=.169), so replicate before submission freeze.",
+                },
+                {
+                    "label": "Grouped Jensen–Shannon post-quantization correction",
+                    "status": "BUILT",
+                    "bucket": "A/B",
+                    "note": "Round 18 stores a charged rank-8 correction beside the frozen B artifact and matches the teacher's top-64 distribution plus residual mass.",
+                    "gate": "PASSED provisionally: B .879→.896; hard CE falls to .850, KL ties .879, and mixed reaches .887. Replicate JSD and retain its best training step.",
                 },
                 {
                     "label": "Error-correcting codes",
@@ -89,6 +96,13 @@ FIELDS: list[dict] = [
                             "bucket": "C",
                             "note": "Round 13 short-source activation allocation scored .923 vs .914 for matched weight MSE under 3.35 GB.",
                             "gate": "PASSED; the interaction failed on original Qwen but earned block-level refinement on short2500.",
+                        },
+                        {
+                            "label": "Answer-tail Fisher successive refinement",
+                            "status": "BUILT",
+                            "bucket": "C",
+                            "note": "Round 18 ranks only upward 6→8-bit transitions by gradients on the final 128 answer tokens and reaches .946 at 3.359426 GB.",
+                            "gate": "PASSED provisionally; full Fisher reaches only .925 despite Jaccard .684, showing that answer-specific locations matter. Replication remains required.",
                         },
                         {
                             "label": "Log-scale DPCM",

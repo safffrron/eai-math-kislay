@@ -340,8 +340,8 @@ TREE: dict = {
 # ceiling -- not points on a shared frontier.
 BUCKET_TREES: dict[str, dict] = {
     "C": {
-        "label": "BUCKET C — 20–40% (1.68–3.36 GB) — PHYSICAL .932 FRONTIER",
-        "note": "Round 16 physically packs and restores the replicated block-64 allocation at 3.350409 GB / .932",
+        "label": "BUCKET C — 20–40% (1.68–3.36 GB) — PHYSICAL .946 FRONTIER",
+        "note": "Round 18 monotonically upgrades the retained Round-16 allocation to 3.359426 GB / .946; replication is still required",
         "status": "ADOPTED",
         "children": [
             {
@@ -389,9 +389,15 @@ BUCKET_TREES: dict[str, dict] = {
                                         ],
                                     },
                                     {
-                                        "label": "Round 18: frozen-base successive refinement",
-                                        "note": "QUEUED: activation, weight, full-Fisher and answer-tail Fisher may only upgrade R16 widths; no block can be downgraded",
-                                        "status": "OPEN",
+                                        "key": "r18_c_nested_tail_checkpoint",
+                                        "label": "Round 18: answer-tail Fisher successive refinement <- PHYSICAL FRONTIER",
+                                        "note": "3.359426 GB / .946; 212 blocks upgraded, no downgrade; 17 new-only vs 9 old-only (p=.169), so replicate before Week-2 freeze",
+                                        "status": "ADOPTED",
+                                        "children": [
+                                            {"key": "r18_c_nested_act_checkpoint", "label": "activation-ranked monotonic upgrades", "note": ".909; freezing widths alone does not rescue a poor ranking", "status": "DEAD"},
+                                            {"key": "r18_c_nested_weight_checkpoint", "label": "weight-error-ranked monotonic upgrades", "note": ".911; location matters more than nominal added precision", "status": "DEAD"},
+                                            {"key": "r18_c_nested_fisher_checkpoint", "label": "full-completion Fisher upgrades", "note": ".925; shares 173 blocks with tail Fisher (J=.684) but misses its answer-specific gain", "status": "DEAD"},
+                                        ],
                                     },
                                 ],
                             },
@@ -402,8 +408,8 @@ BUCKET_TREES: dict[str, dict] = {
         ],
     },
     "B": {
-        "label": "BUCKET B — 10–20% (0.84–1.68 GB) — PHYSICAL CANDIDATE VALIDATED",
-        "note": "Round 13 physical W3/W4/W8 + predictor + zlib is 1.626 GB / .879; Round 16 keeps it canonical",
+        "label": "BUCKET B — 10–20% (0.84–1.68 GB) — CHARGED PHYSICAL FRONTIER .896",
+        "note": "Round 18 adds a physically charged grouped-JSD rank-8 correction to the R13 W3/W4/W8 source: 1.657 GB / .896",
         "status": "ADOPTED",
         "children": [
             {"key": "all3", "label": "all3 (RTN 3-bit)", "note": "0.000 at every penalty from 1.10 to 1.50 — decoding is exhausted here", "status": "DEAD"},
@@ -437,7 +443,7 @@ BUCKET_TREES: dict[str, dict] = {
                     {"key": "r10_b2_pf36_rp125", "label": "rp=1.25 over-penalty control", "note": "truncation 0.18→0.14, but acc|finished 0.988→0.860; shorter and worse", "status": "DEAD"},
                     {"key": "r12_short2500_b_token_checkpoint", "label": "Round 12: short2500 + tokenizer-predictive fill <- NEW B FRONTIER", "note": "0.834 on n=560 vs zero fill 0.814; 701,760-byte predictor earns its storage", "status": "ADOPTED"},
                     {"label": "Round 12: exact entropy audit", "note": "about 101.18 MB exact zlib saving and 114.25 MB zero-order headroom; physical reinvestment earned", "status": "ADOPTED"},
-                    {"key": "r13_b_m3l4a8_body_checkpoint", "label": "Round 13: physical W3/W4/W8 zlib reinvestment", "note": "1.626 GB / .879; current physical B frontier", "status": "ADOPTED"},
+                    {"key": "r13_b_m3l4a8_body_checkpoint", "label": "Round 13: physical W3/W4/W8 zlib reinvestment", "note": "1.626 GB / .879; frozen base and former physical B frontier", "status": "ADOPTED"},
                     {"label": "Round 14: more rows / W9+ attention", "note": "best .868 and larger arms exceed the ceiling; capacity-only path closed", "status": "DEAD"},
                     {
                         "key": "r15_b_qadapt_uniform_checkpoint",
@@ -454,20 +460,26 @@ BUCKET_TREES: dict[str, dict] = {
                                 "status": "DEAD",
                             },
                             {
-                                "label": "Round 18: charged post-quantization distillation",
-                                "note": "QUEUED: exact R13 artifact plus rank-8 residual; hard CE vs KL vs mixed vs grouped JSD, with no re-GPTQ",
-                                "status": "OPEN",
+                                "key": "r18_b_postq_jsd_r8_checkpoint",
+                                "label": "Round 18: charged post-quantization grouped JSD <- PHYSICAL FRONTIER",
+                                "note": "1.657231 GB / .896; 33 new-only vs 23 old-only (p=.229); replicate and retain best step before Week-2 freeze",
+                                "status": "ADOPTED",
+                                "children": [
+                                    {"key": "r18_b_postq_hard_r8_checkpoint", "label": "hard CE", "note": ".850 and paired-significant regression (p=.044); hard labels are the wrong recovery signal", "status": "DEAD"},
+                                    {"key": "r18_b_postq_kl_r8_checkpoint", "label": "forward KL", "note": ".879 with 23/23 paired flips; exactly ties the incumbent", "status": "DEAD"},
+                                    {"key": "r18_b_postq_mixed_r8_checkpoint", "label": "50/50 hard CE + KL", "note": ".887; positive but superseded by JSD", "status": "DEAD"},
+                                ],
                             },
                         ],
                     },
                 ],
             },
-            {"label": "EfficientQAT / KD", "note": "now an improvement path after B0 ships, not a prerequisite for viability", "status": "OPEN"},
+            {"label": "EfficientQAT / KD", "note": "Round 18 validates teacher-distribution recovery after quantization; next depth step is best-checkpoint JSD and rank/budget scaling", "status": "ADOPTED"},
         ],
     },
     "A": {
         "label": "BUCKET A — ≤10% (≤0.84 GB) — EVERY TRAINING-FREE PATH CLOSED",
-        "note": "No viable candidate. Round 12 also closed ordinary post-projection LoRA and fixed Hadamard recovery",
+        "note": "No viable candidate. Round 18 validates the JSD premise on B, unlocking a global learned-2-bit control before any in-band A attempt",
         "status": "OPEN",
         "children": [
             {"label": "4x sharing + 3-bit + 32k vocab = 855 MB", "note": "RETRACTED as the plan: 831 MB was a closed-form error. 855 MB is OUTSIDE the band", "status": "DEAD"},
@@ -497,7 +509,8 @@ BUCKET_TREES: dict[str, dict] = {
             },
             {"label": "Round 12: charged post-projection recovery adapters", "note": "all three recovery rows are 0/12, zero parse and 100% truncation; ordinary MLP-LoRA recovery is closed", "status": "DEAD"},
             {"label": "Round 12: Hadamard coefficient-codec kill gates", "note": "all four A transform rows are 0/12 with zero parse; rejected", "status": "DEAD"},
-            {"label": "Round 13: AW/sigma-delta/SRR portfolio", "note": "five arms add source attribution and first-order error feedback while retaining strict n=12 coherence gates", "status": "OPEN"},
+            {"label": "Round 18 transfer gate: teacher-distribution training", "note": "OPEN: grouped JSD improved physical B .879→.896; now train one coherent out-of-band learned 2-bit control globally, then anneal toward A only after nonzero n=12", "status": "OPEN"},
+            {"label": "Round 13: AW/sigma-delta/SRR portfolio", "note": "all five arms failed the n=12 coherence gate", "status": "DEAD"},
             {"label": "trained sharing fallback", "note": "only factor 2, progressive replacement, and changed initialization; factor 8 is forbidden until recovery is measured", "status": "OPEN"},
             {"label": "loop-aware calibration (mandatory once anything is tied)", "note": "naive PTQ on a shared-weight model drops >50%; only ~5% of params need to be loop-specific", "status": "OPEN"},
             {"label": "marker-penalty baked into the weights", "note": "untie head, store sparse delta on ~50 hesitation rows = 256 KB = 0.03% of the budget", "status": "OPEN"},

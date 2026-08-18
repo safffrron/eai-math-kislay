@@ -1,7 +1,8 @@
-# Handoff — checkpoint 5, Week-1 submission, and Round 18 ready
+# Handoff — checkpoint 6, Week-1 submission, and Round 18 complete
 
 A factual briefing for someone picking this up cold. Detailed evidence for
-rounds 11–14 and the week-1 submission decision is frozen in
+rounds 15–18 is frozen in [CHECKPOINT-6.md](CHECKPOINT-6.md). Rounds 11–14 and
+the week-1 submission decision are frozen in
 [CHECKPOINT-5.md](CHECKPOINT-5.md); rounds 8–10 are frozen in
 [CHECKPOINT-4.md](CHECKPOINT-4.md), and earlier checkpoints remain historical
 snapshots.
@@ -19,8 +20,8 @@ independently inside three size bands, with no reward for being below a ceiling:
 | Bucket | size ceiling | current state |
 |---|--:|---|
 | A | 0.84 GB | no viable candidate |
-| B | 1.68 GB | 1.626 GB W3/W4/W8 artifact / **0.879 at n=560** |
-| C | 3.36 GB | 3,350,409,198-byte block-64 artifact / **0.932 physical at n=560** |
+| B | 1.68 GB | 1,657,231,034-byte W3/W4/W8 + charged JSD artifact / **0.896 at n=560** |
+| C | 3.36 GB | 3,359,426,040-byte monotonic tail-Fisher artifact / **0.946 at n=560** |
 
 The final TA clarification allowed any or all targets, with one Track 1 and one
 Track 2 model of the same target per form response. Week 1 submitted physical
@@ -109,11 +110,14 @@ statistically tied but lower (p=.585). This closes fresh global reallocation as
 a way to spend C's last bytes. A later enhancement must keep the Round-16
 allocation immutable and add only nested upgrades or a charged residual.
 
-Round 18 implements that exact constraint. Its four C arms start from the saved
-Round-16 selected-width map and reject any downgrade before packing. The extra
-capacity is ranked independently by activation, weight MSE, full-completion
-Fisher, and last-128-token Fisher. Mechanism evidence includes width transitions,
-upgraded weights, proxy gain, and cross-objective upgrade-set overlap.
+Round 18 validates that exact constraint. Answer-tail Fisher upgrades only 212
+blocks / 36,012,032 weights from 6→8 bits and reaches **.946** at
+3,359,426,040 bytes. Activation, weight error and full-completion Fisher reach
+.909/.911/.925 despite virtually identical byte budgets. Full and tail Fisher
+share 173 upgrades (Jaccard .684), so tail-specific placement—not total bits—is
+the useful signal. Against Round 16, tail has 17 new-only versus 9 old-only
+answers (p=.169). It is the provisional physical C frontier pending replication.
+The accuracy gain tracks truncation `.050→.036`; `acc|finished` stays `.981`.
 
 ### Bucket B
 
@@ -141,13 +145,20 @@ reproduce the exact learned source.
 Round 18 avoids that failed projection step. Four rank-8 adapters train directly
 on a fresh restore of the canonical artifact, remain unmerged in the charged
 representation, and are merged only by the reconstruction path. Hard CE, KL,
-mixed CE/KL and grouped JSD share one top-64 teacher cache over the exact 30k
-output set. The validator charges the base artifact, keep ids, adapter tensors,
-configuration and manifest against 1,682,400,000 bytes.
+mixed CE/KL and grouped JSD score `.850/.879/.887/.896`. JSD is the provisional
+physical B frontier at 1,657,231,034 charged bytes (33 new-only versus 23
+old-only, p=.229). Hard CE significantly regresses (p=.044), KL ties, and mixed
+sits between: preserving the teacher distribution is the measured mechanism.
+All soft-objective losses bottom around step 22 but the final step was stored;
+best-checkpoint retention is the immediate depth follow-up.
 
 ### Bucket A
 
 No candidate. A zero-accuracy object is not a frontier merely because it fits.
+Round 18 does, however, satisfy the transfer gate that had paused A: grouped
+JSD improves a physically quantized source. The next A premise is one global
+JSD-trained coherent 2-bit control, promoted toward mixed 1/2-bit only after it
+answers at least one n=12 problem correctly.
 
 ---
 
@@ -333,7 +344,7 @@ The terminal prints a progress heartbeat every ten minutes. A second terminal
 can query `.work/r17/progress.json` with `scripts/49_round_progress.py show`.
 Full evidence: `experiments/rounds/r17_fisher_physical/ROUND.md`.
 
-Round 18 is ready as the next long run and checkpoint boundary:
+Round 18 is complete and is the checkpoint boundary. Reproduce it with:
 
 ```bash
 git pull
@@ -343,6 +354,11 @@ python scripts/57_collect_round18.py
 ```
 
 It has 46 resumable stages, a ten-minute heartbeat, four monotonic C arms and
-four charged post-quantization B distillation arms. The final collector prints
-mechanism diagnostics and mid-run evidence as well as headline scores. Design:
-`experiments/rounds/r18_checkpoint_refinement/ROUND.md`.
+four charged post-quantization B distillation arms. It completed in 8h07 after
+a safe interruption/resume. Retain only `c_nested_tail` and `b_postq_jsd_r8`;
+both are reproducible, physically valid provisional winners. The collector's
+total runtime is valid, but Round-18 per-stage durations are not: repeated
+completion updates overwrote old timestamps after resume. The progress helper
+is fixed and regression-tested. Evidence and decisions:
+`experiments/rounds/r18_checkpoint_refinement/ROUND.md`; frozen snapshot:
+`CHECKPOINT-6.md`.

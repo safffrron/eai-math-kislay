@@ -11,6 +11,7 @@ restricted to techniques with a real CUDA speedup story), each at 20% and 40%.
 | **[CHECKPOINT-3.md](CHECKPOINT-3.md)** | bucket C validated at n=560; buckets A and B mapped |
 | **[CHECKPOINT-4.md](CHECKPOINT-4.md)** | calibrated GPTQ ships B; training-free sharing closes for A |
 | **[CHECKPOINT-5.md](CHECKPOINT-5.md)** | rounds 11–14; week-1 form correction and Track-1 C selection |
+| **[CHECKPOINT-6.md](CHECKPOINT-6.md)** | rounds 15–18; physical replication, causal controls, and new B/C frontiers |
 | **[WEEKLY-CHECKPOINT-1.md](WEEKLY-CHECKPOINT-1.md)** | candidate bake-off, exact artifact manifest, submission links and receipt |
 | **RESULTS.md** | untracked build artifact — run `python scripts/results.py` |
 | **EXPERIMENTS.md** | untracked decision-tree build — run `python scripts/render_tree.py` |
@@ -20,7 +21,9 @@ restricted to techniques with a real CUDA speedup story), each at 20% and 40%.
 | **[NAMING-CONVENTIONS.md](NAMING-CONVENTIONS.md)** | canonical Round-15+ workspace layout and retention rules |
 
 Checkpoint documents are frozen snapshots. Checkpoint 4 freezes rounds 8–10;
-Checkpoint 5 freezes rounds 11–14 and the first weekly submission decision.
+Checkpoint 5 freezes rounds 11–14 and the first weekly submission decision;
+Checkpoint 6 freezes rounds 15–18 and the provisional `.896` B / `.946` C
+physical frontiers.
 The Week-1 Track-1_40 finalization was implemented by
 `scripts/run_weekly_checkpoint1.sh`: it writes the real adaptive artifact,
 restores it through the submission path, verifies gate/checkpoint quality, runs
@@ -343,15 +346,13 @@ python scripts/49_round_progress.py show --state .work/r17/progress.json
 Full evidence and decisions:
 [`experiments/rounds/r17_fisher_physical/ROUND.md`](experiments/rounds/r17_fisher_physical/ROUND.md).
 
-Round 18 is the long checkpoint round. It does not restart either frontier.
-Four C candidates freeze every width in the `.932` Round-16 allocation and
-spend only the remaining bytes as monotonic upgrades, ranked by activation,
-plain weight error, full-completion Fisher, or answer-tail Fisher. Four B
-candidates attach an exactly charged rank-8 residual directly to the canonical
-`.879` physical artifact and compare hard CE, teacher KL, mixed CE/KL, and
-grouped JSD without a destructive re-GPTQ pass. Its collector includes training
-curves, allocation transitions, upgrade overlap, exact representation bytes,
-paired flips, per-dataset metrics, and stage timings. Run:
+Round 18 completed the Week-2 checkpoint round and advanced both physical
+frontiers. Monotonic answer-tail Fisher upgrades move C from `.932` to **`.946`**
+at 3,359,426,040 bytes; the other activation/weight/full-Fisher rankings score
+`.909/.911/.925`. A physically charged grouped-JSD rank-8 correction moves B
+from `.879` to **`.896`** at 1,657,231,034 bytes; matched hard/KL/mixed objectives
+score `.850/.879/.887`. Both wins are positive but not paired-significant, so
+they are provisional until replicated. Reproduce or regenerate evidence with:
 
 ```bash
 git pull
@@ -361,7 +362,8 @@ python scripts/57_collect_round18.py
 ```
 
 The suite has 46 resumable stages and an intentionally low-frequency ten-minute
-heartbeat. Full design and promotion rules:
+heartbeat. It completed in 8h07 across an interruption/resume. Full design,
+mechanism evidence, physical retention and decisions:
 [`experiments/rounds/r18_checkpoint_refinement/ROUND.md`](experiments/rounds/r18_checkpoint_refinement/ROUND.md).
 
 Round 9 reuses the surviving Round 8 GPTQ checkpoint and trace pool:

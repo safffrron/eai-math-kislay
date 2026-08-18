@@ -49,6 +49,29 @@ def test_round16_progress_is_weighted_persistent_and_resumable(tmp_path: Path) -
     assert done / total == 0.1
 
 
+def test_progress_resume_preserves_original_completion_time(tmp_path: Path) -> None:
+    progress = load_script("49_round_progress.py")
+    manifest = tmp_path / "manifest.json"
+    state_path = tmp_path / "progress.json"
+    manifest.write_text(
+        json.dumps(
+            {
+                "version": "test-v1",
+                "tasks": [{"key": "once", "label": "once", "expected_minutes": 1}],
+            }
+        )
+    )
+    state = progress.initialize(state_path, manifest)
+    progress.update(state, "start", "once", "")
+    progress.update(state, "complete", "once", "")
+    original = state["tasks"][0]["finished_at"]
+    progress.update(state, "complete", "once", "")
+    progress.update(state, "skip", "once", "resumed")
+    assert state["tasks"][0]["status"] == "done"
+    assert state["tasks"][0]["finished_at"] == original
+    assert "reason" not in state["tasks"][0]
+
+
 def test_round16_manifest_has_unique_positive_weight_tasks() -> None:
     manifest = json.loads(
         (ROOT / "experiments/rounds/r16_physical_causal/progress-manifest.json").read_text()

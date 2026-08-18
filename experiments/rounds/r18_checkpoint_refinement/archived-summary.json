@@ -1,0 +1,85 @@
+{
+  "round": 18,
+  "status": "complete",
+  "completed_stages": 46,
+  "elapsed_seconds": 29220,
+  "frontiers": {
+    "A": null,
+    "B": "r18_b_postq_jsd_r8_checkpoint",
+    "C": "r18_c_nested_tail_checkpoint"
+  },
+  "teacher_cache": {
+    "traces": 229,
+    "positions": 215687,
+    "retained_vocabulary": 30000,
+    "top_k": 64,
+    "mean_top_mass": 0.896178,
+    "mean_other_mass": 0.103822,
+    "bytes": 86369241
+  },
+  "tail_fisher": {
+    "traces": 32,
+    "tokens": 32704,
+    "supervised_tokens": 4096,
+    "linear_modules": 248,
+    "mean_loss": 0.353302
+  },
+  "candidates": {
+    "c_nested_act": {"band":"C","bytes":3359384929,"accuracy":0.909,"parse":0.952,"truncation":0.052,"mean_tokens":7463,"accuracy_when_finished":0.957,"upgraded_blocks":188,"upgraded_weights":35946496,"added_tensor_bytes":8986624,"proxy_gain":3.87073},
+    "c_nested_weight": {"band":"C","bytes":3359411894,"accuracy":0.911,"parse":0.950,"truncation":0.054,"mean_tokens":7781,"accuracy_when_finished":0.960,"upgraded_blocks":220,"upgraded_weights":36044800,"added_tensor_bytes":9011200,"proxy_gain":4.58358},
+    "c_nested_fisher": {"band":"C","bytes":3359402920,"accuracy":0.925,"parse":0.954,"truncation":0.046,"mean_tokens":7652,"accuracy_when_finished":0.970,"upgraded_blocks":214,"upgraded_weights":35913728,"added_tensor_bytes":8978432,"proxy_gain":11.1416},
+    "c_nested_tail": {"band":"C","bytes":3359426040,"accuracy":0.946,"parse":0.964,"truncation":0.036,"mean_tokens":7280,"accuracy_when_finished":0.981,"upgraded_blocks":212,"upgraded_weights":36012032,"added_tensor_bytes":9003008,"proxy_gain":11.6568},
+    "b_postq_hard_r8": {"band":"B","bytes":1657231006,"accuracy":0.850,"parse":0.950,"truncation":0.061,"mean_tokens":8057,"accuracy_when_finished":0.905,"first_loss":0.340993,"final_loss":0.304338,"best_loss":0.297342,"best_step":25},
+    "b_postq_kl_r8": {"band":"B","bytes":1657230994,"accuracy":0.879,"parse":0.961,"truncation":0.050,"mean_tokens":7508,"accuracy_when_finished":0.923,"first_loss":0.105430,"final_loss":0.069169,"best_loss":0.065861,"best_step":22},
+    "b_postq_mixed_r8": {"band":"B","bytes":1657231001,"accuracy":0.887,"parse":0.957,"truncation":0.055,"mean_tokens":7672,"accuracy_when_finished":0.938,"first_loss":0.223211,"final_loss":0.194123,"best_loss":0.191274,"best_step":22},
+    "b_postq_jsd_r8": {"band":"B","bytes":1657231034,"accuracy":0.896,"parse":0.963,"truncation":0.041,"mean_tokens":7258,"accuracy_when_finished":0.935,"first_loss":0.026488,"final_loss":0.017108,"best_loss":0.016265,"best_step":22}
+  },
+  "upgrade_jaccard": {
+    "act_weight": 0.0570,
+    "act_fisher": 0.0469,
+    "act_tail": 0.0444,
+    "weight_fisher": 0.0236,
+    "weight_tail": 0.0213,
+    "fisher_tail": 0.6838
+  },
+  "paired_against_incumbent": {
+    "c_nested_act": {"incumbent_only":23,"new_only":10,"p":0.035082},
+    "c_nested_weight": {"incumbent_only":25,"new_only":13,"p":0.072951},
+    "c_nested_fisher": {"incumbent_only":20,"new_only":16,"p":0.617719},
+    "c_nested_tail": {"incumbent_only":9,"new_only":17,"p":0.168638},
+    "b_postq_hard_r8": {"incumbent_only":36,"new_only":20,"p":0.044047},
+    "b_postq_kl_r8": {"incumbent_only":23,"new_only":23,"p":1.0},
+    "b_postq_mixed_r8": {"incumbent_only":22,"new_only":27,"p":0.568172},
+    "b_postq_jsd_r8": {"incumbent_only":23,"new_only":33,"p":0.228806}
+  },
+  "per_dataset": {
+    "c_nested_act": {"aime25":{"n":30,"accuracy":0.567,"truncation":0.300},"hmmt_feb25":{"n":30,"accuracy":0.467,"truncation":0.333},"math500":{"n":500,"accuracy":0.956,"truncation":0.020}},
+    "c_nested_weight": {"aime25":{"n":30,"accuracy":0.667,"truncation":0.300},"hmmt_feb25":{"n":30,"accuracy":0.467,"truncation":0.367},"math500":{"n":500,"accuracy":0.952,"truncation":0.020}},
+    "c_nested_fisher": {"aime25":{"n":30,"accuracy":0.633,"truncation":0.300},"hmmt_feb25":{"n":30,"accuracy":0.533,"truncation":0.200},"math500":{"n":500,"accuracy":0.966,"truncation":0.022}},
+    "c_nested_tail": {"aime25":{"n":30,"accuracy":0.700,"truncation":0.300},"hmmt_feb25":{"n":30,"accuracy":0.667,"truncation":0.267},"math500":{"n":500,"accuracy":0.978,"truncation":0.006}},
+    "b_postq_hard_r8": {"aime25":{"n":30,"accuracy":0.467,"truncation":0.267},"hmmt_feb25":{"n":30,"accuracy":0.333,"truncation":0.333},"math500":{"n":500,"accuracy":0.904,"truncation":0.032}},
+    "b_postq_kl_r8": {"aime25":{"n":30,"accuracy":0.400,"truncation":0.267},"hmmt_feb25":{"n":30,"accuracy":0.400,"truncation":0.267},"math500":{"n":500,"accuracy":0.936,"truncation":0.024}},
+    "b_postq_mixed_r8": {"aime25":{"n":30,"accuracy":0.467,"truncation":0.267},"hmmt_feb25":{"n":30,"accuracy":0.533,"truncation":0.267},"math500":{"n":500,"accuracy":0.934,"truncation":0.030}},
+    "b_postq_jsd_r8": {"aime25":{"n":30,"accuracy":0.567,"truncation":0.233},"hmmt_feb25":{"n":30,"accuracy":0.433,"truncation":0.200},"math500":{"n":500,"accuracy":0.944,"truncation":0.020}}
+  },
+  "retained": [
+    "checkpoints/r18/artifacts/c_nested_tail.pt",
+    "checkpoints/r18/artifacts/c_nested_tail.pt.json",
+    "checkpoints/r18/adapters/b_postq_jsd_r8",
+    "checkpoints/r18/packages/b_postq_jsd_r8.json"
+  ],
+  "decisions": [
+    "adopt c_nested_tail as the provisional physical C frontier",
+    "adopt b_postq_jsd_r8 as the provisional charged physical B frontier",
+    "replicate both winners before freezing a Week-2 submission",
+    "use best-checkpoint retention for the next adapter round",
+    "teacher-distribution training is now eligible for a coherent learned 2-bit A control"
+  ],
+  "diagnostics": {
+    "repack_fields_are_audit_measurements": true,
+    "resume_safe": true,
+    "total_runtime_valid": true,
+    "per_stage_timings_valid": false,
+    "timing_issue": "Repeated completion updates overwrote original finished_at timestamps; fixed after Round 18."
+  }
+}

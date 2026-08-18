@@ -104,9 +104,12 @@ def task_for(state: dict, key: str) -> dict:
 def update(state: dict, action: str, key: str, reason: str) -> None:
     task = task_for(state, key)
     stamp = now()
+    # Resume paths deliberately revisit already completed setup/build stages.
+    # Their original timing is evidence; do not overwrite it with the time at
+    # which a later invocation happened to call `complete` or `skip` again.
+    if task["status"] in DONE:
+        return
     if action == "start":
-        if task["status"] in DONE:
-            return
         task["status"] = "running"
         task.setdefault("started_at", stamp)
         task["last_started_at"] = stamp

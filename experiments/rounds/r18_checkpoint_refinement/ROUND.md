@@ -1,8 +1,86 @@
 # Round 18 — checkpoint refinement
 
-Status: **READY TO RUN**. This is the long Week-2 checkpoint round. It is
-designed to resolve two different open questions rather than optimize one local
-choice eight times.
+Status: **COMPLETE**. This was the long Week-2 checkpoint round. It resolved
+two different open questions rather than optimizing one local choice eight
+times.
+
+## Final result
+
+Round 18 produced new physical frontiers in both active bands.
+
+| candidate | band | disk bytes | n | accuracy | parse | truncation | acc\|finished |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `c_nested_act` | C | 3,359,384,929 | 560 | .909 | .952 | .052 | .957 |
+| `c_nested_weight` | C | 3,359,411,894 | 560 | .911 | .950 | .054 | .960 |
+| `c_nested_fisher` | C | 3,359,402,920 | 560 | .925 | .954 | .046 | .970 |
+| **`c_nested_tail`** | **C** | **3,359,426,040** | **560** | **.946** | **.964** | **.036** | **.981** |
+| `b_postq_hard_r8` | B | 1,657,231,006 | 560 | .850 | .950 | .061 | .905 |
+| `b_postq_kl_r8` | B | 1,657,230,994 | 560 | .879 | .961 | .050 | .923 |
+| `b_postq_mixed_r8` | B | 1,657,231,001 | 560 | .887 | .957 | .055 | .938 |
+| **`b_postq_jsd_r8`** | **B** | **1,657,231,034** | **560** | **.896** | **.963** | **.041** | **.935** |
+
+The C winner is a true successive-refinement result. It freezes all Round-16
+widths and upgrades 212 row blocks / 36,012,032 weights from 6 to 8 bits using
+9,003,008 added tensor bytes. No block is downgraded. Relative to the `.932`
+physical incumbent it has 17 new-only versus 9 incumbent-only correct answers
+(two-sided exact McNemar p=.168638). The direction is encouraging but not yet a
+replication-grade statistical claim. Its gain is primarily termination:
+truncation falls `.050→.036`, mean generation falls `7,543→7,280`, and
+`acc|finished` remains `.981`.
+
+Full-completion and answer-tail Fisher select substantially related but not
+identical upgrades: 173 shared blocks and Jaccard overlap .6838. Their nearly
+identical total bytes and component-width histograms score `.925` and `.946`,
+respectively. The location of the tail-specific blocks, not nominal precision,
+is therefore the measured mechanism. Activation and weight rankings have very
+little overlap with tail Fisher (Jaccard .0444 and .0213) and both regress.
+Proxy-gain magnitudes are not compared across caches because their
+normalizations differ.
+
+The B result cleanly separates learning objectives on the same physical source,
+rank, initialization and 29-step schedule. Hard CE significantly regresses the
+`.879` incumbent (36 incumbent-only versus 20 new-only, p=.044047); KL ties it
+exactly (23/23); mixed improves to `.887`; grouped JSD reaches `.896` (33
+new-only versus 23 incumbent-only, p=.228806). Unlike C, the JSD gain is not a
+termination-only effect: parse/truncation are slightly worse than the old
+`.879` artifact while conditional correctness is higher. Teacher-distribution
+matching after quantization is the useful mechanism.
+
+All four B objectives reached their best recorded training loss before the
+final step (hard at 25; KL/mixed/JSD at 22) and finished worse at step 29. The
+current artifacts store the final adapters, so best-checkpoint retention/early
+stopping is the first depth follow-up. The JSD representation still has
+25,168,966 bytes of B margin.
+
+### Retention and diagnostics
+
+- retained: `checkpoints/r18/artifacts/c_nested_tail.pt` and metadata;
+- retained: `checkpoints/r18/adapters/b_postq_jsd_r8/` and its charged package
+  report;
+- deleted: the three losing C artifacts, three losing B adapters, restored B
+  cache, and teacher cache; all are reproducible from retained sources;
+- teacher cache: 229 traces, 215,687 supervised positions, retained-vocabulary
+  top-64 mass .896178, 86,369,241 physical bytes;
+- tail Fisher: 32 traces, 32,704 tokens, 4,096 supervised answer-tail tokens,
+  248 linear modules, mean loss .353302;
+- the run completed 46/46 stages in 8h07 after a safe interruption/resume;
+- serialized repack and scale-error fields are expected audit measurements,
+  not runtime errors.
+
+Repeated progress `complete` calls overwrote individual stage finish times
+after resume. Therefore only the total runtime is accepted from this run; the
+per-stage timing table is rejected. `scripts/49_round_progress.py` now makes a
+completed task immutable, with a regression test.
+
+### Decision
+
+Adopt `c_nested_tail` and `b_postq_jsd_r8` as **provisional current physical
+frontiers**. Both beat their incumbents on the complete 560-problem checkpoint
+set and satisfy exact physical ceilings. Because neither paired improvement is
+statistically decisive, replicate them before freezing a Week-2 submission.
+The successful JSD premise also unlocks the previously gated A experiment:
+global teacher-distribution training of a coherent learned 2-bit control before
+attempting an in-band mixed 1/2-bit artifact.
 
 ## Premises
 

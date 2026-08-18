@@ -33,8 +33,8 @@ CP1 is 30% of the course grade; its leaderboard component ~18%.
 
 | Bucket | Ours | Best published | Verdict |
 |---|---|---|---|
-| **C** | **3.350409 GB / 0.932 physical at n=560** | Red Hat W4A16, 5.2 GB | **block-64 physically validated; 0.8 points from BF16** |
-| **B** | physical W3/W4/W8 **0.879 at n=560** | unsloth UD-IQ2_XXS, 1.52 GB, usable | **entropy-funded body precision wins** |
+| **C** | **3.359426 GB / 0.946 physical at n=560** | Red Hat W4A16, 5.2 GB | **answer-tail successive refinement; provisional +0.6 over BF16 sample** |
+| **B** | charged physical W3/W4/W8 + JSD **0.896 at n=560** | unsloth UD-IQ2_XXS, 1.52 GB, usable | **teacher-distribution correction wins** |
 | **A** | nothing | nothing published | open field |
 
 Round 8 removed the central uncertainty below 3.2 bpw: exact recipe
@@ -49,12 +49,14 @@ local learned GSQ produced another frontier. Round 15 reproduced block64 at
 .930/.927. Round 16 then established the raw **physical** artifact at .932,
 rejected block-floating scales, and showed that re-GPTQ—not calibration seed—
 destroys the tested B adapter. Round 17 then closed fresh global C
-reallocation: all four physical challengers scored .909–.925. Round 18 is a
-checkpoint-quality two-track test. Its C branch makes every `.932` base width
-immutable and permits only upward transitions; its B branch stores a rank-8
-recovery stream beside the exact `.879` artifact and learns directly from hard
-targets or the teacher's retained-vocabulary distribution. A still requires
-global reasoning-aware training of the compact representation.
+reallocation: all four physical challengers scored .909–.925. Round 18 resolves
+both follow-ups. Immutable-base answer-tail Fisher upgrades reach **C=.946**;
+activation/weight/full-Fisher upgrades reach .909/.911/.925. A charged grouped
+JSD rank-8 correction reaches **B=.896**; matched hard/KL/mixed rows reach
+.850/.879/.887. Both improvements are physical and positive on all 560
+problems, but paired p=.169/.229 requires replication before submission freeze.
+A still has no candidate, although B now validates the global
+teacher-distribution premise needed to reopen a learned 2-bit control.
 
 ---
 
@@ -482,7 +484,24 @@ bytes are revisited, freeze every Round-16 selected width and permit only
 monotonic upgrades or an explicitly charged correction stream. Do not let the
 allocator swap/downgrade existing blocks.
 
-### W8h — Global reasoning-aware quantization for A *(gated after live-frontier work)*
+### W8h — Successive refinement and post-quantization distillation *(Round 18 complete)*
+
+Round 18 advances both live bands with physically charged mechanisms. The C
+branch freezes every Round-16 block width and permits only 6→8 upgrades.
+Answer-tail Fisher reaches **.946** at 3,359,426,040 bytes; activation, weight
+error and full-completion Fisher reach .909/.911/.925. Tail and full Fisher
+share 173 selected blocks (Jaccard .684), yet differ by 2.1 accuracy points,
+which isolates answer-specific placement as the useful signal.
+
+The B branch freezes the exact R13 body and charges a rank-8 adapter. Hard CE,
+forward KL, mixed CE/KL and grouped JSD reach .850/.879/.887/**.896**. Hard CE
+is significantly harmful (p=.044); JSD has a positive but non-significant
+paired direction (33 new-only, 23 old-only, p=.229). Every soft objective has
+its best loss before the saved final step, making best-checkpoint retention the
+first follow-up rather than a new objective sweep. Full evidence:
+[`experiments/rounds/r18_checkpoint_refinement/ROUND.md`](experiments/rounds/r18_checkpoint_refinement/ROUND.md).
+
+### W8i — Global reasoning-aware quantization for A *(now technically unlocked)*
 
 Use the out-of-band learned four-level GSQ model only as a recovery control.
 Train it end-to-end on verified math completions against the BF16 teacher's
@@ -493,11 +512,10 @@ The measured binary and four-level representations imply an upper bound of
 about 56% four-level / 44% binary under 840 MB; the actual packer must charge
 every scale and side stream.
 
-**Priority after Round 17:** A remains the next viable A premise, but not the
-automatic compute priority. Physical C equivalence, B causality, and global C
-headroom allocation are now resolved. Choose between B quantization-aware
-distillation, a nested C correction stream, and the out-of-band A precursor
-based on Week-1 scoring and implementation risk.
+**Priority after Round 18:** the teacher-distribution premise is now validated
+on physical B, so the A precursor is technically unlocked. It is still gated
+by one coherent out-of-band learned 2-bit control and a strict nonzero n=12
+criterion; do not export an A artifact merely because the arithmetic fits.
 
 ### W9 — Track 2 / Track 2+ *(parallel, lower urgency)*
 
@@ -533,19 +551,20 @@ Humming smoke is isolated from accuracy experiments.
 ## 7. Order of operations
 
 1. Keep the four Week-1 repositories frozen while official evaluation is pending.
-2. Keep the `.932` Round-16 C artifact fixed. Any final-byte experiment must be
-   nested/upgrade-only; do not rerun global activation or Fisher allocation.
-3. Apply global quantization-aware brevity/reasoning distillation to the physical
-   B W3/W4/W8 frontier; capacity-only reinvestment is already closed.
+2. Replicate the `.946` answer-tail C artifact from retained inputs; do not
+   replace its upgrade map with a fresh global allocation.
+3. Re-run grouped-JSD B with best-checkpoint retention around step 22, then test
+   one larger rank that fits the measured 25.169 MB margin.
 4. Use official Week-1 scoring to decide the Week-2 balance between B/20% and
    C/40%, while keeping both artifact paths reproducible.
-5. Pause A while it has zero accuracy. If scoring later justifies A research,
-   build one global-distillation pipeline around the four-level control.
-6. In that future A branch, require nonzero n=12 accuracy before exact mixed
+5. Reopen A only through the now-validated grouped-JSD teacher-distribution
+   objective around the learned four-level control.
+6. In that A branch, require nonzero n=12 accuracy before exact mixed
    1/2-bit annealing; otherwise move to architecture-changing codebooks/alignment.
 
-Checkpoint 4 freezes rounds 8–10. Checkpoint 5 freezes rounds 11–14 and this
-week-1 selection; subsequent work starts from the revised order above.
+Checkpoint 4 freezes rounds 8–10. Checkpoint 5 freezes rounds 11–14 and the
+week-1 selection. Checkpoint 6 freezes rounds 15–18; subsequent work starts
+from the revised order above.
 
 Each submission week also gets a separate immutable operational checkpoint.
 `WEEKLY-CHECKPOINT-1.md` freezes the top-five roster, derives gate metrics from
@@ -663,3 +682,8 @@ artifact itself belongs in the prescribed Hugging Face repository.
 | Aug 17 | **Keep Round-16 C after Round 17** | all new physical rows score .909–.925 versus .932; every generated artifact is deleted under the retention rule |
 | Aug 17 | **Reject blind physical-headroom reallocation** | activation-3359 falls to .909 with paired p=.035; more nominal bits are not monotonic when the whole allocation changes |
 | Aug 17 | **Close diagonal Fisher as global allocator** | Fisher-3359 is the best challenger at .925 (p=.585 vs baseline), useful only as a possible upgrade-ranking signal |
+| Aug 18 | **Promote answer-tail successive refinement provisionally** | C reaches .946 at 3,359,426,040 bytes with no downgrades; 17 new-only vs 9 old-only (p=.169), so replication precedes Week-2 freeze |
+| Aug 18 | **Promote charged grouped JSD provisionally** | B reaches .896 at 1,657,231,034 bytes; hard CE=.850, KL=.879, mixed=.887 isolate teacher-distribution matching as the useful signal |
+| Aug 18 | **Retain best adapter step next round** | every soft objective bottoms near step 22 and finishes worse at step 29; the saved final adapter leaves measurable accuracy on the table |
+| Aug 18 | **Unlock, but do not promote, the A distillation branch** | JSD now works on a physical quantized source; A still requires nonzero correctness from one coherent learned 2-bit control before exact-band export |
+| Aug 18 | **Checkpoint 6 after Round 18** | rounds 15–18 establish reproducible physical C, isolate B re-GPTQ failure, and produce provisional new frontiers in both active bands |
