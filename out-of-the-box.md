@@ -36,11 +36,17 @@ input/output vocabulary storage.
 |-- [+] Grouped Jensen–Shannon post-quantization correction  [bucket A/B]
 |         why: Round 18 stores a charged rank-8 correction beside the frozen B artifact and matches the teacher's top-64 distribution plus residual mass.
 |         gate: PASSED provisionally: B .879→.896; hard CE falls to .850, KL ties .879, and mixed reaches .887. Round 19 retains the best step and crosses rank, cache fidelity and answer-tail positions.
+|-- [ ] Learned weight hyperprior codec  [bucket B/C]
+|         why: Treat normalized weight columns as a new source modality: a small shared encoder/decoder predicts latent distributions, entropy-codes the latents, and applies output-guided error compensation. Unlike zlib, this may lower distortion as well as rate.
+|         gate: Charge decoder, entropy tables and every latent byte. On three Qwen3.5 tensor families require >=10% fewer physical bytes at matched activation-weighted error, then reconstruct one complete layer before generation.
+|-- [ ] Zero-overhead dual adaptive codebooks  [bucket B/C]
+|         why: Learn two tiny scalar codebooks per layer and store each group's selector in a scale sign bit that is otherwise unused. AAAC reports direct Qwen3.5-4B gains at W4 with 64-byte codebooks and no model-size increase; our new question is whether the same selector trick improves B's 3/4-bit groups.
+|         gate: Implement 4-bit exactly first, then a predeclared 3-bit generalization. Require bit-identical selector decode and a matched-code n=30 gain before touching the physical frontier.
 `-- [x] Error-correcting codes
           why: They add redundancy against corruption; storage corruption is not the objective.
 ```
 
-Sources: [Asymmetric numeral systems](https://arxiv.org/abs/1311.2540), [Successive refinement](https://isl.stanford.edu/~cover/papers/paper94.pdf), [EBCOT/JPEG2000](https://pubmed.ncbi.nlm.nih.gov/18262955/), [DeepCABAC](https://arxiv.org/abs/1907.11900).
+Sources: [Asymmetric numeral systems](https://arxiv.org/abs/1311.2540), [Successive refinement](https://isl.stanford.edu/~cover/papers/paper94.pdf), [EBCOT/JPEG2000](https://pubmed.ncbi.nlm.nih.gov/18262955/), [DeepCABAC](https://arxiv.org/abs/1907.11900), [Neural Weight Compression](https://arxiv.org/abs/2510.11234), [AAAC adaptive codebooks](https://arxiv.org/abs/2605.08692).
 
 ## Electrical engineering and signal processing
 
@@ -56,9 +62,12 @@ Sources: [Asymmetric numeral systems](https://arxiv.org/abs/1311.2540), [Success
 |   |-- [+] Answer-tail Fisher successive refinement  [bucket C]
 |   |         why: Round 18 ranks only upward 6→8-bit transitions by gradients on the final 128 answer tokens and reaches .946 at 3.359426 GB.
 |   |         gate: PASSED provisionally; full Fisher reaches only .925 despite Jaccard .684. Round 19 adds independent tail-128, geometric consensus and EOS-only controls.
-|   `-- [ ] Log-scale DPCM  [bucket A]
-|             why: Six-bit log-scale residuals could free about 16.45 MB in a ternary-A body, funding 2-bit upgrades for ~351M weights.
-|             gate: Promote only if block-output cosine and recurrence drift survive scale reconstruction.
+|   |-- [ ] Log-scale DPCM  [bucket A]
+|   |         why: Six-bit log-scale residuals could free about 16.45 MB in a ternary-A body, funding 2-bit upgrades for ~351M weights.
+|   |         gate: Promote only if block-output cosine and recurrence drift survive scale reconstruction.
+|   `-- [ ] Learned orthogonal butterfly transform  [bucket A/B]
+|             why: Replace the failed fixed Hadamard with layer-specific Givens angles. Orthogonality preserves the dense function before quantization; the sparse butterfly costs O(n log n), handles Qwen's non-power-of-two dimensions by Kronecker composition, and can target binary/ternary-friendly coordinates.
+|             gate: First prove exact pre-quantization equivalence and charge all angles. Promote only if binary/ternary activation-weighted error falls >=25% versus both RTN and fixed Hadamard on MLP, full-attention and GDN projections.
 |-- [x] Block-floating scale normalization  [bucket C]
 |         why: Round 16 moved tiny group scales into FP16's normal range at unchanged tensor bytes, but scored .923 versus raw physical .932.
 |         gate: FAILED: raw-only=16, normalized-only=11 (p=.442), and measured maximum scale error was identical.
@@ -75,7 +84,7 @@ Sources: [Asymmetric numeral systems](https://arxiv.org/abs/1311.2540), [Success
           why: Weight coordinates have no demonstrated spatial smoothness; only symmetry-aligned depth transforms reopen this premise.
 ```
 
-Sources: [Transform quantization](https://arxiv.org/abs/2009.01174), [Rate–distortion bit allocation](https://arxiv.org/abs/2506.05664), [Sigma–delta noise shaping](https://arxiv.org/abs/2106.02614), [Graph-signal recovery](https://arxiv.org/abs/1503.05432).
+Sources: [Transform quantization](https://arxiv.org/abs/2009.01174), [Rate–distortion bit allocation](https://arxiv.org/abs/2506.05664), [Sigma–delta noise shaping](https://arxiv.org/abs/2106.02614), [Graph-signal recovery](https://arxiv.org/abs/1503.05432), [ButterflyQuant](https://arxiv.org/abs/2509.09679).
 
 ## Control theory and dynamical systems
 
@@ -85,13 +94,19 @@ Sources: [Transform quantization](https://arxiv.org/abs/2009.01174), [Rate–dis
 |-- [ ] Empirical balanced GDN head reduction  [bucket A/B]
 |         why: Rank coupled heads by state controllability and logit observability; prune whole compatible Q/K/V groups.
 |         gate: Discarded response energy <2%, block NMSE <0.02, then 6k/16k-token drift and n=12/n=30.
+|-- [ ] Recurrence-aware grouped ternary QAT  [bucket A]
+|         why: Quantize a whole GDN group against teacher trajectories rather than correcting each projection after the fact. Recent ternary SSM work reports that post-hoc Transformer corrections fail because recurrence accumulates error and identifies zero-ratio collapse as a training instability to monitor.
+|         gate: Keep recurrent state math high precision; require stable zero ratio, <=2% state-norm drift at 2k/8k tokens, nonzero n=12 accuracy, and a fully charged <=840 MB artifact before n=30.
+|-- [ ] KLT variance alignment for recurrent projections  [bucket A/B]
+|         why: Use calibration covariance eigenvectors and a fuseable smooth rotation on GDN input/output projections, rather than an isotropic Hadamard. This explicitly targets the parallel-scan variance amplification measured in state-space quantization work.
+|         gate: A one-layer 16k-token recurrence screen must reduce state drift >=30% at identical codes and bytes; otherwise the transform is rejected before model evaluation.
 |-- [x] Arbitrary GDN channel pruning
 |         why: It can violate head grouping, recurrence layout and optimized-kernel shapes; only whole coupled structures are admissible.
 `-- [x] Direct LTI balanced-truncation formula
           why: Qwen's gated delta rule is input-selective and nonlinear, not the diagonal LTI system assumed by the closed form.
 ```
 
-Sources: [Nonlinear balanced reduction](https://arxiv.org/abs/2207.14387), [Balanced truncation for S4](https://arxiv.org/abs/2402.15993), [Qwen3.5 architecture](https://github.com/huggingface/transformers/blob/main/src/transformers/models/qwen3_5/modular_qwen3_5.py).
+Sources: [Nonlinear balanced reduction](https://arxiv.org/abs/2207.14387), [Balanced truncation for S4](https://arxiv.org/abs/2402.15993), [Qwen3.5 architecture](https://github.com/huggingface/transformers/blob/main/src/transformers/models/qwen3_5/modular_qwen3_5.py), [Ternary Mamba](https://arxiv.org/abs/2606.18114), [MambaQuant](https://arxiv.org/abs/2501.13484).
 
 ## Computer systems, databases and codecs
 
@@ -107,13 +122,16 @@ Sources: [Nonlinear balanced reduction](https://arxiv.org/abs/2207.14387), [Bala
 |-- [ ] Optimized product quantization  [bucket A]
 |         why: Learn a rotation over 32D/64D blocks, then split into 8D subquantizers; compare at exact VQ bytes.
 |         gate: Require ≥20% lower activation-weighted output MSE across MLP, GDN and attention tensors.
+|-- [ ] Fractional-bit trellis palette  [bucket A/B]
+|         why: Use QTIP/Q-Palette-style stateful trellis codes so effective vector dimension is not limited by an exponentially large codebook. Fractional rates let the physical allocator spend 1.5/1.75/2.25/... bits rather than jumping by a whole bit.
+|         gate: Port one MLP and one GDN projection first. Include trellis state/tables and require >=15% lower activation-weighted error than scalar GPTQ at exactly matched file bytes plus deterministic decode.
 |-- [x] Exact substring deduplication / grammar coding
 |         why: Independent dense tensors should have negligible exact repetition; no GPU work unless a byte audit finds >2% duplication.
 `-- [x] Bloom-filter residual positions
           why: False positives make reconstruction inexact and offer no advantage over succinct exact sets.
 ```
 
-Sources: [Git Re-Basin](https://arxiv.org/abs/2209.04836), [Elias–Fano indexes](https://arxiv.org/abs/1206.4300), [Optimized product quantization](https://openaccess.thecvf.com/content_cvpr_2013/html/Ge_Optimized_Product_Quantization_2013_CVPR_paper.html).
+Sources: [Git Re-Basin](https://arxiv.org/abs/2209.04836), [Elias–Fano indexes](https://arxiv.org/abs/1206.4300), [Optimized product quantization](https://openaccess.thecvf.com/content_cvpr_2013/html/Ge_Optimized_Product_Quantization_2013_CVPR_paper.html), [QTIP](https://arxiv.org/abs/2406.11235), [Q-Palette](https://arxiv.org/abs/2509.20214).
 
 ## Physics and quantum many-body methods
 
@@ -129,12 +147,15 @@ Sources: [Git Re-Basin](https://arxiv.org/abs/2209.04836), [Elias–Fano indexes
 |-- [ ] Symmetry-aligned depth Haar / renormalization codec  [bucket A]
 |         why: Align MLP neurons exactly, then code coarse depth coefficients plus sparse high-frequency corrections.
 |         gate: ≥90% weighted energy in ≤8/32 planes and ≥2× lower block error than unaligned sharing.
-`-- [ ] Full MPO/MERA replacement  [bucket A]
-          why: Potentially enormous compression, but tensor-axis structure is unproven and recovery training is substantial.
-          gate: Run spectra on three representative matrices; stop unless compact ranks preserve block outputs.
+|-- [ ] Full MPO/MERA replacement  [bucket A]
+|         why: Potentially enormous compression, but tensor-axis structure is unproven and recovery training is substantial.
+|         gate: Run spectra on three representative matrices; stop unless compact ranks preserve block outputs.
+`-- [ ] E8 lattice shell plus residual refinement  [bucket B]
+          why: After an incoherence transform, encode 8-weight vectors with the structured E8P shell and add only selected residual planes. The 1 KiB structured table avoids the cache explosion of ordinary high-dimensional VQ.
+          gate: A fixed-Hadamard scalar control is mandatory because that transform already failed alone. Promote only if the lattice codebook wins at equal physical bytes on all three component families and the CUDA/reference decoders agree exactly.
 ```
 
-Sources: [TensorGPT](https://arxiv.org/abs/2307.00526), [Model fusion via optimal transport](https://proceedings.neurips.cc/paper/2020/hash/fb2697869f56484404c8ceee2985b01d-Abstract.html), [Learnable wavelet weight compression](https://arxiv.org/abs/2004.09569), [MPO neural compression](https://journals.aps.org/prresearch/abstract/10.1103/PhysRevResearch.2.023300).
+Sources: [TensorGPT](https://arxiv.org/abs/2307.00526), [Model fusion via optimal transport](https://proceedings.neurips.cc/paper/2020/hash/fb2697869f56484404c8ceee2985b01d-Abstract.html), [Learnable wavelet weight compression](https://arxiv.org/abs/2004.09569), [MPO neural compression](https://journals.aps.org/prresearch/abstract/10.1103/PhysRevResearch.2.023300), [QuIP# E8 lattice codebooks](https://arxiv.org/abs/2402.04396).
 
 ## Applied mathematics and optimization
 
@@ -144,6 +165,9 @@ Sources: [TensorGPT](https://arxiv.org/abs/2307.00526), [Model fusion via optima
 |-- [ ] Optimal-transport neuron alignment  [bucket A]
 |         why: Match gate/up rows and down columns using activation-aware signatures before inter-layer prediction.
 |         gate: Permutation-only logits must match; aligned residual error must improve ≥25%.
+|-- [ ] Kronecker-factored two-sided Hessian quantization  [bucket B/C]
+|         why: Round 17 used diagonal output sensitivity only. KronQ instead combines input activation covariance and output-gradient covariance, rotates both matrix axes, and allocates precision by their Kronecker traces; its solver needs one extra backward capture rather than full retraining.
+|         gate: Matched-byte ablation must separate input-only GPTQ, output-only Fisher, full K-FAC metric and bidirectional rotation. Promote at C only above .932 and at B only above the post-Round-19 incumbent.
 |-- [+] Global multiple-choice bit knapsack  [bucket A/B/C]
 |   |     why: Round 13's per-tensor allocator passed and Round 14's block-64 refinement established the C=.929 frontier.
 |   |     gate: PASSED at block64; reject finer selectors unless larger/bootstrap sensitivity reverses the measured .925/.921 regression.
@@ -159,13 +183,25 @@ Sources: [TensorGPT](https://arxiv.org/abs/2307.00526), [Model fusion via optima
 |-- [ ] Global reasoning-aware 1/2-bit annealing  [bucket A]
 |         why: Recover the four-level control against BF16 token/sequence behavior, then anneal low-sensitivity blocks to binary under the same objective.
 |         gate: Require nonzero n=12 accuracy before packing; exact endpoint arithmetic permits about 56% four-level blocks under 840 MB.
+|-- [ ] TWLA asymmetric ternary manifold PTQ  [bucket A]
+|         why: E2M asymmetric ternary relocation plus a Kronecker tri-modal rotation directly attacks the zero-parse ternary cold start. The released implementation supports Qwen3. At 1.58 bits, the 3.565B major body is about 704 MB; adding the project's roughly 87 MB fixed floor leaves about 49 MB below A before method metadata.
+|         gate: Port Qwen3.5 hybrid blocks without silently skipping GDN. Physical accounting must remain <=840 MB; require nonzero n=12 and no recurrence drift before a full run.
+|-- [ ] NanoQuant ADMM binary factorization  [bucket A]
+|         why: A calibration-only mixture of low-rank binary bases with ADMM initialization and block/model reconstruction. Official code supports Qwen3 and 1.0/0.8/0.55 effective bpw, provides Qwen3-4B results and binary CUDA kernels.
+|         gate: Highest-priority A portability audit: reproduce one Qwen3-4B layer, add Qwen3.5 GDN dispatch, charge ranks/scales/metadata, then demand nonzero n=12 at <=840 MB before expensive global reconstruction.
+|-- [ ] LittleBit-2 latent binary geometry alignment  [bucket A]
+|         why: Binarize low-rank factors after Joint-ITQ rotates the SVD latent geometry toward the hypercube, with row/column/latent scales and residual compensation. This is materially different from Round 10's untrained BF16 low-rank delta; released code supports Qwen3 and QAT.
+|         gate: Compare SVD-only versus Joint-ITQ at identical rank on MLP/GDN/full attention. Require >=25% block-error reduction and stable teacher-JSD training before whole-model QAT.
+|-- [ ] Expanded-rank ternary factorization  [bucket C]
+|         why: Factor W as ternary B diag(D) C with inner rank above full rank so later components monotonically correct earlier residuals. ExTernD directly reports a Qwen3.5-4B conversion around 5.7 effective bpw with WikiText-2 perplexity only 3.2% above BF16; this is a credible C alternative, not an A method.
+|         gate: Because the report is an early preprint, independently reproduce three matrices and physical factor packing. Promote only if a complete layer beats the current mixed-bit layer at equal bytes and compute overhead is documented.
 |-- [x] Plain global low rank / unaligned deltas
 |         why: Round 10 measured relative errors around 1.36 and zero accuracy; symmetry alignment must materially change the premise.
 `-- [x] Compressed sensing without signal sparsity
           why: Dense learned weights lack the required known sparse basis; direct sparse residuals are cheaper and testable.
 ```
 
-Sources: [Optimal-transport model fusion](https://proceedings.neurips.cc/paper/2020/hash/fb2697869f56484404c8ceee2985b01d-Abstract.html), [Cross-layer equalization](https://arxiv.org/abs/2008.05767), [Structured residual reconstruction](https://arxiv.org/abs/2602.02001), [Reasoning-QAT](https://arxiv.org/abs/2601.14888).
+Sources: [Optimal-transport model fusion](https://proceedings.neurips.cc/paper/2020/hash/fb2697869f56484404c8ceee2985b01d-Abstract.html), [Cross-layer equalization](https://arxiv.org/abs/2008.05767), [Structured residual reconstruction](https://arxiv.org/abs/2602.02001), [Reasoning-QAT](https://arxiv.org/abs/2601.14888), [KronQ](https://arxiv.org/abs/2607.07964), [TWLA](https://arxiv.org/abs/2606.13054), [NanoQuant](https://arxiv.org/abs/2602.06694), [LittleBit](https://arxiv.org/abs/2506.13771), [ExTernD](https://arxiv.org/abs/2607.13511).
 
 ## Neuroscience and biology
 

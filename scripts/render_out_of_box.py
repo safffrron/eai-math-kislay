@@ -63,6 +63,20 @@ FIELDS: list[dict] = [
                     "gate": "PASSED provisionally: B .879→.896; hard CE falls to .850, KL ties .879, and mixed reaches .887. Round 19 retains the best step and crosses rank, cache fidelity and answer-tail positions.",
                 },
                 {
+                    "label": "Learned weight hyperprior codec",
+                    "status": "OPEN",
+                    "bucket": "B/C",
+                    "note": "Treat normalized weight columns as a new source modality: a small shared encoder/decoder predicts latent distributions, entropy-codes the latents, and applies output-guided error compensation. Unlike zlib, this may lower distortion as well as rate.",
+                    "gate": "Charge decoder, entropy tables and every latent byte. On three Qwen3.5 tensor families require >=10% fewer physical bytes at matched activation-weighted error, then reconstruct one complete layer before generation.",
+                },
+                {
+                    "label": "Zero-overhead dual adaptive codebooks",
+                    "status": "OPEN",
+                    "bucket": "B/C",
+                    "note": "Learn two tiny scalar codebooks per layer and store each group's selector in a scale sign bit that is otherwise unused. AAAC reports direct Qwen3.5-4B gains at W4 with 64-byte codebooks and no model-size increase; our new question is whether the same selector trick improves B's 3/4-bit groups.",
+                    "gate": "Implement 4-bit exactly first, then a predeclared 3-bit generalization. Require bit-identical selector decode and a matched-code n=30 gain before touching the physical frontier.",
+                },
+                {
                     "label": "Error-correcting codes",
                     "status": "DEAD",
                     "note": "They add redundancy against corruption; storage corruption is not the objective.",
@@ -74,6 +88,8 @@ FIELDS: list[dict] = [
             ("Successive refinement", "https://isl.stanford.edu/~cover/papers/paper94.pdf"),
             ("EBCOT/JPEG2000", "https://pubmed.ncbi.nlm.nih.gov/18262955/"),
             ("DeepCABAC", "https://arxiv.org/abs/1907.11900"),
+            ("Neural Weight Compression", "https://arxiv.org/abs/2510.11234"),
+            ("AAAC adaptive codebooks", "https://arxiv.org/abs/2605.08692"),
         ],
     },
     {
@@ -110,7 +126,14 @@ FIELDS: list[dict] = [
                             "bucket": "A",
                             "note": "Six-bit log-scale residuals could free about 16.45 MB in a ternary-A body, funding 2-bit upgrades for ~351M weights.",
                             "gate": "Promote only if block-output cosine and recurrence drift survive scale reconstruction.",
-                        }
+                        },
+                        {
+                            "label": "Learned orthogonal butterfly transform",
+                            "status": "OPEN",
+                            "bucket": "A/B",
+                            "note": "Replace the failed fixed Hadamard with layer-specific Givens angles. Orthogonality preserves the dense function before quantization; the sparse butterfly costs O(n log n), handles Qwen's non-power-of-two dimensions by Kronecker composition, and can target binary/ternary-friendly coordinates.",
+                            "gate": "First prove exact pre-quantization equivalence and charge all angles. Promote only if binary/ternary activation-weighted error falls >=25% versus both RTN and fixed Hadamard on MLP, full-attention and GDN projections.",
+                        },
                     ],
                 },
                 {
@@ -153,6 +176,7 @@ FIELDS: list[dict] = [
             ("Rate–distortion bit allocation", "https://arxiv.org/abs/2506.05664"),
             ("Sigma–delta noise shaping", "https://arxiv.org/abs/2106.02614"),
             ("Graph-signal recovery", "https://arxiv.org/abs/1503.05432"),
+            ("ButterflyQuant", "https://arxiv.org/abs/2509.09679"),
         ],
     },
     {
@@ -170,6 +194,20 @@ FIELDS: list[dict] = [
                     "gate": "Discarded response energy <2%, block NMSE <0.02, then 6k/16k-token drift and n=12/n=30.",
                 },
                 {
+                    "label": "Recurrence-aware grouped ternary QAT",
+                    "status": "OPEN",
+                    "bucket": "A",
+                    "note": "Quantize a whole GDN group against teacher trajectories rather than correcting each projection after the fact. Recent ternary SSM work reports that post-hoc Transformer corrections fail because recurrence accumulates error and identifies zero-ratio collapse as a training instability to monitor.",
+                    "gate": "Keep recurrent state math high precision; require stable zero ratio, <=2% state-norm drift at 2k/8k tokens, nonzero n=12 accuracy, and a fully charged <=840 MB artifact before n=30.",
+                },
+                {
+                    "label": "KLT variance alignment for recurrent projections",
+                    "status": "OPEN",
+                    "bucket": "A/B",
+                    "note": "Use calibration covariance eigenvectors and a fuseable smooth rotation on GDN input/output projections, rather than an isotropic Hadamard. This explicitly targets the parallel-scan variance amplification measured in state-space quantization work.",
+                    "gate": "A one-layer 16k-token recurrence screen must reduce state drift >=30% at identical codes and bytes; otherwise the transform is rejected before model evaluation.",
+                },
+                {
                     "label": "Arbitrary GDN channel pruning",
                     "status": "DEAD",
                     "note": "It can violate head grouping, recurrence layout and optimized-kernel shapes; only whole coupled structures are admissible.",
@@ -185,6 +223,8 @@ FIELDS: list[dict] = [
             ("Nonlinear balanced reduction", "https://arxiv.org/abs/2207.14387"),
             ("Balanced truncation for S4", "https://arxiv.org/abs/2402.15993"),
             ("Qwen3.5 architecture", "https://github.com/huggingface/transformers/blob/main/src/transformers/models/qwen3_5/modular_qwen3_5.py"),
+            ("Ternary Mamba", "https://arxiv.org/abs/2606.18114"),
+            ("MambaQuant", "https://arxiv.org/abs/2501.13484"),
         ],
     },
     {
@@ -216,6 +256,13 @@ FIELDS: list[dict] = [
                     "gate": "Require ≥20% lower activation-weighted output MSE across MLP, GDN and attention tensors.",
                 },
                 {
+                    "label": "Fractional-bit trellis palette",
+                    "status": "OPEN",
+                    "bucket": "A/B",
+                    "note": "Use QTIP/Q-Palette-style stateful trellis codes so effective vector dimension is not limited by an exponentially large codebook. Fractional rates let the physical allocator spend 1.5/1.75/2.25/... bits rather than jumping by a whole bit.",
+                    "gate": "Port one MLP and one GDN projection first. Include trellis state/tables and require >=15% lower activation-weighted error than scalar GPTQ at exactly matched file bytes plus deterministic decode.",
+                },
+                {
                     "label": "Exact substring deduplication / grammar coding",
                     "status": "DEAD",
                     "note": "Independent dense tensors should have negligible exact repetition; no GPU work unless a byte audit finds >2% duplication.",
@@ -231,6 +278,8 @@ FIELDS: list[dict] = [
             ("Git Re-Basin", "https://arxiv.org/abs/2209.04836"),
             ("Elias–Fano indexes", "https://arxiv.org/abs/1206.4300"),
             ("Optimized product quantization", "https://openaccess.thecvf.com/content_cvpr_2013/html/Ge_Optimized_Product_Quantization_2013_CVPR_paper.html"),
+            ("QTIP", "https://arxiv.org/abs/2406.11235"),
+            ("Q-Palette", "https://arxiv.org/abs/2509.20214"),
         ],
     },
     {
@@ -268,6 +317,13 @@ FIELDS: list[dict] = [
                     "note": "Potentially enormous compression, but tensor-axis structure is unproven and recovery training is substantial.",
                     "gate": "Run spectra on three representative matrices; stop unless compact ranks preserve block outputs.",
                 },
+                {
+                    "label": "E8 lattice shell plus residual refinement",
+                    "status": "OPEN",
+                    "bucket": "B",
+                    "note": "After an incoherence transform, encode 8-weight vectors with the structured E8P shell and add only selected residual planes. The 1 KiB structured table avoids the cache explosion of ordinary high-dimensional VQ.",
+                    "gate": "A fixed-Hadamard scalar control is mandatory because that transform already failed alone. Promote only if the lattice codebook wins at equal physical bytes on all three component families and the CUDA/reference decoders agree exactly.",
+                },
             ],
         },
         "sources": [
@@ -275,6 +331,7 @@ FIELDS: list[dict] = [
             ("Model fusion via optimal transport", "https://proceedings.neurips.cc/paper/2020/hash/fb2697869f56484404c8ceee2985b01d-Abstract.html"),
             ("Learnable wavelet weight compression", "https://arxiv.org/abs/2004.09569"),
             ("MPO neural compression", "https://journals.aps.org/prresearch/abstract/10.1103/PhysRevResearch.2.023300"),
+            ("QuIP# E8 lattice codebooks", "https://arxiv.org/abs/2402.04396"),
         ],
     },
     {
@@ -290,6 +347,13 @@ FIELDS: list[dict] = [
                     "bucket": "A",
                     "note": "Match gate/up rows and down columns using activation-aware signatures before inter-layer prediction.",
                     "gate": "Permutation-only logits must match; aligned residual error must improve ≥25%.",
+                },
+                {
+                    "label": "Kronecker-factored two-sided Hessian quantization",
+                    "status": "OPEN",
+                    "bucket": "B/C",
+                    "note": "Round 17 used diagonal output sensitivity only. KronQ instead combines input activation covariance and output-gradient covariance, rotates both matrix axes, and allocates precision by their Kronecker traces; its solver needs one extra backward capture rather than full retraining.",
+                    "gate": "Matched-byte ablation must separate input-only GPTQ, output-only Fisher, full K-FAC metric and bidirectional rotation. Promote at C only above .932 and at B only above the post-Round-19 incumbent.",
                 },
                 {
                     "label": "Global multiple-choice bit knapsack",
@@ -329,6 +393,34 @@ FIELDS: list[dict] = [
                     "gate": "Require nonzero n=12 accuracy before packing; exact endpoint arithmetic permits about 56% four-level blocks under 840 MB.",
                 },
                 {
+                    "label": "TWLA asymmetric ternary manifold PTQ",
+                    "status": "OPEN",
+                    "bucket": "A",
+                    "note": "E2M asymmetric ternary relocation plus a Kronecker tri-modal rotation directly attacks the zero-parse ternary cold start. The released implementation supports Qwen3. At 1.58 bits, the 3.565B major body is about 704 MB; adding the project's roughly 87 MB fixed floor leaves about 49 MB below A before method metadata.",
+                    "gate": "Port Qwen3.5 hybrid blocks without silently skipping GDN. Physical accounting must remain <=840 MB; require nonzero n=12 and no recurrence drift before a full run.",
+                },
+                {
+                    "label": "NanoQuant ADMM binary factorization",
+                    "status": "OPEN",
+                    "bucket": "A",
+                    "note": "A calibration-only mixture of low-rank binary bases with ADMM initialization and block/model reconstruction. Official code supports Qwen3 and 1.0/0.8/0.55 effective bpw, provides Qwen3-4B results and binary CUDA kernels.",
+                    "gate": "Highest-priority A portability audit: reproduce one Qwen3-4B layer, add Qwen3.5 GDN dispatch, charge ranks/scales/metadata, then demand nonzero n=12 at <=840 MB before expensive global reconstruction.",
+                },
+                {
+                    "label": "LittleBit-2 latent binary geometry alignment",
+                    "status": "OPEN",
+                    "bucket": "A",
+                    "note": "Binarize low-rank factors after Joint-ITQ rotates the SVD latent geometry toward the hypercube, with row/column/latent scales and residual compensation. This is materially different from Round 10's untrained BF16 low-rank delta; released code supports Qwen3 and QAT.",
+                    "gate": "Compare SVD-only versus Joint-ITQ at identical rank on MLP/GDN/full attention. Require >=25% block-error reduction and stable teacher-JSD training before whole-model QAT.",
+                },
+                {
+                    "label": "Expanded-rank ternary factorization",
+                    "status": "OPEN",
+                    "bucket": "C",
+                    "note": "Factor W as ternary B diag(D) C with inner rank above full rank so later components monotonically correct earlier residuals. ExTernD directly reports a Qwen3.5-4B conversion around 5.7 effective bpw with WikiText-2 perplexity only 3.2% above BF16; this is a credible C alternative, not an A method.",
+                    "gate": "Because the report is an early preprint, independently reproduce three matrices and physical factor packing. Promote only if a complete layer beats the current mixed-bit layer at equal bytes and compute overhead is documented.",
+                },
+                {
                     "label": "Plain global low rank / unaligned deltas",
                     "status": "DEAD",
                     "note": "Round 10 measured relative errors around 1.36 and zero accuracy; symmetry alignment must materially change the premise.",
@@ -345,6 +437,11 @@ FIELDS: list[dict] = [
             ("Cross-layer equalization", "https://arxiv.org/abs/2008.05767"),
             ("Structured residual reconstruction", "https://arxiv.org/abs/2602.02001"),
             ("Reasoning-QAT", "https://arxiv.org/abs/2601.14888"),
+            ("KronQ", "https://arxiv.org/abs/2607.07964"),
+            ("TWLA", "https://arxiv.org/abs/2606.13054"),
+            ("NanoQuant", "https://arxiv.org/abs/2602.06694"),
+            ("LittleBit", "https://arxiv.org/abs/2506.13771"),
+            ("ExTernD", "https://arxiv.org/abs/2607.13511"),
         ],
     },
     {
