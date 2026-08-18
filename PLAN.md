@@ -501,7 +501,22 @@ its best loss before the saved final step, making best-checkpoint retention the
 first follow-up rather than a new objective sweep. Full evidence:
 [`experiments/rounds/r18_checkpoint_refinement/ROUND.md`](experiments/rounds/r18_checkpoint_refinement/ROUND.md).
 
-### W8i — Global reasoning-aware quantization for A *(now technically unlocked)*
+### W8i — Replication and distillation depth *(Round 19 ready)*
+
+Round 19 refuses to treat the two Round-18 point estimates as settled. Its C
+matrix independently recaptures final-128 Fisher, forms a scale-invariant
+geometric consensus with the original field, tests EOS-only Fisher, and spends
+the final physical bytes as upgrades above the exact `.946` allocation. Its B
+matrix fixes best-step retention first, then crosses rank 8/14,
+top64-T2/top100-T1 offline teacher caches, and uniform/final-128 positions.
+
+This is depth plus breadth: replication and rank directly develop Round 18;
+EOS sensitivity, cache fidelity and tail-only JSD test new causal mechanisms.
+Every arm remains physically charged and is compared pairwise with the relevant
+Round-18 generations. See
+[`experiments/rounds/r19_replication_distillation/ROUND.md`](experiments/rounds/r19_replication_distillation/ROUND.md).
+
+### W8j — Global reasoning-aware quantization for A *(now technically unlocked)*
 
 Use the out-of-band learned four-level GSQ model only as a recovery control.
 Train it end-to-end on verified math completions against the BF16 teacher's
@@ -551,10 +566,10 @@ Humming smoke is isolated from accuracy experiments.
 ## 7. Order of operations
 
 1. Keep the four Week-1 repositories frozen while official evaluation is pending.
-2. Replicate the `.946` answer-tail C artifact from retained inputs; do not
-   replace its upgrade map with a fresh global allocation.
-3. Re-run grouped-JSD B with best-checkpoint retention around step 22, then test
-   one larger rank that fits the measured 25.169 MB margin.
+2. Run Round 19's independent tail/consensus/EOS C matrix and its final-byte
+   extension; do not infer robustness from the original 32 traces alone.
+3. Run Round 19's best-checkpoint JSD matrix at rank 8/14 and top64/top100
+   teacher fidelity before attempting adaptive per-module rank.
 4. Use official Week-1 scoring to decide the Week-2 balance between B/20% and
    C/40%, while keeping both artifact paths reproducible.
 5. Reopen A only through the now-validated grouped-JSD teacher-distribution

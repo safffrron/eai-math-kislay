@@ -53,14 +53,14 @@ FIELDS: list[dict] = [
                     "status": "BUILT",
                     "bucket": "A/B/C",
                     "note": "JPEG2000-style frozen base plus distortion-ranked enhancement passes; Round 18 answer-tail Fisher upgrades the physical C frontier from .932 to .946 without any downgrade.",
-                    "gate": "PASSED provisionally: 212 blocks / 36.01M weights upgraded with 9.003 MB. Paired 17 new-only vs 9 old-only (p=.169), so replicate before submission freeze.",
+                    "gate": "PASSED provisionally: 212 blocks / 36.01M weights upgraded with 9.003 MB. Round 19 now tests an independent field, geometric consensus, EOS importance and a final-byte enhancement.",
                 },
                 {
                     "label": "Grouped Jensen–Shannon post-quantization correction",
                     "status": "BUILT",
                     "bucket": "A/B",
                     "note": "Round 18 stores a charged rank-8 correction beside the frozen B artifact and matches the teacher's top-64 distribution plus residual mass.",
-                    "gate": "PASSED provisionally: B .879→.896; hard CE falls to .850, KL ties .879, and mixed reaches .887. Replicate JSD and retain its best training step.",
+                    "gate": "PASSED provisionally: B .879→.896; hard CE falls to .850, KL ties .879, and mixed reaches .887. Round 19 retains the best step and crosses rank, cache fidelity and answer-tail positions.",
                 },
                 {
                     "label": "Error-correcting codes",
@@ -102,7 +102,7 @@ FIELDS: list[dict] = [
                             "status": "BUILT",
                             "bucket": "C",
                             "note": "Round 18 ranks only upward 6→8-bit transitions by gradients on the final 128 answer tokens and reaches .946 at 3.359426 GB.",
-                            "gate": "PASSED provisionally; full Fisher reaches only .925 despite Jaccard .684, showing that answer-specific locations matter. Replication remains required.",
+                            "gate": "PASSED provisionally; full Fisher reaches only .925 despite Jaccard .684. Round 19 adds independent tail-128, geometric consensus and EOS-only controls.",
                         },
                         {
                             "label": "Log-scale DPCM",

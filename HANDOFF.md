@@ -362,3 +362,19 @@ completion updates overwrote old timestamps after resume. The progress helper
 is fixed and regression-tested. Evidence and decisions:
 `experiments/rounds/r18_checkpoint_refinement/ROUND.md`; frozen snapshot:
 `CHECKPOINT-6.md`.
+
+Round 19 is ready as the first post-checkpoint suite:
+
+```bash
+git pull
+./scripts/setup_round19.sh
+./scripts/run_round19.sh 2,3 data/traces.jsonl
+python scripts/59_collect_round19.py
+```
+
+It has 48 resumable stages and eight physical candidates. C tests independent
+tail-Fisher replication, geometric consensus, EOS-only sensitivity, and the
+last roughly 0.5 MB above the exact Round-18 winner. B stores the best observed
+JSD step and crosses rank 8/14, top64-T2/top100-T1 teacher caches, and
+uniform/final-128 supervision. Design and citations:
+`experiments/rounds/r19_replication_distillation/ROUND.md`.

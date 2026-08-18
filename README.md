@@ -366,6 +366,24 @@ heartbeat. It completed in 8h07 across an interruption/resume. Full design,
 mechanism evidence, physical retention and decisions:
 [`experiments/rounds/r18_checkpoint_refinement/ROUND.md`](experiments/rounds/r18_checkpoint_refinement/ROUND.md).
 
+Round 19 is the first post-checkpoint depth-plus-breadth suite. Four C arms test
+an independent answer-tail replication, geometric two-seed consensus, EOS-only
+Fisher, and a final-byte extension of the exact `.946` map. Four B arms correct
+Round 18's final-step retention, then cross rank 8/14, top64-T2/top100-T1
+teacher caches, and uniform/answer-tail positions. All eight candidates are
+physically packed or charged before evaluation. Run:
+
+```bash
+git pull
+./scripts/setup_round19.sh
+./scripts/run_round19.sh 2,3 data/traces.jsonl
+python scripts/59_collect_round19.py
+```
+
+The suite has 48 resumable stages and a ten-minute heartbeat. Full research
+basis, causal matrix, promotion rules and evidence contract:
+[`experiments/rounds/r19_replication_distillation/ROUND.md`](experiments/rounds/r19_replication_distillation/ROUND.md).
+
 Round 9 reuses the surviving Round 8 GPTQ checkpoint and trace pool:
 
 ```bash

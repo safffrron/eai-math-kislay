@@ -32,10 +32,10 @@ input/output vocabulary storage.
 |             gate: Round 13 passed: 164.46 MB funded W3/W4/W8 and B=.879. Round 14 then closed extra rows/W9+: best .868.
 |-- [+] Progressive A→B→C correction stream  [bucket A/B/C]
 |         why: JPEG2000-style frozen base plus distortion-ranked enhancement passes; Round 18 answer-tail Fisher upgrades the physical C frontier from .932 to .946 without any downgrade.
-|         gate: PASSED provisionally: 212 blocks / 36.01M weights upgraded with 9.003 MB. Paired 17 new-only vs 9 old-only (p=.169), so replicate before submission freeze.
+|         gate: PASSED provisionally: 212 blocks / 36.01M weights upgraded with 9.003 MB. Round 19 now tests an independent field, geometric consensus, EOS importance and a final-byte enhancement.
 |-- [+] Grouped Jensen–Shannon post-quantization correction  [bucket A/B]
 |         why: Round 18 stores a charged rank-8 correction beside the frozen B artifact and matches the teacher's top-64 distribution plus residual mass.
-|         gate: PASSED provisionally: B .879→.896; hard CE falls to .850, KL ties .879, and mixed reaches .887. Replicate JSD and retain its best training step.
+|         gate: PASSED provisionally: B .879→.896; hard CE falls to .850, KL ties .879, and mixed reaches .887. Round 19 retains the best step and crosses rank, cache fidelity and answer-tail positions.
 `-- [x] Error-correcting codes
           why: They add redundancy against corruption; storage corruption is not the objective.
 ```
@@ -55,7 +55,7 @@ Sources: [Asymmetric numeral systems](https://arxiv.org/abs/1311.2540), [Success
 |   |         gate: PASSED; the interaction failed on original Qwen but earned block-level refinement on short2500.
 |   |-- [+] Answer-tail Fisher successive refinement  [bucket C]
 |   |         why: Round 18 ranks only upward 6→8-bit transitions by gradients on the final 128 answer tokens and reaches .946 at 3.359426 GB.
-|   |         gate: PASSED provisionally; full Fisher reaches only .925 despite Jaccard .684, showing that answer-specific locations matter. Replication remains required.
+|   |         gate: PASSED provisionally; full Fisher reaches only .925 despite Jaccard .684. Round 19 adds independent tail-128, geometric consensus and EOS-only controls.
 |   `-- [ ] Log-scale DPCM  [bucket A]
 |             why: Six-bit log-scale residuals could free about 16.45 MB in a ternary-A body, funding 2-bit upgrades for ~351M weights.
 |             gate: Promote only if block-output cosine and recurrence drift survive scale reconstruction.

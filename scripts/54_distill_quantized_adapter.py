@@ -39,6 +39,18 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--lora-rank", type=int, default=8)
     parser.add_argument("--lora-alpha", type=int, default=16)
     parser.add_argument("--mix-alpha", type=float, default=0.5)
+    parser.add_argument(
+        "--position-profile",
+        choices=("uniform", "tail"),
+        default="uniform",
+        help="Use every cached completion position or only the final positions per trace.",
+    )
+    parser.add_argument("--tail-positions", type=int, default=128)
+    parser.add_argument(
+        "--save-best",
+        action="store_true",
+        help="Store the adapter state with the lowest observed training objective, not the final step.",
+    )
     parser.add_argument("--seed", type=int, default=1801)
     parser.add_argument("--device", default="cuda:0")
     parser.add_argument("--cache-dir", default=None)
@@ -60,6 +72,14 @@ def collate_one(batch: list[dict]) -> dict:
     if len(batch) != 1:
         raise ValueError("distillation currently requires batch size one")
     return batch[0]
+
+
+def position_slice(length: int, profile: str, tail_positions: int) -> slice:
+    if profile == "uniform":
+        return slice(None)
+    if profile == "tail":
+        return slice(max(0, length - tail_positions), None)
+    raise ValueError(f"unknown position profile: {profile}")
 
 
 def grouped_losses(
@@ -117,6 +137,8 @@ def main() -> None:
         raise SystemExit(f"refusing to overwrite non-empty adapter: {args.adapter_out}")
     if not 0 <= args.mix_alpha <= 1:
         raise SystemExit("--mix-alpha must lie in [0, 1]")
+    if args.tail_positions < 1:
+        raise SystemExit("--tail-positions must be positive")
     random.seed(args.seed)
     torch.manual_seed(args.seed)
     if torch.cuda.is_available():
@@ -184,7 +206,12 @@ def main() -> None:
             exclude_modules=r".*(visual|mtp).*",
         ),
     )
-    trainable = [parameter for parameter in peft_model.parameters() if parameter.requires_grad]
+    named_trainable = {
+        name: parameter
+        for name, parameter in peft_model.named_parameters()
+        if parameter.requires_grad
+    }
+    trainable = list(named_trainable.values())
     trainable_parameters = sum(parameter.numel() for parameter in trainable)
     print(f"[distill] trainable parameters={trainable_parameters:,}", flush=True)
     optimizer = torch.optim.AdamW(trainable, lr=args.lr)
@@ -204,14 +231,20 @@ def main() -> None:
     optimizer.zero_grad(set_to_none=True)
     peft_model.train()
     step = 0
+    best_total = float("inf")
+    best_step = 0
+    best_parameters: dict[str, torch.Tensor] | None = None
     for epoch in range(args.epochs):
         for batch_index, batch in enumerate(loader):
             input_ids = batch["input_ids"].long().to(args.device)[None]
-            positions = batch["positions"].long().to(args.device)
-            labels_local = batch["labels_local"].long().to(args.device)
-            top_local = batch["top_local"].long().to(args.device)
-            top_probs = batch["top_probs"].to(args.device)
-            other_prob = batch["other_prob"].to(args.device)
+            selection = position_slice(
+                len(batch["positions"]), args.position_profile, args.tail_positions
+            )
+            positions = batch["positions"][selection].long().to(args.device)
+            labels_local = batch["labels_local"][selection].long().to(args.device)
+            top_local = batch["top_local"][selection].long().to(args.device)
+            top_probs = batch["top_probs"][selection].to(args.device)
+            other_prob = batch["other_prob"][selection].to(args.device)
             outputs = peft_model(input_ids=input_ids, use_cache=False)
             selected = outputs.logits[0, positions, :].index_select(-1, keep_gpu).float()
             hard, kl, jsd, top_mass = grouped_losses(
@@ -264,6 +297,13 @@ def main() -> None:
                     **{key: value / accumulated for key, value in sums.items()},
                 }
                 metrics.append(row)
+                if args.save_best and row["total"] < best_total:
+                    best_total = row["total"]
+                    best_step = step
+                    best_parameters = {
+                        name: parameter.detach().cpu().clone()
+                        for name, parameter in named_trainable.items()
+                    }
                 print(
                     f"[distill] {args.objective} step {step}/{optimizer_steps}: "
                     f"total={row['total']:.6f} hard={row['hard']:.6f} "
@@ -273,6 +313,17 @@ def main() -> None:
                 accumulated = 0
                 sums = {key: 0.0 for key in sums}
             del outputs, selected, hard, kl, jsd, total, input_ids
+
+    selected_step = step
+    if args.save_best:
+        if best_parameters is None:
+            raise SystemExit("--save-best requested but no optimizer state was captured")
+        with torch.no_grad():
+            for name, parameter in named_trainable.items():
+                parameter.copy_(best_parameters[name].to(parameter.device, parameter.dtype))
+        selected_step = best_step
+        del best_parameters
+        print(f"[distill] restored best adapter state from step {selected_step}", flush=True)
 
     args.adapter_out.mkdir(parents=True, exist_ok=True)
     for parameter in trainable:
@@ -285,12 +336,17 @@ def main() -> None:
         "teacher_cache": str(args.teacher_cache),
         "objective": args.objective,
         "mix_alpha": args.mix_alpha,
+        "position_profile": args.position_profile,
+        "tail_positions": args.tail_positions if args.position_profile == "tail" else None,
         "temperature": temperature,
         "top_k": cache["top_k"],
         "records": len(records),
         "supervised_positions": sum(int(row["positions"].numel()) for row in records),
         "epochs": args.epochs,
         "optimizer_steps": step,
+        "selected_step": selected_step,
+        "checkpoint_selection": "best_training_objective" if args.save_best else "final",
+        "selected_training_objective": best_total if args.save_best else metrics[-1]["total"],
         "gradient_accumulation": args.grad_accum,
         "learning_rate": args.lr,
         "lora_rank": args.lora_rank,
