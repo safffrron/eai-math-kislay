@@ -108,7 +108,11 @@ def build_variant(
     )
     report = save_artifact(payload, output, lossless_codec="zlib", zlib_level=args.zlib_level)
     shutil.copy(args.keep_ids, output.with_suffix(output.suffix + ".keep_ids.json"))
-    combined = {**report, "refinement_tensor_reports": rows}
+    combined = {
+        **report,
+        "recipe": payload["recipe"],
+        "refinement_tensor_reports": rows,
+    }
     output.with_suffix(output.suffix + ".json").write_text(json.dumps(combined, indent=2) + "\n")
     print(
         f"AAAC {mode}: tensors={replaced}; baseline={baseline_mse:.8g}; "

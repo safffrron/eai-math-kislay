@@ -102,7 +102,11 @@ def main() -> None:
         )
         report = save_artifact(payload, output, lossless_codec="zlib", zlib_level=args.zlib_level)
         shutil.copy(args.keep_ids, output.with_suffix(output.suffix + ".keep_ids.json"))
-        combined = {**report, "elapsed_family_seconds": round(time.time() - started, 1)}
+        combined = {
+            **report,
+            "recipe": payload["recipe"],
+            "elapsed_family_seconds": round(time.time() - started, 1),
+        }
         output.with_suffix(output.suffix + ".json").write_text(
             json.dumps(combined, indent=2) + "\n"
         )

@@ -18,6 +18,36 @@ GDN = re.compile(r"linear_attn")
 FULL_ATTN = re.compile(r"self_attn")
 
 
+def resolved_recipe_from_report(report: dict[str, Any]) -> str:
+    """Recover the exact payload recipe from a physical artifact sidecar.
+
+    Early Round-21 sidecars inherited the base report's recipe even though the
+    payload recipe correctly included its refinement suffix.  The refinement
+    fields are complete, so existing artifacts can be validated without being
+    rebuilt or decompressed an extra time.
+    """
+    recipe = str(report.get("recipe") or "")
+    refinement = report.get("refinement")
+    if refinement == "frozen_grid_adapter_projection_v1":
+        if "+grid-" in recipe:
+            return recipe
+        profile = report.get("refinement_profile")
+        alpha = report.get("refinement_alpha")
+        if not recipe or profile not in {"all", "attention", "gdn"} or alpha is None:
+            raise ValueError("incomplete frozen-grid recipe metadata")
+        return f"{recipe}+grid-{profile}-a{float(alpha):g}"
+    if refinement == "dual_adaptive_codebook_v1":
+        if "+aaac-" in recipe:
+            return recipe
+        mode = report.get("refinement_mode")
+        if not recipe or mode not in {"activation", "weight"}:
+            raise ValueError("incomplete adaptive-codebook recipe metadata")
+        return f"{recipe}+aaac-gdn-{mode}"
+    if not recipe:
+        raise ValueError("artifact sidecar has no recipe")
+    return recipe
+
+
 def component(name: str) -> str | None:
     if MLP.search(name):
         return "mlp"

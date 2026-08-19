@@ -212,7 +212,7 @@ build_and_run() {
   fi
   start_stage "${task}_apply"
   local recipe
-  recipe="$($PYTHON -c 'import json,sys; print(json.load(open(sys.argv[1]))["recipe"])' "$artifact.json")"
+  recipe="$($PYTHON -c 'import json,sys; from eaimath.artifact_refine import resolved_recipe_from_report; print(resolved_recipe_from_report(json.load(open(sys.argv[1]))))' "$artifact.json")"
   "$PYTHON" scripts/17_validate_artifact.py --artifact "$artifact" --keep-ids "$keep" \
     --expected-vocab-size 30000 --expected-recipe "$recipe"
   if [[ ! -f "$restore/artifact_restore.json" ]]; then

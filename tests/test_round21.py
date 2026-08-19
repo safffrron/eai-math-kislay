@@ -6,7 +6,12 @@ from pathlib import Path
 
 import torch
 
-from eaimath.artifact_refine import profile_matches, project_gptq_entry, project_quant_entry
+from eaimath.artifact_refine import (
+    profile_matches,
+    project_gptq_entry,
+    project_quant_entry,
+    resolved_recipe_from_report,
+)
 from eaimath.pack import (
     pack_bits,
     pack_adaptive_codebook,
@@ -89,6 +94,24 @@ def test_projection_profiles_are_component_exact() -> None:
     assert profile_matches("model.layers.0.linear_attn.in_proj_qkv.weight", "gdn")
     assert profile_matches("model.layers.0.self_attn.q_proj.weight", "attention")
     assert not profile_matches("model.embed_tokens.weight", "all")
+
+
+def test_refined_recipe_is_recovered_from_legacy_and_new_sidecars() -> None:
+    grid = {
+        "recipe": "m3l4a8e8",
+        "refinement": "frozen_grid_adapter_projection_v1",
+        "refinement_profile": "all",
+        "refinement_alpha": 0.5,
+    }
+    assert resolved_recipe_from_report(grid) == "m3l4a8e8+grid-all-a0.5"
+    grid["recipe"] = "m3l4a8e8+grid-all-a0.5"
+    assert resolved_recipe_from_report(grid) == "m3l4a8e8+grid-all-a0.5"
+    aaac = {
+        "recipe": "m3l4a8e8",
+        "refinement": "dual_adaptive_codebook_v1",
+        "refinement_mode": "activation",
+    }
+    assert resolved_recipe_from_report(aaac) == "m3l4a8e8+aaac-gdn-activation"
 
 
 def test_round21_manifest_and_runner_contract() -> None:
