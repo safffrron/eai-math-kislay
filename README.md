@@ -409,6 +409,26 @@ python scripts/60_collect_round20.py
 Full factorial contrasts, held-out curves, paired tests and decisions:
 [`experiments/rounds/r20_heldout_structural/ROUND.md`](experiments/rounds/r20_heldout_structural/ROUND.md).
 
+Round 21 leaves adapter hyperparameter search and changes the physical
+representation. Six candidates project the retained Round-18 correction into
+the original frozen W3/W4/W8 code grids at different strengths and component
+scopes, so the resulting artifacts contain no side adapter. Two independent
+controls replace the GDN's fixed affine W4 grid with dual learned scalar
+codebooks whose selector is encoded in each scale's sign bit. Every candidate
+is a standalone charged Bucket-B artifact and follows the n=30 → n=100 → n=560
+funnel. The collector reports code-flip rates, reconstruction evidence, disk
+bytes, paired flips, dataset breakdowns and stage timings. Run with:
+
+```bash
+git pull
+./scripts/setup_round21.sh
+./scripts/run_round21.sh 2,3 data/traces.jsonl
+python scripts/63_collect_round21.py
+```
+
+Full design and physical contracts:
+[`experiments/rounds/r21_grid_codebooks/ROUND.md`](experiments/rounds/r21_grid_codebooks/ROUND.md).
+
 Round 9 reuses the surviving Round 8 GPTQ checkpoint and trace pool:
 
 ```bash

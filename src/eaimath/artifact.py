@@ -32,6 +32,7 @@ from .pack import (
     pack_tensor,
     state_dict_bytes,
     unpack_bits,
+    unpack_adaptive_codebook,
     unpack_rows,
     unpack_tensor,
 )
@@ -572,6 +573,8 @@ def restore_artifact(
                 raise KeyError(f"artifact tensor is absent from base architecture: {name}")
             if entry["kind"] == "gptq_codes":
                 value = unpack_gptq_entry(entry)
+            elif entry["kind"] == "adaptive_codebook":
+                value = unpack_adaptive_codebook(entry)
             elif entry["kind"] in {"quant_rows", "raw_rows"}:
                 if embedding_fill == "base":
                     selected_entry = {

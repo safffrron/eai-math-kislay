@@ -501,7 +501,7 @@ its best loss before the saved final step, making best-checkpoint retention the
 first follow-up rather than a new objective sweep. Full evidence:
 [`experiments/rounds/r18_checkpoint_refinement/ROUND.md`](experiments/rounds/r18_checkpoint_refinement/ROUND.md).
 
-### W8i — Replication and distillation depth *(Round 19 ready)*
+### W8i — Replication and distillation depth *(Rounds 19–20 complete)*
 
 Round 19 refuses to treat the two Round-18 point estimates as settled. Its C
 matrix independently recaptures final-128 Fisher, forms a scale-invariant
@@ -513,10 +513,30 @@ top64-T2/top100-T1 offline teacher caches, and uniform/final-128 positions.
 This is depth plus breadth: replication and rank directly develop Round 18;
 EOS sensitivity, cache fidelity and tail-only JSD test new causal mechanisms.
 Every arm remains physically charged and is compared pairwise with the relevant
-Round-18 generations. See
+Round-18 generations. Round 19 does not replicate the C tail-Fisher gain and
+does not improve B. Round 20 then closes held-out checkpoint timing,
+top100/T1 cache fidelity, fixed tail weighting, larger uniform rank and
+MLP/attention-only allocation: its best B row is `.886`, below Round 18 `.896`.
+See
 [`experiments/rounds/r19_replication_distillation/ROUND.md`](experiments/rounds/r19_replication_distillation/ROUND.md).
 
-### W8j — Global reasoning-aware quantization for A *(now technically unlocked)*
+### W8j — Discrete representation change *(Round 21 ready)*
+
+Round 21 stops locally optimizing adapters. Six physical arms merge the exact
+Round-18 correction and project it into the original frozen integer grids at
+alpha 0.5/1/2/4 and all/attention/GDN scopes. Scales, zero points and bit
+widths remain unchanged, so this directly measures whether learned recovery
+can survive as code flips without adapter bytes.
+
+Two breadth arms replace every W4 GDN affine grid with two learned 16-value
+scalar codebooks. Each group selects its codebook through the sign of its FP16
+scale, so the only added storage is 64 bytes per replaced tensor. An
+activation-weighted arm and a weight-MSE arm isolate whether calibration is
+useful. All eight artifacts are physically packed, restored through the normal
+BF16 path and evaluated through the same 30→100→560 funnel. See
+[`experiments/rounds/r21_grid_codebooks/ROUND.md`](experiments/rounds/r21_grid_codebooks/ROUND.md).
+
+### W8k — Global reasoning-aware quantization for A *(now technically unlocked)*
 
 Use the out-of-band learned four-level GSQ model only as a recovery control.
 Train it end-to-end on verified math completions against the BF16 teacher's
@@ -566,15 +586,13 @@ Humming smoke is isolated from accuracy experiments.
 ## 7. Order of operations
 
 1. Keep the four Week-1 repositories frozen while official evaluation is pending.
-2. Run Round 19's independent tail/consensus/EOS C matrix and its final-byte
-   extension; do not infer robustness from the original 32 traces alone.
-3. Run Round 19's best-checkpoint JSD matrix at rank 8/14 and top64/top100
-   teacher fidelity before attempting adaptive per-module rank.
-4. Use official Week-1 scoring to decide the Week-2 balance between B/20% and
+2. Run Round 21's frozen-grid projection and dual-codebook matrix; promote only
+   a standalone physical artifact above the Round-18 `.896` frontier.
+3. Use official Week-1 scoring to decide the Week-2 balance between B/20% and
    C/40%, while keeping both artifact paths reproducible.
-5. Reopen A only through the now-validated grouped-JSD teacher-distribution
+4. Reopen A only through the now-validated grouped-JSD teacher-distribution
    objective around the learned four-level control.
-6. In that A branch, require nonzero n=12 accuracy before exact mixed
+5. In that A branch, require nonzero n=12 accuracy before exact mixed
    1/2-bit annealing; otherwise move to architecture-changing codebooks/alignment.
 
 Checkpoint 4 freezes rounds 8–10. Checkpoint 5 freezes rounds 11–14 and the
@@ -702,3 +720,5 @@ artifact itself belongs in the prescribed Hugging Face repository.
 | Aug 18 | **Retain best adapter step next round** | every soft objective bottoms near step 22 and finishes worse at step 29; the saved final adapter leaves measurable accuracy on the table |
 | Aug 18 | **Unlock, but do not promote, the A distillation branch** | JSD now works on a physical quantized source; A still requires nonzero correctness from one coherent learned 2-bit control before exact-band export |
 | Aug 18 | **Checkpoint 6 after Round 18** | rounds 15–18 establish reproducible physical C, isolate B re-GPTQ failure, and produce provisional new frontiers in both active bands |
+| Aug 19 | **Close local grouped-JSD extensions after Round 20** | held-out timing, cache fidelity, tail weighting, larger uniform rank and component-only adapters all remain below `.896` |
+| Aug 19 | **Make Round 21 a representation round** | project recovery into frozen integer codes and test zero-selector-cost W4 codebooks instead of continuing adapter hyperparameter search |

@@ -76,6 +76,13 @@ FIELDS: list[dict] = [
                             "note": "Rank16 concentrated in MLP-only scores .864; attention/GDN-only scores .880 with trunc=.039 and 7,097 mean tokens.",
                             "gate": "FAILED for frontier accuracy. MLP has the lowest held-out loss but significantly worse generation, invalidating that selector across structures. Attention/GDN remains only a weak directional hint.",
                         },
+                        {
+                            "label": "Frozen-grid correction projection",
+                            "status": "BUILT",
+                            "bucket": "B",
+                            "note": "Round 21 removes the side adapter after merging it and snaps the correction into the original W3/W4/W8 code streams while preserving every scale, zero point and bit width.",
+                            "gate": "Six predeclared alpha/scope arms report changed-code fraction and physical bytes, then must beat the retained .896 artifact at n=560.",
+                        },
                     ],
                 },
                 {
@@ -87,10 +94,10 @@ FIELDS: list[dict] = [
                 },
                 {
                     "label": "Zero-overhead dual adaptive codebooks",
-                    "status": "OPEN",
+                    "status": "BUILT",
                     "bucket": "B/C",
                     "note": "Learn two tiny scalar codebooks per layer and store each group's selector in a scale sign bit that is otherwise unused. AAAC reports direct Qwen3.5-4B gains at W4 with 64-byte codebooks and no model-size increase; our new question is whether the same selector trick improves B's 3/4-bit groups.",
-                    "gate": "Implement 4-bit exactly first, then a predeclared 3-bit generalization. Require bit-identical selector decode and a matched-code n=30 gain before touching the physical frontier.",
+                    "gate": "Round 21 implements activation-weighted and weight-only W4 GDN controls as fully charged artifacts. Promotion still requires a matched-code n=30 gain and >.896 at n=560.",
                 },
                 {
                     "label": "Error-correcting codes",
