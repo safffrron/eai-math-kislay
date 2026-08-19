@@ -387,12 +387,17 @@ python scripts/59_collect_round19.py
 Full evidence, paired tests, per-dataset diagnosis and decisions:
 [`experiments/rounds/r19_replication_distillation/ROUND.md`](experiments/rounds/r19_replication_distillation/ROUND.md).
 
-Round 20 fixes the selection flaw before changing the recovery premise again.
-Four rank-8 arms form a top64/T2 versus top100/T1 and uniform versus 2×-tail
-factorial. Two independent breadth arms concentrate rank-16 correction capacity
-in MLP-only or attention/GDN-only targets. Every arm uses the same deterministic
-197/32 train/held-out split, selects on uniform held-out teacher loss, and is
-physically charged below the exact B ceiling. Run:
+Round 20 completed 35 stages in 11h29m and moved no frontier. The best row is
+the rank-8 top64/T2 uniform control at `.886`, statistically tied to but below
+Round 18 `.896`. Top100/T1 reaches `.868/.873`, fixed 2× tail weighting
+`.864/.873`, MLP-only rank16 `.864`, and attention/GDN-only rank16 `.880`.
+Held-out selection usually chooses step 24/25, but validation differences are
+only `2.5e-6–3.8e-5`; checkpoint timing is not the missing gain. MLP-only has
+the lowest held-out loss and a paired-significant accuracy regression, proving
+that teacher JSD cannot rank different target structures. Attention/GDN-only
+has the best termination but not accuracy. All new adapters were correctly
+deleted, and the search now leaves LoRA hyperparameters for a different
+representation premise. Reproduce or regenerate evidence with:
 
 ```bash
 git pull
@@ -401,9 +406,7 @@ git pull
 python scripts/60_collect_round20.py
 ```
 
-The suite has 35 resumable stages and a ten-minute heartbeat. Expected runtime
-is roughly 9–16 hours on two RTX 6000 Ada GPUs. Full causal design, promotion
-rules and interpretation matrix:
+Full factorial contrasts, held-out curves, paired tests and decisions:
 [`experiments/rounds/r20_heldout_structural/ROUND.md`](experiments/rounds/r20_heldout_structural/ROUND.md).
 
 Round 9 reuses the surviving Round 8 GPTQ checkpoint and trace pool:

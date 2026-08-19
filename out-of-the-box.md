@@ -35,13 +35,13 @@ input/output vocabulary storage.
 |         gate: MECHANISM FAILED REPLICATION. Keep the Round-18 .946 bitstream as an empirical artifact, but require a new ranking signal before any more C enhancement.
 |-- [+] Grouped Jensen–Shannon post-quantization correction  [bucket A/B]
 |   |     why: Rounds 18–19 store a charged correction beside the frozen B artifact and match sparse teacher probabilities plus residual mass. Rank8 scores .896 then .891 on the same physical source.
-|   |     gate: MECHANISM REPLICATED APPROXIMATELY. Uniform rank14 significantly regresses to .863; top100 and tail supervision recover .887/.893. Next use rank8 and held-out teacher selection.
+|   |     gate: ROUND-18 RECIPE RETAINED, LOCAL EXTENSIONS CLOSED. Round20 best=.886; held-out timing, top100/T1, fixed tailboost and structural rank concentration do not beat .896.
 |   |-- [+] Held-out cache/position factorial  [bucket B]
-|   |         why: Round 20 crosses top64/T2 vs top100/T1 with uniform vs uniform-plus-2x-tail training at rank8, using a fixed 197/32 split.
-|   |         gate: Select only on uniform held-out teacher JSD; compare all promoted arms at physical n=560 with paired flips against .896.
+|   |         why: Round 20 crosses top64/T2 vs top100/T1 with uniform vs uniform-plus-2x-tail training at rank8 on a fixed 197/32 split. Scores are .886/.864/.868/.873.
+|   |         gate: FAILED as an improvement. Validation selects step24 in three factorial arms but differs from final by <=3.8e-5; top100 and tailboost add no reliable accuracy.
 |   `-- [+] Structural correction-capacity allocation  [bucket B]
-|             why: Rank16 is concentrated separately in MLP-only and attention/GDN-only targets rather than uniformly increasing every module.
-|             gate: Charge actual variable target tensors; a win identifies the component family for later adaptive-rank allocation.
+|             why: Rank16 concentrated in MLP-only scores .864; attention/GDN-only scores .880 with trunc=.039 and 7,097 mean tokens.
+|             gate: FAILED for frontier accuracy. MLP has the lowest held-out loss but significantly worse generation, invalidating that selector across structures. Attention/GDN remains only a weak directional hint.
 |-- [ ] Learned weight hyperprior codec  [bucket B/C]
 |         why: Treat normalized weight columns as a new source modality: a small shared encoder/decoder predicts latent distributions, entropy-codes the latents, and applies output-guided error compensation. Unlike zlib, this may lower distortion as well as rate.
 |         gate: Charge decoder, entropy tables and every latent byte. On three Qwen3.5 tensor families require >=10% fewer physical bytes at matched activation-weighted error, then reconstruct one complete layer before generation.

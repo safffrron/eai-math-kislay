@@ -483,8 +483,19 @@ BUCKET_TREES: dict[str, dict] = {
                                         "note": "rank8=.891 statistically ties .896; rank14=.863 significantly regresses despite lower loss; top100=.887 and tail=.893 rescue rank14 but not the frontier. Training loss is not a checkpoint selector",
                                         "status": "ADOPTED",
                                         "children": [
-                                            {"label": "rank8 held-out JSD factorial", "note": "NEXT DEPTH: cross top64/T2 vs top100/T1 and uniform vs uniform+tail weighting at the known-good rank; select checkpoints on held-out teacher traces, not training loss", "status": "OPEN"},
-                                            {"label": "Round 20: held-out cache x position + structural allocation", "note": "READY: four rank8 factorial arms plus rank16 MLP-only and attention/GDN-only breadth arms; all select on 32 uniform held-out teacher traces", "status": "OPEN"},
+                                            {
+                                                "key": "r20_b_r8_k64_uniform_checkpoint",
+                                                "label": "Round 20: held-out cache x position + structural allocation",
+                                                "note": "best=.886, below .896. Held-out step changes are negligible; top100, fixed tailboost and MLP-only fail. Attention/GDN-only=.880 with better termination but no accuracy gain",
+                                                "status": "DEAD",
+                                                "children": [
+                                                    {"key": "r20_b_r8_k64_tailboost_checkpoint", "label": "top64 + 2x tail", "note": ".864 and paired-significant regression vs R18; tail emphasis is not robust", "status": "DEAD"},
+                                                    {"key": "r20_b_r8_k100_uniform_checkpoint", "label": "top100/T1 uniform", "note": ".868 despite .9988 teacher mass; cache fidelity is not the bottleneck", "status": "DEAD"},
+                                                    {"key": "r20_b_r8_k100_tailboost_checkpoint", "label": "top100/T1 + 2x tail", "note": ".873; neither main effect nor interaction improves the frontier", "status": "DEAD"},
+                                                    {"key": "r20_b_r16_mlp_tailboost_checkpoint", "label": "rank16 MLP-only", "note": ".864 with the lowest held-out JSD; teacher loss cannot rank target architectures", "status": "DEAD"},
+                                                    {"key": "r20_b_r16_attn_tailboost_checkpoint", "label": "rank16 attention/GDN-only", "note": ".880, trunc=.039 and shortest generations; weak structural hint only", "status": "DEAD"},
+                                                ],
+                                            },
                                             {"label": "fold recovery into the frozen quantization grid", "note": "NEXT BREADTH: update latent weights with teacher JSD, repack new integer codes under frozen scales, and compare against the charged LoRA side path; Qwen3.5 fixed-grid QAD has direct precedent", "status": "OPEN"},
                                             {"label": "KronQ W2/W3 mixed body", "note": "NEXT BREADTH: two-sided Hessian quantization at roughly 2 bpw creates large B headroom; protect GDN and reinvest under the exact physical allocator", "status": "OPEN"},
                                             {"label": "QTIP / fractional-bit Q-Palette", "note": "NEXT BREADTH: ultra-high-dimensional trellis codes and 1.5/1.75/2.25-bit choices; first require an exact MLP+GDN decoder and matched-byte block win", "status": "OPEN"},
@@ -497,7 +508,7 @@ BUCKET_TREES: dict[str, dict] = {
                     },
                 ],
             },
-            {"label": "EfficientQAT / KD", "note": "Rounds 18–19 validate teacher-distribution recovery after quantization; the next control fixes held-out selection and crosses cache/position at rank8", "status": "ADOPTED"},
+            {"label": "EfficientQAT / KD", "note": "Grouped JSD remains useful at the exact Round18 recipe, but Round20 closes held-out timing, top100/T1, fixed tailboost, larger uniform rank and component-only LoRA as further levers", "status": "ADOPTED"},
         ],
     },
     "A": {
