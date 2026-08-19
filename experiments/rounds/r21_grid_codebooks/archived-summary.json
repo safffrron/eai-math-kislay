@@ -1,0 +1,33 @@
+{
+  "round": 21,
+  "status": "complete",
+  "completed_stages": 38,
+  "elapsed_seconds": 50400,
+  "frontiers": {
+    "A": null,
+    "B": "r18_b_postq_jsd_r8_checkpoint",
+    "C_observed": "r18_c_nested_tail_checkpoint",
+    "C_robust": "r16_c_physical_raw_seed1501_checkpoint"
+  },
+  "candidates": {
+    "grid_all_a05": {"bytes":1626474477,"accuracy":0.857,"parse":0.954,"truncation":0.059,"accuracy_when_finished":0.909,"changed_codes":230,"changed_fraction":0.0000000645},
+    "grid_all_a10": {"bytes":1626474656,"accuracy":0.870,"parse":0.952,"truncation":0.050,"accuracy_when_finished":0.915,"changed_codes":5789,"changed_fraction":0.000001624},
+    "grid_all_a20": {"bytes":1626474567,"accuracy":0.870,"parse":0.957,"truncation":0.052,"accuracy_when_finished":0.917,"changed_codes":132051,"changed_fraction":0.00003704},
+    "grid_all_a40": {"bytes":1626474491,"accuracy":0.863,"parse":0.946,"truncation":0.061,"accuracy_when_finished":0.918,"changed_codes":2114236,"changed_fraction":0.00059303},
+    "grid_attention_a20": {"bytes":1626474603,"accuracy":0.857,"parse":0.950,"truncation":0.062,"accuracy_when_finished":0.914,"changed_codes":132051,"changed_fraction":0.00010156},
+    "grid_gdn_a20": {"bytes":1626474055,"accuracy":0.843,"parse":0.939,"truncation":0.079,"accuracy_when_finished":0.915,"changed_codes":0,"changed_fraction":0.0},
+    "aaac_gdn_activation": {"bytes":1692627135,"size_rejected":true,"mse_reduction":0.411885,"replaced_tensors":72,"replaced_weights":1006632960,"codebook_bytes":4608},
+    "aaac_gdn_weight": {"bytes":1692486804,"size_rejected":true,"mse_reduction":0.253609,"replaced_tensors":72,"replaced_weights":1006632960,"codebook_bytes":4608}
+  },
+  "decisions": [
+    "retain Round18 B .896; every evaluated frozen-grid artifact is lower and all candidates were correctly deleted",
+    "close deterministic nearest-grid projection of a post-hoc LoRA correction: MLP changes zero codes even at 4x and GDN changes only 103 of 1.007B",
+    "do not interpret the paired p-values as pure weight effects: the exact no-change GDN control scores .843 versus historical R13 .879 and directly measures generation-run variance",
+    "retain adaptive W4 codebooks as the next representation premise: activation weighting reduces GDN distortion 41.2% versus 25.4% for weight-only fitting",
+    "charge entropy, not only nominal tensors: 4,608 explicit codebook bytes alter index compressibility enough to add about 66 MB after zlib",
+    "Round22 must first make full AAAC physically in-band with a stronger lossless codec or partial component selection, then evaluate generation",
+    "test unbiased stochastic rounding of sub-step adapter deltas as an independent alternative to nearest projection"
+  ],
+  "retained": [],
+  "diagnostics": {"critical_errors":false,"initial_runner_fixes":2,"size_rejected_aaac":2}
+}

@@ -11,6 +11,8 @@ from eaimath.artifact_refine import (
     project_gptq_entry,
     project_quant_entry,
     resolved_recipe_from_report,
+    stochastic_project_gptq_entry,
+    stochastic_project_quant_entry,
 )
 from eaimath.pack import (
     pack_bits,
@@ -112,6 +114,53 @@ def test_refined_recipe_is_recovered_from_legacy_and_new_sidecars() -> None:
         "refinement_mode": "activation",
     }
     assert resolved_recipe_from_report(aaac) == "m3l4a8e8+aaac-gdn-activation"
+
+
+def test_stochastic_projection_is_reproducible_and_preserves_substep_updates() -> None:
+    weight = torch.linspace(-1, 1, 128, dtype=torch.float32).reshape(1, 128)
+    entry = pack_tensor(weight, bits=3, group_size=128)
+    base = unpack_tensor(entry).float()
+    step = entry["scale"].float().reshape(-1, 1).expand_as(base)
+    adapted = base + 0.25 * step
+    first, report = stochastic_project_quant_entry(entry, adapted, alpha=1.0, seed=2201)
+    second, _ = stochastic_project_quant_entry(entry, adapted, alpha=1.0, seed=2201)
+    other, _ = stochastic_project_quant_entry(entry, adapted, alpha=1.0, seed=2202)
+    assert report["changed_codes"] > 0
+    assert torch.equal(first["packed"], second["packed"])
+    assert not torch.equal(first["packed"], other["packed"])
+
+
+def test_stochastic_projection_makes_no_fake_change_for_zero_delta() -> None:
+    weight = torch.linspace(-1, 1, 128, dtype=torch.float32).reshape(1, 128)
+    entry = pack_tensor(weight, bits=3, group_size=128)
+    base = unpack_tensor(entry)
+    updated, report = stochastic_project_quant_entry(entry, base, alpha=2.0, seed=2201)
+    assert report["changed_codes"] == 0
+    assert torch.equal(updated["packed"], entry["packed"])
+
+
+def test_stochastic_gptq_projection_anchors_at_exact_old_codes() -> None:
+    import numpy as np
+
+    codes = np.array([[4, 5], [3, 6], [7, 0], [4, 4]], dtype=np.uint32)
+    entry = {
+        "kind": "gptq_codes",
+        "packed": torch.from_numpy(pack_bits(codes, 3)),
+        "scale": torch.tensor([[0.5, 0.25], [1.0, 2.0]], dtype=torch.float16),
+        "shape": (2, 4),
+        "code_shape": (4, 2),
+        "bits": 3,
+        "group": 2,
+        "sym": True,
+        "dtype": "torch.bfloat16",
+        "zero_value": 4,
+    }
+    from eaimath.artifact import unpack_gptq_entry
+
+    base = unpack_gptq_entry(entry)
+    unchanged, report = stochastic_project_gptq_entry(entry, base, alpha=2.0, seed=2201)
+    assert report["changed_codes"] == 0
+    assert torch.equal(unchanged["packed"], entry["packed"])
 
 
 def test_round21_manifest_and_runner_contract() -> None:

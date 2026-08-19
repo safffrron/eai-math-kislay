@@ -42,15 +42,18 @@ input/output vocabulary storage.
 |   |-- [+] Structural correction-capacity allocation  [bucket B]
 |   |         why: Rank16 concentrated in MLP-only scores .864; attention/GDN-only scores .880 with trunc=.039 and 7,097 mean tokens.
 |   |         gate: FAILED for frontier accuracy. MLP has the lowest held-out loss but significantly worse generation, invalidating that selector across structures. Attention/GDN remains only a weak directional hint.
-|   `-- [+] Frozen-grid correction projection  [bucket B]
-|             why: Round 21 removes the side adapter after merging it and snaps the correction into the original W3/W4/W8 code streams while preserving every scale, zero point and bit width.
-|             gate: Six predeclared alpha/scope arms report changed-code fraction and physical bytes, then must beat the retained .896 artifact at n=560.
+|   |-- [x] Frozen-grid correction projection  [bucket B]
+|   |         why: Round 21 removed the side adapter and snapped its correction into unchanged W3/W4/W8 grids. The best row is .870; even 4x changes zero MLP codes and only 103 GDN codes.
+|   |         gate: FAILED: deterministic nearest rounding erases the low-amplitude learned body update.
+|   `-- [+] Unbiased stochastic sub-grid correction  [bucket B]
+|             why: Round 22 samples adjacent integer codes so each expected code equals the continuous learned target, without storing an adapter, residual, scale or zero-point change.
+|             gate: Four charged artifacts test gains .5/1/2 and two gain-1 seeds through n=30→100→560; promotion requires >.896 and seed agreement.
 |-- [ ] Learned weight hyperprior codec  [bucket B/C]
 |         why: Treat normalized weight columns as a new source modality: a small shared encoder/decoder predicts latent distributions, entropy-codes the latents, and applies output-guided error compensation. Unlike zlib, this may lower distortion as well as rate.
 |         gate: Charge decoder, entropy tables and every latent byte. On three Qwen3.5 tensor families require >=10% fewer physical bytes at matched activation-weighted error, then reconstruct one complete layer before generation.
 |-- [+] Zero-overhead dual adaptive codebooks  [bucket B/C]
-|         why: Learn two tiny scalar codebooks per layer and store each group's selector in a scale sign bit that is otherwise unused. AAAC reports direct Qwen3.5-4B gains at W4 with 64-byte codebooks and no model-size increase; our new question is whether the same selector trick improves B's 3/4-bit groups.
-|         gate: Round 21 implements activation-weighted and weight-only W4 GDN controls as fully charged artifacts. Promotion still requires a matched-code n=30 gain and >.896 at n=560.
+|         why: Round 21 learns two scalar codebooks per W4 GDN tensor and stores each group selector in the scale sign. Activation-aware fitting reduces local distortion 41.19%, but changed index entropy makes zlib about 10 MB too large.
+|         gate: Round 22 tests full LZMA streams and three zlib projection-family pairs. Only physically in-band artifacts enter generation; promotion still requires >.896 at n=560.
 `-- [x] Error-correcting codes
           why: They add redundancy against corruption; storage corruption is not the objective.
 ```

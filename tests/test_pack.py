@@ -346,6 +346,24 @@ def test_zlib_artifact_is_lossless_and_reports_physical_bytes(tmp_path) -> None:
     assert report["raw_artifact_bytes"] > report["disk_bytes"]
 
 
+def test_lzma_artifact_is_lossless_and_reports_physical_bytes(tmp_path) -> None:
+    embedding = torch.randn(12, 8, dtype=torch.bfloat16)
+    state = {
+        "model.embed_tokens.weight": embedding,
+        "lm_head.weight": embedding,
+        "model.layers.0.mlp.up_proj.weight": torch.zeros(32, 32, dtype=torch.bfloat16),
+    }
+    payload, _ = pack_model_state(state, [0, 1, 3, 11], group_size=4)
+    artifact = tmp_path / "artifact.ptc"
+    report = save_artifact(payload, artifact, lossless_codec="lzma", lzma_preset=3)
+    restored = load_artifact(artifact)
+    assert restored["recipe"] == payload["recipe"]
+    assert torch.equal(restored["keep_ids"], payload["keep_ids"])
+    assert report["lossless_codec"] == "lzma"
+    assert report["lzma_preset"] == 3
+    assert report["raw_artifact_bytes"] > report["disk_bytes"]
+
+
 def test_pack_model_state_accepts_a_measured_mixed_recipe() -> None:
     embedding = torch.randn(12, 8, dtype=torch.bfloat16)
     state = {

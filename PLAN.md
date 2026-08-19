@@ -520,10 +520,10 @@ MLP/attention-only allocation: its best B row is `.886`, below Round 18 `.896`.
 See
 [`experiments/rounds/r19_replication_distillation/ROUND.md`](experiments/rounds/r19_replication_distillation/ROUND.md).
 
-### W8j — Discrete representation change *(Round 21 ready)*
+### W8j — Discrete representation change *(Round 21 complete)*
 
-Round 21 stops locally optimizing adapters. Six physical arms merge the exact
-Round-18 correction and project it into the original frozen integer grids at
+Round 21 stopped locally optimizing adapters. Six physical arms merged the exact
+Round-18 correction and projected it into the original frozen integer grids at
 alpha 0.5/1/2/4 and all/attention/GDN scopes. Scales, zero points and bit
 widths remain unchanged, so this directly measures whether learned recovery
 can survive as code flips without adapter bytes.
@@ -532,11 +532,34 @@ Two breadth arms replace every W4 GDN affine grid with two learned 16-value
 scalar codebooks. Each group selects its codebook through the sign of its FP16
 scale, so the only added storage is 64 bytes per replaced tensor. An
 activation-weighted arm and a weight-MSE arm isolate whether calibration is
-useful. All eight artifacts are physically packed, restored through the normal
-BF16 path and evaluated through the same 30→100→560 funnel. See
+useful.
+
+The grid premise fails: the best rows are `.870`, and at 4× strength MLP still
+changes no codes while GDN changes only 103. The exact no-change GDN row scores
+`.843` versus the same body's historical `.879`, so historical point estimates
+also carry meaningful run variance. The codebook premise reduces weighted GDN
+error by 41.19%, versus 25.36% for weight-only fitting, but both zlib artifacts
+miss Bucket B by about 10 MB because their index streams compress worse. See
 [`experiments/rounds/r21_grid_codebooks/ROUND.md`](experiments/rounds/r21_grid_codebooks/ROUND.md).
 
-### W8k — Global reasoning-aware quantization for A *(now technically unlocked)*
+### W8k — Entropy-rescued codebooks and stochastic projection *(Round 22 ready)*
+
+Round 22 turns both Round-21 findings into falsifiable physical candidates.
+Full activation/weight AAAC uses a stronger lossless LZMA stream; three partial
+activation-aware arms adapt two of Qwen3.5's three large GDN projection
+families (`in_proj_qkv`, `in_proj_z`, `out_proj`) while retaining zlib. This
+separates a container-entropy problem from a model-capacity problem and reveals
+which recurrent family, if any, benefits from the learned grid.
+
+An independent breadth branch applies seeded unbiased stochastic rounding to
+the Round-18 learned delta at 0.5×/1×/2×. Unlike nearest rounding, sub-grid
+updates survive in expectation while the artifact retains the original scales,
+zero points, bit widths and no side adapter. Two gain-1 seeds test whether any
+gain is robust to the sampled physical code map. All nine artifacts are charged
+by actual disk bytes and use the 30→100→560 funnel. See
+[`experiments/rounds/r22_entropy_stochastic/ROUND.md`](experiments/rounds/r22_entropy_stochastic/ROUND.md).
+
+### W8l — Global reasoning-aware quantization for A *(now technically unlocked)*
 
 Use the out-of-band learned four-level GSQ model only as a recovery control.
 Train it end-to-end on verified math completions against the BF16 teacher's
@@ -586,8 +609,8 @@ Humming smoke is isolated from accuracy experiments.
 ## 7. Order of operations
 
 1. Keep the four Week-1 repositories frozen while official evaluation is pending.
-2. Run Round 21's frozen-grid projection and dual-codebook matrix; promote only
-   a standalone physical artifact above the Round-18 `.896` frontier.
+2. Run Round 22's physical AAAC codec/component matrix and stochastic-grid
+   controls; promote only a standalone artifact above Round-18 `.896`.
 3. Use official Week-1 scoring to decide the Week-2 balance between B/20% and
    C/40%, while keeping both artifact paths reproducible.
 4. Reopen A only through the now-validated grouped-JSD teacher-distribution
@@ -722,3 +745,7 @@ artifact itself belongs in the prescribed Hugging Face repository.
 | Aug 18 | **Checkpoint 6 after Round 18** | rounds 15–18 establish reproducible physical C, isolate B re-GPTQ failure, and produce provisional new frontiers in both active bands |
 | Aug 19 | **Close local grouped-JSD extensions after Round 20** | held-out timing, cache fidelity, tail weighting, larger uniform rank and component-only adapters all remain below `.896` |
 | Aug 19 | **Make Round 21 a representation round** | project recovery into frozen integer codes and test zero-selector-cost W4 codebooks instead of continuing adapter hyperparameter search |
+| Aug 20 | **Close deterministic frozen-grid projection after Round 21** | best `.870`; MLP changes zero codes and GDN only 103 even at 4×, so nearest rounding erases the learned body update |
+| Aug 20 | **Treat generation-run variance as measured, not hypothetical** | the exact no-change GDN artifact scores `.843` versus historical `.879`; paired historical comparisons are not pure weight effects |
+| Aug 20 | **Develop AAAC only through physical entropy and family selection** | activation-aware fitting reduces GDN distortion 41.19%, but zlib misses B by 10.23 MB; Round 22 tests LZMA and three component pairs |
+| Aug 20 | **Add stochastic sub-grid projection as independent breadth** | unbiased rounding can encode a small learned direction in existing codes without residual bytes; two seeds separate a robust effect from a lucky code map |

@@ -14,6 +14,7 @@ id remap would be overwritten and would make prompts invalid.
 from __future__ import annotations
 
 import json
+import lzma
 import re
 import tempfile
 import time
@@ -39,6 +40,7 @@ from .pack import (
 
 FORMAT = "eaimath-r09-v1"
 ZLIB_MAGIC = b"EAIMATH_ZLIB_V1\n"
+LZMA_MAGIC = b"EAIMATH_LZMA_V1\n"
 EXCLUDED = re.compile(r"visual|vision_tower|(^|\.)mtp\.")
 PROTECTED = re.compile(r"A_log|dt_bias|conv1d|in_proj_a|in_proj_b|norm|bias")
 EMBED = re.compile(r"embed_tokens|lm_head")
@@ -455,11 +457,12 @@ def save_artifact(
     *,
     lossless_codec: str = "none",
     zlib_level: int = 6,
+    lzma_preset: int = 6,
 ) -> dict[str, Any]:
     output_path.parent.mkdir(parents=True, exist_ok=True)
     if output_path.exists():
         raise FileExistsError(f"refusing to overwrite existing artifact: {output_path}")
-    if lossless_codec not in {"none", "zlib"}:
+    if lossless_codec not in {"none", "zlib", "lzma"}:
         raise ValueError(f"unsupported lossless artifact codec: {lossless_codec}")
     raw_disk_bytes = None
     if lossless_codec == "none":
@@ -476,9 +479,14 @@ def save_artifact(
                 temporary_path = Path(handle.name)
             torch.save(payload, temporary_path)
             raw_disk_bytes = temporary_path.stat().st_size
-            compressor = zlib.compressobj(level=zlib_level)
+            compressor = (
+                zlib.compressobj(level=zlib_level)
+                if lossless_codec == "zlib"
+                else lzma.LZMACompressor(preset=lzma_preset)
+            )
+            magic = ZLIB_MAGIC if lossless_codec == "zlib" else LZMA_MAGIC
             with temporary_path.open("rb") as source, output_path.open("xb") as target:
-                target.write(ZLIB_MAGIC)
+                target.write(magic)
                 while block := source.read(8 * 1024 * 1024):
                     target.write(compressor.compress(block))
                 target.write(compressor.flush())
@@ -501,9 +509,13 @@ def save_artifact(
             {
                 "raw_artifact_bytes": raw_disk_bytes,
                 "lossless_savings_bytes": raw_disk_bytes - disk_bytes,
-                "zlib_level": zlib_level,
+                "codec_level": zlib_level if lossless_codec == "zlib" else lzma_preset,
             }
         )
+        if lossless_codec == "zlib":
+            report["zlib_level"] = zlib_level
+        else:
+            report["lzma_preset"] = lzma_preset
     output_path.with_suffix(output_path.suffix + ".json").write_text(json.dumps(report, indent=2))
     return report
 
@@ -512,16 +524,18 @@ def load_artifact(path: str | Path) -> dict[str, Any]:
     artifact = Path(path)
     with artifact.open("rb") as source:
         magic = source.read(len(ZLIB_MAGIC))
-        if magic == ZLIB_MAGIC:
-            decompressor = zlib.decompressobj()
+        if magic in {ZLIB_MAGIC, LZMA_MAGIC}:
+            decompressor = zlib.decompressobj() if magic == ZLIB_MAGIC else lzma.LZMADecompressor()
             # Keep the restored stream beside the artifact so a multi-GB load
             # cannot unexpectedly exhaust a small system /tmp partition.
             with tempfile.TemporaryFile(dir=artifact.parent) as restored:
                 while block := source.read(8 * 1024 * 1024):
                     restored.write(decompressor.decompress(block))
-                restored.write(decompressor.flush())
+                if magic == ZLIB_MAGIC:
+                    restored.write(decompressor.flush())
                 if not decompressor.eof:
-                    raise ValueError(f"truncated zlib artifact: {path}")
+                    codec = "zlib" if magic == ZLIB_MAGIC else "lzma"
+                    raise ValueError(f"truncated {codec} artifact: {path}")
                 restored.seek(0)
                 payload = torch.load(restored, map_location="cpu", weights_only=False)
         else:

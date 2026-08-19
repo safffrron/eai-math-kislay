@@ -496,10 +496,32 @@ BUCKET_TREES: dict[str, dict] = {
                                                     {"key": "r20_b_r16_attn_tailboost_checkpoint", "label": "rank16 attention/GDN-only", "note": ".880, trunc=.039 and shortest generations; weak structural hint only", "status": "DEAD"},
                                                 ],
                                             },
-                                            {"label": "Round 21: fold recovery into the frozen quantization grid", "note": "READY: project the retained R18 correction into unchanged W3/W4/W8 scales and zero points across an alpha/scope ladder; only physical integer codes change and no adapter remains", "status": "OPEN"},
+                                            {
+                                                "label": "Round 21: deterministic frozen-grid correction",
+                                                "note": "CLOSED: best=.870 versus R18 .896. At 4x, MLP changes zero codes and GDN only 103; nearest rounding erases the learned body update. The exact no-change control scores .843 versus historical .879 and exposes run variance",
+                                                "status": "DEAD",
+                                                "children": [
+                                                    {
+                                                        "label": "Round 22: unbiased stochastic sub-grid correction",
+                                                        "note": "READY: seeded stochastic rounding preserves the R18 update in expectation at gains .5/1/2 while storing only the original W3/W4/W8 codes; two gain-1 seeds test representation variance",
+                                                        "status": "OPEN",
+                                                    }
+                                                ],
+                                            },
                                             {"label": "KronQ W2/W3 mixed body", "note": "NEXT BREADTH: two-sided Hessian quantization at roughly 2 bpw creates large B headroom; protect GDN and reinvest under the exact physical allocator", "status": "OPEN"},
                                             {"label": "QTIP / fractional-bit Q-Palette", "note": "NEXT BREADTH: ultra-high-dimensional trellis codes and 1.5/1.75/2.25-bit choices; first require an exact MLP+GDN decoder and matched-byte block win", "status": "OPEN"},
-                                            {"label": "Round 21: AAAC dual W4 GDN codebooks", "note": "READY: two 16-value FP16 codebooks per W4 GDN tensor with the group selector encoded in the scale sign bit; activation-weighted and weight-MSE arms isolate the useful signal", "status": "OPEN"},
+                                            {
+                                                "label": "Round 21: AAAC dual W4 GDN codebooks",
+                                                "note": "OPEN MECHANISM: activation weighting reduces GDN distortion 41.19% versus 25.36% weight-only, but both zlib artifacts exceed B by about 10 MB because adaptive indices compress worse",
+                                                "status": "ADOPTED",
+                                                "children": [
+                                                    {
+                                                        "label": "Round 22: entropy codec and GDN-family selection",
+                                                        "note": "READY: full activation/weight AAAC under LZMA plus activation-aware QKV+Z, QKV+out and Z+out zlib pairs; actual bytes decide eligibility before generation",
+                                                        "status": "OPEN",
+                                                    }
+                                                ],
+                                            },
                                         ],
                                     },
                                 ],

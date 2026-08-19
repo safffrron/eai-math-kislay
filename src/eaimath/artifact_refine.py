@@ -43,6 +43,15 @@ def resolved_recipe_from_report(report: dict[str, Any]) -> str:
         if not recipe or mode not in {"activation", "weight"}:
             raise ValueError("incomplete adaptive-codebook recipe metadata")
         return f"{recipe}+aaac-gdn-{mode}"
+    if refinement == "stochastic_grid_adapter_projection_v1":
+        if "+stochastic-" in recipe:
+            return recipe
+        profile = report.get("refinement_profile")
+        gain = report.get("refinement_gain")
+        seed = report.get("refinement_seed")
+        if not recipe or profile not in {"all", "attention", "gdn"} or gain is None or seed is None:
+            raise ValueError("incomplete stochastic-grid recipe metadata")
+        return f"{recipe}+stochastic-{profile}-g{float(gain):g}-s{int(seed)}"
     if not recipe:
         raise ValueError("artifact sidecar has no recipe")
     return recipe
@@ -155,4 +164,85 @@ def project_entry(
         return project_gptq_entry(entry, adapted, alpha)
     if entry.get("kind") == "quant":
         return project_quant_entry(entry, adapted, alpha)
+    raise ValueError(f"entry kind cannot be grid-projected: {entry.get('kind')!r}")
+
+
+def _stochastic_integer_round(desired: torch.Tensor, *, generator: torch.Generator) -> torch.Tensor:
+    """Unbiased stochastic rounding to integers with a deterministic generator."""
+    lower = torch.floor(desired)
+    probability = desired - lower
+    draw = torch.rand(desired.shape, generator=generator, dtype=torch.float32)
+    return lower + draw.lt(probability)
+
+
+def stochastic_project_gptq_entry(
+    entry: dict[str, Any], adapted: torch.Tensor, alpha: float, seed: int
+) -> tuple[dict[str, Any], dict[str, float | int]]:
+    base = unpack_gptq_entry(entry).float()
+    delta = adapted.detach().float().cpu() - base
+    target = base + alpha * delta
+    old_codes, scale_rows, zero_rows = _gptq_codes_and_zeros(entry)
+    desired = old_codes.float() + alpha * delta.T / scale_rows.clamp_min(1e-12)
+    generator = torch.Generator().manual_seed(seed)
+    maxq = 2 ** int(entry["bits"]) - 1
+    new_codes = _stochastic_integer_round(desired, generator=generator)
+    new_codes = new_codes.clamp(0, maxq).to(torch.int64)
+    projected = (scale_rows * (new_codes - zero_rows).float()).T
+    changed = new_codes.ne(old_codes)
+    updated = copy.copy(entry)
+    updated["packed"] = torch.from_numpy(
+        pack_bits(new_codes.numpy().astype(np.uint32), int(entry["bits"]))
+    )
+    return updated, {
+        "weights": int(new_codes.numel()),
+        "changed_codes": int(changed.sum()),
+        "absolute_code_steps": int((new_codes - old_codes).abs().sum()),
+        "target_delta_rmse": float((target - base).square().mean().sqrt()),
+        "projection_rmse": float((target - projected).square().mean().sqrt()),
+    }
+
+
+def stochastic_project_quant_entry(
+    entry: dict[str, Any], adapted: torch.Tensor, alpha: float, seed: int
+) -> tuple[dict[str, Any], dict[str, float | int]]:
+    base = unpack_tensor(entry).float()
+    delta = adapted.detach().float().cpu() - base
+    target = base + alpha * delta
+    bits, group = int(entry["bits"]), int(entry["group"])
+    count = int(np.prod(entry["shape"]))
+    old = unpack_bits(entry["packed"].numpy(), bits, count)
+    old_codes = torch.from_numpy(old.astype(np.int64)).reshape(-1, group)
+    scale = entry["scale"].float().reshape(-1, 1)
+    scale = scale * math.ldexp(1.0, -int(entry.get("scale_exponent", 0)))
+    flat_delta = delta.reshape(-1, group)
+    if entry["symmetric"]:
+        qmax = 2 ** (bits - 1) - 1
+        zero = qmax + 1
+    else:
+        zero = entry["zero"].float().reshape(-1, 1)
+    desired = old_codes.float() + alpha * flat_delta / scale.clamp_min(1e-12)
+    generator = torch.Generator().manual_seed(seed)
+    new_codes = _stochastic_integer_round(desired, generator=generator)
+    new_codes = new_codes.clamp(0, 2**bits - 1).to(torch.int64)
+    projected = (new_codes.float() - zero) * scale
+    changed = new_codes.ne(old_codes)
+    updated = copy.copy(entry)
+    updated["packed"] = torch.from_numpy(pack_bits(new_codes.numpy().astype(np.uint32), bits))
+    return updated, {
+        "weights": int(new_codes.numel()),
+        "changed_codes": int(changed.sum()),
+        "absolute_code_steps": int((new_codes - old_codes).abs().sum()),
+        "target_delta_rmse": float((target - base).square().mean().sqrt()),
+        "projection_rmse": float((target - projected.reshape_as(target)).square().mean().sqrt()),
+    }
+
+
+def stochastic_project_entry(
+    entry: dict[str, Any], adapted: torch.Tensor, alpha: float, seed: int
+) -> tuple[dict[str, Any], dict[str, float | int]]:
+    """Stochastically preserve a sub-grid learned update in physical codes."""
+    if entry.get("kind") == "gptq_codes":
+        return stochastic_project_gptq_entry(entry, adapted, alpha, seed)
+    if entry.get("kind") == "quant":
+        return stochastic_project_quant_entry(entry, adapted, alpha, seed)
     raise ValueError(f"entry kind cannot be grid-projected: {entry.get('kind')!r}")

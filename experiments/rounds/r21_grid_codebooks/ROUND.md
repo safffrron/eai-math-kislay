@@ -1,8 +1,42 @@
 # Round 21 — frozen-grid recovery and adaptive W4 codebooks
 
-Status: **READY TO RUN**. Eight physical Bucket-B artifacts replace the side
-adapter with changed integer codes or replace the GDN's affine W4 grid with a
-dual learned codebook. This is the first post-Round-20 representation round.
+Status: **COMPLETE** — 38/38 stages, six physical n=560 grid artifacts, two
+physically size-rejected codebook artifacts, 14h00m on one RTX 6000 Ada.
+
+## Final result
+
+Round 21 moves no frontier. Deterministic nearest-grid projection is closed:
+the best rows are `grid_all_a10` and `grid_all_a20` at `.870`, below the
+Round-18 `.896` incumbent. At 4× correction strength, MLP changes **zero** of
+2.265B codes and GDN changes only 103 of 1.007B; 2.114M of 2.114M effective
+changes land in W8 full attention. The learned correction is smaller than the
+coarse body quantization steps and nearest rounding erases it.
+
+| candidate | bytes | acc | trunc | changed codes | p vs R18 |
+|---|---:|---:|---:|---:|---:|
+| `grid_all_a05` | 1,626,474,477 | .857 | .059 | 230 | **.0026** |
+| `grid_all_a10` | 1,626,474,656 | **.870** | .050 | 5,789 | **.0489** |
+| `grid_all_a20` | 1,626,474,567 | **.870** | .052 | 132,051 | .0627 |
+| `grid_all_a40` | 1,626,474,491 | .863 | .061 | 2,114,236 | **.0127** |
+| `grid_attention_a20` | 1,626,474,603 | .857 | .062 | 132,051 | **.0046** |
+| `grid_gdn_a20` | 1,626,474,055 | .843 | .079 | **0** | **.0004** |
+
+`grid_gdn_a20` is an important exact no-change control: it alters no code and
+therefore restores the R13 body bit-for-bit, yet scores `.843` versus R13's
+historical `.879`. Likewise, `grid_all_a20` and `grid_attention_a20` have the
+same changed codes but differ by 1.3 points. This directly exposes material
+generation-run variance. The grid family is still rejected because no row
+beats `.896`, but paired p-values against historical runs cannot be read as
+pure causal weight effects.
+
+The adaptive-codebook branch remains open for a changed physical path. Its
+explicit codebooks cost only 4,608 bytes, and activation-aware fitting reduces
+GDN weighted MSE by **41.19%** versus **25.36%** for weight-only fitting.
+However, adaptive indices are less zlib-compressible: the artifacts become
+1,692,627,135 and 1,692,486,804 bytes, missing Bucket B by 10.23/10.09 MB.
+This is a useful correction to nominal accounting—zero selector bytes do not
+mean zero physical entropy cost. Round 22 must make this model in-band before
+generation through a stronger lossless codec or partial component selection.
 
 ## Why this round
 

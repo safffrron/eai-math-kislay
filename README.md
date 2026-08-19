@@ -409,15 +409,15 @@ python scripts/60_collect_round20.py
 Full factorial contrasts, held-out curves, paired tests and decisions:
 [`experiments/rounds/r20_heldout_structural/ROUND.md`](experiments/rounds/r20_heldout_structural/ROUND.md).
 
-Round 21 leaves adapter hyperparameter search and changes the physical
-representation. Six candidates project the retained Round-18 correction into
-the original frozen W3/W4/W8 code grids at different strengths and component
-scopes, so the resulting artifacts contain no side adapter. Two independent
-controls replace the GDN's fixed affine W4 grid with dual learned scalar
-codebooks whose selector is encoded in each scale's sign bit. Every candidate
-is a standalone charged Bucket-B artifact and follows the n=30 → n=100 → n=560
-funnel. The collector reports code-flip rates, reconstruction evidence, disk
-bytes, paired flips, dataset breakdowns and stage timings. Run with:
+Round 21 completed 38 stages in 14h on one RTX 6000 Ada and moved no frontier.
+Nearest-grid projection is closed: its best rows score `.870`, and even at 4×
+strength the correction changes no MLP codes, only 103 GDN codes, and 2.114M
+W8 attention codes. The exact zero-change GDN control scores `.843` versus the
+same body's historical `.879`, directly exposing material run variance. The
+adaptive W4 codebooks reduce activation-weighted GDN error by **41.19%**, but
+their changed symbol entropy makes the zlib artifact 10.23 MB too large. That
+representation remains open only after solving its physical byte cost. Run or
+regenerate evidence with:
 
 ```bash
 git pull
@@ -426,8 +426,28 @@ git pull
 python scripts/63_collect_round21.py
 ```
 
-Full design and physical contracts:
+Full evidence, paired tests and decisions:
 [`experiments/rounds/r21_grid_codebooks/ROUND.md`](experiments/rounds/r21_grid_codebooks/ROUND.md).
+
+Round 22 develops both remaining premises without another adapter sweep. Five
+AAAC arms test LZMA on the full 72-tensor GDN representation and zlib on three
+predeclared 48-tensor projection-family pairs (`QKV+Z`, `QKV+out`, `Z+out`).
+Four independent arms use seeded unbiased stochastic rounding to preserve the
+Round-18 learned update in the original W3/W4/W8 codes without storing an
+adapter. Every in-band artifact follows the same 30→100→560 funnel; exact disk
+bytes, code changes, distortion, paired flips and per-dataset results are
+collected. Run with:
+
+```bash
+git pull
+./scripts/setup_round22.sh
+./scripts/run_round22.sh 2,3 data/traces.jsonl
+python scripts/66_collect_round22.py
+```
+
+The suite has 42 resumable stages, a ten-minute heartbeat, and an estimated
+14–26 hour runtime on two RTX 6000 Ada GPUs. Full design:
+[`experiments/rounds/r22_entropy_stochastic/ROUND.md`](experiments/rounds/r22_entropy_stochastic/ROUND.md).
 
 Round 9 reuses the surviving Round 8 GPTQ checkpoint and trace pool:
 
