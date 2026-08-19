@@ -123,7 +123,8 @@ def main() -> None:
         disk = int(report.get("disk_bytes", 0) or 0)
         margin = int(report.get("margin_bytes", 1_682_400_000 - disk) or 0) if disk else 0
         if result is None:
-            print(f"{tag:<27}{'MISSING':>40}{disk:>16,}{margin:>14,}")
+            status = "SIZE-REJECTED" if disk >= 1_682_400_000 else "MISSING"
+            print(f"{tag:<27}{status:>40}{disk:>16,}{margin:>14,}")
             continue
         tier, metrics, _sources = result
         finished = metrics.get("accuracy_when_finished")

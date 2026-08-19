@@ -194,13 +194,24 @@ complete_stage aaac_build
 
 build_and_run() {
   local tag="$1" task="$2"
-  local artifact="$ARTIFACT_ROOT/$tag.ptz" keep="$artifact.keep_ids.json" restore="$RESTORE_ROOT/$tag"
+  local artifact keep restore
+  artifact="$ARTIFACT_ROOT/$tag.ptz"
+  keep="$artifact.keep_ids.json"
+  restore="$RESTORE_ROOT/$tag"
   if [[ -f "$ROUND_DIR/${tag}_checkpoint_t32768_rp120/summary.json" ]]; then
     echo "[resume] completed candidate: $tag"; clean_path "$restore"; return
   fi
+  if ! "$PYTHON" -c 'import pathlib,sys; size=pathlib.Path(sys.argv[1]).stat().st_size; ceiling=int(sys.argv[2]); print(f"physical size: {size:,} bytes; Bucket-B ceiling: {ceiling:,}"); raise SystemExit(0 if size < ceiling else 1)' "$artifact" "$B_CEILING_BYTES"; then
+    echo "[size-rejected] $tag is outside Bucket B; recording mechanism evidence without generation"
+    skip_stage "${task}_apply" "physical artifact exceeds Bucket-B ceiling"
+    skip_stage "${task}_n30" "physical artifact exceeds Bucket-B ceiling"
+    skip_stage "${task}_n100" "physical artifact exceeds Bucket-B ceiling"
+    skip_stage "${task}_n560" "physical artifact exceeds Bucket-B ceiling"
+    clean_path "$restore"
+    return
+  fi
   start_stage "${task}_apply"
   local recipe
-  "$PYTHON" -c 'import pathlib,sys; size=pathlib.Path(sys.argv[1]).stat().st_size; ceiling=int(sys.argv[2]); raise SystemExit(0 if size < ceiling else f"artifact is {size:,} bytes; ceiling is {ceiling:,}")' "$artifact" "$B_CEILING_BYTES"
   recipe="$($PYTHON -c 'import json,sys; print(json.load(open(sys.argv[1]))["recipe"])' "$artifact.json")"
   "$PYTHON" scripts/17_validate_artifact.py --artifact "$artifact" --keep-ids "$keep" \
     --expected-vocab-size 30000 --expected-recipe "$recipe"

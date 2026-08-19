@@ -101,6 +101,8 @@ def test_round21_manifest_and_runner_contract() -> None:
     assert len([key for key in keys if key.endswith("_n560")]) == 8
     runner = (ROOT / "scripts/run_round21.sh").read_text()
     assert "B_CEILING_BYTES=1682400000" in runner
+    assert 'local artifact="$ARTIFACT_ROOT/$tag.ptz"' not in runner
+    assert 'skip_stage "${task}_n560" "physical artifact exceeds Bucket-B ceiling"' in runner
     assert "grid_all_a40" in runner
     assert "aaac_gdn_activation" in runner
     assert 'HEARTBEAT_SECONDS="${ROUND21_HEARTBEAT_SECONDS:-600}"' in runner
