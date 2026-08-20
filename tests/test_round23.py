@@ -30,6 +30,25 @@ def test_round23_roster_is_exactly_five_live_contenders() -> None:
     assert [row[1] for row in selector.ROSTER].count("C") == 3
 
 
+def test_round23_physical_constants_match_archived_evidence() -> None:
+    selector = load_script("67_select_round23.py")
+    sizes = {candidate: charged for candidate, _band, charged in selector.ROSTER}
+    r18 = json.loads(
+        (ROOT / "experiments/rounds/r18_checkpoint_refinement/archived-summary.json").read_text()
+    )
+    r16 = json.loads(
+        (ROOT / "experiments/rounds/r16_physical_causal/archived-summary.json").read_text()
+    )
+    week1 = json.loads(
+        (ROOT / "submissions/week01_track1_40/results/week01-results.json").read_text()
+    )
+    assert sizes["b_r18_jsd"] == r18["candidates"]["b_postq_jsd_r8"]["bytes"]
+    assert sizes["c_r18_tail"] == r18["candidates"]["c_nested_tail"]["bytes"]
+    assert r18["candidates"]["c_nested_tail"]["tensor_bytes"] == 3_358_985_472
+    assert sizes["c_r16_raw"] == r16["frontiers"]["C"]["bytes"]
+    assert sizes["c_w01_block64"] == week1["artifact"]["disk_bytes"]
+
+
 def test_selection_key_uses_checkpoint_not_holdout() -> None:
     selector = load_script("67_select_round23.py")
     weaker = {
@@ -76,9 +95,22 @@ def test_round23_manifest_and_runner_contract() -> None:
     assert "--max-new-tokens 32768" in runner
     assert "--repetition-penalty 1.20" in runner
     assert "--min-free-disk-gb 55" in runner
+    # The R18 allocator's requested budget was 3,359,000,000, but the exact
+    # realizable block allocation/tensor payload is 3,358,985,472 bytes.
+    assert "--expected-tensor-bytes 3358985472" in runner
+    assert "--expected-tensor-bytes 3359000000" not in runner
 
 
 def test_week2_collector_requires_all_three_protocols() -> None:
     collector = load_script("68_collect_round23.py")
     assert collector.TIERS == ("gate", "checkpoint", "holdout")
     assert collector.EXPECTED_N == {"gate": 100, "checkpoint": 560, "holdout": 63}
+
+
+def test_round23_setup_audits_physical_inputs_before_ready() -> None:
+    setup = (ROOT / "scripts/setup_round23.sh").read_text()
+    ready = setup.index("Round 23 setup passed")
+    assert setup.index("--expected-tensor-bytes 3358985472") < ready
+    assert setup.index("--expected-tensor-bytes 3349982464") < ready
+    assert setup.index("--expected-tensor-bytes 3349966080") < ready
+    assert setup.index("scripts/67_select_round23.py --physical-only") < ready

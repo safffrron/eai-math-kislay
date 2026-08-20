@@ -158,7 +158,7 @@ fi
   --base-artifact "$B_ARTIFACT" --keep-ids "$B_KEEP_IDS" --adapter "$B_ADAPTER" \
   --ceiling-bytes 1682400000 --expected-rank 8 --out "$STATE_DIR/b_r18_package.json"
 "$PYTHON" scripts/38_validate_block_adaptive_c.py --artifact "$C_R18_ARTIFACT" \
-  --ceiling-bytes 3360000000 --expected-row-block 64 --expected-tensor-bytes 3359000000
+  --ceiling-bytes 3360000000 --expected-row-block 64 --expected-tensor-bytes 3358985472
 "$PYTHON" scripts/38_validate_block_adaptive_c.py --artifact "$C_W01_ARTIFACT" \
   --ceiling-bytes 3360000000 --expected-row-block 64 --expected-tensor-bytes 3349966080
 complete_stage preflight
