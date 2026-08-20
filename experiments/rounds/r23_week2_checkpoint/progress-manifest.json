@@ -1,0 +1,37 @@
+{
+  "version": "r23-v1",
+  "round": "R23",
+  "tasks": [
+    {"key": "preflight", "label": "environment and retained-representation audit", "expected_minutes": 15},
+    {"key": "r16_artifact", "label": "recover/validate robust R16 C artifact", "expected_minutes": 50},
+
+    {"key": "b_pre_restore", "label": "restore canonical B and apply R18 adapter", "expected_minutes": 45},
+    {"key": "b_r13_gate", "label": "R13 B matched gate", "expected_minutes": 20},
+    {"key": "b_r13_checkpoint", "label": "R13 B matched checkpoint", "expected_minutes": 90},
+    {"key": "b_r18_gate", "label": "R18 B matched gate", "expected_minutes": 20},
+    {"key": "b_r18_checkpoint", "label": "R18 B matched checkpoint", "expected_minutes": 90},
+
+    {"key": "c_r18_restore", "label": "restore R18 tail-Fisher C", "expected_minutes": 30},
+    {"key": "c_r18_gate", "label": "R18 C matched gate", "expected_minutes": 20},
+    {"key": "c_r18_checkpoint", "label": "R18 C matched checkpoint", "expected_minutes": 90},
+    {"key": "c_r16_restore", "label": "restore robust R16 C", "expected_minutes": 30},
+    {"key": "c_r16_gate", "label": "R16 C matched gate", "expected_minutes": 20},
+    {"key": "c_r16_checkpoint", "label": "R16 C matched checkpoint", "expected_minutes": 90},
+    {"key": "c_w01_restore", "label": "restore Week-1 C fallback", "expected_minutes": 30},
+    {"key": "c_w01_gate", "label": "Week-1 C matched gate", "expected_minutes": 20},
+    {"key": "c_w01_checkpoint", "label": "Week-1 C matched checkpoint", "expected_minutes": 90},
+
+    {"key": "precommit", "label": "freeze per-band selection before holdout", "expected_minutes": 5},
+    {"key": "b_holdout_restore", "label": "restore both B contenders for descriptive holdout", "expected_minutes": 45},
+    {"key": "b_r13_holdout", "label": "R13 B holdout", "expected_minutes": 20},
+    {"key": "b_r18_holdout", "label": "R18 B holdout", "expected_minutes": 20},
+    {"key": "c_r18_holdout_restore", "label": "restore R18 C for holdout", "expected_minutes": 30},
+    {"key": "c_r18_holdout", "label": "R18 C holdout", "expected_minutes": 20},
+    {"key": "c_r16_holdout_restore", "label": "restore R16 C for holdout", "expected_minutes": 30},
+    {"key": "c_r16_holdout", "label": "R16 C holdout", "expected_minutes": 20},
+    {"key": "c_w01_holdout_restore", "label": "restore Week-1 C for holdout", "expected_minutes": 30},
+    {"key": "c_w01_holdout", "label": "Week-1 C holdout", "expected_minutes": 20},
+    {"key": "collect", "label": "hash and collect all-protocol Week-2 evidence", "expected_minutes": 10},
+    {"key": "cleanup", "label": "delete reproducible restored BF16 caches", "expected_minutes": 10}
+  ]
+}

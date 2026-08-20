@@ -12,7 +12,9 @@ restricted to techniques with a real CUDA speedup story), each at 20% and 40%.
 | **[CHECKPOINT-4.md](CHECKPOINT-4.md)** | calibrated GPTQ ships B; training-free sharing closes for A |
 | **[CHECKPOINT-5.md](CHECKPOINT-5.md)** | rounds 11–14; week-1 form correction and Track-1 C selection |
 | **[CHECKPOINT-6.md](CHECKPOINT-6.md)** | rounds 15–18; physical replication, causal controls, and new B/C frontiers |
+| **[CHECKPOINT-7.md](CHECKPOINT-7.md)** | rounds 19–22; replication failures, discrete recovery, and pre-Week-2 retrospective |
 | **[WEEKLY-CHECKPOINT-1.md](WEEKLY-CHECKPOINT-1.md)** | candidate bake-off, exact artifact manifest, submission links and receipt |
+| **[WEEKLY-CHECKPOINT-2.md](WEEKLY-CHECKPOINT-2.md)** | five-contender matched bake-off and Week-2 submission freeze |
 | **RESULTS.md** | untracked build artifact — run `python scripts/results.py` |
 | **EXPERIMENTS.md** | untracked decision-tree build — run `python scripts/render_tree.py` |
 | **[out-of-the-box.md](out-of-the-box.md)** | cross-domain idea forest — generated, run `python scripts/render_out_of_box.py` |
@@ -23,7 +25,9 @@ restricted to techniques with a real CUDA speedup story), each at 20% and 40%.
 Checkpoint documents are frozen snapshots. Checkpoint 4 freezes rounds 8–10;
 Checkpoint 5 freezes rounds 11–14 and the first weekly submission decision;
 Checkpoint 6 freezes rounds 15–18 and the provisional `.896` B / `.946` C
-physical frontiers.
+physical frontiers. Checkpoint 7 freezes rounds 19–22: neither frontier moved,
+the C mechanism failed independent replication, and local proxy/discrete-grid
+refinements were closed before the matched Week-2 bake-off.
 The Week-1 Track-1_40 finalization was implemented by
 `scripts/run_weekly_checkpoint1.sh`: it writes the real adaptive artifact,
 restores it through the submission path, verifies gate/checkpoint quality, runs

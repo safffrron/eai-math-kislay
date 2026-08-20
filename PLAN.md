@@ -772,3 +772,4 @@ artifact itself belongs in the prescribed Hugging Face repository.
 | Aug 21 | **Close tested AAAC as a quality method** | LZMA makes full AAAC fit, but all five rows score `.836–.861` and significantly lose despite 25–43% lower local distortion |
 | Aug 21 | **Do not promote a stochastic seed lottery** | gain-1 seeds score `.871` and `.891`; gain is non-monotonic and no row beats R18 `.896`, so unbiasedness is not a selection rule for one physical model |
 | Aug 21 | **Freeze research for tomorrow's submission round** | next round creates Checkpoint 7 and Weekly Checkpoint 2, evaluating retained B/C frontiers across all official protocols before packaging |
+| Aug 21 | **Round 23 is a five-contender matched bake-off** | evaluate R18/R13 B and R18/R16/Week-1 C on gate and checkpoint, freeze one winner per band, then run all five holdouts descriptively; do not regenerate known losers |
