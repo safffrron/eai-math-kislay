@@ -1,7 +1,61 @@
 # Round 22 — entropy-rescued codebooks and stochastic sub-grid correction
 
-Status: **READY TO RUN**. Nine standalone Bucket-B candidates develop the only
-two representation premises left open by Round 21.
+Status: **COMPLETE** — 42/42 stages, nine physical n=560 artifacts, no
+diagnostics, and no new frontier.
+
+## Final result
+
+Round 22 cleanly separates physical feasibility from model quality. LZMA makes
+both full adaptive-codebook artifacts legal: activation-aware AAAC falls from
+the Round-21 zlib size of 1,692,627,135 bytes to **1,666,741,140 bytes**, while
+the restored weights remain identical. That is an infrastructure success, but
+not a model success. All five AAAC rows score `.836–.861` and significantly
+lose to Round-18 `.896`, despite reducing their selected local distortion by
+25.36–43.27%.
+
+| candidate | bytes | acc | trunc | acc\|fin | p vs R18 |
+|---|---:|---:|---:|---:|---:|
+| `aaac_act_full_lzma` | 1,666,741,140 | .852 | .073 | .919 | **.000621** |
+| `aaac_weight_full_lzma` | 1,666,510,944 | .836 | .095 | .921 | **.000012** |
+| `aaac_act_qkv_z_zlib` | 1,675,476,907 | .850 | .043 | .886 | **.000686** |
+| `aaac_act_qkv_out_zlib` | 1,676,366,344 | .857 | .070 | .917 | **.006218** |
+| `aaac_act_z_out_zlib` | 1,659,892,406 | **.861** | .064 | .914 | **.013489** |
+
+Activation-aware full AAAC is 1.6 points above weight-only, but their paired
+contrast is not significant (`p=.298`). `Z+out` is the best AAAC row despite
+adapting only 503M weights, while the two 755M-weight pairs are worse. This is
+weak evidence that changing recurrent QKV grids is especially hazardous, not
+a new allocation rule: none of the pairwise family contrasts is significant.
+The strong conclusion is broader—local activation-weighted reconstruction MSE
+does not select long-chain mathematical behavior across representation
+families.
+
+Stochastic rounding does put learned changes into all three body families and
+substantially outperforms Round 21's exact no-change `.843` control. Its best
+artifact, gain-1 seed 2202, reaches **`.891`** without adapter bytes and is
+statistically tied to R18 (`22` new-only, `25` R18-only, `p=.771`). It still
+does not move the frontier, and the matched gain-1 seed 2201 scores `.871`.
+
+| candidate | changed codes | acc | trunc | acc\|fin | p vs R18 |
+|---|---:|---:|---:|---:|---:|
+| `sr_all_g05_s2201` | 1,645,800 | .873 | .061 | .926 | .123731 |
+| `sr_all_g10_s2201` | 3,290,955 | .871 | .064 | .931 | .081427 |
+| `sr_all_g10_s2202` | 3,289,269 | **.891** | .046 | .934 | .770867 |
+| `sr_all_g20_s2201` | 6,580,495 | .884 | .061 | **.941** | .401062 |
+
+The code-change count scales almost exactly with gain, but accuracy does not.
+The equal-gain two-point seed spread is larger than any gain main effect and
+its paired contrast is not decisive (`p=.135`). Unbiasedness is therefore not
+a useful selection criterion for one realized model. Stochastic projection is
+retained as a diagnostic proof that a side adapter can be represented in the
+old grid, but closed as a submission-improvement recipe unless the realized
+discrete codes are trained or ranked by a generation-validated proxy.
+
+Round-18 B `.896` remains the observed frontier; Round-13 `.879` remains the
+simple robust physical base. No Round-22 artifact is retained. The next round
+must freeze experimentation, create the rounds 19–22 checkpoint, and run the
+weekly submission bake-off over retained B/C candidates and all official
+evaluation protocols.
 
 ## Why this round
 

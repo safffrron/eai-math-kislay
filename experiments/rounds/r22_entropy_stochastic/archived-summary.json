@@ -1,0 +1,33 @@
+{
+  "round": 22,
+  "status": "complete",
+  "completed_stages": 42,
+  "diagnostics": [],
+  "frontiers": {
+    "A": null,
+    "B_observed": "r18_b_postq_jsd_r8_checkpoint",
+    "B_robust_base": "r13_b_m3l4a8_body_checkpoint",
+    "C_observed": "r18_c_nested_tail_checkpoint",
+    "C_robust": "r16_c_physical_raw_seed1501_checkpoint"
+  },
+  "candidates": {
+    "aaac_act_full_lzma": {"bytes": 1666741140, "accuracy": 0.852, "parse": 0.932, "truncation": 0.073, "accuracy_when_finished": 0.919, "mse_reduction": 0.413122},
+    "aaac_weight_full_lzma": {"bytes": 1666510944, "accuracy": 0.836, "parse": 0.920, "truncation": 0.095, "accuracy_when_finished": 0.921, "mse_reduction": 0.253606},
+    "aaac_act_qkv_z_zlib": {"bytes": 1675476907, "accuracy": 0.850, "parse": 0.966, "truncation": 0.043, "accuracy_when_finished": 0.886, "mse_reduction": 0.403515},
+    "aaac_act_qkv_out_zlib": {"bytes": 1676366344, "accuracy": 0.857, "parse": 0.938, "truncation": 0.070, "accuracy_when_finished": 0.917, "mse_reduction": 0.432701},
+    "aaac_act_z_out_zlib": {"bytes": 1659892406, "accuracy": 0.861, "parse": 0.948, "truncation": 0.064, "accuracy_when_finished": 0.914, "mse_reduction": 0.399599},
+    "sr_all_g05_s2201": {"bytes": 1626488078, "accuracy": 0.873, "parse": 0.955, "truncation": 0.061, "accuracy_when_finished": 0.926, "changed_codes": 1645800},
+    "sr_all_g10_s2201": {"bytes": 1626491397, "accuracy": 0.871, "parse": 0.950, "truncation": 0.064, "accuracy_when_finished": 0.931, "changed_codes": 3290955},
+    "sr_all_g10_s2202": {"bytes": 1626488446, "accuracy": 0.891, "parse": 0.959, "truncation": 0.046, "accuracy_when_finished": 0.934, "changed_codes": 3289269},
+    "sr_all_g20_s2201": {"bytes": 1626513015, "accuracy": 0.884, "parse": 0.943, "truncation": 0.061, "accuracy_when_finished": 0.941, "changed_codes": 6580495}
+  },
+  "decisions": [
+    "retain Round18 B .896; no Round22 candidate moves the observed frontier",
+    "LZMA solves AAAC physical eligibility without changing weights: both full 1.69 GB zlib artifacts become approximately 1.667 GB",
+    "close dual adaptive W4 GDN codebooks under the tested local distortion objective: every AAAC row significantly loses to R18 despite 25-43% lower local MSE",
+    "activation weighting is directionally better than weight-only for full AAAC by 1.6 points, but the paired contrast is not significant",
+    "stochastic projection is materially better than the exact no-change control and can approach R18 without adapter bytes, but gain is non-monotonic and equal-gain seeds differ by 2.0 points",
+    "do not promote a lucky stochastic seed; discrete recovery must optimize the realized code map or use a validated selection proxy",
+    "freeze new training before the next submission round; compare retained B and C frontiers across all official evaluation protocols"
+  ]
+}

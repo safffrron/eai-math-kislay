@@ -45,15 +45,15 @@ input/output vocabulary storage.
 |   |-- [x] Frozen-grid correction projection  [bucket B]
 |   |         why: Round 21 removed the side adapter and snapped its correction into unchanged W3/W4/W8 grids. The best row is .870; even 4x changes zero MLP codes and only 103 GDN codes.
 |   |         gate: FAILED: deterministic nearest rounding erases the low-amplitude learned body update.
-|   `-- [+] Unbiased stochastic sub-grid correction  [bucket B]
-|             why: Round 22 samples adjacent integer codes so each expected code equals the continuous learned target, without storing an adapter, residual, scale or zero-point change.
-|             gate: Four charged artifacts test gains .5/1/2 and two gain-1 seeds through n=30→100→560; promotion requires >.896 and seed agreement.
+|   `-- [x] Unbiased stochastic sub-grid correction  [bucket B]
+|             why: Round 22 samples adjacent integer codes so each expected code equals the continuous learned target, without storing an adapter, residual, scale or zero-point change. Best=.891 without adapter bytes.
+|             gate: MECHANISM PROOF, IMPROVEMENT FAILED: matched gain-1 seeds score .871/.891, gain is non-monotonic, and no row beats R18 .896. A realized discrete code map must be trained or validly selected.
 |-- [ ] Learned weight hyperprior codec  [bucket B/C]
 |         why: Treat normalized weight columns as a new source modality: a small shared encoder/decoder predicts latent distributions, entropy-codes the latents, and applies output-guided error compensation. Unlike zlib, this may lower distortion as well as rate.
 |         gate: Charge decoder, entropy tables and every latent byte. On three Qwen3.5 tensor families require >=10% fewer physical bytes at matched activation-weighted error, then reconstruct one complete layer before generation.
-|-- [+] Zero-overhead dual adaptive codebooks  [bucket B/C]
-|         why: Round 21 learns two scalar codebooks per W4 GDN tensor and stores each group selector in the scale sign. Activation-aware fitting reduces local distortion 41.19%, but changed index entropy makes zlib about 10 MB too large.
-|         gate: Round 22 tests full LZMA streams and three zlib projection-family pairs. Only physically in-band artifacts enter generation; promotion still requires >.896 at n=560.
+|-- [x] Zero-overhead dual adaptive codebooks  [bucket B/C]
+|         why: Round 21 learns two scalar codebooks per W4 GDN tensor and stores each group selector in the scale sign. Round 22 makes every arm physically legal with LZMA or family selection.
+|         gate: FAILED under local distortion fitting: all five physical rows=.836-.861 and significantly regress versus R18 despite 25-43% lower selected MSE. Local MSE is not a cross-representation objective.
 `-- [x] Error-correcting codes
           why: They add redundancy against corruption; storage corruption is not the objective.
 ```

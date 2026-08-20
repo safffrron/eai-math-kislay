@@ -429,14 +429,18 @@ python scripts/63_collect_round21.py
 Full evidence, paired tests and decisions:
 [`experiments/rounds/r21_grid_codebooks/ROUND.md`](experiments/rounds/r21_grid_codebooks/ROUND.md).
 
-Round 22 develops both remaining premises without another adapter sweep. Five
-AAAC arms test LZMA on the full 72-tensor GDN representation and zlib on three
-predeclared 48-tensor projection-family pairs (`QKV+Z`, `QKV+out`, `Z+out`).
-Four independent arms use seeded unbiased stochastic rounding to preserve the
-Round-18 learned update in the original W3/W4/W8 codes without storing an
-adapter. Every in-band artifact follows the same 30→100→560 funnel; exact disk
-bytes, code changes, distortion, paired flips and per-dataset results are
-collected. Run with:
+Round 22 completed 42 stages and moved no frontier. LZMA successfully makes
+the full activation-aware AAAC artifact physically legal at 1.666741 GB, but
+all five adaptive-codebook rows score `.836–.861` and significantly lose to
+Round-18 `.896`, despite 25–43% lower selected local distortion. Local MSE is
+therefore closed as a selector for changing GDN representation families.
+
+Stochastic projection changes 1.65–6.58M physical codes without adapter bytes.
+Its best seed reaches `.891` and is statistically tied to R18, but the same
+gain under another seed scores `.871`; gains are non-monotonic and the
+representation seed dominates. It is useful proof that sub-grid updates can be
+encoded, not a robust submission improvement. Round 18 remains the observed B
+frontier and no Round-22 artifact is retained. Run or regenerate evidence with:
 
 ```bash
 git pull
@@ -445,8 +449,8 @@ git pull
 python scripts/66_collect_round22.py
 ```
 
-The suite has 42 resumable stages, a ten-minute heartbeat, and an estimated
-14–26 hour runtime on two RTX 6000 Ada GPUs. Full design:
+The suite has 42 resumable stages and a ten-minute heartbeat. Full evidence and
+decisions:
 [`experiments/rounds/r22_entropy_stochastic/ROUND.md`](experiments/rounds/r22_entropy_stochastic/ROUND.md).
 
 Round 9 reuses the surviving Round 8 GPTQ checkpoint and trace pool:

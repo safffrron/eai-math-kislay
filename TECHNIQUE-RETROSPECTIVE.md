@@ -1,152 +1,200 @@
-# Technique retrospective after Round 18
+# Technical retrospective after Round 22
 
-This is the mechanism-level view of rounds 1–18. It complements the chronological
-round records: a method is counted as working only when generation accuracy or a
-required physical constraint improved, not when weight error or perplexity moved.
+This is the mechanism-level view of rounds 1–22 before the Week-2 submission
+round. Chronological details remain in each round document. Here, a technique
+counts as a model improvement only when a physically valid artifact improves
+generation—not when a proxy loss, nominal bit count, or uncharged model moves.
 
-## What worked
+## Executive verdict
 
-| mechanism | strongest evidence | decision |
+| bucket | best observed | robust reference | confidence and action |
+|---|---:|---:|---|
+| A / 10% | no correct candidate | none | pause; every training-free and local-learning path scored zero |
+| B / 20% | **R18 `.896` at 1.657231 GB** | R13 `.879` at 1.626482 GB | submit only after the matched weekly bake-off; R19/R22 reach `.891` but do not improve it |
+| C / 40% | **R18 `.946` at 3.359426 GB** | R16 `.932` at 3.350409 GB | compare both in the weekly bake-off; R19 failed to reproduce the `.946` allocator |
+
+Round 22 moves no frontier. LZMA makes full adaptive-codebook artifacts fit,
+but every AAAC row significantly loses to R18. Stochastic projection reaches
+`.891` without adapter bytes, but equal-gain seeds score `.871` and `.891`.
+Therefore neither lower local distortion nor unbiased expected codes is a
+submission-selection rule.
+
+## The global search was broad, not locally optimized
+
+The project has now tested every major lever independently and in composition:
+
+| axis | explored mechanisms | current conclusion |
 |---|---|---|
-| repetition penalty 1.20 | BF16 .620 → .940 in the original sweep | fixed evaluation baseline; do not increase blindly |
-| calibrated GPTQ | exact `m3l3a8e8` RTN .000 → GPTQ .860 | foundation of Bucket B |
-| short2500 completion adaptation | C .905 → .916; physical B .787 → .834 | keep as the learned source prior |
-| token-string embedding prediction | matched B .814 → .834 for 701,760 bytes | keep in physical B |
-| exact lossless code storage | 164.46 MB funded the R13 W3/W4/W8 artifact | codec is an enabling storage layer |
-| activation-aware byte allocation | R13 per-tensor C .923 vs weight-MSE .914 | task-aware distortion beats weight error |
-| moderate block-local allocation | R14/R15 .929/.930/.927 expanded; R16 **.932 physical** | adopted physical C mechanism |
-| answer-tail successive refinement | R18 C `.932→.946` with 212 upgrade-only blocks / 9.003 MB | provisional C frontier; replicate before freeze |
-| charged grouped-JSD correction | R18 B `.879→.896` at 1.657231 GB | provisional B frontier; teacher distribution beats hard labels |
-| strict generation funnel | repeatedly rejected attractive low-MSE A objects | retain n=12 → 30 → 100 → 560 |
+| decoding | repetition penalty, length behavior, termination diagnostics | rp=1.20 is essential; decoding cannot restore destroyed reasoning |
+| scalar quantization | RTN, GPTQ, mixed component widths, group sizes | calibrated GPTQ is foundational; finer groups are not a free rescue |
+| storage | physical bit packing, vocabulary rows, predictors, zlib, LZMA | codecs and row prediction enable bands but do not create quality by themselves |
+| training source | original, short2500, balanced6000, position-weighted traces | short2500 is the retained source prior; more/balanced data was not automatically better |
+| allocation | tensor/block activation error, Fisher, tail Fisher, consensus | moderate activation blocks are robust for C; global reallocation and tail ranking do not replicate |
+| learned correction | hard CE, KL, mixed, grouped JSD, rank/scope/timing | teacher-distribution matching works best; local adapter extensions are saturated |
+| representation | sharing, sparse/VQ, Hadamard, sigma-delta, GSQ, adaptive codebooks | every tested A representation fails; AAAC lowers local error but hurts generation |
+| discrete recovery | deterministic and stochastic projection into frozen codes | nearest rounding erases updates; stochastic maps are seed-sensitive and not reliably selectable |
+| validation | n=12/30/100/560 funnel, paired flips, exact no-change controls | generation variance is material; one historical point estimate is not a causal effect |
 
-The common feature is that each winner changes a measured failure mode: GPTQ
-preserves low-bit reasoning, short2500 reduces token inflation, predictive rows
-repair omitted-token inputs, and activation allocation spends bytes where real
-calibration activations make errors consequential.
+The search is globally constrained now, not exhausted in principle. New work
+must change a failed premise—such as training the realized discrete codes
+end-to-end—not add another rank, alpha, seed, or local proxy to a closed branch.
 
-## What worked only as infrastructure or diagnosis
+## What robustly worked
 
-| mechanism | result | interpretation |
+| mechanism | strongest controlled evidence | retained role |
 |---|---|---|
-| vocabulary restriction | output masking showed no detectable loss down to 30k | essential capacity enabler, but physical omission needs reconstruction |
-| more retained input rows | 30k→36k moved .786→.787; R14 60k/160k remained below .879 | coverage is no longer the limiting variable |
-| GSQ four-level learning | parse .583/trunc .667 versus much weaker cold 2-bit controls | local learning improves coherence, but not correctness or size |
-| entropy headroom | makes higher-precision physical artifacts fit | saved bytes help only if spent on a useful component |
-| finer block allocation | row16 .925 and row4 .921 | confirms locality, but exposes sensitivity-estimation noise |
-| position-weighted recovery loss | R15 early/tail/boundary arms trade parse, truncation, and `acc|finished` | useful diagnosis, but no accuracy gain |
-| completion-gradient Fisher | R17 Fisher-3359 .925 versus activation-3359 .909 | gradients mitigate a bad larger-budget allocation, but do not beat the .932 frontier |
-| full vs answer-tail Fisher overlap | 173 shared upgrades (Jaccard .684), but .925 vs .946 | location within the answer tail matters; total precision and broad Fisher are insufficient |
-| KL/mixed post-quantization adapters | .879/.887 versus JSD .896 | validates the training path and orders the divergence objectives without becoming the frontier |
+| repetition penalty 1.20 | BF16 `.620→.940` in the original sweep | fixed evaluation baseline |
+| calibrated GPTQ | exact B recipe RTN `.000→.860` | foundation of Bucket B |
+| short2500 completion adaptation | C `.905→.916`; physical B `.787→.834` | retained source model |
+| token-string embedding prediction | matched B `.814→.834` for 701,760 bytes | retained physical B component |
+| exact lossless storage | 164.46 MB funded R13 W3/W4/W8 | enabling storage layer |
+| activation-aware precision allocation | R13 C `.923` vs weight-MSE `.914` | useful within the same representation family |
+| block-64 physical allocation | R14/R15 `.929/.930/.927`; R16 **`.932` physical** | robust C reference |
+| teacher-distribution correction | hard `.850`, KL `.879`, mixed `.887`, JSD **`.896`** | best B objective family |
+| strict generation funnel | repeatedly rejects attractive proxy winners | mandatory decision instrument |
+
+The common feature is alignment with an observed failure mode. GPTQ preserves
+low-bit reasoning, short2500 reduces excessive chains, predictive embeddings
+repair omitted input rows, and block allocation spends bytes where calibration
+activations make errors consequential.
+
+## What worked as infrastructure or diagnosis only
+
+| mechanism | evidence | meaning |
+|---|---|---|
+| vocabulary restriction | no detectable output loss down to 30k | enables B; additional input rows no longer limit quality |
+| entropy coding | zlib funds B; LZMA rescues AAAC size | physical eligibility, not an accuracy objective |
+| GSQ four-level learning | improves parse/termination over cold 2-bit controls | local coherence without mathematical correctness |
+| completion Fisher | mitigates a bad global allocation `.909→.925` | diagnostic signal, not a replacement allocator |
+| answer-tail Fisher | R18 C `.946`, but R19 replication `.914` | best observed artifact, failed general rule |
+| attention/GDN-only correction | R20 `.880` with truncation `.039` | structural termination hint, not total accuracy |
+| stochastic frozen-grid projection | R22 seed2202 `.891` at 1.626488 GB | adapter-free representation proof, not robust selection |
+| AAAC + LZMA | full model shrinks `1.692627→1.666741 GB` losslessly | outer-codec problem solved; quality premise rejected |
 
 ## What failed under the tested premise
 
-| family | rounds | evidence | status |
+| family | rounds | decisive evidence | disposition |
 |---|---:|---|---|
-| RTN at 3 bits | 2–8 | exact B recipe scored .000 | closed; use calibrated quantization |
-| hard MLP sharing | 7–8 | factor 2 and 4 BF16 controls scored .000 | closed |
-| shared anchors + low-rank deltas | 10 | all factor/rank probes scored 0/30 | closed without progressive global training |
-| uniform/cold sub-2-bit scalar quantization | 11 | all ternary/binary rows 0/12 | closed |
-| sparse residual and vector-codebook PTQ | 11 | all A rows 0/12, including mostly finished VQ | closed as training-free methods |
-| ordinary post-projection MLP LoRA | 12 | every A recovery row 0/12 and zero parse | closed; it did not train the global discrete model |
-| Hadamard, gauge and Paro controls | 12 | none beat their matched C/B controls; A remained zero | closed in tested form |
-| sigma-delta and structured low-rank residual | 13 | all A rows 0/12 and zero parse | closed |
-| more B vocabulary/attention precision | 14 | best R14 .868 versus R13 .879; three rows size-rejected | capacity-only B search closed |
-| local GSQ binary/ternary | 14 | both in-band rows 0/12, zero parse, full truncation | close local layer-MSE objective for A |
-| raw sensitivity consensus / boundary blending | 15 | consensus block64 .920; block32/128 .918; boundary blend .912 | close equal-mean consensus and first/last activation proxy as tested |
-| short hard-target B adaptation | 15–16 | .879 before GPTQ, .841 after; paired p=.011 | reject merge-then-re-GPTQ; use QAT or a charged correction stream |
-| power-of-two scale normalization | 16 | .923 versus raw physical .932; identical max scale error | reject tested same-byte block-floating codec |
-| fresh global C headroom allocation | 17 | activation-3359 .909; paired p=.035 versus .932 | closed; freeze the base before spending residual bytes |
-| diagonal Fisher as global allocator | 17 | .912 at 3.350 GB, .925 at 3.359 GB | closed as replacement objective; possible secondary upgrade rank only |
-| hard-CE post-quantization adapter | 18 | .850 versus .879 incumbent; paired regression p=.044 | closed; compressed recovery needs teacher-distribution targets |
-| activation/weight monotonic enhancement | 18 | .909/.911 despite upgrade-only allocation | closed as C ranking signals at this cache and budget |
+| RTN at 3 bits | 2–8 | exact B recipe `.000` | use calibrated quantization |
+| hard MLP sharing | 7–8 | factor 2/4 BF16 controls `.000` | closed without global progressive training |
+| shared anchors + low-rank deltas | 10 | all probes 0/30 | closed |
+| cold binary/ternary/2-bit PTQ | 11 | every A candidate 0/12 | closed |
+| sparse residual and VQ PTQ | 11 | all A rows 0/12, including finished VQ | closed as training-free A |
+| post-projection MLP LoRA | 12 | every A recovery row 0/12 | local recovery is insufficient |
+| fixed Hadamard/gauge/sigma-delta | 12–13 | no matched improvement; A remains zero | closed in tested form |
+| more B rows or attention bits | 14 | best `.868` vs R13 `.879`; larger rows reject on size | capacity-only B search closed |
+| local GSQ binary/ternary | 14 | in-band rows 0/12 | close local layer-MSE training for A |
+| hard-target adapt then re-GPTQ | 15–16 | `.879` pre-GPTQ to `.841` physical, p=.011 | do not merge and requantize |
+| power-of-two scales | 16 | `.923` vs raw `.932` | closed |
+| fresh global C reallocation | 17 | `.932→.909`, p=.035 | freeze widths before adding bits |
+| diagonal Fisher global allocation | 17 | best `.925` | closed as primary allocator |
+| answer-tail allocator replication | 19 | `.914/.923/.927/.923` vs `.946` | mechanism not reproducible |
+| more JSD rank/cache/tail tuning | 19–20 | best `.891/.886`; lower held-out loss can be worse | local adapter tuning saturated |
+| deterministic frozen-grid projection | 21 | best `.870`; MLP changes zero codes at 4× | nearest rounding erases the body update |
+| dual W4 adaptive codebooks | 21–22 | physical rows `.836–.861` despite 25–43% lower MSE | local reconstruction objective closed across grids |
+| stochastic grid sampling | 22 | gain-1 seeds `.871/.891`; no monotonic gain effect | do not select a lucky seed |
 
-“Closed” is premise-specific. For example, global distillation with bit
-annealing is not the same experiment as local GSQ, and progressive
-permutation-aligned sharing is not the same experiment as mean-merging layers.
+“Closed” is premise-specific. Direct discrete QAT is not the same experiment
+as projecting a continuous LoRA update. Global sequence distillation is not
+the same as fitting local codebooks. Learned permutation-aligned sharing is not
+the same as mean-merging layers.
 
-## Current frontiers
+## What rounds 19–22 taught us
 
-| bucket | candidate | physical/charged size | accuracy | remaining gap |
-|---|---|---:|---:|---|
-| A | none | ≤0.840 GB required | .000 best | representation must be learned end-to-end |
-| B | R18 R13 body + physically charged grouped-JSD rank-8 correction | 1.657231034 GB | **.896** | 4.4 points to BF16 sample; paired p=.229 requires replication |
-| C (physical) | R18 answer-tail Fisher monotonic enhancement | 3.359426040 GB on disk | **.946** | +0.006 over BF16 sample; paired p=.169 requires replication |
+### 1. The two Round-18 frontiers have different confidence
 
-The independent R15 sensitivity seeds bracket the R14 result (.930 and .927),
-and Round 16 converts the seed-1501 allocation into a `.932` physical artifact.
-Physical packing is therefore not the generic cause of the Week-1 `.914`
-score. Power-of-two normalization scores .923 with the same tensor bytes and
-identical maximum scale error. The creative transplant was falsifiable and is
-now closed rather than retained because it sounded novel.
+The B grouped-JSD result approximately repeats: R18 `.896`, R19 rank-8 `.891`,
+and R22's best adapter-free projection `.891`. These are not identical models,
+but together they support a real high-.88/low-.89 regime. R18 remains the best
+observed artifact, while R13 `.879` is the simplest robust base.
 
-Round 17 then shows that nominal precision is not monotonic under a fresh
-global allocation. Spending almost all remaining C bytes with the same
-activation objective drops `.932→.909` (paired p=.035), because the knapsack
-can exchange old bit assignments rather than simply add precision. Full
-completion Fisher improves that larger-budget failure to `.925` and cuts
-truncation to `.041`, but lowers conditional correctness and does not beat the
-baseline. Any later use of those bytes must be successive refinement: freeze
-the exact Round-16 codes/widths and add only upgrades or a charged residual.
+The C story is less stable. R18 answer-tail Fisher reaches `.946`, but R19's
+independent tail, consensus, EOS, and tail-plus arms score
+`.914/.923/.927/.923`. The exact artifact is valid; the allocator is not a
+reproducible rule. R16 `.932` is therefore the robust C reference and R18 `.946`
+the best observed candidate. Both belong in the submission bake-off.
 
-Round 18 validates that prescription, but also shows that monotonicity is a
-constraint rather than a ranking signal. Activation and weight-error upgrades
-still regress to .909/.911. Full Fisher reaches .925; answer-tail Fisher reaches
-.946 with nearly the same bytes and width histogram. The tail winner changes
-termination rather than completed-answer quality: truncation falls .050→.036
-while `acc|finished` remains .981. Its paired direction is positive but not
-decisive (17 vs 9, p=.169), so `.946` is a provisional frontier, not a claim of
-settled superiority.
+### 2. Proxy improvements transfer only within narrow representation families
 
-The B objective ladder is equally informative. On the same frozen physical
-source, hard CE=.850, forward KL=.879, mixed=.887 and grouped JSD=.896. Hard CE
-is significantly harmful; JSD improves conditional correctness and is the
-provisional charged frontier. The best soft-objective losses occur near step 22,
-before the retained final step, so the next B experiment should first fix
-checkpoint selection and only then spend the remaining 25.169 MB on rank.
+Activation-weighted error helped choose ordinary mixed precision at R13. It
+did not justify changing the quantizer grid itself. Round 22 reduces selected
+GDN distortion by up to 43.27%, yet every adaptive-codebook artifact loses.
+Similarly, Round 20's lowest held-out JSD selected the significantly worse
+MLP-only structure. A proxy may rank nearby variants only after the physical
+representation and trained objective are held fixed.
 
-## Next A hypothesis, if that band is revisited
+### 3. Physical accounting must include entropy, but entropy is not semantics
 
-The next major A experiment should transfer the principle now validated on B:
-**train the quantized behavior against the teacher's reasoning distribution**,
-instead of minimizing a local weight or layer-output error.
+Round 21's “zero-overhead” selectors changed code entropy enough to add roughly
+66 MB after zlib. Round 22 fixes that with LZMA and proves the restored tensor
+payload is unchanged. Accuracy still falls. This cleanly distinguishes three
+questions that future work must answer separately:
 
-For A, start from the learned four-level GSQ control because it is the first
-sub-2-bit family to regain visible coherence. Run global sequence/token
-distillation on the verified math traces. Do not construct an in-band model
-until that out-of-band control answers at least one n=12 problem correctly. If
-it does, anneal the least-sensitive blocks to binary under the same objective.
-Linear interpolation of the measured representations permits about **56% of the
-binary body to remain four-level** under 840 MB, subject to exact accounting.
-This is materially different from both cold mixed precision and local GSQ.
+1. does the nominal representation fit;
+2. does the serialized physical artifact fit;
+3. does the reconstructed model generate correct mathematics?
 
-Round 15 completed the lower-risk precursor. C's independent block-64 seeds
-score .930/.927, confirming robustness, while equal-mean consensus (.920),
-block32/128 (.918), and boundary blending (.912) lose. B's four hard-target
-adaptation profiles score .832–.841 and are rejected. Tail weighting has the
-best `acc|finished` (.955) but the worst truncation (.120); boundary weighting
-has the best truncation (.093) but weakest `acc|finished` (.921). This shows a
-real behavioral trade, not a frontier gain.
+Passing one is not evidence for the next.
 
-Round 16 isolates why B regressed. Seed1505 improves the unchanged rebuild
-from .857 to .870, so calibration seed is not the culprit. Adaptation ties the
-.879 frontier before GPTQ and falls to .841 after seed-0 GPTQ; paired p=.011.
-Reprojection onto the old three/four-bit grid erases useful small updates.
-Soft-logit QAT or a physically charged correction stream is now justified;
-another hard-label merge-then-GPTQ arm is not.
+### 4. Realized discrete weights matter more than unbiased expectation
 
-The promotion order after Round 18 is deliberate:
+Stochastic projection changes codes in MLP, GDN, and full attention, unlike
+nearest rounding. Code counts scale linearly with gain, but accuracy does not.
+At equal gain and almost identical change counts, seeds 2201/2202 score
+`.871/.891`. A model is evaluated once as one realized code map, not as an
+expectation over maps. Any return to this route must train or optimize the
+actual discrete codes against teacher sequence behavior.
 
-1. replicate the `.946` answer-tail C artifact from retained inputs;
-2. retain the best JSD adapter step and test one larger B rank within the exact
-   25.169 MB remaining margin;
-3. avoid further hard-label or fresh-global-allocation sweeps;
-4. recover out-of-band 2-bit A correctness with the now-proven grouped-JSD signal;
-5. then anneal to an exact mixed 1/2-bit A representation;
-6. if global 2-bit A still scores zero, move to architecture-changing learned
-   codebooks or progressively trained, permutation-aligned recurrence.
+### 5. Evaluation variance is now an experimental variable
 
-A later TA clarification superseded the one-band interpretation: Week 1
-submitted B/20% and C/40% to both tracks. That changes submission coverage
-without changing the technical diagnosis: harden C, improve the physical B
-frontier through global quantization-aware training, and pause A until a
-nonzero precursor makes its extreme compression strategically credible.
+Round 21's exact no-change control scores `.843` versus the same historical
+body at `.879`. Two artifacts with identical changed codes differ by 1.3
+points. Round 22's equal-gain stochastic seeds differ by 2 points. Paired tests
+help, but comparisons across different generation runs are not pure weight
+effects. Submission selection must use one frozen evaluator, matched datasets,
+fixed seeds/settings, and all official protocols.
+
+## Submission-eve recommendation
+
+Do not train or invent another model before tomorrow's submission. The next
+round should be operational and immutable:
+
+1. create `CHECKPOINT-7.md` covering rounds 19–22 and freeze this retrospective;
+2. create `WEEKLY-CHECKPOINT-2.md` separately for the actual submission;
+3. predeclare the retained B/C candidate roster before opening any final
+   holdout or alternate evaluation;
+4. evaluate every roster member through all three official evaluation modes
+   with identical settings;
+5. choose on matched evidence, not the historical maximum;
+6. package, reconstruct, hash, smoke-test, upload, and record exact Git/HF URLs
+   and submission receipt;
+7. retain a fallback artifact until the submitted repository is independently
+   reconstructed from a clean checkout.
+
+The initial technical favorites are R18 B `.896`, R18 C `.946`, and robust R16
+C `.932`. R13 B `.879` is the clean fallback. Round-22 seed2202 `.891` is
+scientifically interesting but was correctly deleted under the no-frontier
+retention rule; it should not be regenerated merely to chase one historical
+point estimate unless the adapter-free format is operationally required.
+
+## Post-submission research priorities
+
+After the weekly freeze, only changed-premise work is justified:
+
+1. **Direct discrete teacher QAT for B.** Optimize realized W3/W4 codes or
+   logits with STE/Gumbel updates; do not project a continuous adapter afterward.
+2. **Global learned 2-bit precursor for A.** Require nonzero n=12 correctness
+   out of band, then anneal to the exact A byte budget.
+3. **Two-sided curvature for allocation.** Combine input covariance and output
+   gradient structure; local diagonal activation MSE alone is exhausted.
+4. **Architecture-changing A compression.** Only after the learned 2-bit gate:
+   permutation-aligned sharing, learned transforms, or recurrence-aware
+   grouped ternary training.
+5. **Track-2 format proof.** Benchmark the already winning W3/W5/W6/W8 formats
+   on actual Qwen3.5 shapes; do not spend another overnight accuracy round on
+   kernels.
+
+The important strategic result is not that ideas are exhausted. It is that
+small local refinements are exhausted. The next genuine gain must train the
+compressed discrete model globally or change the architecture while preserving
+teacher reasoning trajectories.

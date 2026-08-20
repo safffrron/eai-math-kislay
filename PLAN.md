@@ -58,6 +58,15 @@ problems, but paired p=.169/.229 requires replication before submission freeze.
 A still has no candidate, although B now validates the global
 teacher-distribution premise needed to reopen a learned 2-bit control.
 
+Rounds 19–22 do not move either point estimate. B approximately repeats at
+`.891` in Round 19 and again through one adapter-free stochastic code map in
+Round 22, while all local rank/cache/scope extensions remain below `.896`.
+C's independent Round-19 allocator rows `.914–.927` fail to reproduce `.946`,
+so R16 `.932` remains its robust reference. Round 21 closes nearest-grid
+projection; Round 22 makes adaptive codebooks physically fit but rejects them
+at `.836–.861`. The next decision is a matched submission bake-off, not another
+historical maximum.
+
 ---
 
 ## 3. Five established results that constrain everything
@@ -542,7 +551,7 @@ error by 41.19%, versus 25.36% for weight-only fitting, but both zlib artifacts
 miss Bucket B by about 10 MB because their index streams compress worse. See
 [`experiments/rounds/r21_grid_codebooks/ROUND.md`](experiments/rounds/r21_grid_codebooks/ROUND.md).
 
-### W8k — Entropy-rescued codebooks and stochastic projection *(Round 22 ready)*
+### W8k — Entropy-rescued codebooks and stochastic projection *(Round 22 complete)*
 
 Round 22 turns both Round-21 findings into falsifiable physical candidates.
 Full activation/weight AAAC uses a stronger lossless LZMA stream; three partial
@@ -551,12 +560,21 @@ families (`in_proj_qkv`, `in_proj_z`, `out_proj`) while retaining zlib. This
 separates a container-entropy problem from a model-capacity problem and reveals
 which recurrent family, if any, benefits from the learned grid.
 
-An independent breadth branch applies seeded unbiased stochastic rounding to
+An independent breadth branch applied seeded unbiased stochastic rounding to
 the Round-18 learned delta at 0.5×/1×/2×. Unlike nearest rounding, sub-grid
 updates survive in expectation while the artifact retains the original scales,
 zero points, bit widths and no side adapter. Two gain-1 seeds test whether any
-gain is robust to the sampled physical code map. All nine artifacts are charged
-by actual disk bytes and use the 30→100→560 funnel. See
+gain is robust to the sampled physical code map. All nine artifacts were charged
+by actual disk bytes and passed the 30→100→560 funnel.
+
+LZMA solves the physical problem: both full AAAC variants fit near 1.667 GB.
+It does not solve quality. Every AAAC row scores `.836–.861` and significantly
+loses to R18 despite 25–43% lower selected distortion, closing local
+reconstruction MSE as a cross-representation selector. Stochastic projection
+peaks at `.891`, statistically tied to R18, but matched gain-1 seeds span
+`.871–.891` and the gain ladder is non-monotonic. No Round-22 model is promoted;
+discrete recovery must optimize the realized code map rather than rely on
+unbiased sampling. See
 [`experiments/rounds/r22_entropy_stochastic/ROUND.md`](experiments/rounds/r22_entropy_stochastic/ROUND.md).
 
 ### W8l — Global reasoning-aware quantization for A *(now technically unlocked)*
@@ -609,18 +627,20 @@ Humming smoke is isolated from accuracy experiments.
 ## 7. Order of operations
 
 1. Keep the four Week-1 repositories frozen while official evaluation is pending.
-2. Run Round 22's physical AAAC codec/component matrix and stochastic-grid
-   controls; promote only a standalone artifact above Round-18 `.896`.
-3. Use official Week-1 scoring to decide the Week-2 balance between B/20% and
-   C/40%, while keeping both artifact paths reproducible.
-4. Reopen A only through the now-validated grouped-JSD teacher-distribution
+2. Make the next round operational: freeze Checkpoint 7 for rounds 19–22 and
+   run Weekly Checkpoint 2 over retained B/C candidates on all three evaluation
+   protocols. Do not add training before tomorrow's submission.
+3. Prefer R18 B `.896` and compare R18 C `.946` with robust R16 C `.932`; treat
+   historical point estimates as provisional until the matched bake-off lands.
+4. After submission, reopen A only through the validated grouped-JSD teacher-distribution
    objective around the learned four-level control.
 5. In that A branch, require nonzero n=12 accuracy before exact mixed
    1/2-bit annealing; otherwise move to architecture-changing codebooks/alignment.
 
 Checkpoint 4 freezes rounds 8–10. Checkpoint 5 freezes rounds 11–14 and the
-week-1 selection. Checkpoint 6 freezes rounds 15–18; subsequent work starts
-from the revised order above.
+week-1 selection. Checkpoint 6 freezes rounds 15–18. Checkpoint 7 will freeze
+rounds 19–22 together with the retrospective; Weekly Checkpoint 2 remains a
+separate immutable submission artifact.
 
 Each submission week also gets a separate immutable operational checkpoint.
 `WEEKLY-CHECKPOINT-1.md` freezes the top-five roster, derives gate metrics from
@@ -749,3 +769,6 @@ artifact itself belongs in the prescribed Hugging Face repository.
 | Aug 20 | **Treat generation-run variance as measured, not hypothetical** | the exact no-change GDN artifact scores `.843` versus historical `.879`; paired historical comparisons are not pure weight effects |
 | Aug 20 | **Develop AAAC only through physical entropy and family selection** | activation-aware fitting reduces GDN distortion 41.19%, but zlib misses B by 10.23 MB; Round 22 tests LZMA and three component pairs |
 | Aug 20 | **Add stochastic sub-grid projection as independent breadth** | unbiased rounding can encode a small learned direction in existing codes without residual bytes; two seeds separate a robust effect from a lucky code map |
+| Aug 21 | **Close tested AAAC as a quality method** | LZMA makes full AAAC fit, but all five rows score `.836–.861` and significantly lose despite 25–43% lower local distortion |
+| Aug 21 | **Do not promote a stochastic seed lottery** | gain-1 seeds score `.871` and `.891`; gain is non-monotonic and no row beats R18 `.896`, so unbiasedness is not a selection rule for one physical model |
+| Aug 21 | **Freeze research for tomorrow's submission round** | next round creates Checkpoint 7 and Weekly Checkpoint 2, evaluating retained B/C frontiers across all official protocols before packaging |

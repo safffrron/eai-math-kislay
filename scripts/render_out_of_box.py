@@ -85,10 +85,10 @@ FIELDS: list[dict] = [
                         },
                         {
                             "label": "Unbiased stochastic sub-grid correction",
-                            "status": "BUILT",
+                            "status": "DEAD",
                             "bucket": "B",
-                            "note": "Round 22 samples adjacent integer codes so each expected code equals the continuous learned target, without storing an adapter, residual, scale or zero-point change.",
-                            "gate": "Four charged artifacts test gains .5/1/2 and two gain-1 seeds through n=30→100→560; promotion requires >.896 and seed agreement.",
+                            "note": "Round 22 samples adjacent integer codes so each expected code equals the continuous learned target, without storing an adapter, residual, scale or zero-point change. Best=.891 without adapter bytes.",
+                            "gate": "MECHANISM PROOF, IMPROVEMENT FAILED: matched gain-1 seeds score .871/.891, gain is non-monotonic, and no row beats R18 .896. A realized discrete code map must be trained or validly selected.",
                         },
                     ],
                 },
@@ -101,10 +101,10 @@ FIELDS: list[dict] = [
                 },
                 {
                     "label": "Zero-overhead dual adaptive codebooks",
-                    "status": "BUILT",
+                    "status": "DEAD",
                     "bucket": "B/C",
-                    "note": "Round 21 learns two scalar codebooks per W4 GDN tensor and stores each group selector in the scale sign. Activation-aware fitting reduces local distortion 41.19%, but changed index entropy makes zlib about 10 MB too large.",
-                    "gate": "Round 22 tests full LZMA streams and three zlib projection-family pairs. Only physically in-band artifacts enter generation; promotion still requires >.896 at n=560.",
+                    "note": "Round 21 learns two scalar codebooks per W4 GDN tensor and stores each group selector in the scale sign. Round 22 makes every arm physically legal with LZMA or family selection.",
+                    "gate": "FAILED under local distortion fitting: all five physical rows=.836-.861 and significantly regress versus R18 despite 25-43% lower selected MSE. Local MSE is not a cross-representation objective.",
                 },
                 {
                     "label": "Error-correcting codes",

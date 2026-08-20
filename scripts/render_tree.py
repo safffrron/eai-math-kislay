@@ -419,7 +419,7 @@ BUCKET_TREES: dict[str, dict] = {
     },
     "B": {
         "label": "BUCKET B — 10–20% (0.84–1.68 GB) — CHARGED PHYSICAL FRONTIER .896",
-        "note": "Round 18's grouped-JSD rank-8 correction remains the frontier; Round 19 approximately replicates the mechanism at .891 and rejects extra uniform rank",
+        "note": "Round 18's grouped-JSD rank-8 correction remains the frontier; R19 and R22 each reach .891 but neither adapter tuning nor discrete projection improves .896",
         "status": "ADOPTED",
         "children": [
             {"key": "all3", "label": "all3 (RTN 3-bit)", "note": "0.000 at every penalty from 1.10 to 1.50 — decoding is exhausted here", "status": "DEAD"},
@@ -503,8 +503,8 @@ BUCKET_TREES: dict[str, dict] = {
                                                 "children": [
                                                     {
                                                         "label": "Round 22: unbiased stochastic sub-grid correction",
-                                                        "note": "READY: seeded stochastic rounding preserves the R18 update in expectation at gains .5/1/2 while storing only the original W3/W4/W8 codes; two gain-1 seeds test representation variance",
-                                                        "status": "OPEN",
+                                                        "note": "CLOSED as an improvement: best seed=.891 and tied to R18 .896, but matched gain-1 seeds span .871-.891 and gain is non-monotonic. It proves adapter-free code absorption is possible, not reliably selectable",
+                                                        "status": "DEAD",
                                                     }
                                                 ],
                                             },
@@ -512,13 +512,13 @@ BUCKET_TREES: dict[str, dict] = {
                                             {"label": "QTIP / fractional-bit Q-Palette", "note": "NEXT BREADTH: ultra-high-dimensional trellis codes and 1.5/1.75/2.25-bit choices; first require an exact MLP+GDN decoder and matched-byte block win", "status": "OPEN"},
                                             {
                                                 "label": "Round 21: AAAC dual W4 GDN codebooks",
-                                                "note": "OPEN MECHANISM: activation weighting reduces GDN distortion 41.19% versus 25.36% weight-only, but both zlib artifacts exceed B by about 10 MB because adaptive indices compress worse",
-                                                "status": "ADOPTED",
+                                                "note": "CLOSED after Round 22: activation weighting lowers local distortion, and LZMA solves the size miss, but every physical codebook row significantly regresses",
+                                                "status": "DEAD",
                                                 "children": [
                                                     {
                                                         "label": "Round 22: entropy codec and GDN-family selection",
-                                                        "note": "READY: full activation/weight AAAC under LZMA plus activation-aware QKV+Z, QKV+out and Z+out zlib pairs; actual bytes decide eligibility before generation",
-                                                        "status": "OPEN",
+                                                        "note": "CLOSED: LZMA makes full AAAC fit at 1.667 GB, but all five rows=.836-.861 and significantly lose to R18 despite 25-43% lower selected MSE. Z+out is best but no family contrast is decisive",
+                                                        "status": "DEAD",
                                                     }
                                                 ],
                                             },
