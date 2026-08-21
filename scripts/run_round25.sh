@@ -248,7 +248,9 @@ for spec in "${CANDIDATES[@]}"; do
   fi
   complete_stage "${task}_restore"
 
-  eval_sharded "${task}_signal" "$restore" "${tag}_signal_n30_t32768_rp120" signal 30
+  # "signal" describes the tier in the run name; the evaluator's actual
+  # dataset suite is the 100-problem `gate`, capped here to its first 30.
+  eval_sharded "${task}_signal" "$restore" "${tag}_signal_n30_t32768_rp120" gate 30
   if signal_passes "$ROUND_DIR/${tag}_signal_n30_t32768_rp120/summary.json"; then
     eval_sharded "${task}_gate" "$restore" "${tag}_gate_t32768_rp120" gate all
   else

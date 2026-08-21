@@ -101,6 +101,8 @@ def test_round25_manifest_and_runner_contract() -> None:
     assert "scripts/84_probe_tree_family.py" in runner
     assert "scripts/85_freeze_tree_exhaustion.py" in runner
     assert "scripts/86_migrate_round25_progress.py" in runner
+    assert '"${tag}_signal_n30_t32768_rp120" gate 30' in runner
+    assert '"${tag}_signal_n30_t32768_rp120" signal 30' not in runner
 
 
 def test_tree_exhaustion_primitives_preserve_shapes_and_charge_bytes() -> None:
