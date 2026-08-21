@@ -128,18 +128,24 @@ def rewrite_track(target: Path, track: int, target_pct: int) -> None:
 
 
 def update_root_readme(root: Path) -> None:
-    links = []
+    rows = []
     for week in (1, 2):
         for track in (1, 2):
             for target in (20, 40):
                 path = f"{ENROLLMENT}/Week{week:02d}/Track{track}_{target}/Submission01"
-                links.append(f"- [Week {week:02d} / Track {track} / {target}%]({path})")
+                repo = f"{ENROLLMENT}-Week{week:02d}-Track{track}-{target}-Submission01"
+                rows.append(
+                    f"| Week {week:02d} / Track {track} / {target}% | "
+                    f"[code]({path}) | [checkpoint](https://huggingface.co/{HF}/{repo}) |"
+                )
     root.joinpath("README.md").write_text(
         f"# CS6013 submissions — {ENROLLMENT}\n\n"
         "Evaluation and reproduction packages. Compressed checkpoints are in "
         "the linked public Hugging Face repositories. Open the required "
         "`Submission01` folder and follow **Evaluate the uploaded checkpoint**.\n\n"
-        + "\n".join(links)
+        "| Submission | GitHub | Hugging Face |\n"
+        "|---|---|---|\n"
+        + "\n".join(rows)
         + "\n"
     )
     root.joinpath(".gitignore").write_text(

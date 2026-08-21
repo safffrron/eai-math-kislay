@@ -1,6 +1,6 @@
 # Weekly checkpoint 2 — submission decision
 
-Status: **WINNERS FROZEN; SUBMISSION PACKAGING IN PROGRESS**
+Status: **WINNERS FROZEN; GITHUB PUBLISHED; HUGGING FACE UPLOAD PENDING**
 
 Enrollment: `25M2111`
 
@@ -127,18 +127,19 @@ Track 2 reuses the byte-identical Track 1 artifact at each target. Its
 documentation explains packed WnA16 execution, compact vocabulary projection,
 and (for 20%) additive low-rank CUDA execution without claiming that the
 submitted BF16 evaluator already measures those kernels. Exact published Git
-commit, HF revisions, form response and receipt remain to be recorded after
-the upload completes.
+submission commit: `289421f82bb13d4b188a2149db38f5c46b49d2f8`
+(merged via `safffrron/CS6013#1`). HF revisions, form response and receipt
+remain to be recorded after the server-side upload completes.
 
 ## Freeze checklist
 
 - [x] Round-23 all-protocol evidence collected and analyzed
 - [x] machine-selected per-band winners match the precommit
 - [x] compact representation files hash-verified
-- [ ] TA-facing conversion API and root `code.py` tested from a clean clone
+- [x] all four TA-facing root `code.py` APIs tested from clean generated folders
 - [x] all five compact checkpoints restored to ordinary BF16 and evaluated
 - [ ] smoke generation and evaluator invocation pass
 - [x] exact GitHub and Hugging Face URL names frozen
-- [ ] public/private collaborator requirements verified
+- [x] GitHub is private; collaborators `HasmitaKurre` and `lavinianongbri` verified
 - [ ] form receipt recorded
 - [ ] submitted repository revisions frozen

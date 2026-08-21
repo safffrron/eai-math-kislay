@@ -91,7 +91,20 @@ for track in 1 2; do
       hf upload "$repo" "${C_ART}.json" week02_40_tail_fisher_block64.pt.json
       hf upload "$repo" "$C_REPORT" block_adaptive_report.json
     fi
-    python -c 'import sys; from huggingface_hub import HfApi; files=HfApi().list_repo_files(sys.argv[1]); print(sys.argv[1], len(files), "files"); assert "code.py" in files and "README.md" in files and "artifact-manifest.json" in files' "$repo"
+    python -c '
+import sys
+from huggingface_hub import HfApi
+repo, target = sys.argv[1:]
+files = HfApi().list_repo_files(repo)
+required = {"code.py", "README.md", "artifact-manifest.json"}
+if target == "20":
+    required |= {"week02_20_base.ptz", "week02_20_base.ptz.json", "week02_20_keep_ids.json", "adapter/adapter_config.json", "adapter/adapter_model.safetensors", "adapter/training_report.json"}
+else:
+    required |= {"week02_40_tail_fisher_block64.pt", "week02_40_tail_fisher_block64.pt.json", "block_adaptive_report.json"}
+missing = sorted(required - set(files))
+assert not missing, f"{repo} is missing uploaded files: {missing}"
+print(repo, len(files), "files; required payload: PASS")
+' "$repo" "$target"
   done
 done
 
