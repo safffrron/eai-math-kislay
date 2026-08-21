@@ -1,6 +1,61 @@
 # Round 23 — Week-2 matched bake-off and checkpoint freeze
 
-Status: **READY**
+Status: **COMPLETE** — 28/28 stages, 15 matched evaluations, 4h10m on three
+RTX 6000 Ada GPUs.
+
+## Final result
+
+All five compact representations passed exact byte, hash, restore and BF16
+generation audits. Selection was frozen after the ten gate/checkpoint runs and
+before any of the five holdouts. There were no runtime failures; the diagnostic
+matches are JSON fields containing the word `error`, not error events.
+
+| candidate | band | gate acc | checkpoint acc | holdout acc | checkpoint trunc | holdout trunc |
+|---|---|---:|---:|---:|---:|---:|
+| **`b_r18_jsd`** | B | .880 | **.871** | .444 | .055 | .270 |
+| `b_r13_base` | B | **.910** | .850 | **.460** | .068 | .238 |
+| `c_r18_tail` | C | .940 | .918 | **.603** | .064 | .302 |
+| `c_r16_raw` | C | **.970** | .918 | .524 | .054 | .349 |
+| **`c_w01_block64`** | C | .960 | **.929** | .492 | **.046** | .460 |
+
+The precommitted checkpoint rule selects `b_r18_jsd` for 20% and
+`c_w01_block64` for 40%.
+
+### Bucket B
+
+R18 JSD gains 2.1 checkpoint points over the base (`.871` versus `.850`). Its
+33 selected-only versus 21 base-only checkpoint flips are directional but not
+significant (`p=.133674`). The gain is distributed across MATH-500
+`.922/.906`, AIME25 `.500/.467`, and HMMT25 `.400/.300`.
+
+The holdout is an exact practical tie: R13 scores `.460`, R18 `.444`, with
+9/10 paired flips and `p=1.0`. This is consistent with the historical matched
+gap rather than an adapter collapse: both current checkpoint scores are about
+2.5–2.9 points below their historical runs, while R18 retains a 2.1-point
+relative advantage. R18 remains the 20% protocol winner, but its measured gain
+does not transfer to the small 2026 holdout.
+
+### Bucket C
+
+The checkpoint result reverses the historical ordering. Week-1 block64 scores
+`.929`, while R18 and R16 tie at `.918`. The advantage is only six net answers
+and is not significant against either comparator (`p=.417692` and `.405032`).
+It comes from the two 2025 contest sets: Week-1 scores `.733/.633` on
+AIME/HMMT, versus `.567/.567` for R18 and `.633/.500` for R16. MATH-500 is
+essentially tied at `.958–.960`.
+
+The 2026 holdout points the other way. R18 scores `.603`, R16 `.524`, and
+Week-1 `.492`. Against the precommitted Week-1 selection, R18 wins eight paired
+problems and loses one (`p=.039062`). The gap is driven by HMMT26 and
+termination: R18 scores `.515` with `.333` truncation, while Week-1 scores
+`.333` with `.636` truncation. This is real distribution-shift evidence, not a
+reason to rewrite the frozen checkpoint rule after seeing holdout.
+
+Accordingly, the machine precommit remains `c_w01_block64`; packaging is held
+for an explicit policy choice. Following the declared selection protocol means
+submitting Week-1 C. Prioritizing cross-year robustness despite reusing the
+holdout as validation means transparently overriding it with R18 C. The two
+decisions must not be conflated.
 
 Round 23 is deliberately operational rather than exploratory. Rounds 19–22
 did not move either live frontier, and the submission deadline is tomorrow.
@@ -86,10 +141,9 @@ the selection evidence.
 
 ## Runtime and commands
 
-The suite has 28 stages and should take roughly **6–10 hours on two RTX 6000
-Ada GPUs**, depending on generation length and artifact restore speed. A third
-GPU accelerates all evaluation shards. The heartbeat is intentionally only
-once every 20 minutes.
+The 28-stage suite completed in **4h10m on three RTX 6000 Ada GPUs**. A third
+GPU accelerated every evaluation shard; restores used the first listed GPU or
+CPU as appropriate. The heartbeat remained at one message every 20 minutes.
 
 ```bash
 git pull

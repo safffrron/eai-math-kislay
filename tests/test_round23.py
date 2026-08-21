@@ -49,6 +49,23 @@ def test_round23_physical_constants_match_archived_evidence() -> None:
     assert sizes["c_w01_block64"] == week1["artifact"]["disk_bytes"]
 
 
+def test_round23_archived_selection_and_holdout_conflict_are_factual() -> None:
+    archived = json.loads(
+        (ROOT / "experiments/rounds/r23_week2_checkpoint/archived-summary.json").read_text()
+    )
+    assert archived["status"] == "complete"
+    assert archived["completed_stages"] == 28
+    assert archived["precommitted_selection"] == {
+        "B": "b_r18_jsd",
+        "C": "c_w01_block64",
+    }
+    candidates = archived["candidates"]
+    assert candidates["c_w01_block64"]["checkpoint_accuracy"] == 0.929
+    assert candidates["c_r18_tail"]["holdout_accuracy"] == 0.603
+    contrast = archived["paired"]["c_w01_vs_r18_holdout"]
+    assert contrast == {"selected_only": 1, "candidate_only": 8, "p": 0.039062}
+
+
 def test_selection_key_uses_checkpoint_not_holdout() -> None:
     selector = load_script("67_select_round23.py")
     weaker = {

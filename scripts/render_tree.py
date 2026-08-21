@@ -407,6 +407,16 @@ BUCKET_TREES: dict[str, dict] = {
                                                     {"label": "ExTernD expanded-rank ternary C", "note": "INDEPENDENT REPRODUCTION: direct Qwen3.5-4B evidence at ~5.7 effective bpw and +3.2% WikiText perplexity; require physical three-matrix and one-layer wins before trusting the early preprint", "status": "OPEN"},
                                                 ],
                                             },
+                                            {
+                                                "key": "r23_c_w01_block64_checkpoint",
+                                                "label": "Round 23: matched Week-2 checkpoint selection",
+                                                "note": "Week-1 C wins checkpoint .929 vs R18/R16 .918/.918, but R18 wins holdout .603 vs .492 with 8/1 flips (p=.039). Protocol winner and robustness winner diverge",
+                                                "status": "ADOPTED",
+                                                "children": [
+                                                    {"key": "r23_c_r18_tail_checkpoint", "label": "R18 exact artifact on matched evaluator", "note": ".918 checkpoint / .603 holdout; strongest cross-year result, but selecting it now is a transparent post-holdout override", "status": "OPEN"},
+                                                    {"key": "r23_c_r16_raw_checkpoint", "label": "R16 robust artifact on matched evaluator", "note": ".918 checkpoint / .524 holdout; gate-best .970, neither decision frontier", "status": "DEAD"},
+                                                ],
+                                            },
                                         ],
                                     },
                                 ],
@@ -506,6 +516,15 @@ BUCKET_TREES: dict[str, dict] = {
                                                         "note": "CLOSED as an improvement: best seed=.891 and tied to R18 .896, but matched gain-1 seeds span .871-.891 and gain is non-monotonic. It proves adapter-free code absorption is possible, not reliably selectable",
                                                         "status": "DEAD",
                                                     }
+                                                ],
+                                            },
+                                            {
+                                                "key": "r23_b_r18_jsd_checkpoint",
+                                                "label": "Round 23: matched Week-2 B selection",
+                                                "note": "R18 JSD .871 vs R13 .850 checkpoint, preserving the historical relative gap; holdout .444/.460 is tied",
+                                                "status": "ADOPTED",
+                                                "children": [
+                                                    {"key": "r23_b_r13_base_checkpoint", "label": "adapter-free R13 fallback", "note": ".850 checkpoint, .460 holdout; simpler representation but loses the frozen selection metric", "status": "DEAD"},
                                                 ],
                                             },
                                             {"label": "KronQ W2/W3 mixed body", "note": "NEXT BREADTH: two-sided Hessian quantization at roughly 2 bpw creates large B headroom; protect GDN and reinvest under the exact physical allocator", "status": "OPEN"},

@@ -69,6 +69,14 @@ the full 9.31 GB repo, every limit is ~11% looser.
 
 ## Where things stand
 
+Round 23 completed the matched Week-2 bake-off. At 20%, R18 grouped-JSD wins
+checkpoint `.871` versus R13 `.850`; their holdouts tie at `.444/.460`. At 40%,
+the frozen checkpoint rule selects the Week-1 block64 artifact `.929` over R18
+and R16 `.918/.918`, but R18 wins the 2026 holdout `.603` versus `.492`, with a
+paired-significant 8/1 advantage. B packaging is settled; C packaging remains
+an explicit protocol-fidelity versus cross-year-robustness decision recorded in
+`WEEKLY-CHECKPOINT-2.md`.
+
 bf16 baseline is **8.41 GB / 0.940** (`bf16_rp120`, greedy + rp=1.20 — bf16's
 actual optimum; the earlier 0.950 at rp=1.10 matched no run and was retired).
 

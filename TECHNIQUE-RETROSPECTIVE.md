@@ -177,6 +177,27 @@ scientifically interesting but was correctly deleted under the no-frontier
 retention rule; it should not be regenerated merely to chase one historical
 point estimate unless the adapter-free format is operationally required.
 
+## Round 23 matched submission bake-off
+
+Matched reevaluation confirms B more clearly than C. R18 grouped-JSD scores
+`.871` versus R13 `.850` on checkpoint, preserving almost the same relative
+gap as the historical `.896/.879` comparison even though both absolute scores
+fall. Their 2026 holdouts tie. The soft-teacher residual is therefore retained
+as the 20% protocol choice, with a modest rather than decisive effect.
+
+C exposes a selection-distribution conflict. The already-submitted Week-1
+artifact wins checkpoint `.929` versus `.918/.918`, but R18 wins holdout `.603`
+versus `.524/.492`; its 8/1 paired advantage over Week-1 is significant
+(`p=.039062`). The result strengthens two earlier conclusions simultaneously:
+generation variance is material, and R18's exact artifact may be unusually
+good even though its allocator did not replicate. It does not justify claiming
+answer-tail Fisher as a robust method.
+
+The frozen checkpoint rule selects Week-1 C, while cross-year evidence favors
+R18 C. This is now a policy decision, not another experiment. Any override
+must be documented as post-holdout selection rather than laundering the
+holdout into a supposedly sealed test.
+
 ## Post-submission research priorities
 
 After the weekly freeze, only changed-premise work is justified:
