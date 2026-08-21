@@ -1,6 +1,6 @@
 # Round 24 — frontier closure
 
-Status: **built; awaiting Pandu evidence**
+Status: **complete; 31/31 stages; no frontier movement**
 
 Round 24 is the bounded Week-3 closure campaign defined in `WEEK3-PLAN.md`.
 It deliberately combines breadth and depth in one resumable long run.
@@ -54,3 +54,16 @@ frontier. The R18 incumbents remain the only submission-valid artifacts.
 Keep shared fields, family reports, selection, summaries and generations.
 Delete expanded candidates and incumbent restores after collection. Keep no
 new weights unless a later physical writer reproduces a promoted model.
+
+## Final evidence
+
+NanoQuant A and parity-lattice B were the only proxy promotions. NanoQuant
+projected to 638,312,832 bytes and improved activation MSE 39.12%, but scored
+0/12 with zero parse and 100% truncation. Trellis projected to 1,307,435,392
+bytes and improved activation MSE 75.40%, but scored 0/30 with zero parse and
+70% truncation. The same-invocation R18 B control scored `.886` at n=560.
+
+The other five families failed their frozen proxy or size gate. This closes
+training-free local representation transfer and sends the next round to direct
+sequence training of the realized physical code map. Exact evidence is in
+`archived-summary.json`; the durable interpretation is `CHECKPOINT-8.md`.

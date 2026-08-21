@@ -402,9 +402,9 @@ BUCKET_TREES: dict[str, dict] = {
                                                 "note": "CLOSED: .914/.923/.927/.923, all below R16 .932 and R18 .946. Three are paired-significant regressions; tail-plus proves even monotonic precision can hurt generation",
                                                 "status": "DEAD",
                                                 "children": [
-                                                    {"label": "Round 24 two-sided KronQ premise screen", "note": "BUILT: real input/output-gradient fields feed a bounded diagonal K-FAC control. Await matched-byte/recurrence evidence; this is not a full upstream KronQ port", "status": "OPEN"},
+                                                    {"label": "Round 24 two-sided KronQ premise screen", "note": "−71.60% activation-MSE gain and −28.68% recurrence gain; rejected before generation", "status": "DEAD"},
                                                     {"label": "learned neural weight codec", "note": "LATER: train a shared column codec/hyperprior on Qwen weights, charge decoder+latents, and spend only physically verified savings as monotonic upgrades", "status": "OPEN"},
-                                                    {"label": "ExTernD expanded-rank ternary C", "note": "INDEPENDENT REPRODUCTION: direct Qwen3.5-4B evidence at ~5.7 effective bpw and +3.2% WikiText perplexity; require physical three-matrix and one-layer wins before trusting the early preprint", "status": "OPEN"},
+                                                    {"label": "ExTernD expanded-rank ternary C", "note": "Round 24 factor proxy had catastrophic activation/recurrence error; closed before whole-model generation", "status": "DEAD"},
                                                 ],
                                             },
                                             {
@@ -527,8 +527,8 @@ BUCKET_TREES: dict[str, dict] = {
                                                     {"key": "r23_b_r13_base_checkpoint", "label": "adapter-free R13 fallback", "note": ".850 checkpoint, .460 holdout; simpler representation but loses the frozen selection metric", "status": "DEAD"},
                                                 ],
                                             },
-                                            {"label": "Round 24 KronQ W2/W3 premise screen", "note": "BUILT: two-sided curvature is compared with matched scalar codes before any generation promotion", "status": "OPEN"},
-                                            {"label": "Round 24 parity-lattice trellis premise screen", "note": "BUILT: deterministic E8-inspired parity control covers MLP/GDN/attention; it is not claimed as a QTIP/QuIP# reproduction", "status": "OPEN"},
+                                            {"label": "Round 24 KronQ W2/W3 premise screen", "note": "two-sided diagonal proxy worsened both activation error and recurrence drift", "status": "DEAD"},
+                                            {"label": "Round 24 parity-lattice trellis premise screen", "note": "75.40% local activation-MSE gain and 45.92% recurrence gain, but whole model scored 0/30; local lattice premise closed", "status": "DEAD"},
                                             {
                                                 "label": "Round 21: AAAC dual W4 GDN codebooks",
                                                 "note": "CLOSED after Round 22: activation weighting lowers local distortion, and LZMA solves the size miss, but every physical codebook row significantly regresses",
@@ -590,11 +590,12 @@ BUCKET_TREES: dict[str, dict] = {
                 "note": "Do not launch four whole-model ports. Run exact physical and block-coherence gates in this order, then promote only the first method that clears them",
                 "status": "OPEN",
                 "children": [
-                    {"label": "Round 24 A0: TWLA asymmetric-ternary premise screen", "note": "BUILT: pinned upstream audit plus project-native E2M control on shared Qwen3.5 fields; projected bytes cannot establish physical eligibility", "status": "OPEN"},
-                    {"label": "Round 24 A1: NanoQuant latent-binary ADMM premise screen", "note": "BUILT: pinned upstream audit plus bounded project-native ADMM control; promote only after shared quality and projected-size gates", "status": "OPEN"},
+                    {"label": "Round 24 A0: TWLA asymmetric-ternary premise screen", "note": "only 5.23% local gain and 919.5 MB projected size; rejected", "status": "DEAD"},
+                    {"label": "Round 24 A1: NanoQuant latent-binary ADMM premise screen", "note": "39.12% local gain and valid projected size, then 0/12 with 100% truncation; training-free transfer closed", "status": "DEAD"},
                     {"label": "A2: learned ButterflyQuant front-end", "note": "fixed Hadamard failed, but layer-specific orthogonal Givens butterflies are a changed premise. Promote only after >=25% block-error gain at charged angle bytes", "status": "OPEN"},
                     {"label": "A3: LittleBit-2 Joint-ITQ QAT", "note": "official Qwen3 support; binarized latent factors with hypercube alignment and multi-axis scales. High compute, so only after SVD-only vs Joint-ITQ block ablation", "status": "OPEN"},
-                    {"label": "Round 24 A4: recurrence-aware grouped ternary proxy", "note": "BUILT: optimize a GDN boundary against an ordered trajectory proxy and require both activation and drift improvements before n=12", "status": "OPEN"},
+                    {"label": "Round 24 A4: recurrence-aware grouped ternary proxy", "note": "67.72% recurrence gain but 919.5 MB projected size; physically invalid for A", "status": "DEAD"},
+                    {"label": "Round 25: direct realized GPTQ code QAT", "note": "BUILT: four physical B arms train bounded integer code shifts inside the top-k sequence objective; no adapter or post-hoc projection", "status": "OPEN"},
                 ],
             },
             {"label": "Round 13: AW/sigma-delta/SRR portfolio", "note": "all five arms failed the n=12 coherence gate", "status": "DEAD"},

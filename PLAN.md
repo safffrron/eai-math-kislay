@@ -75,6 +75,14 @@ rejects them at `.836–.861`. Round 23 completed the matched bake-off and Week 
 is frozen. The next decision is which changed-premise families receive one
 bounded closure campaign, as specified in `WEEK3-PLAN.md`.
 
+Round 24 completed that closure. NanoQuant binary and parity-lattice trellis
+were the only valid proxy promotions, with 39–75% local gains, but their
+whole-model signals were exactly zero. The physical R18 B control scored `.886`
+in the same invocation. Consequently the next round does not tune another
+local representation: Round 25 trains the realized GPTQ integer codes inside
+the sequence objective and serializes those same codes without an adapter or
+post-hoc projection.
+
 ---
 
 ## 3. Five established results that constrain everything
@@ -790,3 +798,5 @@ artifact itself belongs in the prescribed Hugging Face repository.
 | Aug 21 | **Move next to trajectory-constrained rate–distortion training** | if the closure campaign yields no winner, jointly train realized codes, exact byte allocation, sequence JSD, and recurrent-state drift instead of adding another local reconstruction proxy |
 | Aug 21 | **Freeze Round 24 as one exhaustive resumable suite** | seven family screens share real Qwen3.5 inputs/gradients; at most one candidate per band enters n=12/30→100→560, with 30-minute progress and R18 physical controls |
 | Aug 21 | **Keep Round-24 projections out of the submission frontier** | project-native mathematical ports and expanded BF16 candidates test changed premises; only a later compact writer can establish physical eligibility |
+| Aug 21 | **Close the Round-24 literature-transfer campaign** | NanoQuant and trellis improve local proxies by 39–75% yet score 0/12 and 0/30; five other families fail frozen proxy/size gates |
+| Aug 21 | **Make Round 25 optimize the submitted integer map** | four physical B arms train bounded W3/W4 GPTQ code shifts inside sequence JSD, discard proposal parameters, and serialize the realized codes without an adapter or post-hoc projection |

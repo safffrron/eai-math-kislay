@@ -14,6 +14,7 @@ path), each at 20% and 40%.
 | **[CHECKPOINT-5.md](CHECKPOINT-5.md)** | rounds 11–14; week-1 form correction and Track-1 C selection |
 | **[CHECKPOINT-6.md](CHECKPOINT-6.md)** | rounds 15–18; physical replication, causal controls, and new B/C frontiers |
 | **[CHECKPOINT-7.md](CHECKPOINT-7.md)** | rounds 19–22; replication failures, discrete recovery, and pre-Week-2 retrospective |
+| **[CHECKPOINT-8.md](CHECKPOINT-8.md)** | Round 24; seven changed-premise closures and the transition to direct code training |
 | **[WEEKLY-CHECKPOINT-1.md](WEEKLY-CHECKPOINT-1.md)** | candidate bake-off, exact artifact manifest, submission links and receipt |
 | **[WEEKLY-CHECKPOINT-2.md](WEEKLY-CHECKPOINT-2.md)** | five-contender matched bake-off and Week-2 submission freeze |
 | **RESULTS.md** | untracked build artifact — run `python scripts/results.py` |
@@ -79,14 +80,32 @@ paired-significant 8/1 advantage. The documented post-holdout decision chose
 R18 C for cross-year robustness. Both R18 models were packaged, cleanly
 reconstructed, hash-checked, and published for Track 1 and Track 2.
 
-Round 24 is now the frozen Week-3 closure campaign. It tests seven genuinely
-different premises—TWLA-style asymmetric ternary, NanoQuant-style latent
-binary ADMM, two-sided Kronecker curvature, parity-lattice trellis coding,
-expanded-rank ternary factors, recurrence-aware ternary optimization, and
-permutation-aligned predictive residuals—on one shared Qwen3.5 harness. It is
-resumable, reports progress every 30 minutes, promotes at most one family per
-band, and never labels a projected representation as a physical submission.
-See `WEEK3-PLAN.md` and `experiments/rounds/r24_frontier_closure/ROUND.md`.
+Round 24 completed its seven-family closure campaign. NanoQuant A and trellis B
+passed strong local proxy gates (39–75% lower activation error), then scored
+0/12 and 0/30 in whole-model generation. The same-invocation R18 B control
+remained healthy at `.886` over 560 problems, so the collapse is semantic, not
+an evaluation failure. Checkpoint 8 closes training-free representation
+transfer and freezes the next premise.
+
+Round 25 is a direct physical-code experiment. Four arms train bounded integer
+shifts of the exact W3/W4 GPTQ codes through a sequence-level teacher objective;
+rounding happens on every forward pass, and only the final integer map is
+written back into the original artifact. There is no adapter in the candidate
+and no post-training projection. See `WEEK3-PLAN.md` and
+`experiments/rounds/r25_trajectory_code_qat/ROUND.md`.
+
+On Pandu, Round 25 is launched from the existing `eai-math-kislay` checkout;
+the runner clears an inherited CUDA mask, performs setup itself, and resumes
+every completed stage:
+
+```bash
+git pull
+conda activate eai
+cd ~/projects/eai-math-kislay
+unset CUDA_VISIBLE_DEVICES
+./scripts/setup_round25.sh
+./scripts/run_round25.sh 2,3 data/traces.jsonl
+```
 
 ## Post-Week-2 workspace cleanup
 

@@ -225,10 +225,10 @@ FIELDS: list[dict] = [
                 },
                 {
                     "label": "Round-24 recurrence-aware ternary STE proxy",
-                    "status": "BUILT",
+                    "status": "DEAD",
                     "bucket": "A",
                     "note": "Quantize a whole GDN group against teacher trajectories rather than correcting each projection after the fact. Recent ternary SSM work reports that post-hoc Transformer corrections fail because recurrence accumulates error and identifies zero-ratio collapse as a training instability to monitor.",
-                    "gate": "Round 24 project-native recurrent proxy and generation funnel are built. Await the predeclared trajectory/error gate; a projected pass still requires a physical <=840 MB writer.",
+                    "gate": "FAILED SIZE GATE: recurrence drift improved 67.72%, but the projected representation is 919.5 MB and cannot enter A.",
                 },
                 {
                     "label": "KLT variance alignment for recurrent projections",
@@ -287,10 +287,10 @@ FIELDS: list[dict] = [
                 },
                 {
                     "label": "Fractional-bit trellis palette",
-                    "status": "OPEN",
+                    "status": "DEAD",
                     "bucket": "A/B",
                     "note": "Use QTIP/Q-Palette-style stateful trellis codes so effective vector dimension is not limited by an exponentially large codebook. Fractional rates let the physical allocator spend 1.5/1.75/2.25/... bits rather than jumping by a whole bit.",
-                    "gate": "Port one MLP and one GDN projection first. Include trellis state/tables and require >=15% lower activation-weighted error than scalar GPTQ at exactly matched file bytes plus deterministic decode.",
+                    "gate": "FAILED WHOLE MODEL: the Round-24 parity-lattice proxy improved local activation error 75.40% and recurrence drift 45.92%, then scored 0/30.",
                 },
                 {
                     "label": "Exact substring deduplication / grammar coding",
@@ -349,10 +349,10 @@ FIELDS: list[dict] = [
                 },
                 {
                     "label": "Round-24 E8-inspired parity-lattice premise screen",
-                    "status": "BUILT",
+                    "status": "DEAD",
                     "bucket": "B",
                     "note": "A deterministic 8-vector even-parity code tests whether lattice coupling pays for its 0.125-bpw parity stream. It does not implement QuIP#'s incoherence transform or E8P table.",
-                    "gate": "Round 24 builds a deterministic parity-lattice control against matched scalar codes on MLP, GDN and attention. It is an E8-inspired premise test, not a QuIP# reproduction; await evidence.",
+                    "gate": "FAILED WHOLE MODEL: 75.40% activation-MSE and 45.92% recurrence gains promoted it, then generation scored 0/30 with zero parse.",
                 },
             ],
         },
@@ -373,17 +373,17 @@ FIELDS: list[dict] = [
             "children": [
                 {
                     "label": "Round-24 signature-aligned predictive residual",
-                    "status": "BUILT",
+                    "status": "DEAD",
                     "bucket": "A",
                     "note": "Match same-shaped MLP rows by deterministic signatures before anchor-plus-residual prediction; this is a cheap alignment premise, not an optimal-transport solver.",
-                    "gate": "Round 24 builds deterministic bijective row alignment plus anchor/residual coding and a whole-model diagnostic. Await the frozen >=20% proxy gate.",
+                    "gate": "FAILED PROMOTION: only 13.35% activation-MSE and 6.67% recurrence gains, below the frozen threshold.",
                 },
                 {
                     "label": "Round-24 two-sided diagonal K-FAC premise screen",
-                    "status": "BUILT",
+                    "status": "DEAD",
                     "bucket": "B/C",
                     "note": "Round 17 used diagonal output sensitivity only. KronQ instead combines input activation covariance and output-gradient covariance, rotates both matrix axes, and allocates precision by their Kronecker traces; its solver needs one extra backward capture rather than full retraining.",
-                    "gate": "Round 24 builds a two-sided diagonal K-FAC premise test using real inputs and output gradients. It is not full upstream KronQ; await its matched-byte and recurrence gates.",
+                    "gate": "FAILED: activation MSE worsened 71.60% and recurrence drift worsened 28.68% on the matched Qwen3.5 screen.",
                 },
                 {
                     "label": "Global multiple-choice bit knapsack",
@@ -424,17 +424,17 @@ FIELDS: list[dict] = [
                 },
                 {
                     "label": "Round-24 TWLA-inspired asymmetric E2M screen",
-                    "status": "BUILT",
+                    "status": "DEAD",
                     "bucket": "A",
                     "note": "E2M asymmetric ternary relocation plus a Kronecker tri-modal rotation directly attacks the zero-parse ternary cold start. The released implementation supports Qwen3. At 1.58 bits, the 3.565B major body is about 704 MB; adding the project's roughly 87 MB fixed floor leaves about 49 MB below A before method metadata.",
-                    "gate": "Round 24 pins and audits upstream TWLA, then tests a project-native asymmetric E2M ternary primitive across Qwen3.5 MLP/GDN/attention. Await evidence; no upstream-equivalence claim.",
+                    "gate": "FAILED: only 5.23% local gain and the projected representation is 79.5 MB outside Bucket A.",
                 },
                 {
                     "label": "Round-24 NanoQuant-inspired binary ADMM screen",
-                    "status": "BUILT",
+                    "status": "DEAD",
                     "bucket": "A",
                     "note": "A calibration-only mixture of low-rank binary bases with ADMM initialization and block/model reconstruction. Official code supports Qwen3 and 1.0/0.8/0.55 effective bpw, provides Qwen3-4B results and binary CUDA kernels.",
-                    "gate": "Round 24 pins and audits upstream NanoQuant and builds a bounded project-native latent-binary ADMM premise test. Await evidence before any full upstream Qwen3.5 port.",
+                    "gate": "FAILED WHOLE MODEL: 39.12% activation-MSE and 37.47% recurrence gains promoted it, then generation scored 0/12 with 100% truncation.",
                 },
                 {
                     "label": "LittleBit-2 latent binary geometry alignment",
@@ -445,10 +445,10 @@ FIELDS: list[dict] = [
                 },
                 {
                     "label": "Round-24 ExTernD-inspired ternary factor screen",
-                    "status": "BUILT",
+                    "status": "DEAD",
                     "bucket": "C",
                     "note": "Factor W as ternary B diag(D) C with inner rank above full rank so later components monotonically correct earlier residuals. ExTernD directly reports a Qwen3.5-4B conversion around 5.7 effective bpw with WikiText-2 perplexity only 3.2% above BF16; this is a credible C alternative, not an A method.",
-                    "gate": "Round 24 builds a bounded B-diag(D)-C ternary factor test and projected whole-model diagnostic. ExTernD remains paper-only; await evidence and require a real factor packer before frontier status.",
+                    "gate": "FAILED PROXY: the bounded Qwen3.5 factor transfer caused catastrophic activation and recurrence error, so no whole-model artifact was justified.",
                 },
                 {
                     "label": "Plain global low rank / unaligned deltas",

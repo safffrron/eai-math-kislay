@@ -1,8 +1,8 @@
 # Week 3 plan — close the known space, then cross the frontier
 
-Status: **ROUND 24 BUILT; fixed seven-family closure roster awaiting Pandu evidence**
+Status: **ROUND 24 COMPLETE; CHECKPOINT 8 FROZEN; ROUND 25 DIRECT-CODE SUITE BUILT**
 
-Round 24 is implemented as one resumable, long-running suite. The upstream
+Round 24 completed as one resumable suite. The upstream
 source audit pins exact commits without installing foreign packages into the
 verified `eai` environment. Its shared Qwen3.5 field cache feeds all seven
 screens, the promotion file is frozen before generation, and at most one
@@ -14,7 +14,8 @@ figures are projections used only for promotion. Expanded BF16 candidates are
 generation diagnostics and explicitly remain submission-ineligible until a
 real compact writer reproduces the evaluated values. The R18 B/C artifacts are
 the same-invocation physical controls. This distinction is enforced in the
-reports and collector.
+reports and collector. NanoQuant A and trellis B passed the proxy selection,
+then scored 0/12 and 0/30. No family moved a frontier.
 
 Week 2 established valid 20% and 40% submissions. Week 3 is not another local
 search around their ranks, seeds, or allocation thresholds. Its first purpose
@@ -130,6 +131,21 @@ drift. That is the project’s planned step beyond existing recipes.
 4. **Days 3–4:** at most three whole-model funnels with incumbents.
 5. **Day 5:** checkpoint the closures; either deepen a real winner or begin
    trajectory-constrained rate–distortion training.
+
+## Round 25 implementation
+
+Round 25 implements the first exact version of that transition for Bucket B.
+It begins with the retained physical `m3l4a8e8` artifact and registers a
+bounded low-rank proposal over each selected GPTQ code matrix. Every forward
+uses rounded and clamped integer codes through a straight-through estimator.
+At held-out selection, those realized integers replace the original packed
+stream; the proposal field and optimizer are discarded.
+
+Four arms isolate the main causal questions: all-body versus attention/GDN
+scope, uniform versus completion-tail trajectory weighting, and one-step
+versus two-step code mobility. Each artifact is byte-validated before restore,
+must pass n=30 coherence, and then receives an n=100 matched gate. The gate
+winner is frozen before n=560 and compared with R18 in the same invocation.
 
 The plan intentionally separates breadth from depth: every round introduces a
 new premise, while only evidence-backed survivors receive expensive refinement.

@@ -1,4 +1,4 @@
-# Technical retrospective after Round 23 and Week 2
+# Technical retrospective after Round 24 and Week 2
 
 This is the mechanism-level view of rounds 1–23 and the Week-2 submission.
 Chronological details remain in each round document. Here, a technique
@@ -25,7 +25,10 @@ are in `WEEKLY-CHECKPOINT-2.md`; the bounded next campaign is in
 
 ## The global search was broad, not locally optimized
 
-The project has now tested every major lever independently and in composition:
+The project has now tested every major lever independently and in composition.
+Round 24 additionally ports seven changed-premise ideas from current literature
+onto real Qwen3.5 activation fields rather than accepting architecture claims
+from their source repositories:
 
 | axis | explored mechanisms | current conclusion |
 |---|---|---|
@@ -38,10 +41,18 @@ The project has now tested every major lever independently and in composition:
 | representation | sharing, sparse/VQ, Hadamard, sigma-delta, GSQ, adaptive codebooks | every tested A representation fails; AAAC lowers local error but hurts generation |
 | discrete recovery | deterministic and stochastic projection into frozen codes | nearest rounding erases updates; stochastic maps are seed-sensitive and not reliably selectable |
 | validation | n=12/30/100/560 funnel, paired flips, exact no-change controls | generation variance is material; one historical point estimate is not a causal effect |
+| changed representation | TWLA, NanoQuant, KronQ, trellis/E8, ExTernD, recurrence-aware ternary, predictive residuals | even 39–75% local proxy gains can become zero whole-model accuracy |
 
 The search is globally constrained now, not exhausted in principle. New work
 must change a failed premise—such as training the realized discrete codes
 end-to-end—not add another rank, alpha, seed, or local proxy to a closed branch.
+
+Round 24 supplies the decisive bridge to that next phase. NanoQuant A and the
+trellis B representation passed their predeclared local gates, then scored
+0/12 and 0/30 respectively. The R18 B physical control remained healthy at
+`.886` n=560 in the same invocation. This rules out an evaluator failure and
+makes direct sequence-level optimization of the realized physical codes—not a
+different local quantizer—the next justified experiment.
 
 ## What robustly worked
 

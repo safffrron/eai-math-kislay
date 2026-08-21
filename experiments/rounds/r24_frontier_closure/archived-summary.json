@@ -1,0 +1,25 @@
+{
+  "round": 24,
+  "status": "complete",
+  "completed_stages": 31,
+  "elapsed_seconds": 4260,
+  "design": "four pinned upstream audits, seven Qwen3.5 changed-premise proxy screens, and a frozen one-per-band generation funnel",
+  "settings": {"max_new_tokens": 32768, "repetition_penalty": 1.2},
+  "fields": {"traces": 12, "tokens": 18432, "supervised_tokens": 17006, "mean_loss": 0.3412272135, "representative_linears": 8, "cache_bytes": 97622521},
+  "screens": {
+    "twla": {"band":"A","projected_bytes":919462272,"margin_bytes":-79462272,"activation_mse_gain":0.0523,"recurrence_gain":0.0298,"promoted":false},
+    "nanoquant": {"band":"A","projected_bytes":638312832,"margin_bytes":201687168,"activation_mse_gain":0.3912,"recurrence_gain":0.3747,"promoted":true},
+    "kronq": {"band":"B","projected_bytes":1665261952,"margin_bytes":17138048,"activation_mse_gain":-0.7160,"recurrence_gain":-0.2868,"promoted":false},
+    "trellis": {"band":"B","projected_bytes":1307435392,"margin_bytes":374964608,"activation_mse_gain":0.7540,"recurrence_gain":0.4592,"promoted":true},
+    "externd": {"band":"C","projected_bytes":2606494080,"margin_bytes":753505920,"activation_mse_gain":-1481.73,"recurrence_gain":-45.74,"promoted":false},
+    "recurrent": {"band":"A","projected_bytes":919462272,"margin_bytes":-79462272,"activation_mse_gain":0.3282,"recurrence_gain":0.6772,"promoted":false},
+    "predictive": {"band":"B","projected_bytes":1516626304,"margin_bytes":165773696,"activation_mse_gain":0.1335,"recurrence_gain":0.0667,"promoted":false}
+  },
+  "generation": {
+    "nanoquant_signal": {"band":"A","n":12,"accuracy":0.0,"parse":0.0,"truncation":1.0,"mean_tokens":32768},
+    "trellis_signal": {"band":"B","n":30,"accuracy":0.0,"parse":0.0,"truncation":0.7,"mean_tokens":25696},
+    "incumbent_b_r18_gate": {"band":"B","n":100,"accuracy":0.870,"parse":0.940,"truncation":0.050,"mean_tokens":8208,"accuracy_when_finished":0.916},
+    "incumbent_b_r18_checkpoint": {"band":"B","n":560,"accuracy":0.886,"parse":0.964,"truncation":0.041,"mean_tokens":7275,"accuracy_when_finished":0.922,"aime_accuracy":0.567,"hmmt_accuracy":0.367,"math500_accuracy":0.936}
+  },
+  "decision": "No family moved a frontier. NanoQuant and trellis passed local proxy gates but collapsed at whole-model generation. Training-free changed-representation transfer is closed; next work must optimize realized physical codes against sequence trajectories."
+}
