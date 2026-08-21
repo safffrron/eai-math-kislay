@@ -41,7 +41,25 @@ make_public_repo() {
 
 upload_metadata() {
   local repo="$1" source="$2"
-  hf upload "$repo" "$source/README.md" README.md
+  local card="$STAGE_ROOT/$(echo "$repo" | tr '/' '_')-README.md"
+  python -c '
+import pathlib, sys
+source, target = map(pathlib.Path, sys.argv[1:])
+frontmatter = """---
+library_name: transformers
+pipeline_tag: text-generation
+base_model: Qwen/Qwen3.5-4B
+tags:
+- qwen3.5
+- quantization
+- cs6013
+---
+
+"""
+text = source.read_text()
+target.write_text(text if text.startswith("---\n") else frontmatter + text)
+' "$source/README.md" "$card"
+  hf upload "$repo" "$card" README.md
   hf upload "$repo" "$source/code.py" code.py
   hf upload "$repo" "$source/pyproject.toml" pyproject.toml
   hf upload "$repo" "$source/src" src
@@ -64,7 +82,12 @@ def digest(path):
     return h.hexdigest()
 if target == "20":
     root=pathlib.Path(adapter)
-    files={str(p.relative_to(root)): {"bytes":p.stat().st_size,"sha256":digest(p)} for p in sorted(root.rglob("*")) if p.is_file()}
+    files={}
+    for p in sorted(root.rglob("*")):
+        if not p.is_file(): continue
+        name=str(p.relative_to(root))
+        if name == "README.md": name = "ADAPTER_NOTES.md"
+        files[name]={"bytes":p.stat().st_size,"sha256":digest(p)}
     data={"track":int(track),"target":20,"charged_bytes":pathlib.Path(base).stat().st_size+pathlib.Path(keep).stat().st_size+sum(v["bytes"] for v in files.values()),"base":{"bytes":pathlib.Path(base).stat().st_size,"sha256":digest(base)},"keep_ids":{"bytes":pathlib.Path(keep).stat().st_size,"sha256":digest(keep)},"adapter_files":files}
 else:
     data={"track":int(track),"target":40,"charged_bytes":pathlib.Path(c_art).stat().st_size,"artifact":{"bytes":pathlib.Path(c_art).stat().st_size,"sha256":digest(c_art)},"allocation_report":{"bytes":pathlib.Path(c_report).stat().st_size,"sha256":digest(c_report)}}
@@ -85,7 +108,15 @@ for track in 1 2; do
       hf upload "$repo" "$B_BASE" week02_20_base.ptz
       hf upload "$repo" "${B_BASE}.json" week02_20_base.ptz.json
       hf upload "$repo" "$B_KEEP" week02_20_keep_ids.json
-      hf upload "$repo" "$B_ADAPTER" adapter
+      hf upload "$repo" "$B_ADAPTER/adapter_config.json" adapter/adapter_config.json
+      hf upload "$repo" "$B_ADAPTER/adapter_model.safetensors" adapter/adapter_model.safetensors
+      hf upload "$repo" "$B_ADAPTER/training_report.json" adapter/training_report.json
+      # PEFT generated README metadata names a local training path as its base
+      # model. Hugging Face correctly rejects that value as a model ID. Keep
+      # the byte-identical provenance text under a non-card filename instead.
+      if [[ -f "$B_ADAPTER/README.md" ]]; then
+        hf upload "$repo" "$B_ADAPTER/README.md" adapter/ADAPTER_NOTES.md
+      fi
     else
       hf upload "$repo" "$C_ART" week02_40_tail_fisher_block64.pt
       hf upload "$repo" "${C_ART}.json" week02_40_tail_fisher_block64.pt.json
@@ -98,7 +129,7 @@ repo, target = sys.argv[1:]
 files = HfApi().list_repo_files(repo)
 required = {"code.py", "README.md", "artifact-manifest.json"}
 if target == "20":
-    required |= {"week02_20_base.ptz", "week02_20_base.ptz.json", "week02_20_keep_ids.json", "adapter/adapter_config.json", "adapter/adapter_model.safetensors", "adapter/training_report.json"}
+    required |= {"week02_20_base.ptz", "week02_20_base.ptz.json", "week02_20_keep_ids.json", "adapter/adapter_config.json", "adapter/adapter_model.safetensors", "adapter/training_report.json", "adapter/ADAPTER_NOTES.md"}
 else:
     required |= {"week02_40_tail_fisher_block64.pt", "week02_40_tail_fisher_block64.pt.json", "block_adaptive_report.json"}
 missing = sorted(required - set(files))
