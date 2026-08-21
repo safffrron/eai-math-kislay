@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Dry-run-first cleanup of reproducible checkpoints after Week-1 packing.
+"""Historical dry-run-first cleanup after Week-1 packing.
+
+For the current post-Week-2 retained state, use
+``scripts/72_cleanup_week2_workspace.py``.  This older command remains only so
+the Week-1 workflow is reproducible.
 
 The script never deletes by glob. It has an explicit allow-list, verifies that
 the final physical artifact exists, and defaults to a size report. Pass

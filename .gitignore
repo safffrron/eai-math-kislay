@@ -41,6 +41,7 @@ hf_cache/
 experiments/logs/
 experiments/rounds/**/logs/
 experiments/adhoc/logs/
+experiments/log-archives/
 checkpoints/
 data/
 .round11/

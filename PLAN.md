@@ -3,6 +3,13 @@
 Working document. Every claim should be traceable to `RESULTS.md`,
 `EXPERIMENTS.md`, or a cited paper. Updated as results land.
 
+**Week-2 freeze:** R18 grouped-JSD B and R18 answer-tail C were published for
+both tracks. Round 23's matched evidence, the documented C robustness override,
+and exact revisions live in `WEEKLY-CHECKPOINT-2.md`. Week 3 will first close
+the strongest untested changed-premise families under the bounded gates in
+`WEEK3-PLAN.md`; it will not resume rank/seed/threshold tuning around closed
+branches.
+
 ---
 
 ## 1. What we are optimizing
@@ -33,8 +40,8 @@ CP1 is 30% of the course grade; its leaderboard component ~18%.
 
 | Bucket | Ours | Best published | Verdict |
 |---|---|---|---|
-| **C** | **3.359426 GB / 0.946 physical at n=560** | Red Hat W4A16, 5.2 GB | **answer-tail successive refinement; provisional +0.6 over BF16 sample** |
-| **B** | charged physical W3/W4/W8 + JSD **0.896 at n=560** | unsloth UD-IQ2_XXS, 1.52 GB, usable | **teacher-distribution correction wins** |
+| **C** | **3.359426 GB / 0.946 historical; .918 matched** | Red Hat W4A16, 5.2 GB | **R18 submitted after documented holdout-robustness override** |
+| **B** | charged physical W3/W4/W8 + JSD **.896 historical; .871 matched** | unsloth UD-IQ2_XXS, 1.52 GB, usable | **R18 submitted; teacher-distribution correction retained** |
 | **A** | nothing | nothing published | open field |
 
 Round 8 removed the central uncertainty below 3.2 bpw: exact recipe
@@ -62,10 +69,11 @@ Rounds 19–22 do not move either point estimate. B approximately repeats at
 `.891` in Round 19 and again through one adapter-free stochastic code map in
 Round 22, while all local rank/cache/scope extensions remain below `.896`.
 C's independent Round-19 allocator rows `.914–.927` fail to reproduce `.946`,
-so R16 `.932` remains its robust reference. Round 21 closes nearest-grid
-projection; Round 22 makes adaptive codebooks physically fit but rejects them
-at `.836–.861`. The next decision is a matched submission bake-off, not another
-historical maximum.
+so R16 `.932` remains its robust research reference. Round 21 closes
+nearest-grid projection; Round 22 makes adaptive codebooks physically fit but
+rejects them at `.836–.861`. Round 23 completed the matched bake-off and Week 2
+is frozen. The next decision is which changed-premise families receive one
+bounded closure campaign, as specified in `WEEK3-PLAN.md`.
 
 ---
 
@@ -774,4 +782,8 @@ artifact itself belongs in the prescribed Hugging Face repository.
 | Aug 21 | **Freeze research for tomorrow's submission round** | next round creates Checkpoint 7 and Weekly Checkpoint 2, evaluating retained B/C frontiers across all official protocols before packaging |
 | Aug 21 | **Round 23 is a five-contender matched bake-off** | evaluate R18/R13 B and R18/R16/Week-1 C on gate and checkpoint, freeze one winner per band, then run all five holdouts descriptively; do not regenerate known losers |
 | Aug 21 | **Keep R18 JSD as the 20% protocol winner** | matched checkpoint `.871` vs R13 `.850`; the 33/21 flips are directional and both models tie on holdout |
-| Aug 21 | **Do not hide the 40% selection conflict** | frozen checkpoint selects Week-1 C `.929`, but R18 C wins holdout `.603→.492` with 8/1 flips (`p=.039`); packaging awaits an explicit protocol-versus-robustness choice |
+| Aug 21 | **Do not hide the 40% selection conflict** | frozen checkpoint selects Week-1 C `.929`, but R18 C wins holdout `.603→.492` with 8/1 flips (`p=.039`); record the conflict before making any override |
+| Aug 21 | **Submit R18 C by an explicit robustness override** | checkpoint difference is not significant, while the cross-year holdout advantage over Week-1 is paired-significant; retain both the precommit and override |
+| Aug 21 | **Freeze and clean Week 2 before new work** | retain compact winners and reusable sensitivity/allocation caches; remove only hash-guarded, allowlisted restores, rejects, completed round state, and frozen local copies |
+| Aug 21 | **Give known families one bounded closure campaign** | audit TWLA, NanoQuant, KronQ, trellis/E8, and ExTernD at representative Qwen3.5/GDN shapes; failed premises receive no rank/seed sweep |
+| Aug 21 | **Move next to trajectory-constrained rate–distortion training** | if the closure campaign yields no winner, jointly train realized codes, exact byte allocation, sequence JSD, and recurrent-state drift instead of adding another local reconstruction proxy |

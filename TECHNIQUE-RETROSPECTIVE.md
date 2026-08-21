@@ -1,7 +1,7 @@
-# Technical retrospective after Round 22
+# Technical retrospective after Round 23 and Week 2
 
-This is the mechanism-level view of rounds 1–22 before the Week-2 submission
-round. Chronological details remain in each round document. Here, a technique
+This is the mechanism-level view of rounds 1–23 and the Week-2 submission.
+Chronological details remain in each round document. Here, a technique
 counts as a model improvement only when a physically valid artifact improves
 generation—not when a proxy loss, nominal bit count, or uncharged model moves.
 
@@ -10,14 +10,18 @@ generation—not when a proxy loss, nominal bit count, or uncharged model moves.
 | bucket | best observed | robust reference | confidence and action |
 |---|---:|---:|---|
 | A / 10% | no correct candidate | none | pause; every training-free and local-learning path scored zero |
-| B / 20% | **R18 `.896` at 1.657231 GB** | R13 `.879` at 1.626482 GB | submit only after the matched weekly bake-off; R19/R22 reach `.891` but do not improve it |
-| C / 40% | **R18 `.946` at 3.359426 GB** | R16 `.932` at 3.350409 GB | compare both in the weekly bake-off; R19 failed to reproduce the `.946` allocator |
+| B / 20% | **R18 `.896` historical; `.871` matched** | R13 `.879` historical; `.850` matched | R18 grouped-JSD submitted to both tracks |
+| C / 40% | **R18 `.946` historical; `.918` matched** | R16 `.932` historical; `.918` matched | R18 submitted by documented holdout-robustness override |
 
 Round 22 moves no frontier. LZMA makes full adaptive-codebook artifacts fit,
 but every AAAC row significantly loses to R18. Stochastic projection reaches
 `.891` without adapter bytes, but equal-gain seeds score `.871` and `.891`.
 Therefore neither lower local distortion nor unbiased expected codes is a
-submission-selection rule.
+submission-selection rule. Round 23 then froze all comparisons in one matched
+invocation, reconstructed every artifact, and exposed the checkpoint/holdout C
+conflict instead of hiding it. The exact Week-2 submission decision and URLs
+are in `WEEKLY-CHECKPOINT-2.md`; the bounded next campaign is in
+`WEEK3-PLAN.md`.
 
 ## The global search was broad, not locally optimized
 

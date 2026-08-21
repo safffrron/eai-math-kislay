@@ -1,0 +1,131 @@
+# Week 3 plan — close the known space, then cross the frontier
+
+Status: **PLANNING ONLY; no Round 24 implementation has been frozen**
+
+Week 2 established valid 20% and 40% submissions. Week 3 is not another local
+search around their ranks, seeds, or allocation thresholds. Its first purpose
+is to close the strongest untested *premises* already present in the experiment
+and cross-domain trees. Once those gates are resolved, compute moves to a new
+globally trained discrete representation.
+
+## Definition of “exhausted”
+
+An idea family is exhausted for this project when:
+
+1. its public implementation or mathematical primitive has been ported to one
+   Qwen3.5 MLP, one full-attention projection, and one complete GDN block;
+2. its physical bytes include codes, scales, tables, transforms, selectors,
+   residuals, and outer-codec headers;
+3. it fails its predeclared block-output, 16k-token recurrence, or byte gate;
+   or, after passing those gates, fails the standard n=12→30→100→560
+   generation funnel;
+4. one control and one best serious configuration have been tested. A failed
+   premise does not receive an open-ended alpha/rank/seed sweep.
+
+This closes mechanisms, not paper names. Several implementations of the same
+local reconstruction objective do not count as independent breadth.
+
+## Campaign structure
+
+### Stage 0 — one shared diagnostic harness
+
+Build a representative-shape harness before any whole-model conversion. It
+captures dense teacher inputs, outputs, output gradients, and long GDN state
+trajectories once, then gives every family identical measurements:
+
+- ordinary and activation-weighted reconstruction error;
+- teacher-logit JSD and block-output cosine;
+- GDN state drift at 2k, 8k, and 16k tokens;
+- exact physical bytes and restore determinism;
+- encode/decode time as a diagnostic, not a leaderboard claim.
+
+This is the main speedup. Most ideas should die in minutes or hours instead of
+creating a 9 GB restore and a long generation run.
+
+### Stage 1 — close five known high-value families
+
+| priority | family | bucket | changed premise | promotion gate |
+|---:|---|---|---|---|
+| 1 | TWLA asymmetric ternary manifold PTQ | A | ternary failure may be a bad coordinate system, not an impossible rate | exact ≤840 MB projection, nonzero n=12, stable GDN trajectory |
+| 2 | NanoQuant ADMM binary factorization | A | learned binary factors may preserve global structure that scalar binary codes destroy | Qwen3.5/GDN portability, charged ≤840 MB, nonzero n=12 |
+| 3 | Kronecker two-sided curvature | B/C | R17 used diagonal sensitivity; rotate/allocate with both input and output curvature | ≥15% matched-byte block/JSD improvement and ≥30% lower GDN drift |
+| 4 | fractional trellis / E8 lattice codes | A/B | vector geometry and fractional rates may beat independent scalar groups | deterministic physical decoder and ≥15% matched-byte error improvement on MLP and GDN |
+| 5 | ExTernD expanded-rank ternary factorization | C | an alternate factorized representation may preserve function better than mixed scalar bits | physically ≤3.36 GB and block/JSD win before n=30 |
+
+Each family gets a portability audit, one representative control, and one best
+candidate. Failed imports or silently skipped GDN tensors are failures, not
+partial successes. The verified `eai` environment remains unchanged; foreign
+implementations live in `.work/r24/` and export neutral artifacts.
+
+### Stage 2 — finish the recurrent and codec premises
+
+Only families surviving Stage 1 enter combinations. In parallel, run two
+bounded tests that use infrastructure already researched:
+
+- **recurrence-aware grouped ternary KD:** train a whole GDN group against
+  teacher trajectories and explicitly monitor zero-ratio collapse;
+- **permutation-aligned inter-layer predictive coding:** align MLP neurons
+  before coding keyframes plus residuals, changing the failed mean-sharing
+  premise while charging the permutation and residual stream.
+
+The learned hyperprior, tokenizer graph, scale DPCM, and generic entropy codecs
+remain supporting storage mechanisms. They are applied only after a quality
+representation wins; storage savings alone never promote a model.
+
+### Stage 3 — whole-model funnel and submissions
+
+At most three new representations advance: the best A precursor, the best B
+challenger, and the best C challenger. Incumbent R18 B/C artifacts run as
+same-invocation controls. Generation uses the frozen evaluation settings and
+records per-problem paired flips, termination, parse, token length, and
+accuracy-when-finished.
+
+Promotion requires:
+
+- A: nonzero n=12 and exact ≤840 MB before any larger tier;
+- B: exact ≤1.68 GB and checkpoint improvement over the matched R18 reference;
+- C: exact ≤3.36 GB, checkpoint improvement, and no holdout robustness collapse;
+- all: deterministic restore and complete physical accounting.
+
+## The transition into unknown territory
+
+The five Stage-1 families and two Stage-2 structural premises get one campaign,
+not an indefinite series. If none advances, the literature-transfer phase is
+declared closed and the next round becomes a genuinely new method:
+
+**trajectory-constrained rate–distortion training.** Jointly optimize the
+realized discrete codes, per-block bit allocation, and Qwen3.5 recurrent state
+trajectory against a teacher sequence objective under an exact byte
+Lagrangian. This combines three signals that have only been tested separately:
+
+1. R18 showed that teacher-distribution matching can improve a physical model;
+2. R21–R22 showed that optimizing local weight error does not select good
+   discrete codes;
+3. GDN recurrence makes single-layer reconstruction an incomplete objective.
+
+Unlike post-hoc LoRA projection, the submitted codes themselves receive the
+gradient. Unlike a fixed global allocator, the byte price is part of training.
+Unlike local GSQ, the objective includes sequence logits and recurrent-state
+drift. That is the project’s planned step beyond existing recipes.
+
+## Order and time budget
+
+1. **Day 1:** diagnostic harness and exact-byte adapters.
+2. **Days 1–2:** parallel representative-block audits for all five families.
+3. **Day 3:** recurrent/predictive structural gates and selection freeze.
+4. **Days 3–4:** at most three whole-model funnels with incumbents.
+5. **Day 5:** checkpoint the closures; either deepen a real winner or begin
+   trajectory-constrained rate–distortion training.
+
+The plan intentionally separates breadth from depth: every round introduces a
+new premise, while only evidence-backed survivors receive expensive refinement.
+
+## Decisions before Round 24 is built
+
+- Verify licenses and exact upstream commits for all external implementations.
+- Fix the representative tensor/block roster and byte-accounting schema.
+- Predeclare numerical promotion thresholds and maximum candidate count.
+- Estimate disk and wall-clock costs after the ports, not from paper claims.
+- Decide whether Round 24 is one resumable suite or a short port-audit round
+  followed by a separately frozen generation round.
+

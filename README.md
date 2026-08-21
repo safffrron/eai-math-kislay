@@ -1,8 +1,9 @@
 # CS6013 Efficient AI — Qwen3.5-4B, math domain
 
-Compressing `Qwen/Qwen3.5-4B` for a hidden math benchmark. Week 1 used two
-tracks and four repositories: **Track 1** (pure size) and **Track 2** (size,
-restricted to techniques with a real CUDA speedup story), each at 20% and 40%.
+Compressing `Qwen/Qwen3.5-4B` for a hidden math benchmark. Weeks 1 and 2 used
+two tracks and four repositories per week: **Track 1** (pure size) and
+**Track 2** (size, restricted to techniques with a credible CUDA speedup
+path), each at 20% and 40%.
 
 | | |
 |---|---|
@@ -20,6 +21,7 @@ restricted to techniques with a real CUDA speedup story), each at 20% and 40%.
 | **[out-of-the-box.md](out-of-the-box.md)** | cross-domain idea forest — generated, run `python scripts/render_out_of_box.py` |
 | **[TECHNIQUE-RETROSPECTIVE.md](TECHNIQUE-RETROSPECTIVE.md)** | what worked, failed, and which premise is next |
 | **[PLAN.md](PLAN.md)** | workstreams, priorities, open questions, decision log |
+| **[WEEK3-PLAN.md](WEEK3-PLAN.md)** | bounded closure of known methods and the transition to a new discrete objective |
 | **[NAMING-CONVENTIONS.md](NAMING-CONVENTIONS.md)** | canonical Round-15+ workspace layout and retention rules |
 
 Checkpoint documents are frozen snapshots. Checkpoint 4 freezes rounds 8–10;
@@ -41,8 +43,8 @@ install, download and hash-check the Hub artifact, restore BF16, then smoke-test
 and evaluate. Reproduction is deliberately separated because it is not needed
 to evaluate an uploaded checkpoint.
 
-After changing submission READMEs or small runtime metadata, refresh all four
-public Hugging Face model cards without re-uploading the model artifacts:
+Week-2 submission repositories and model cards are frozen. The historical
+Week-1 metadata refresh command is retained only for reproducibility:
 
 ```bash
 git pull
@@ -59,8 +61,8 @@ and the C model at 40% to both tracks, using one form response per target.
 | Bucket | Band | Size | bits/weight | Status |
 |---|---|---|---|---|
 | **A** | ≤10% | ≤0.84 GB | ≤1.60 | **No viable candidate; ordinary recovery closed** |
-| **B** | 10–20% | 0.84–1.68 GB | 1.60–3.20 | **1.626 GB / 0.879 physical at n=560** |
-| **C** | 20–40% | 1.68–3.36 GB | 3.20–6.40 | **3.350409 GB / 0.932 physical at n=560** |
+| **B** | 10–20% | 0.84–1.68 GB | 1.60–3.20 | **1.657 GB R18 grouped-JSD; Week-2 submitted** |
+| **C** | 20–40% | 1.68–3.36 GB | 3.20–6.40 | **3.359 GB R18 tail refinement; Week-2 submitted** |
 
 The scoring inverts the usual objective: **there is no reward for being smaller
 than your bucket allows**, so every submission should sit just under its ceiling.
@@ -73,9 +75,22 @@ Round 23 completed the matched Week-2 bake-off. At 20%, R18 grouped-JSD wins
 checkpoint `.871` versus R13 `.850`; their holdouts tie at `.444/.460`. At 40%,
 the frozen checkpoint rule selects the Week-1 block64 artifact `.929` over R18
 and R16 `.918/.918`, but R18 wins the 2026 holdout `.603` versus `.492`, with a
-paired-significant 8/1 advantage. B packaging is settled; C packaging remains
-an explicit protocol-fidelity versus cross-year-robustness decision recorded in
-`WEEKLY-CHECKPOINT-2.md`.
+paired-significant 8/1 advantage. The documented post-holdout decision chose
+R18 C for cross-year robustness. Both R18 models were packaged, cleanly
+reconstructed, hash-checked, and published for Track 1 and Track 2.
+
+## Post-Week-2 workspace cleanup
+
+`scripts/72_cleanup_week2_workspace.py` verifies the frozen winners and their
+published hashes before showing any cleanup target. It defaults to a dry run,
+uses no deletion globs, and can archive completed raw logs before removing the
+source directories. The retained state is the R13 compact B base, R18 B/C
+winners, short2500 source, and reusable R15–R18 sensitivity/allocation caches.
+
+```bash
+python scripts/72_cleanup_week2_workspace.py --include-caches --archive-logs
+# Review every path, then repeat with --apply.
+```
 
 bf16 baseline is **8.41 GB / 0.940** (`bf16_rp120`, greedy + rp=1.20 — bf16's
 actual optimum; the earlier 0.950 at rp=1.10 matched no run and was retired).
