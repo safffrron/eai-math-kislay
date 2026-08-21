@@ -1,6 +1,6 @@
 # Weekly checkpoint 2 — submission decision
 
-Status: **ROUND-23 EVIDENCE COMPLETE; C PACKAGING DECISION PENDING**
+Status: **WINNERS FROZEN; SUBMISSION PACKAGING IN PROGRESS**
 
 Enrollment: `25M2111`
 
@@ -57,9 +57,12 @@ not decisive: Week-1 versus R18 is 22/16 (`p=.417692`) and versus R16 is 21/15
 
 The C holdout is a material warning. R18 beats the frozen Week-1 selection
 eight-to-one on paired holdout flips (`p=.039062`) and `.603→.492` overall.
-This does not mutate the precommit, but it must be resolved explicitly before
-packaging: protocol fidelity favors Week-1 C; cross-year robustness favors R18
-C. No model has been uploaded or submitted from this result yet.
+This does not mutate the precommit. The final human submission decision is an
+explicit post-holdout override to `c_r18_tail`: the checkpoint gap is small and
+not statistically decisive, while the cross-year paired holdout advantage is
+significant and directly addresses the distribution shift expected in TA
+evaluation. The precommit and override are both retained so the audit trail is
+not rewritten after seeing holdout.
 
 ## Selected 20% representation
 
@@ -79,36 +82,34 @@ C. No model has been uploaded or submitted from this result yet.
 - clean reconstruction: PASS; base restored from compact artifact and the
   retained adapter merged with `safe_merge=True`
 
-## Precommitted 40% representation
+## Selected 40% representation
 
-- candidate: `c_w01_block64`
-- format: physical block-adaptive mixed-precision artifact, row block 64
-- exact charged bytes: 3,350,387,629
-- margin below conservative ceiling: 9,612,371 bytes
+- candidate: `c_r18_tail`
+- format: physical block-adaptive mixed-precision artifact, row block 64,
+  answer-tail-Fisher successive refinement
+- exact charged bytes: 3,359,426,040
+- margin below conservative ceiling: 573,960 bytes
 - artifact SHA-256:
-  `662c5d2d170b18e23297b27fc0099831f1dcce1c836109d0e5d45dd85ff37d09`
-- checkpoint: `.929` accuracy, `.957` parse, `.046` truncation, `.974`
+  `fce48abc65e13f86308f6886417c640fb72ea6b48389818b75574221f5717dd0`
+- checkpoint: `.918` accuracy, `.943` parse, `.064` truncation, `.975`
   accuracy when finished
-- holdout: `.492` accuracy, `.540` parse, `.460` truncation, `.912`
+- holdout: `.603` accuracy, `.698` parse, `.302` truncation, `.864`
   accuracy when finished
-- clean reconstruction: PASS; 427 text tensors restored and 297 excluded
-  tensors zeroed through the standard artifact path
+- clean reconstruction: PASS through the standard physical artifact path
 
-### 40% robustness challenger requiring a decision
+### Recorded selection override
 
-`c_r18_tail` is 3,359,426,040 bytes with 573,960 bytes of disk margin and
-SHA-256
-`fce48abc65e13f86308f6886417c640fb72ea6b48389818b75574221f5717dd0`.
-It ties below the checkpoint winner at `.918` but scores `.603` on holdout,
-with the paired-significant 8/1 advantage described above. If it is used, the
-weekly checkpoint must record a transparent post-holdout override rather than
-pretending it was the precommitted winner.
+The frozen checkpoint-only rule chose `c_w01_block64` at `.929`; R18 scored
+`.918`. After reviewing the sealed 2026 holdout, the submission owner chose
+R18 at `.603` over Week-1 at `.492`, with eight R18-only versus one Week-1-only
+answer (`p=.039062`). This is deliberately recorded as using the holdout as
+validation for a cross-year robustness decision. It is not presented as the
+machine-precommitted winner.
 
 ## Submission repositories
 
 The dedicated repository remains
-`https://github.com/safffrron/CS6013`. Week-2 paths and Hugging Face repositories
-will follow the required names after winners are fixed:
+`https://github.com/safffrron/CS6013`. The four submission endpoints are:
 
 ```text
 25M2111/Week02/Track1_20/Submission01
@@ -122,9 +123,12 @@ safffrron/25M2111-Week02-Track1-40-Submission01
 safffrron/25M2111-Week02-Track2-40-Submission01
 ```
 
-Track 2 may reuse the Track 1 artifact at the same target, with an explicit
-packed-kernel realization explanation. Exact Git commit, HF revisions, hashes,
-form response and receipt remain pending.
+Track 2 reuses the byte-identical Track 1 artifact at each target. Its
+documentation explains packed WnA16 execution, compact vocabulary projection,
+and (for 20%) additive low-rank CUDA execution without claiming that the
+submitted BF16 evaluator already measures those kernels. Exact published Git
+commit, HF revisions, form response and receipt remain to be recorded after
+the upload completes.
 
 ## Freeze checklist
 
@@ -134,7 +138,7 @@ form response and receipt remain pending.
 - [ ] TA-facing conversion API and root `code.py` tested from a clean clone
 - [x] all five compact checkpoints restored to ordinary BF16 and evaluated
 - [ ] smoke generation and evaluator invocation pass
-- [ ] exact GitHub and Hugging Face URLs recorded
+- [x] exact GitHub and Hugging Face URL names frozen
 - [ ] public/private collaborator requirements verified
 - [ ] form receipt recorded
 - [ ] submitted repository revisions frozen

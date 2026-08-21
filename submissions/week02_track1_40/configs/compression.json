@@ -1,0 +1,12 @@
+{
+  "schema": "eaimath-week02-c40-v1",
+  "base_model": "Qwen/Qwen3.5-4B",
+  "candidate": "c_nested_tail",
+  "row_block": 64,
+  "allocation_objective": "answer_tail_fisher_successive_refinement",
+  "upgraded_blocks": 212,
+  "upgraded_weights": 36012032,
+  "added_tensor_bytes": 9003008,
+  "charged_bytes": 3359426040,
+  "ceiling_bytes": 3360000000
+}

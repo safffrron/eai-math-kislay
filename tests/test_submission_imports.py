@@ -15,7 +15,12 @@ ROOT = Path(__file__).resolve().parents[1]
 
 @pytest.mark.parametrize(
     "submission",
-    ("week01_track1_20", "week01_track1_40"),
+    (
+        "week01_track1_20",
+        "week01_track1_40",
+        "week02_track1_20",
+        "week02_track1_40",
+    ),
 )
 def test_required_code_module_does_not_shadow_stdlib(submission: str) -> None:
     """PyTorch's ``pdb`` import must still see the stdlib code API."""
