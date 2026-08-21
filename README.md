@@ -87,11 +87,15 @@ remained healthy at `.886` over 560 problems, so the collapse is semantic, not
 an evaluation failure. Checkpoint 8 closes training-free representation
 transfer and freezes the next premise.
 
-Round 25 is a direct physical-code experiment. Four arms train bounded integer
-shifts of the exact W3/W4 GPTQ codes through a sequence-level teacher objective;
-rounding happens on every forward pass, and only the final integer map is
-written back into the original artifact. There is no adapter in the candidate
-and no post-training projection. See `WEEK3-PLAN.md` and
+Round 25 is the boundary between the known search space and genuinely new
+work. It first runs 14 frozen, bounded real-Qwen gates covering every distinct
+remaining leaf in the experiment and cross-domain trees: hyperprior/DPCM,
+learned transforms, recurrent reduction, vector/tensor codes, structural
+sharing, dictionaries, and learned two-bit controls. Four depth arms then train
+bounded integer shifts of the exact W3/W4 GPTQ codes through a sequence-level
+teacher objective; rounding happens on every forward pass, and only the final
+integer map is written back into the original artifact. There is no adapter in
+the candidate and no post-training projection. See `WEEK3-PLAN.md` and
 `experiments/rounds/r25_trajectory_code_qat/ROUND.md`.
 
 On Pandu, Round 25 is launched from the existing `eai-math-kislay` checkout;

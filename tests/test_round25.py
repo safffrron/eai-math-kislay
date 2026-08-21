@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import runpy
 from pathlib import Path
 
 import numpy as np
@@ -8,6 +9,7 @@ import torch
 
 from eaimath.code_qat import GPTQCodeShift, materialize_codes, register_code_shifts
 from eaimath.pack import pack_bits
+from eaimath.tree_exhaustion import klt_quantize, log_scale_dpcm, tt_svd
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -88,7 +90,7 @@ def test_round25_manifest_and_runner_contract() -> None:
         (ROOT / "experiments/rounds/r25_trajectory_code_qat/progress-manifest.json").read_text()
     )
     keys = [task["key"] for task in manifest["tasks"]]
-    assert len(keys) == len(set(keys)) == 28
+    assert len(keys) == len(set(keys)) == 45
     assert keys[0] == "preflight" and keys[-1] == "cleanup"
     runner = (ROOT / "scripts/run_round25.sh").read_text()
     assert 'HEARTBEAT_SECONDS="${ROUND25_HEARTBEAT_SECONDS:-1800}"' in runner
@@ -96,3 +98,36 @@ def test_round25_manifest_and_runner_contract() -> None:
     assert "--repetition-penalty 1.20" in runner
     assert "scripts/80_validate_code_qat.py" in runner
     assert "scripts/81_select_round25.py" in runner
+    assert "scripts/84_probe_tree_family.py" in runner
+    assert "scripts/85_freeze_tree_exhaustion.py" in runner
+    assert "scripts/86_migrate_round25_progress.py" in runner
+
+
+def test_tree_exhaustion_primitives_preserve_shapes_and_charge_bytes() -> None:
+    generator = torch.Generator().manual_seed(25)
+    weight = torch.randn(16, 16, generator=generator)
+    inputs = torch.randn(32, 16, generator=generator)
+    dpcm, report = log_scale_dpcm(weight, bits=3, group=16)
+    assert dpcm.shape == weight.shape
+    assert report["candidate_bytes"] < report["ordinary_bytes"]
+    assert klt_quantize(weight, inputs, bits=2).shape == weight.shape
+    tensor = torch.randn(4, 4, 4, generator=generator)
+    restored, physical = tt_svd(tensor, tuple(tensor.shape), rank=16)
+    assert restored.shape == tensor.shape
+    assert torch.allclose(restored, tensor, atol=1e-4, rtol=1e-4)
+    assert physical > 0
+
+
+def test_cross_domain_tree_has_no_unassigned_open_leaf() -> None:
+    namespace = runpy.run_path(str(ROOT / "scripts/render_out_of_box.py"))
+    open_nodes = []
+
+    def visit(node: dict) -> None:
+        if node["status"] == "OPEN":
+            open_nodes.append(node["label"])
+        for child in node.get("children", []):
+            visit(child)
+
+    for field in namespace["FIELDS"]:
+        visit(field["root"])
+    assert open_nodes == []

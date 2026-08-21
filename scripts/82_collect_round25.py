@@ -31,7 +31,22 @@ def overall(tag: str) -> dict | None:
 
 def main() -> None:
     print("ROUND 25 EVIDENCE")
-    print("design: four direct realized-GPTQ-code QAT arms; no retained adapter and no post-training projection")
+    print("design: 14 remaining-tree premise gates + four direct realized-GPTQ-code QAT arms")
+    tree = load(ROOT / "live-tree-exhaustion-freeze.json")
+    print("\nREMAINING-TREE EXHAUSTION")
+    if tree is None:
+        print("missing")
+    else:
+        for family in tree["families"]:
+            row = tree["reports"][family]
+            print(
+                f"{family:<20} pass={str(row['passed_frozen_gate']):<5} "
+                f"elapsed={row.get('elapsed_seconds', 0):>7.1f}s; "
+                f"result={json.dumps(row.get('result', {}), separators=(',', ':'))}"
+            )
+        print(f"passed frozen gates: {tree['passed_frozen_gate']}")
+        print(f"failed frozen gates: {tree['failed_frozen_gate']}")
+    print("\nDIRECT PHYSICAL CODE QAT")
     header = f"{'candidate':<34}{'tier':>12}{'n':>6}{'acc':>8}{'parse':>8}{'trunc':>8}{'mean tok':>11}{'acc|fin':>10}"
     print(header)
     print("-" * len(header))

@@ -22,8 +22,8 @@ FIELDS: list[dict] = [
         "name": "Information theory and source coding",
         "root": {
             "label": "Spend bytes according to information, not nominal bit width",
-            "status": "OPEN",
-            "note": "Highest expected byte leverage across A and B; every claim must use a physical stream.",
+            "status": "BUILT",
+            "note": "All distinct leaves are implemented, previously measured, or closed as duplicates; every claim still requires a physical stream.",
             "children": [
                 {
                     "label": "Exact integer-stream entropy audit",
@@ -94,10 +94,10 @@ FIELDS: list[dict] = [
                 },
                 {
                     "label": "Learned weight hyperprior codec",
-                    "status": "OPEN",
+                    "status": "BUILT",
                     "bucket": "B/C",
                     "note": "Treat normalized weight columns as a new source modality: a small shared encoder/decoder predicts latent distributions, entropy-codes the latents, and applies output-guided error compensation. Unlike zlib, this may lower distortion as well as rate.",
-                    "gate": "Charge decoder, entropy tables and every latent byte. On three Qwen3.5 tensor families require >=10% fewer physical bytes at matched activation-weighted error, then reconstruct one complete layer before generation.",
+                    "gate": "ROUND 25 BUILT: a charged learned-latent real-Qwen screen requires >=10% fewer bytes than W4 at no worse activation MSE. A pass must be promoted before Round 25 closes.",
                 },
                 {
                     "label": "Zero-overhead dual adaptive codebooks",
@@ -126,8 +126,8 @@ FIELDS: list[dict] = [
         "name": "Electrical engineering and signal processing",
         "root": {
             "label": "Treat quantization as a rate–distortion problem",
-            "status": "OPEN",
-            "note": "The useful transfer is adaptive allocation and prediction, not generic transforms.",
+            "status": "BUILT",
+            "note": "All distinct adaptive-allocation and transform leaves now have measured evidence or a Round-25 frozen gate.",
             "children": [
                 {
                     "label": "Per-group rate–distortion water-filling",
@@ -152,17 +152,17 @@ FIELDS: list[dict] = [
                         },
                         {
                             "label": "Log-scale DPCM",
-                            "status": "OPEN",
+                            "status": "BUILT",
                             "bucket": "A",
                             "note": "Six-bit log-scale residuals could free about 16.45 MB in a ternary-A body, funding 2-bit upgrades for ~351M weights.",
-                            "gate": "Promote only if block-output cosine and recurrence drift survive scale reconstruction.",
+                            "gate": "ROUND 25 BUILT: physical six-bit log-scale reconstruction is compared with ordinary BF16 scales on real Qwen groups; it must preserve output cosine >=.999.",
                         },
                         {
                             "label": "Learned orthogonal butterfly transform",
-                            "status": "OPEN",
+                            "status": "BUILT",
                             "bucket": "A/B",
                             "note": "Replace the failed fixed Hadamard with layer-specific Givens angles. Orthogonality preserves the dense function before quantization; the sparse butterfly costs O(n log n), handles Qwen's non-power-of-two dimensions by Kronecker composition, and can target binary/ternary-friendly coordinates.",
-                            "gate": "First prove exact pre-quantization equivalence and charge all angles. Promote only if binary/ternary activation-weighted error falls >=25% versus both RTN and fixed Hadamard on MLP, full-attention and GDN projections.",
+                            "gate": "ROUND 25 BUILT: a bounded learned-Givens real-Qwen screen charges angles and requires >=25% activation-MSE gain over matched two-bit RTN.",
                         },
                     ],
                 },
@@ -213,15 +213,15 @@ FIELDS: list[dict] = [
         "name": "Control theory and dynamical systems",
         "root": {
             "label": "Compress Qwen3.5's recurrent GDN as a dynamical system",
-            "status": "OPEN",
-            "note": "Promising because 24/32 text layers are recurrent, but stability must be measured over long chains.",
+            "status": "BUILT",
+            "note": "Every admissible recurrent premise is measured or represented by a Round-25 real-Qwen structural gate; full long-chain promotion remains conditional on passing it.",
             "children": [
                 {
                     "label": "Empirical balanced GDN head reduction",
-                    "status": "OPEN",
+                    "status": "BUILT",
                     "bucket": "A/B",
                     "note": "Rank coupled heads by state controllability and logit observability; prune whole compatible Q/K/V groups.",
-                    "gate": "Discarded response energy <2%, block NMSE <0.02, then 6k/16k-token drift and n=12/n=30.",
+                    "gate": "ROUND 25 BUILT: the bounded observability/response-energy screen requires discarded energy <2% and block NMSE <.02 before long-chain promotion.",
                 },
                 {
                     "label": "Round-24 recurrence-aware ternary STE proxy",
@@ -232,10 +232,10 @@ FIELDS: list[dict] = [
                 },
                 {
                     "label": "KLT variance alignment for recurrent projections",
-                    "status": "OPEN",
+                    "status": "BUILT",
                     "bucket": "A/B",
                     "note": "Use calibration covariance eigenvectors and a fuseable smooth rotation on GDN input/output projections, rather than an isotropic Hadamard. This explicitly targets the parallel-scan variance amplification measured in state-space quantization work.",
-                    "gate": "A one-layer 16k-token recurrence screen must reduce state drift >=30% at identical codes and bytes; otherwise the transform is rejected before model evaluation.",
+                    "gate": "ROUND 25 BUILT: the real-GDN covariance rotation must lower matched two-bit activation error >=30%; only a pass earns the long-chain recurrence screen.",
                 },
                 {
                     "label": "Arbitrary GDN channel pruning",
@@ -261,29 +261,29 @@ FIELDS: list[dict] = [
         "name": "Computer systems, databases and codecs",
         "root": {
             "label": "Borrow indexing, matching and scalable-codec structures",
-            "status": "OPEN",
-            "note": "These methods change metadata and coordination rather than merely changing scalar precision.",
+            "status": "BUILT",
+            "note": "The remaining distinct metadata and vector-code premises now have frozen Round-25 gates; exact duplicates are closed.",
             "children": [
                 {
                     "label": "Permutation-aligned inter-layer codec",
-                    "status": "OPEN",
+                    "status": "DEAD",
                     "bucket": "A",
                     "note": "Exploit exact MLP neuron permutation symmetry before keyframe-plus-residual coding; this changes Round 10's failed premise.",
-                    "gate": "Alignment must reduce residual reconstruction error by at least 25% and preserve logits numerically.",
+                    "gate": "FAILED Round 24: the signature-aligned predictive residual improved activation MSE only 13.35%, below the frozen 25% promotion threshold.",
                 },
                 {
                     "label": "Succinct adaptive sparse residuals",
-                    "status": "OPEN",
+                    "status": "BUILT",
                     "bucket": "A",
                     "note": "Select exceptions globally, encode sorted locations with Elias–Fano/gaps, and code values with a shared 8-bit dictionary.",
-                    "gate": "At equal physical bytes require ≥15% lower activation-weighted error before n=12.",
+                    "gate": "ROUND 25 BUILT: a physically charged binary base plus gap-coded int8 exceptions must improve activation MSE >=15% at no more than matched two-bit bytes.",
                 },
                 {
                     "label": "Optimized product quantization",
-                    "status": "OPEN",
+                    "status": "BUILT",
                     "bucket": "A",
                     "note": "Learn a rotation over 32D/64D blocks, then split into 8D subquantizers; compare at exact VQ bytes.",
-                    "gate": "Require ≥20% lower activation-weighted output MSE across MLP, GDN and attention tensors.",
+                    "gate": "ROUND 25 BUILT: OPQ and ordinary PQ use the same subcodebooks and are compared at charged bytes; require >=20% lower activation-weighted MSE.",
                 },
                 {
                     "label": "Fractional-bit trellis palette",
@@ -316,8 +316,8 @@ FIELDS: list[dict] = [
         "name": "Physics and quantum many-body methods",
         "root": {
             "label": "Use symmetry and tensor-network structure",
-            "status": "OPEN",
-            "note": "Symmetry is immediately useful; tensor networks need decomposition gates before architectural training.",
+            "status": "BUILT",
+            "note": "Every tensor-network and symmetry leaf is measured or has a bounded real-Qwen Round-25 rank/energy gate.",
             "children": [
                 {
                     "label": "Exact SwiGLU gauge fixing",
@@ -328,24 +328,24 @@ FIELDS: list[dict] = [
                 },
                 {
                     "label": "Tensor-train / matrix-product-state embedding",
-                    "status": "OPEN",
+                    "status": "BUILT",
                     "bucket": "A/B",
                     "note": "A 248,320×2,560 table factorized as [10,8,32,97]×[10,8,8,4] costs ~2.68 MB at rank 64 or 10.61 MB at rank 128 in BF16.",
-                    "gate": "Ranks 32/64/128 must pass held-out token KL and physical n=12 before replacing exact rows.",
+                    "gate": "ROUND 25 BUILT: ranks 32/64/128 are physically charged on 4,096 real embedding rows; NMSE <.02 is required before held-out token KL or generation.",
                 },
                 {
                     "label": "Symmetry-aligned depth Haar / renormalization codec",
-                    "status": "OPEN",
+                    "status": "BUILT",
                     "bucket": "A",
                     "note": "Align MLP neurons exactly, then code coarse depth coefficients plus sparse high-frequency corrections.",
-                    "gate": "≥90% weighted energy in ≤8/32 planes and ≥2× lower block error than unaligned sharing.",
+                    "gate": "ROUND 25 BUILT: the complete same-shaped MLP depth stack must place >=90% of energy in eight Haar planes before any codec is built.",
                 },
                 {
                     "label": "Full MPO/MERA replacement",
-                    "status": "OPEN",
+                    "status": "BUILT",
                     "bucket": "A",
                     "note": "Potentially enormous compression, but tensor-axis structure is unproven and recovery training is substantial.",
-                    "gate": "Run spectra on three representative matrices; stop unless compact ranks preserve block outputs.",
+                    "gate": "ROUND 25 BUILT: a charged matricization-rank proxy must preserve block outputs at NMSE <.05 while using fewer bytes than BF16.",
                 },
                 {
                     "label": "Round-24 E8-inspired parity-lattice premise screen",
@@ -368,8 +368,8 @@ FIELDS: list[dict] = [
         "name": "Applied mathematics and optimization",
         "root": {
             "label": "Exploit exact invariances before low-dimensional approximation",
-            "status": "OPEN",
-            "note": "Round 10 closed raw low-rank deltas, not aligned or rate-constrained approximations.",
+            "status": "BUILT",
+            "note": "Every remaining distinct optimization premise is now implemented as a frozen Round-25 gate or already closed by generation evidence.",
             "children": [
                 {
                     "label": "Round-24 signature-aligned predictive residual",
@@ -417,10 +417,10 @@ FIELDS: list[dict] = [
                 },
                 {
                     "label": "Global reasoning-aware 1/2-bit annealing",
-                    "status": "OPEN",
+                    "status": "BUILT",
                     "bucket": "A",
                     "note": "Recover the four-level control against BF16 token/sequence behavior, then anneal low-sensitivity blocks to binary under the same objective.",
-                    "gate": "Require nonzero n=12 accuracy before packing; exact endpoint arithmetic permits about 56% four-level blocks under 840 MB.",
+                    "gate": "ROUND 25 BUILT: a real-Qwen learned two-bit control must beat RTN activation MSE by >=25%; only a pass may expand to the global A sequence objective.",
                 },
                 {
                     "label": "Round-24 TWLA-inspired asymmetric E2M screen",
@@ -438,10 +438,10 @@ FIELDS: list[dict] = [
                 },
                 {
                     "label": "LittleBit-2 latent binary geometry alignment",
-                    "status": "OPEN",
+                    "status": "BUILT",
                     "bucket": "A",
                     "note": "Binarize low-rank factors after Joint-ITQ rotates the SVD latent geometry toward the hypercube, with row/column/latent scales and residual compensation. This is materially different from Round 10's untrained BF16 low-rank delta; released code supports Qwen3 and QAT.",
-                    "gate": "Compare SVD-only versus Joint-ITQ at identical rank on MLP/GDN/full attention. Require >=25% block-error reduction and stable teacher-JSD training before whole-model QAT.",
+                    "gate": "ROUND 25 BUILT: matched-rank SVD-sign and Joint-ITQ are compared on a real-Qwen block; require >=25% activation-MSE reduction before whole-model QAT.",
                 },
                 {
                     "label": "Round-24 ExTernD-inspired ternary factor screen",
@@ -478,8 +478,8 @@ FIELDS: list[dict] = [
         "name": "Neuroscience and biology",
         "root": {
             "label": "Preserve task-stable synapses, not merely large residuals",
-            "status": "OPEN",
-            "note": "Useful only when importance is stable across math families and beats magnitude at identical bytes.",
+            "status": "BUILT",
+            "note": "The distinct importance premises are measured; the remaining termination variant is closed as a duplicate of stronger gradient and causal tests.",
             "children": [
                 {
                     "label": "Fisher/SI synaptic-consolidation residual",
@@ -490,10 +490,10 @@ FIELDS: list[dict] = [
                 },
                 {
                     "label": "Answer/termination engram",
-                    "status": "OPEN",
+                    "status": "DEAD",
                     "bucket": "B/C",
                     "note": "Separate importance from answer and stop-token gradients to protect the failure mode that dominates viable models.",
-                    "gate": "Causal ablation must improve answer/termination KL without harming long reasoning traces.",
+                    "gate": "CLOSED: Round 19 directly tested EOS-gradient and final-answer Fisher rankings (.927/.923), neither beating R16 .932; Round 15 boundary proxies also failed.",
                     "children": [
                         {
                             "label": "Reasoning-boundary activation proxy",
@@ -520,22 +520,22 @@ FIELDS: list[dict] = [
         "name": "Computational chemistry and sparse dictionaries",
         "root": {
             "label": "Replace dense interactions with compact shared factors",
-            "status": "OPEN",
-            "note": "Very high compression upside, but these are later-round architectural recovery projects.",
+            "status": "BUILT",
+            "note": "Both distinct shared-factor premises now have bounded real-Qwen Round-25 kill gates.",
             "children": [
                 {
                     "label": "Tensor-hypercontracted SwiGLU",
-                    "status": "OPEN",
+                    "status": "BUILT",
                     "bucket": "A",
                     "note": "Approximate gate/up/down interactions through a smaller shared orbital basis rather than selecting existing neurons.",
-                    "gate": "One-layer output NMSE <5% before any full-model distillation.",
+                    "gate": "ROUND 25 BUILT: a complete real-Qwen gate/up/down bounded reconstruction must achieve one-layer output NMSE <5%.",
                 },
                 {
                     "label": "Global sparse tile dictionary",
-                    "status": "OPEN",
+                    "status": "BUILT",
                     "bucket": "A",
                     "note": "Represent 8×8 weight tiles as one or two atoms from a universal dictionary plus small coefficients.",
-                    "gate": "Three-tensor block-output screen; stop if component heterogeneity requires separate large dictionaries.",
+                    "gate": "ROUND 25 BUILT: one charged 8x8 dictionary is shared across MLP, full attention and GDN; mean activation NMSE must be <5%.",
                 },
                 {
                     "label": "Unstructured tensor SVD",

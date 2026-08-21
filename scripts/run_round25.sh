@@ -18,6 +18,8 @@ CHECKPOINT_ROOT="checkpoints/r25"
 ARTIFACT_ROOT="$CHECKPOINT_ROOT/artifacts"
 RESTORE_ROOT="$CHECKPOINT_ROOT/restores"
 TEACHER_ROOT="$CHECKPOINT_ROOT/teacher"
+TREE_ROOT="$CHECKPOINT_ROOT/tree_exhaustion"
+TREE_REPORT_ROOT="$ROUND_DIR/tree-reports"
 SHORT_SOURCE="checkpoints/r14_qwen3.5_short2500"
 B_ARTIFACT="checkpoints/r13_short_b_m3l4a8e8_body_token_zlib.ptz"
 B_KEEP_IDS="$B_ARTIFACT.keep_ids.json"
@@ -25,6 +27,9 @@ B_ADAPTER="checkpoints/r18/adapters/b_postq_jsd_r8"
 BASE_RESTORE="$RESTORE_ROOT/b_r13_base"
 R18_RESTORE="$RESTORE_ROOT/b_r18_incumbent"
 TEACHER="$TEACHER_ROOT/short_topk64_t2.pt"
+FIELDS="$TREE_ROOT/shared_fields.pt"
+TREE_CACHE="$TREE_ROOT/bounded_qwen_cache.pt"
+TREE_FREEZE="$ROUND_DIR/live-tree-exhaustion-freeze.json"
 SELECTION="$ROUND_DIR/live-selection.json"
 export EAIMATH_LOG_DIR="$LOG_DIR"
 
@@ -36,7 +41,8 @@ if [[ -n "${CUDA_VISIBLE_DEVICES:-}" ]]; then
   echo "Clearing inherited CUDA_VISIBLE_DEVICES='${CUDA_VISIBLE_DEVICES}'."
   unset CUDA_VISIBLE_DEVICES
 fi
-mkdir -p "$LOG_DIR" "$STATE_DIR" "$ARTIFACT_ROOT" "$RESTORE_ROOT" "$TEACHER_ROOT"
+mkdir -p "$LOG_DIR" "$STATE_DIR" "$ARTIFACT_ROOT" "$RESTORE_ROOT" "$TEACHER_ROOT" \
+  "$TREE_ROOT" "$TREE_REPORT_ROOT"
 exec > >(tee -a "$LOG_DIR/runner.log") 2>&1
 echo "===== Round 25 invocation $(date -u +%Y-%m-%dT%H:%M:%SZ) ====="
 
@@ -110,8 +116,10 @@ signal_passes() {
   "$PYTHON" -c 'import json,sys; r=json.load(open(sys.argv[1]))["overall"]; raise SystemExit(0 if float(r["accuracy"])>=0.50 and float(r["parse_rate"])>=0.70 else 1)' "$1"
 }
 
+"$PYTHON" scripts/86_migrate_round25_progress.py \
+  --state "$PROGRESS_STATE" --manifest "$PROGRESS_MANIFEST"
 progress init --manifest "$PROGRESS_MANIFEST"
-if [[ -f "$STATE_DIR/round.complete" ]]; then
+if [[ -f "$STATE_DIR/round.complete" && -f "$TREE_FREEZE" ]]; then
   echo "[resume] Round 25 is already complete"
   "$PYTHON" scripts/82_collect_round25.py
   progress show
@@ -145,6 +153,50 @@ if ! "$PYTHON" -c 'import hashlib,json,sys,torch; p=torch.load(sys.argv[1],map_l
 fi
 cp "$TEACHER.json" "$ROUND_DIR/live-teacher-cache.json"
 complete_stage teacher
+
+echo "ROUND 25 / PHASE 1B: exhaust every remaining tree leaf"
+start_stage tree_fields
+if ! "$PYTHON" -c 'import sys,torch; p=torch.load(sys.argv[1],map_location="cpu",weights_only=False); raise SystemExit(0 if p.get("format")=="eaimath-r24-fields-v1" and p.get("modules") and p.get("inputs") else 1)' "$FIELDS" 2>/dev/null; then
+  clean_path "$FIELDS"
+  clean_path "$FIELDS.json"
+  run_heartbeat "capture remaining-tree activation fields" env CUDA_VISIBLE_DEVICES="$BUILD_GPU" \
+    "$PYTHON" scripts/73_capture_round24_fields.py --model "$SHORT_SOURCE" \
+    --traces "$TRACES" --out "$FIELDS" --num-samples 12 --max-length 1536 \
+    --positions-per-module 768 --seed 2500 --device cuda:0
+fi
+complete_stage tree_fields
+
+start_stage tree_cache
+if ! "$PYTHON" -c 'import sys,torch; p=torch.load(sys.argv[1],map_location="cpu",weights_only=False); raise SystemExit(0 if p.get("format")=="eaimath-tree-exhaustion-cache-v1" and p.get("rows") and p.get("embedding") is not None else 1)' "$TREE_CACHE" 2>/dev/null; then
+  clean_path "$TREE_CACHE"
+  clean_path "$TREE_CACHE.json"
+  run_heartbeat "capture bounded Qwen tensors for tree exhaustion" \
+    env CUDA_VISIBLE_DEVICES="$BUILD_GPU" "$PYTHON" scripts/83_capture_tree_exhaustion.py \
+    --model "$SHORT_SOURCE" --fields "$FIELDS" --keep-ids "$B_KEEP_IDS" \
+    --device cuda:0 --out "$TREE_CACHE"
+fi
+complete_stage tree_cache
+
+TREE_FAMILIES=(
+  hyperprior scale_dpcm butterfly gdn_balance klt sparse_residual opq
+  tt_embedding depth_haar mpo littlebit swiglu_thc tile_dictionary annealed_2bit
+)
+for family in "${TREE_FAMILIES[@]}"; do
+  task="tree_${family}"
+  report="$TREE_REPORT_ROOT/$family.json"
+  start_stage "$task"
+  if ! "$PYTHON" -c 'import json,sys; p=json.load(open(sys.argv[1])); raise SystemExit(0 if p.get("format")=="eaimath-tree-exhaustion-screen-v1" and p.get("family")==sys.argv[2] else 1)' "$report" "$family" 2>/dev/null; then
+    clean_path "$report"
+    run_heartbeat "remaining-tree screen: $family" env CUDA_VISIBLE_DEVICES="$BUILD_GPU" \
+      "$PYTHON" scripts/84_probe_tree_family.py --family "$family" \
+      --cache "$TREE_CACHE" --device cuda:0 --out "$report"
+  fi
+  complete_stage "$task"
+done
+start_stage tree_freeze
+"$PYTHON" scripts/85_freeze_tree_exhaustion.py \
+  --reports "$TREE_REPORT_ROOT" --out "$TREE_FREEZE"
+complete_stage tree_freeze
 
 echo "ROUND 25 / PHASE 2: matched physical incumbents"
 eval_sharded incumbent_r13_gate "$BASE_RESTORE" incumbent_b_r13_gate_t32768_rp120 gate all
@@ -242,6 +294,8 @@ for spec in "${CANDIDATES[@]}"; do
 done
 clean_path "$TEACHER"
 clean_path "$TEACHER.json"
+clean_path "$TREE_CACHE"
+clean_path "$TREE_CACHE.json"
 touch "$STATE_DIR/round.complete"
 complete_stage cleanup
 progress show

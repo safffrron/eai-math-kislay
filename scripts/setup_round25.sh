@@ -21,13 +21,18 @@ done
   --expected-vocab-size 30000 --expected-recipe m3l4a8e8
 "$PYTHON" -m py_compile \
   src/eaimath/code_qat.py \
+  src/eaimath/tree_exhaustion.py \
   scripts/79_train_code_qat.py \
   scripts/80_validate_code_qat.py \
   scripts/81_select_round25.py \
-  scripts/82_collect_round25.py
+  scripts/82_collect_round25.py \
+  scripts/83_capture_tree_exhaustion.py \
+  scripts/84_probe_tree_family.py \
+  scripts/85_freeze_tree_exhaustion.py \
+  scripts/86_migrate_round25_progress.py
 if "$PYTHON" -c 'import pytest' >/dev/null 2>&1; then
   "$PYTHON" -m pytest tests/test_round25.py tests/test_round24.py tests/test_pack.py -q
 else
   echo "pytest is not installed; skipping developer-only unit tests on this runtime."
 fi
-echo "Round 25 setup passed; four direct realized-code training arms are ready."
+echo "Round 25 setup passed; 14 remaining-tree gates and four direct realized-code training arms are ready."

@@ -1,6 +1,6 @@
 # Week 3 plan — close the known space, then cross the frontier
 
-Status: **ROUND 24 COMPLETE; CHECKPOINT 8 FROZEN; ROUND 25 DIRECT-CODE SUITE BUILT**
+Status: **ROUND 24 COMPLETE; CHECKPOINT 8 FROZEN; ROUND 25 FINAL KNOWN-TREE + DIRECT-CODE SUITE BUILT**
 
 Round 24 completed as one resumable suite. The upstream
 source audit pins exact commits without installing foreign packages into the
@@ -134,7 +134,18 @@ drift. That is the project’s planned step beyond existing recipes.
 
 ## Round 25 implementation
 
-Round 25 implements the first exact version of that transition for Bucket B.
+Round 25 is expanded into the final boundary round. Before the Bucket-B depth
+experiment, one shared real-Qwen cache drives 14 frozen gates covering every
+distinct remaining experiment/out-of-box leaf: learned hyperpriors and scale
+DPCM; butterfly/KLT transforms and balanced GDN pruning; succinct residuals
+and OPQ; TT embeddings, depth Haar and MPO rank; LittleBit geometry; SwiGLU
+factorization and a cross-component tile dictionary; and learned two-bit
+annealing. Exact duplicates, conditional-only loop calibration and
+evaluator-dependent marker tricks are documented as closed rather than padded
+with misleading experiments. Every passing gate must be promoted to its next
+required physical, recurrence or generation test before Round 25 closes.
+
+Round 25 then implements the first exact version of the transition for Bucket B.
 It begins with the retained physical `m3l4a8e8` artifact and registers a
 bounded low-rank proposal over each selected GPTQ code matrix. Every forward
 uses rounded and clamped integer codes through a straight-through estimator.
@@ -149,6 +160,9 @@ winner is frozen before n=560 and compared with R18 in the same invocation.
 
 The plan intentionally separates breadth from depth: every round introduces a
 new premise, while only evidence-backed survivors receive expensive refinement.
+After the 14 gates and all required promotions are resolved, the known trees
+are exhausted under the definition above and Round 26 must introduce a new
+method rather than reopen a failed family.
 
 ## Frozen Round 24 implementation decisions
 
