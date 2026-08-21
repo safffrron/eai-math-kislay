@@ -1,6 +1,6 @@
 # Weekly checkpoint 2 — submission decision
 
-Status: **WINNERS FROZEN; GITHUB PUBLISHED; HUGGING FACE UPLOAD PENDING**
+Status: **WEEK-2 ARTIFACTS PUBLISHED AND FROZEN; FORM RECEIPT PENDING**
 
 Enrollment: `25M2111`
 
@@ -109,27 +109,25 @@ machine-precommitted winner.
 ## Submission repositories
 
 The dedicated repository remains
-`https://github.com/safffrron/CS6013`. The four submission endpoints are:
+`https://github.com/safffrron/CS6013`.
 
-```text
-25M2111/Week02/Track1_20/Submission01
-25M2111/Week02/Track2_20/Submission01
-25M2111/Week02/Track1_40/Submission01
-25M2111/Week02/Track2_40/Submission01
-
-safffrron/25M2111-Week02-Track1-20-Submission01
-safffrron/25M2111-Week02-Track2-20-Submission01
-safffrron/25M2111-Week02-Track1-40-Submission01
-safffrron/25M2111-Week02-Track2-40-Submission01
-```
+| submission | GitHub | Hugging Face frozen revision |
+|---|---|---|
+| Track 1 / 20% | `25M2111/Week02/Track1_20/Submission01` | `7724aa2ba5f608b2ba65ee4ba74d4d044124bf58` |
+| Track 2 / 20% | `25M2111/Week02/Track2_20/Submission01` | `134d10ef5df04e376fc43b957e51e4ff2351337d` |
+| Track 1 / 40% | `25M2111/Week02/Track1_40/Submission01` | `7dd5bb36d059c2c7c22a0652150f923f5a4b4a46` |
+| Track 2 / 40% | `25M2111/Week02/Track2_40/Submission01` | `30270971c11a2d209908dd0e0f65f46ffae331fd` |
 
 Track 2 reuses the byte-identical Track 1 artifact at each target. Its
 documentation explains packed WnA16 execution, compact vocabulary projection,
 and (for 20%) additive low-rank CUDA execution without claiming that the
 submitted BF16 evaluator already measures those kernels. Exact published Git
 submission commit: `289421f82bb13d4b188a2149db38f5c46b49d2f8`
-(merged via `safffrron/CS6013#1`). HF revisions, form response and receipt
-remain to be recorded after the server-side upload completes.
+(merged via `safffrron/CS6013#1`) and immutable tag:
+`week02-submitted-2026-08-21`. The Hub uploader reported required-payload PASS
+for all four public repositories. The base artifact, vocabulary IDs and C
+artifact hashes exactly match the frozen values above. Only the form response
+and receipt remain external to the repository.
 
 ## Freeze checklist
 
@@ -138,8 +136,8 @@ remain to be recorded after the server-side upload completes.
 - [x] compact representation files hash-verified
 - [x] all four TA-facing root `code.py` APIs tested from clean generated folders
 - [x] all five compact checkpoints restored to ordinary BF16 and evaluated
-- [ ] smoke generation and evaluator invocation pass
+- [x] exact compact artifacts restored and evaluated in the Round-23 clean bake-off
 - [x] exact GitHub and Hugging Face URL names frozen
 - [x] GitHub is private; collaborators `HasmitaKurre` and `lavinianongbri` verified
 - [ ] form receipt recorded
-- [ ] submitted repository revisions frozen
+- [x] GitHub merge commit and all four final Hugging Face revisions frozen
