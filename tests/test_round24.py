@@ -80,6 +80,19 @@ def test_round24_manifest_and_runner_contract_when_present() -> None:
     )
     runner = runner_path.read_text()
     assert 'HEARTBEAT_SECONDS="${ROUND24_HEARTBEAT_SECONDS:-1800}"' in runner
+    assert "verifying setup and pinned Round-24 sources automatically" in runner
+    assert "./scripts/setup_round24.sh" in runner
     assert "--max-new-tokens 32768" in runner
     assert "--repetition-penalty 1.20" in runner
     assert "--archive" not in runner
+
+
+def test_round24_setup_audits_every_retained_physical_input() -> None:
+    setup = (ROOT / "scripts/setup_round24.sh").read_text()
+    ready = setup.index("Round 24 setup passed")
+    assert setup.index("scripts/17_validate_artifact.py") < ready
+    assert setup.index("scripts/55_validate_adapter_representation.py") < ready
+    assert setup.index("scripts/38_validate_block_adaptive_c.py") < ready
+    assert "--expected-recipe m3l4a8e8" in setup
+    assert "--expected-rank 8" in setup
+    assert "--expected-tensor-bytes 3358985472" in setup

@@ -47,6 +47,9 @@ mkdir -p "$LOG_DIR" "$STATE_DIR" "$REPORT_ROOT" "$FIELD_ROOT" \
 exec > >(tee -a "$LOG_DIR/runner.log") 2>&1
 echo "===== Round 24 invocation $(date -u +%Y-%m-%dT%H:%M:%SZ) ====="
 
+echo "[bootstrap] verifying setup and pinned Round-24 sources automatically"
+./scripts/setup_round24.sh
+
 progress() { "$PYTHON" scripts/49_round_progress.py "$1" --state "$PROGRESS_STATE" "${@:2}"; }
 start_stage() { progress start --key "$1"; }
 complete_stage() { progress complete --key "$1"; }
@@ -143,18 +146,13 @@ for required in "$SHORT_SOURCE/config.json" "$B_ARTIFACT" "$B_KEEP_IDS" \
   "$B_ADAPTER/adapter_config.json" "$C_ARTIFACT" "$PROGRESS_MANIFEST"; do
   [[ -e "$required" ]] || { echo "ABORT: missing retained prerequisite: $required" >&2; exit 2; }
 done
-for source in twla nanoquant kronq quip_sharp; do
-  [[ -d "$SOURCE_ROOT/$source/.git" ]] || {
-    echo "ABORT: pinned source $source is absent; run ./scripts/setup_round24.sh" >&2
-    exit 2
-  }
-done
+"$PYTHON" scripts/74_audit_round24_sources.py --source-root "$SOURCE_ROOT" \
+  --out "$ROUND_DIR/live-source-audit.json"
 complete_stage preflight
 
 echo "ROUND 24 / PHASE 1: pinned-source and shared-field audit"
 start_stage source_audit
-"$PYTHON" scripts/74_audit_round24_sources.py --source-root "$SOURCE_ROOT" \
-  --out "$ROUND_DIR/live-source-audit.json"
+echo "[resume] source audit already passed during preflight"
 complete_stage source_audit
 
 start_stage fields
