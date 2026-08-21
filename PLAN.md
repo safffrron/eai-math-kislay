@@ -634,16 +634,17 @@ Humming smoke is isolated from accuracy experiments.
 
 ## 7. Order of operations
 
-1. Keep the four Week-1 repositories frozen while official evaluation is pending.
-2. Make the next round operational: freeze Checkpoint 7 for rounds 19–22 and
-   run Weekly Checkpoint 2 over retained B/C candidates on all three evaluation
-   protocols. Do not add training before tomorrow's submission.
-3. Prefer R18 B `.896` and compare R18 C `.946` with robust R16 C `.932`; treat
-   historical point estimates as provisional until the matched bake-off lands.
-4. After submission, reopen A only through the validated grouped-JSD teacher-distribution
-   objective around the learned four-level control.
-5. In that A branch, require nonzero n=12 accuracy before exact mixed
-   1/2-bit annealing; otherwise move to architecture-changing codebooks/alignment.
+1. Keep all published Week-1 and Week-2 repositories frozen.
+2. Run Round 24 as the bounded closure campaign over seven changed premises;
+   do not reopen local seed/rank sweeps.
+3. Reuse one shared Qwen3.5 activation/gradient harness, freeze promotion before
+   generation, and advance at most one candidate per band.
+4. Treat Round-24 code-rate figures as projection gates and expanded checkpoints
+   as diagnostics. A candidate is not a frontier until a physical writer
+   reproduces its evaluated values under the exact band ceiling.
+5. If no family survives, start trajectory-constrained rate–distortion training
+   of the realized codes; if one survives, build its physical codec first and
+   deepen only that premise.
 
 Checkpoint 4 freezes rounds 8–10. Checkpoint 5 freezes rounds 11–14 and the
 week-1 selection. Checkpoint 6 freezes rounds 15–18. Checkpoint 7 will freeze
@@ -787,3 +788,5 @@ artifact itself belongs in the prescribed Hugging Face repository.
 | Aug 21 | **Freeze and clean Week 2 before new work** | retain compact winners and reusable sensitivity/allocation caches; remove only hash-guarded, allowlisted restores, rejects, completed round state, and frozen local copies |
 | Aug 21 | **Give known families one bounded closure campaign** | audit TWLA, NanoQuant, KronQ, trellis/E8, and ExTernD at representative Qwen3.5/GDN shapes; failed premises receive no rank/seed sweep |
 | Aug 21 | **Move next to trajectory-constrained rate–distortion training** | if the closure campaign yields no winner, jointly train realized codes, exact byte allocation, sequence JSD, and recurrent-state drift instead of adding another local reconstruction proxy |
+| Aug 21 | **Freeze Round 24 as one exhaustive resumable suite** | seven family screens share real Qwen3.5 inputs/gradients; at most one candidate per band enters n=12/30→100→560, with 30-minute progress and R18 physical controls |
+| Aug 21 | **Keep Round-24 projections out of the submission frontier** | project-native mathematical ports and expanded BF16 candidates test changed premises; only a later compact writer can establish physical eligibility |

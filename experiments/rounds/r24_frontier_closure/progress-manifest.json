@@ -1,0 +1,40 @@
+{
+  "version": "r24-v1",
+  "round": "R24",
+  "tasks": [
+    {"key":"preflight","label":"environment, retained-state and disk audit","expected_minutes":20},
+    {"key":"source_audit","label":"pinned upstream source and architecture audit","expected_minutes":10},
+    {"key":"fields","label":"shared Qwen3.5 activation/gradient field capture","expected_minutes":120},
+    {"key":"twla","label":"TWLA asymmetric ternary changed-premise screen","expected_minutes":120},
+    {"key":"nanoquant","label":"NanoQuant latent-binary ADMM screen","expected_minutes":150},
+    {"key":"kronq","label":"KronQ two-sided curvature screen","expected_minutes":120},
+    {"key":"trellis","label":"parity-lattice trellis/E8 screen","expected_minutes":120},
+    {"key":"externd","label":"ExTernD expanded-rank ternary screen","expected_minutes":180},
+    {"key":"recurrent","label":"recurrence-aware grouped ternary STE screen","expected_minutes":180},
+    {"key":"predictive","label":"permutation-aligned inter-layer predictive screen","expected_minutes":120},
+    {"key":"promotion_freeze","label":"freeze at most one promoted family per band","expected_minutes":5},
+
+    {"key":"b_incumbent_restore","label":"restore physical R18 B incumbent","expected_minutes":45},
+    {"key":"b_incumbent_gate","label":"R18 B same-invocation gate","expected_minutes":25},
+    {"key":"b_incumbent_checkpoint","label":"R18 B same-invocation checkpoint","expected_minutes":110},
+    {"key":"c_incumbent_restore","label":"restore physical R18 C incumbent","expected_minutes":35},
+    {"key":"c_incumbent_gate","label":"R18 C same-invocation gate","expected_minutes":25},
+    {"key":"c_incumbent_checkpoint","label":"R18 C same-invocation checkpoint","expected_minutes":110},
+
+    {"key":"a_build","label":"build selected A expanded diagnostic","expected_minutes":600},
+    {"key":"a_signal","label":"selected A n=12 coherence gate","expected_minutes":20},
+    {"key":"a_gate","label":"selected A n=100 gate","expected_minutes":30},
+    {"key":"a_checkpoint","label":"selected A n=560 checkpoint","expected_minutes":120},
+    {"key":"b_build","label":"build selected B expanded diagnostic","expected_minutes":600},
+    {"key":"b_signal","label":"selected B n=30 signal","expected_minutes":20},
+    {"key":"b_gate","label":"selected B n=100 gate","expected_minutes":30},
+    {"key":"b_checkpoint","label":"selected B n=560 checkpoint","expected_minutes":120},
+    {"key":"c_build","label":"build selected C expanded diagnostic","expected_minutes":720},
+    {"key":"c_signal","label":"selected C n=30 signal","expected_minutes":20},
+    {"key":"c_gate","label":"selected C n=100 gate","expected_minutes":30},
+    {"key":"c_checkpoint","label":"selected C n=560 checkpoint","expected_minutes":120},
+
+    {"key":"collect","label":"collect proxy, physical-projection and generation evidence","expected_minutes":15},
+    {"key":"cleanup","label":"delete reproducible expanded restores","expected_minutes":15}
+  ]
+}

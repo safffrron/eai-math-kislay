@@ -106,9 +106,9 @@ Sources: [Transform quantization](https://arxiv.org/abs/2009.01174), [Rate–dis
 |-- [ ] Empirical balanced GDN head reduction  [bucket A/B]
 |         why: Rank coupled heads by state controllability and logit observability; prune whole compatible Q/K/V groups.
 |         gate: Discarded response energy <2%, block NMSE <0.02, then 6k/16k-token drift and n=12/n=30.
-|-- [ ] Recurrence-aware grouped ternary QAT  [bucket A]
+|-- [+] Round-24 recurrence-aware ternary STE proxy  [bucket A]
 |         why: Quantize a whole GDN group against teacher trajectories rather than correcting each projection after the fact. Recent ternary SSM work reports that post-hoc Transformer corrections fail because recurrence accumulates error and identifies zero-ratio collapse as a training instability to monitor.
-|         gate: Keep recurrent state math high precision; require stable zero ratio, <=2% state-norm drift at 2k/8k tokens, nonzero n=12 accuracy, and a fully charged <=840 MB artifact before n=30.
+|         gate: Round 24 project-native recurrent proxy and generation funnel are built. Await the predeclared trajectory/error gate; a projected pass still requires a physical <=840 MB writer.
 |-- [ ] KLT variance alignment for recurrent projections  [bucket A/B]
 |         why: Use calibration covariance eigenvectors and a fuseable smooth rotation on GDN input/output projections, rather than an isotropic Hadamard. This explicitly targets the parallel-scan variance amplification measured in state-space quantization work.
 |         gate: A one-layer 16k-token recurrence screen must reduce state drift >=30% at identical codes and bytes; otherwise the transform is rejected before model evaluation.
@@ -162,9 +162,9 @@ Sources: [Git Re-Basin](https://arxiv.org/abs/2209.04836), [Elias–Fano indexes
 |-- [ ] Full MPO/MERA replacement  [bucket A]
 |         why: Potentially enormous compression, but tensor-axis structure is unproven and recovery training is substantial.
 |         gate: Run spectra on three representative matrices; stop unless compact ranks preserve block outputs.
-`-- [ ] E8 lattice shell plus residual refinement  [bucket B]
-          why: After an incoherence transform, encode 8-weight vectors with the structured E8P shell and add only selected residual planes. The 1 KiB structured table avoids the cache explosion of ordinary high-dimensional VQ.
-          gate: A fixed-Hadamard scalar control is mandatory because that transform already failed alone. Promote only if the lattice codebook wins at equal physical bytes on all three component families and the CUDA/reference decoders agree exactly.
+`-- [+] Round-24 E8-inspired parity-lattice premise screen  [bucket B]
+          why: A deterministic 8-vector even-parity code tests whether lattice coupling pays for its 0.125-bpw parity stream. It does not implement QuIP#'s incoherence transform or E8P table.
+          gate: Round 24 builds a deterministic parity-lattice control against matched scalar codes on MLP, GDN and attention. It is an E8-inspired premise test, not a QuIP# reproduction; await evidence.
 ```
 
 Sources: [TensorGPT](https://arxiv.org/abs/2307.00526), [Model fusion via optimal transport](https://proceedings.neurips.cc/paper/2020/hash/fb2697869f56484404c8ceee2985b01d-Abstract.html), [Learnable wavelet weight compression](https://arxiv.org/abs/2004.09569), [MPO neural compression](https://journals.aps.org/prresearch/abstract/10.1103/PhysRevResearch.2.023300), [QuIP# E8 lattice codebooks](https://arxiv.org/abs/2402.04396).
@@ -174,12 +174,12 @@ Sources: [TensorGPT](https://arxiv.org/abs/2307.00526), [Model fusion via optima
 ```text
 [ ] Exploit exact invariances before low-dimensional approximation
 |     why: Round 10 closed raw low-rank deltas, not aligned or rate-constrained approximations.
-|-- [ ] Optimal-transport neuron alignment  [bucket A]
-|         why: Match gate/up rows and down columns using activation-aware signatures before inter-layer prediction.
-|         gate: Permutation-only logits must match; aligned residual error must improve ≥25%.
-|-- [ ] Kronecker-factored two-sided Hessian quantization  [bucket B/C]
+|-- [+] Round-24 signature-aligned predictive residual  [bucket A]
+|         why: Match same-shaped MLP rows by deterministic signatures before anchor-plus-residual prediction; this is a cheap alignment premise, not an optimal-transport solver.
+|         gate: Round 24 builds deterministic bijective row alignment plus anchor/residual coding and a whole-model diagnostic. Await the frozen >=20% proxy gate.
+|-- [+] Round-24 two-sided diagonal K-FAC premise screen  [bucket B/C]
 |         why: Round 17 used diagonal output sensitivity only. KronQ instead combines input activation covariance and output-gradient covariance, rotates both matrix axes, and allocates precision by their Kronecker traces; its solver needs one extra backward capture rather than full retraining.
-|         gate: Matched-byte ablation must separate input-only GPTQ, output-only Fisher, full K-FAC metric and bidirectional rotation. Promote at C only above .932 and at B only above the post-Round-19 incumbent.
+|         gate: Round 24 builds a two-sided diagonal K-FAC premise test using real inputs and output gradients. It is not full upstream KronQ; await its matched-byte and recurrence gates.
 |-- [+] Global multiple-choice bit knapsack  [bucket A/B/C]
 |   |     why: Round 13's per-tensor allocator passed and Round 14's block-64 refinement established the C=.929 frontier.
 |   |     gate: PASSED at block64; reject finer selectors unless larger/bootstrap sensitivity reverses the measured .925/.921 regression.
@@ -195,18 +195,18 @@ Sources: [TensorGPT](https://arxiv.org/abs/2307.00526), [Model fusion via optima
 |-- [ ] Global reasoning-aware 1/2-bit annealing  [bucket A]
 |         why: Recover the four-level control against BF16 token/sequence behavior, then anneal low-sensitivity blocks to binary under the same objective.
 |         gate: Require nonzero n=12 accuracy before packing; exact endpoint arithmetic permits about 56% four-level blocks under 840 MB.
-|-- [ ] TWLA asymmetric ternary manifold PTQ  [bucket A]
+|-- [+] Round-24 TWLA-inspired asymmetric E2M screen  [bucket A]
 |         why: E2M asymmetric ternary relocation plus a Kronecker tri-modal rotation directly attacks the zero-parse ternary cold start. The released implementation supports Qwen3. At 1.58 bits, the 3.565B major body is about 704 MB; adding the project's roughly 87 MB fixed floor leaves about 49 MB below A before method metadata.
-|         gate: Port Qwen3.5 hybrid blocks without silently skipping GDN. Physical accounting must remain <=840 MB; require nonzero n=12 and no recurrence drift before a full run.
-|-- [ ] NanoQuant ADMM binary factorization  [bucket A]
+|         gate: Round 24 pins and audits upstream TWLA, then tests a project-native asymmetric E2M ternary primitive across Qwen3.5 MLP/GDN/attention. Await evidence; no upstream-equivalence claim.
+|-- [+] Round-24 NanoQuant-inspired binary ADMM screen  [bucket A]
 |         why: A calibration-only mixture of low-rank binary bases with ADMM initialization and block/model reconstruction. Official code supports Qwen3 and 1.0/0.8/0.55 effective bpw, provides Qwen3-4B results and binary CUDA kernels.
-|         gate: Highest-priority A portability audit: reproduce one Qwen3-4B layer, add Qwen3.5 GDN dispatch, charge ranks/scales/metadata, then demand nonzero n=12 at <=840 MB before expensive global reconstruction.
+|         gate: Round 24 pins and audits upstream NanoQuant and builds a bounded project-native latent-binary ADMM premise test. Await evidence before any full upstream Qwen3.5 port.
 |-- [ ] LittleBit-2 latent binary geometry alignment  [bucket A]
 |         why: Binarize low-rank factors after Joint-ITQ rotates the SVD latent geometry toward the hypercube, with row/column/latent scales and residual compensation. This is materially different from Round 10's untrained BF16 low-rank delta; released code supports Qwen3 and QAT.
 |         gate: Compare SVD-only versus Joint-ITQ at identical rank on MLP/GDN/full attention. Require >=25% block-error reduction and stable teacher-JSD training before whole-model QAT.
-|-- [ ] Expanded-rank ternary factorization  [bucket C]
+|-- [+] Round-24 ExTernD-inspired ternary factor screen  [bucket C]
 |         why: Factor W as ternary B diag(D) C with inner rank above full rank so later components monotonically correct earlier residuals. ExTernD directly reports a Qwen3.5-4B conversion around 5.7 effective bpw with WikiText-2 perplexity only 3.2% above BF16; this is a credible C alternative, not an A method.
-|         gate: Because the report is an early preprint, independently reproduce three matrices and physical factor packing. Promote only if a complete layer beats the current mixed-bit layer at equal bytes and compute overhead is documented.
+|         gate: Round 24 builds a bounded B-diag(D)-C ternary factor test and projected whole-model diagnostic. ExTernD remains paper-only; await evidence and require a real factor packer before frontier status.
 |-- [x] Plain global low rank / unaligned deltas
 |         why: Round 10 measured relative errors around 1.36 and zero accuracy; symmetry alignment must materially change the premise.
 `-- [x] Compressed sensing without signal sparsity

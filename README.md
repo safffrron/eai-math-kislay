@@ -79,6 +79,15 @@ paired-significant 8/1 advantage. The documented post-holdout decision chose
 R18 C for cross-year robustness. Both R18 models were packaged, cleanly
 reconstructed, hash-checked, and published for Track 1 and Track 2.
 
+Round 24 is now the frozen Week-3 closure campaign. It tests seven genuinely
+different premises—TWLA-style asymmetric ternary, NanoQuant-style latent
+binary ADMM, two-sided Kronecker curvature, parity-lattice trellis coding,
+expanded-rank ternary factors, recurrence-aware ternary optimization, and
+permutation-aligned predictive residuals—on one shared Qwen3.5 harness. It is
+resumable, reports progress every 30 minutes, promotes at most one family per
+band, and never labels a projected representation as a physical submission.
+See `WEEK3-PLAN.md` and `experiments/rounds/r24_frontier_closure/ROUND.md`.
+
 ## Post-Week-2 workspace cleanup
 
 `scripts/72_cleanup_week2_workspace.py` verifies the frozen winners and their

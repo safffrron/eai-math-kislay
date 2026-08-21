@@ -1,6 +1,20 @@
 # Week 3 plan — close the known space, then cross the frontier
 
-Status: **PLANNING ONLY; no Round 24 implementation has been frozen**
+Status: **ROUND 24 BUILT; fixed seven-family closure roster awaiting Pandu evidence**
+
+Round 24 is implemented as one resumable, long-running suite. The upstream
+source audit pins exact commits without installing foreign packages into the
+verified `eai` environment. Its shared Qwen3.5 field cache feeds all seven
+screens, the promotion file is frozen before generation, and at most one
+candidate per band can enter the expensive funnel.
+
+The first-pass family implementations are deliberately labelled
+`project-native mathematical port`, not upstream reproductions. Their byte
+figures are projections used only for promotion. Expanded BF16 candidates are
+generation diagnostics and explicitly remain submission-ineligible until a
+real compact writer reproduces the evaluated values. The R18 B/C artifacts are
+the same-invocation physical controls. This distinction is enforced in the
+reports and collector.
 
 Week 2 established valid 20% and 40% submissions. Week 3 is not another local
 search around their ranks, seeds, or allocation thresholds. Its first purpose
@@ -120,12 +134,16 @@ drift. That is the project’s planned step beyond existing recipes.
 The plan intentionally separates breadth from depth: every round introduces a
 new premise, while only evidence-backed survivors receive expensive refinement.
 
-## Decisions before Round 24 is built
+## Frozen Round 24 implementation decisions
 
-- Verify licenses and exact upstream commits for all external implementations.
-- Fix the representative tensor/block roster and byte-accounting schema.
-- Predeclare numerical promotion thresholds and maximum candidate count.
-- Estimate disk and wall-clock costs after the ports, not from paper claims.
-- Decide whether Round 24 is one resumable suite or a short port-audit round
-  followed by a separately frozen generation round.
-
+- Pin and audit TWLA, NanoQuant, KronQ, and QuIP# source commits without
+  installing them into `eai`; ExTernD remains a paper-only transfer.
+- Fix one shared roster covering MLP, full attention, the GDN affine boundary,
+  a same-shaped MLP pair, inputs, and output gradients.
+- Screen TWLA, NanoQuant, KronQ, parity-lattice trellis, ExTernD,
+  recurrence-aware ternary, and predictive residual coding exactly once.
+- Require both the predeclared quality gate and projected band fit, then freeze
+  at most one promoted family per A/B/C band.
+- Use n=12/30 signal gates and n=100 gates before any n=560 evaluation; run
+  R18 physical incumbents only for bands that produce a challenger.
+- Use a 30-minute progress heartbeat and make every completed stage resumable.

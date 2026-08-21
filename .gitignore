@@ -23,6 +23,7 @@ experiments/rounds/**/summary.json
 experiments/**/generations.jsonl
 experiments/**/*.raw.jsonl
 experiments/rounds/**/live-*.json
+experiments/rounds/**/family-reports/
 # Weekly machine evidence is generated on the GPU box, then distilled into the
 # tracked WEEKLY-CHECKPOINT markdown. Ignoring it prevents a later pull from
 # colliding with the immutable local precommit/evidence files.
