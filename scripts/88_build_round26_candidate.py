@@ -74,6 +74,7 @@ def main() -> None:
     if shared.get("format") != "eaimath-r26-shared-v1":
         raise SystemExit("invalid Round-26 shared cache")
     keep_ids = shared["keep_ids"].long()
+    stored_keep_ids = keep_ids.to(torch.int32)
     predictor = shared["embedding_predictor"]
     sensitivity = torch.load(
         args.sensitivity_cache, map_location="cpu", weights_only=False
@@ -202,7 +203,7 @@ def main() -> None:
         "kind": args.kind,
         "state_dict": entries,
         "aliases": aliases,
-        "keep_ids": keep_ids.to(torch.int32),
+        "keep_ids": stored_keep_ids,
         "embedding_predictor": predictor,
         "report": {
             "format": FORMAT,
@@ -219,7 +220,7 @@ def main() -> None:
             "tensor_bytes": tensor_bytes(
                 {
                     "state_dict": entries,
-                    "keep_ids": keep_ids,
+                    "keep_ids": stored_keep_ids,
                     "embedding_predictor": predictor,
                 }
             ),

@@ -415,8 +415,19 @@ def save_promotion_artifact(payload: Mapping[str, Any], path: Path) -> dict[str,
             codec = "zlib"
     finally:
         raw.unlink(missing_ok=True)
+    # Derive representation bytes from the exact objects being serialized.
+    # Callers may report useful component-level estimates, but they cannot
+    # override this artifact-wide accounting invariant.
+    represented_bytes = tensor_bytes(
+        {
+            "state_dict": payload["state_dict"],
+            "keep_ids": payload["keep_ids"],
+            "embedding_predictor": payload["embedding_predictor"],
+        }
+    )
     report = {
         **dict(payload.get("report", {})),
+        "tensor_bytes": represented_bytes,
         "raw_disk_bytes": raw_bytes,
         "disk_bytes": path.stat().st_size,
         "lossless_codec": codec,

@@ -101,7 +101,9 @@ def test_promotion_artifact_save_load_and_sidecar(tmp_path: Path) -> None:
         "report": {
             "format": FORMAT,
             "kind": "sparse_magnitude",
-            "tensor_bytes": tensor_bytes(entry) + 8 * 4 + 2 * 4,
+            # The writer must replace a stale caller estimate with bytes from
+            # the exact payload it serializes.
+            "tensor_bytes": 1,
             "max_repack_rmse": 0.1,
             "butterfly_modules": 0,
         },
@@ -111,7 +113,16 @@ def test_promotion_artifact_save_load_and_sidecar(tmp_path: Path) -> None:
     loaded = load_promotion_artifact(artifact)
     assert loaded["format"] == FORMAT
     assert report["charged_bytes"] < 840_000_000
-    assert json.loads((tmp_path / "toy.pta.json").read_text())["sha256"]
+    sidecar = json.loads((tmp_path / "toy.pta.json").read_text())
+    expected = tensor_bytes(
+        {
+            "state_dict": payload["state_dict"],
+            "keep_ids": payload["keep_ids"],
+            "embedding_predictor": payload["embedding_predictor"],
+        }
+    )
+    assert sidecar["tensor_bytes"] == expected
+    assert sidecar["sha256"]
 
 
 def test_round26_manifest_and_runner_contract() -> None:
@@ -131,4 +142,7 @@ def test_round26_manifest_and_runner_contract() -> None:
     assert '"${tag}_signal_n12_t32768_rp120" gate 12' in runner
     assert "both families did not attain nonzero n=12 correctness" in runner
     assert "scripts/89_validate_round26_artifact.py" in runner
+    assert '--expected-kind "$kind" --deep >/dev/null' in runner
     assert "clean_path \"$ARTIFACT_ROOT/$tag.pta\"" in runner
+    builder = (ROOT / "scripts/88_build_round26_candidate.py").read_text()
+    assert builder.count('"keep_ids": stored_keep_ids') == 2

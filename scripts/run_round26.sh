@@ -196,7 +196,7 @@ run_candidate() {
   local restore="$RESTORE_ROOT/$tag"
   start_stage "${task}_build"
   if ! "$PYTHON" scripts/89_validate_round26_artifact.py \
-      --artifact "$artifact" --expected-kind "$kind" >/dev/null 2>&1; then
+      --artifact "$artifact" --expected-kind "$kind" --deep >/dev/null 2>&1; then
     clean_path "$artifact"
     clean_path "$artifact.json"
     clean_path "$restore"
