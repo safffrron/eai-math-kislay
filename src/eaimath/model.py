@@ -237,6 +237,49 @@ def load_tokenizer(model_id: str = DEFAULT_MODEL, cache_dir: str | None = None):
     return tokenizer
 
 
+def tokenizer_special_token_metadata(tokenizer) -> dict[str, Any]:
+    """Return stable, JSON-safe special-token metadata across Transformers APIs.
+
+    Transformers 5 no longer exposes ``additional_special_tokens`` on every
+    tokenizer class (notably ``Qwen2Tokenizer``), while the same information is
+    still available through ``special_tokens_map``.  Provenance capture should
+    record that metadata, not depend on one optional convenience attribute.
+    """
+
+    def json_safe(value: Any) -> Any:
+        if value is None or isinstance(value, (bool, int, float, str)):
+            return value
+        if isinstance(value, dict):
+            return {str(key): json_safe(item) for key, item in value.items()}
+        if isinstance(value, (list, tuple, set)):
+            return [json_safe(item) for item in value]
+        # AddedToken and other tokenizer-specific wrappers have stable string
+        # forms but are not directly JSON serializable.
+        return str(value)
+
+    special_map = getattr(tokenizer, "special_tokens_map", None) or {}
+    additional = getattr(tokenizer, "additional_special_tokens", None)
+    if additional is None:
+        additional = special_map.get("additional_special_tokens", [])
+    if isinstance(additional, str):
+        additional = [additional]
+
+    return {
+        "eos_token": json_safe(getattr(tokenizer, "eos_token", None)),
+        "eos_token_id": json_safe(getattr(tokenizer, "eos_token_id", None)),
+        "pad_token": json_safe(getattr(tokenizer, "pad_token", None)),
+        "pad_token_id": json_safe(getattr(tokenizer, "pad_token_id", None)),
+        "additional_special_tokens": json_safe(additional or []),
+        "all_special_tokens": json_safe(
+            getattr(tokenizer, "all_special_tokens", None) or []
+        ),
+        "all_special_ids": json_safe(
+            getattr(tokenizer, "all_special_ids", None) or []
+        ),
+        "special_tokens_map": json_safe(special_map),
+    }
+
+
 def estimate_memory(
     model: torch.nn.Module, batch_size: int, seq_len: int
 ) -> dict[str, float]:

@@ -57,6 +57,57 @@ def is_available() -> bool:
     return importlib.util.find_spec("vllm") is not None
 
 
+def build_sampling_params(
+    *,
+    max_new_tokens: int,
+    temperature: float,
+    top_p: float,
+    top_k: int,
+    presence_penalty: float,
+    repetition_penalty: float,
+    seed: int,
+    allowed_token_ids: Sequence[int] | None = None,
+    stop_token_ids: Sequence[int] | None = None,
+):
+    """Build the exact vLLM sampling contract used by the evaluation runner.
+
+    Keeping this construction separate lets setup scripts validate all kwargs
+    against the installed vLLM release without allocating a GPU or loading a
+    model.  The per-request seed is intentional: engine seeding alone is not a
+    sufficient contract when an engine may serve multiple requests.
+    """
+    from vllm import SamplingParams
+
+    sampling_kwargs = dict(
+        max_tokens=max_new_tokens,
+        temperature=temperature,
+        top_p=top_p if temperature > 0 else 1.0,
+        top_k=top_k if temperature > 0 else -1,
+        presence_penalty=presence_penalty,
+        repetition_penalty=repetition_penalty,
+        seed=seed,
+    )
+    if stop_token_ids:
+        sampling_kwargs["stop_token_ids"] = sorted(
+            {int(value) for value in stop_token_ids}
+        )
+    if allowed_token_ids:
+        # Construct a tiny instance first so unsupported kwargs fail without
+        # copying a 30k-id list or building the inference engine.
+        try:
+            SamplingParams(**sampling_kwargs, allowed_token_ids=[0])
+        except TypeError as exc:
+            raise RuntimeError(
+                "This vLLM build does not accept SamplingParams(allowed_token_ids=...), "
+                "so the vocabulary-restriction probe cannot run here. Drop "
+                "--vocab-size to run everything else.\n"
+                f"  underlying error: {exc}"
+            ) from exc
+        sampling_kwargs["allowed_token_ids"] = list(allowed_token_ids)
+
+    return SamplingParams(**sampling_kwargs)
+
+
 def generate_vllm(
     model_path: str,
     tokenizer,
@@ -81,7 +132,7 @@ def generate_vllm(
     Returns ``(outputs, llm)`` so the engine can be reused across calls — engine
     startup costs ~1-2 min, which matters when sweeping recipes.
     """
-    from vllm import LLM, SamplingParams
+    from vllm import LLM
 
     chat_texts = build_chat_prompts(tokenizer, prompts, enable_thinking)
 
@@ -101,35 +152,17 @@ def generate_vllm(
             seed=seed,
         )
 
-    sampling_kwargs = dict(
-        max_tokens=max_new_tokens,
+    sampling = build_sampling_params(
+        max_new_tokens=max_new_tokens,
         temperature=temperature,
-        # vLLM ignores top_p/top_k at temperature 0, but passing them when
-        # sampling keeps parity with Qwen's recommended thinking-mode settings.
-        top_p=top_p if temperature > 0 else 1.0,
-        top_k=top_k if temperature > 0 else -1,
+        top_p=top_p,
+        top_k=top_k,
         presence_penalty=presence_penalty,
         repetition_penalty=repetition_penalty,
+        seed=seed,
+        allowed_token_ids=allowed_token_ids,
+        stop_token_ids=stop_token_ids,
     )
-    if stop_token_ids:
-        sampling_kwargs["stop_token_ids"] = sorted({int(value) for value in stop_token_ids})
-    if allowed_token_ids:
-        # Restricting generation to a token subset is how we measure the cost of
-        # a trimmed vocabulary without rebuilding the tokenizer. Not every vLLM
-        # release accepts it, and an overnight sweep must not die at 3 a.m. over
-        # a kwarg -- so fail loudly here, before the engine is built.
-        try:
-            SamplingParams(**sampling_kwargs, allowed_token_ids=[0])
-        except TypeError as exc:
-            raise RuntimeError(
-                "This vLLM build does not accept SamplingParams(allowed_token_ids=...), "
-                "so the vocabulary-restriction probe cannot run here. Drop "
-                "--vocab-size to run everything else.\n"
-                f"  underlying error: {exc}"
-            ) from exc
-        sampling_kwargs["allowed_token_ids"] = list(allowed_token_ids)
-
-    sampling = SamplingParams(**sampling_kwargs)
 
     results: list[GenerationOutput] = []
     for request, chat_text in zip(llm.generate(list(chat_texts), sampling), chat_texts):

@@ -13,7 +13,7 @@ from dataclasses import asdict
 from pathlib import Path
 
 from eaimath.data import REGISTRY, SUITES, load_dataset_examples
-from eaimath.model import load_tokenizer
+from eaimath.model import load_tokenizer, tokenizer_special_token_metadata
 
 
 FORMAT = "eaimath-round27-provenance-v1"
@@ -124,6 +124,16 @@ def main() -> None:
         if not path.exists():
             raise SystemExit(f"provenance input missing: {path}")
 
+    # Exercise the exact local tokenizer API before doing Hub requests and
+    # snapshot work.  If the installed Transformers release changed an
+    # optional tokenizer attribute, fail in seconds rather than at the end of
+    # provenance capture.
+    tokenizer = load_tokenizer(str(args.source))
+    tokenizer_metadata = tokenizer_special_token_metadata(tokenizer)
+    json.dumps(tokenizer_metadata)
+    generation_path = args.source / "generation_config.json"
+    generation = json.loads(generation_path.read_text()) if generation_path.is_file() else {}
+
     from huggingface_hub import HfApi
 
     api = HfApi()
@@ -219,9 +229,6 @@ def main() -> None:
             for name, size in denominators.items()
         }
 
-    tokenizer = load_tokenizer(str(args.source))
-    generation_path = args.source / "generation_config.json"
-    generation = json.loads(generation_path.read_text()) if generation_path.is_file() else {}
     payload = {
         "format": FORMAT,
         "purpose": "measurement reset; no model selection and no new compression method",
@@ -243,11 +250,7 @@ def main() -> None:
         },
         "tokenizer": {
             "source": str(args.source),
-            "eos_token": tokenizer.eos_token,
-            "eos_token_id": tokenizer.eos_token_id,
-            "pad_token": tokenizer.pad_token,
-            "pad_token_id": tokenizer.pad_token_id,
-            "additional_special_tokens": tokenizer.additional_special_tokens,
+            **tokenizer_metadata,
             "generation_config_eos_token_id": generation.get("eos_token_id"),
             "explicit_reset_stop_token_ids": [248044, 248046],
         },

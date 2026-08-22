@@ -2,11 +2,15 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import sys
+import types
 from pathlib import Path
 
 import pytest
 
 from eaimath.data import load_examples_file
+from eaimath.model import tokenizer_special_token_metadata
+from eaimath.vllm_backend import build_sampling_params
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -84,6 +88,58 @@ def test_snapshot_loader_preserves_frozen_order_and_limit(tmp_path: Path) -> Non
     assert [row.example_id for row in loaded] == ["x0", "x1"]
 
 
+def test_tokenizer_metadata_supports_transformers5_qwen_api() -> None:
+    class AddedTokenLike:
+        def __str__(self) -> str:
+            return "<|extra|>"
+
+    class Qwen2TokenizerLike:
+        eos_token = "<|endoftext|>"
+        eos_token_id = 248044
+        pad_token = "<|endoftext|>"
+        pad_token_id = 248044
+        all_special_tokens = [AddedTokenLike()]
+        all_special_ids = [248044]
+        special_tokens_map = {
+            "eos_token": AddedTokenLike(),
+            "additional_special_tokens": [AddedTokenLike()],
+        }
+        # Deliberately no additional_special_tokens attribute, matching the
+        # Transformers 5 Qwen2Tokenizer seen on Pandu.
+
+    metadata = tokenizer_special_token_metadata(Qwen2TokenizerLike())
+    assert metadata["additional_special_tokens"] == ["<|extra|>"]
+    assert metadata["special_tokens_map"]["eos_token"] == "<|extra|>"
+    json.dumps(metadata)
+
+
+def test_vllm_contract_passes_request_seed_and_restrictions(monkeypatch) -> None:
+    class FakeSamplingParams:
+        def __init__(self, **kwargs):
+            self.__dict__.update(kwargs)
+
+    monkeypatch.setitem(
+        sys.modules,
+        "vllm",
+        types.SimpleNamespace(SamplingParams=FakeSamplingParams),
+    )
+    params = build_sampling_params(
+        max_new_tokens=65536,
+        temperature=1.0,
+        top_p=0.95,
+        top_k=20,
+        presence_penalty=1.5,
+        repetition_penalty=1.0,
+        seed=2701,
+        allowed_token_ids=[1, 248044, 248046],
+        stop_token_ids=[248046, 248044, 248046],
+    )
+    assert params.seed == 2701
+    assert params.stop_token_ids == [248044, 248046]
+    assert params.allowed_token_ids == [1, 248044, 248046]
+    assert params.max_tokens == 65536
+
+
 def test_reset_comparator_detects_exact_and_behavioral_changes() -> None:
     comparator = load_script("96_compare_reset_runs.py")
     row = {
@@ -118,6 +174,18 @@ def test_round27_manifest_and_runner_are_a_reset_not_a_search() -> None:
     assert "scripts/97_collect_round27.py" in runner
     for forbidden in ("build_round27_candidate", "train_round27", "quantize_round27"):
         assert forbidden not in runner
+
+
+def test_round27_setup_smokes_exact_runtime_contract() -> None:
+    setup = (ROOT / "scripts/setup_round27.sh").read_text()
+    smoke = (ROOT / "scripts/98_smoke_round27_runtime.py").read_text()
+    assert "scripts/98_smoke_round27_runtime.py" in setup
+    assert "build_chat_prompts" in smoke
+    assert "build_sampling_params" in smoke
+    assert "max_new_tokens=65536" in smoke
+    assert "presence_penalty=1.5" in smoke
+    assert "allowed_token_ids=keep_ids" in smoke
+    assert "stop_token_ids=STOP_TOKEN_IDS" in smoke
 
 
 def test_round27_document_demotes_old_holdout_and_forbids_selection() -> None:

@@ -26,12 +26,15 @@ mkdir -p .work/r27
   --ceiling-bytes 1682400000 --expected-rank 8 --out .work/r27/setup-b-r18-package.json
 "$PYTHON" scripts/38_validate_block_adaptive_c.py --artifact "$C_ARTIFACT" \
   --ceiling-bytes 3360000000 --expected-row-block 64 --expected-tensor-bytes 3358985472
+"$PYTHON" scripts/98_smoke_round27_runtime.py \
+  --source "$SHORT_SOURCE" --b-keep-ids "$B_KEEP_IDS"
 
 "$PYTHON" -m py_compile \
   scripts/94_cleanup_reset.py \
   scripts/95_capture_reset_provenance.py \
   scripts/96_compare_reset_runs.py \
-  scripts/97_collect_round27.py
+  scripts/97_collect_round27.py \
+  scripts/98_smoke_round27_runtime.py
 if "$PYTHON" -c 'import pytest' >/dev/null 2>&1; then
   "$PYTHON" -m pytest tests/test_round27.py tests/test_cleanup_week2.py \
     tests/test_round23.py tests/test_merge_shards.py -q
