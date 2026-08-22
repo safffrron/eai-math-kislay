@@ -4,11 +4,11 @@ Working document. Every claim should be traceable to `RESULTS.md`,
 `EXPERIMENTS.md`, or a cited paper. Updated as results land.
 
 **Week-2 freeze:** R18 grouped-JSD B and R18 answer-tail C were published for
-both tracks. Round 23's matched evidence, the documented C robustness override,
-and exact revisions live in `WEEKLY-CHECKPOINT-2.md`. Week 3 will first close
-the strongest untested changed-premise families under the bounded gates in
-`WEEK3-PLAN.md`; it will not resume rank/seed/threshold tuning around closed
-branches.
+both tracks. Round 25 has now completed the known-tree audit and first physical
+direct-code QAT suite. Twelve final premises are closed; butterfly and succinct
+sparse residuals alone require one promotion each before the project crosses
+into wholly new territory. Exact Round-25 evidence is frozen in
+`CHECKPOINT-9.md`.
 
 ---
 
@@ -75,17 +75,15 @@ rejects them at `.836–.861`. Round 23 completed the matched bake-off and Week 
 is frozen. The next decision is which changed-premise families receive one
 bounded closure campaign, as specified in `WEEK3-PLAN.md`.
 
-Round 24 completed that closure. NanoQuant binary and parity-lattice trellis
-were the only valid proxy promotions, with 39–75% local gains, but their
-whole-model signals were exactly zero. The physical R18 B control scored `.886`
-in the same invocation. Consequently Round 25 does not tune another local
-representation. Before the depth experiment it resolves every distinct
-remaining tree leaf with 14 frozen real-Qwen premise gates; duplicates and
-evaluator-dependent termination tricks are explicitly closed. It then trains
-the realized GPTQ integer codes inside the sequence objective and serializes
-those same codes without an adapter or post-hoc projection. Any premise-gate
-pass must be promoted before Round 25 is closed; only then does Round 26 begin
-wholly new territory.
+Round 24 completed the literature-transfer closure. Round 25 then resolved 14
+remaining real-Qwen premise gates and trained four physical integer-code maps.
+Twelve gates fail. Butterfly and succinct sparse residuals pass only their
+relative local thresholds and retain high absolute NMSE, so they receive one
+strict physical promotion each. The direct GDN code map wins n=100 at `.910`
+but falls to `.861` over n=560 versus R18 `.889`; worse parse and truncation
+explain the loss. The tested low-rank STE proposal is closed as a B improvement,
+while direct discrete training remains technically feasible. After the two
+pending promotions, Round 26 must enter genuinely new territory.
 
 ---
 
@@ -805,3 +803,5 @@ artifact itself belongs in the prescribed Hugging Face repository.
 | Aug 21 | **Close the Round-24 literature-transfer campaign** | NanoQuant and trellis improve local proxies by 39–75% yet score 0/12 and 0/30; five other families fail frozen proxy/size gates |
 | Aug 21 | **Make Round 25 optimize the submitted integer map** | four physical B arms train bounded W3/W4 GPTQ code shifts inside sequence JSD, discard proposal parameters, and serialize the realized codes without an adapter or post-hoc projection |
 | Aug 21 | **Expand Round 25 into the final known-tree exhaustion round** | add 14 frozen real-Qwen gates for every distinct remaining experiment/out-of-box leaf; close duplicates and conditional-only nodes explicitly; promote every passing gate before declaring Round 26 new territory |
+| Aug 22 | **Reject low-rank direct-code QAT as a B frontier move** | GDN rank8/tail wins n=100 `.910` but scores `.861` at n=560 versus same-run R18 `.889`; parse/truncation regress while acc-when-finished is flat |
+| Aug 22 | **Promote only butterfly and succinct sparse residual once** | 12/14 final tree gates fail; butterfly/sparse improve local MSE 39.43%/61.18% but absolute NMSE remains `.211/.118`, so each gets one physical early-stop funnel before known-space closure |

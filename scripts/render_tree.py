@@ -403,7 +403,7 @@ BUCKET_TREES: dict[str, dict] = {
                                                 "status": "DEAD",
                                                 "children": [
                                                     {"label": "Round 24 two-sided KronQ premise screen", "note": "−71.60% activation-MSE gain and −28.68% recurrence gain; rejected before generation", "status": "DEAD"},
-                                                    {"label": "learned neural weight codec", "note": "ROUND 25 BUILT: charged shared encoder/decoder and int8 latents face a frozen matched-error/matched-rate gate on real Qwen weights", "status": "OPEN"},
+                                                    {"label": "learned neural weight codec", "note": "Round 25 FAILED: candidate NMSE .1443 versus W4 baseline .00865 (16.7x the MSE); close this hyperprior architecture", "status": "DEAD"},
                                                     {"label": "ExTernD expanded-rank ternary C", "note": "Round 24 factor proxy had catastrophic activation/recurrence error; closed before whole-model generation", "status": "DEAD"},
                                                 ],
                                             },
@@ -530,6 +530,11 @@ BUCKET_TREES: dict[str, dict] = {
                                             {"label": "Round 24 KronQ W2/W3 premise screen", "note": "two-sided diagonal proxy worsened both activation error and recurrence drift", "status": "DEAD"},
                                             {"label": "Round 24 parity-lattice trellis premise screen", "note": "75.40% local activation-MSE gain and 45.92% recurrence gain, but whole model scored 0/30; local lattice premise closed", "status": "DEAD"},
                                             {
+                                                "label": "Round 25: direct realized GPTQ code QAT",
+                                                "note": "MECHANISM WORKS, FRONTIER FAILED: all four 1.6265-GB artifacts directly serialize trained integer maps. GDN rank8/tail wins n=100 at .910 but falls to .861 at n=560 versus same-run R18 .889; close rank/radius/scope tuning of this proposal",
+                                                "status": "DEAD",
+                                            },
+                                            {
                                                 "label": "Round 21: AAAC dual W4 GDN codebooks",
                                                 "note": "CLOSED after Round 22: activation weighting lowers local distortion, and LZMA solves the size miss, but every physical codebook row significantly regresses",
                                                 "status": "DEAD",
@@ -554,7 +559,7 @@ BUCKET_TREES: dict[str, dict] = {
     },
     "A": {
         "label": "BUCKET A — ≤10% (≤0.84 GB) — EVERY TRAINING-FREE PATH CLOSED",
-        "note": "No viable candidate. Round 18 validates the JSD premise on B, unlocking a global learned-2-bit control before any in-band A attempt",
+        "note": "No viable candidate. Round 25 closes 12 final premises; only learned butterfly and succinct sparse residual have one bounded physical promotion remaining",
         "status": "OPEN",
         "children": [
             {"label": "4x sharing + 3-bit + 32k vocab = 855 MB", "note": "RETRACTED as the plan: 831 MB was a closed-form error. 855 MB is OUTSIDE the band", "status": "DEAD"},
@@ -584,7 +589,7 @@ BUCKET_TREES: dict[str, dict] = {
             },
             {"label": "Round 12: charged post-projection recovery adapters", "note": "all three recovery rows are 0/12, zero parse and 100% truncation; ordinary MLP-LoRA recovery is closed", "status": "DEAD"},
             {"label": "Round 12: Hadamard coefficient-codec kill gates", "note": "all four A transform rows are 0/12 with zero parse; rejected", "status": "DEAD"},
-            {"label": "Round 18 transfer gate: teacher-distribution training", "note": "ROUND 25 BUILT: direct realized-code QAT applies the sequence teacher objective to submitted integer codes; a separate learned two-bit representative gate decides whether A expansion is justified", "status": "OPEN"},
+            {"label": "Round 18 transfer gate: teacher-distribution training", "note": "CLOSED FOR THE TESTED A CONTROL: Round 25's learned two-bit representative worsened MSE by 250.38% (NMSE 1.2062), so it cannot expand to global A training", "status": "DEAD"},
             {
                 "label": "new sub-2-bit portability ladder (researched after Round 18)",
                 "note": "Do not launch four whole-model ports. Run exact physical and block-coherence gates in this order, then promote only the first method that clears them",
@@ -592,14 +597,15 @@ BUCKET_TREES: dict[str, dict] = {
                 "children": [
                     {"label": "Round 24 A0: TWLA asymmetric-ternary premise screen", "note": "only 5.23% local gain and 919.5 MB projected size; rejected", "status": "DEAD"},
                     {"label": "Round 24 A1: NanoQuant latent-binary ADMM premise screen", "note": "39.12% local gain and valid projected size, then 0/12 with 100% truncation; training-free transfer closed", "status": "DEAD"},
-                    {"label": "A2: learned ButterflyQuant front-end", "note": "ROUND 25 BUILT: charged learned-Givens screen versus matched two-bit RTN on real Qwen activations", "status": "OPEN"},
-                    {"label": "A3: LittleBit-2 Joint-ITQ QAT", "note": "ROUND 25 BUILT: matched-rank SVD-sign versus Joint-ITQ real-Qwen ablation; only a >=25% gain can promote", "status": "OPEN"},
+                    {"label": "A2: learned ButterflyQuant front-end", "note": "Round 25 premise PASS: 39.43% lower MSE than two-bit RTN, but NMSE .2112/cosine .8901; one physical early-stop promotion remains", "status": "OPEN"},
+                    {"label": "A2b: succinct binary plus sparse-residual artifact", "note": "Round 25 premise PASS: 61.18% lower matched-budget MSE, but NMSE .1177/cosine .9408; one physical early-stop promotion remains", "status": "OPEN"},
+                    {"label": "A3: LittleBit-2 Joint-ITQ QAT", "note": "Round 25 FAILED: 14.95% gain misses the 25% gate and absolute NMSE remains .6126", "status": "DEAD"},
                     {"label": "Round 24 A4: recurrence-aware grouped ternary proxy", "note": "67.72% recurrence gain but 919.5 MB projected size; physically invalid for A", "status": "DEAD"},
-                    {"label": "Round 25: direct realized GPTQ code QAT", "note": "BUILT: four physical B arms train bounded integer code shifts inside the top-k sequence objective; no adapter or post-hoc projection", "status": "OPEN"},
+                    {"label": "Round 25: learned two-bit representative control", "note": "FAILED: MSE worsened 250.38% and NMSE reached 1.2062; this A expansion gate is closed", "status": "DEAD"},
                 ],
             },
             {"label": "Round 13: AW/sigma-delta/SRR portfolio", "note": "all five arms failed the n=12 coherence gate", "status": "DEAD"},
-            {"label": "trained sharing fallback", "note": "CLOSED as a standalone premise after Round 8 raw sharing, Round 10 trained low-rank deltas, and Round 24 aligned predictive coding all failed their gates; Round-25 depth-Haar is the last changed structural test", "status": "DEAD"},
+            {"label": "trained sharing fallback", "note": "CLOSED as a standalone premise after Round 8 raw sharing, Round 10 trained low-rank deltas, Round 24 aligned prediction, and Round 25 depth-Haar (34.94% coarse energy) all failed", "status": "DEAD"},
             {"label": "loop-aware calibration", "note": "CONDITIONAL RULE, not an independent candidate: it becomes mandatory only if a tied representation survives; no sharing candidate remains to calibrate", "status": "DEAD"},
             {"label": "marker-penalty baked into the weights", "note": "CLOSED: it is a model-baked decoding heuristic, while repeated penalty sweeps, learned brevity, boundary weighting, EOS Fisher and final-answer Fisher already test the termination premise more directly", "status": "DEAD"},
             {"label": "structural depth pruning", "note": "DISQUALIFIED: GSM8K 79.3 -> 0.9 at 25% removal; AIME24 collapses after ONE layer", "status": "DEAD"},

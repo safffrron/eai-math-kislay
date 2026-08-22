@@ -15,6 +15,7 @@ path), each at 20% and 40%.
 | **[CHECKPOINT-6.md](CHECKPOINT-6.md)** | rounds 15–18; physical replication, causal controls, and new B/C frontiers |
 | **[CHECKPOINT-7.md](CHECKPOINT-7.md)** | rounds 19–22; replication failures, discrete recovery, and pre-Week-2 retrospective |
 | **[CHECKPOINT-8.md](CHECKPOINT-8.md)** | Round 24; seven changed-premise closures and the transition to direct code training |
+| **[CHECKPOINT-9.md](CHECKPOINT-9.md)** | Round 25; remaining-tree audit, physical direct-code QAT, and the final two promotion leaves |
 | **[WEEKLY-CHECKPOINT-1.md](WEEKLY-CHECKPOINT-1.md)** | candidate bake-off, exact artifact manifest, submission links and receipt |
 | **[WEEKLY-CHECKPOINT-2.md](WEEKLY-CHECKPOINT-2.md)** | five-contender matched bake-off and Week-2 submission freeze |
 | **RESULTS.md** | untracked build artifact — run `python scripts/results.py` |
@@ -31,6 +32,10 @@ Checkpoint 6 freezes rounds 15–18 and the provisional `.896` B / `.946` C
 physical frontiers. Checkpoint 7 freezes rounds 19–22: neither frontier moved,
 the C mechanism failed independent replication, and local proxy/discrete-grid
 refinements were closed before the matched Week-2 bake-off.
+Checkpoint 8 freezes Round 24's seven changed-premise closures. Checkpoint 9
+freezes Round 25: twelve final premise gates close, direct low-rank code QAT
+fails to move B, and only butterfly plus succinct sparse residual retain one
+physical promotion each.
 The Week-1 Track-1_40 finalization was implemented by
 `scripts/run_weekly_checkpoint1.sh`: it writes the real adaptive artifact,
 restores it through the submission path, verifies gate/checkpoint quality, runs
@@ -87,29 +92,19 @@ remained healthy at `.886` over 560 problems, so the collapse is semantic, not
 an evaluation failure. Checkpoint 8 closes training-free representation
 transfer and freezes the next premise.
 
-Round 25 is the boundary between the known search space and genuinely new
-work. It first runs 14 frozen, bounded real-Qwen gates covering every distinct
-remaining leaf in the experiment and cross-domain trees: hyperprior/DPCM,
-learned transforms, recurrent reduction, vector/tensor codes, structural
-sharing, dictionaries, and learned two-bit controls. Four depth arms then train
-bounded integer shifts of the exact W3/W4 GPTQ codes through a sequence-level
-teacher objective; rounding happens on every forward pass, and only the final
-integer map is written back into the original artifact. There is no adapter in
-the candidate and no post-training projection. See `WEEK3-PLAN.md` and
-`experiments/rounds/r25_trajectory_code_qat/ROUND.md`.
+Round 25 completed the remaining-tree boundary audit. Twelve of fourteen
+premises failed their real-Qwen gates. Learned butterfly and succinct sparse
+residuals passed relative-error gates, but their absolute NMSE remains
+`.211/.118`; each earns one physical promotion, not a frontier claim.
 
-On Pandu, Round 25 is launched from the existing `eai-math-kislay` checkout;
-the runner clears an inherited CUDA mask, performs setup itself, and resumes
-every completed stage:
-
-```bash
-git pull
-conda activate eai
-cd ~/projects/eai-math-kislay
-unset CUDA_VISIBLE_DEVICES
-./scripts/setup_round25.sh
-./scripts/run_round25.sh 2,3 data/traces.jsonl
-```
+The first direct realized-code experiment is also complete. Four legal
+1.6265-GB artifacts trained and serialized the exact integer maps used at
+inference. GDN rank8/tail won n=100 at `.910`, then fell to `.861` over n=560
+versus `.889` for the same-run R18 control. Conditional accuracy was unchanged;
+parse and termination regressed. The direct physical path works, but the tested
+low-rank STE proposal and n=100 selector do not improve B. See
+`CHECKPOINT-9.md`, `WEEK3-PLAN.md`, and
+`experiments/rounds/r25_trajectory_code_qat/archived-summary.json`.
 
 ## Post-Week-2 workspace cleanup
 

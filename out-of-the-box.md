@@ -48,9 +48,9 @@ input/output vocabulary storage.
 |   `-- [x] Unbiased stochastic sub-grid correction  [bucket B]
 |             why: Round 22 samples adjacent integer codes so each expected code equals the continuous learned target, without storing an adapter, residual, scale or zero-point change. Best=.891 without adapter bytes.
 |             gate: MECHANISM PROOF, IMPROVEMENT FAILED: matched gain-1 seeds score .871/.891, gain is non-monotonic, and no row beats R18 .896. A realized discrete code map must be trained or validly selected.
-|-- [+] Learned weight hyperprior codec  [bucket B/C]
-|         why: Treat normalized weight columns as a new source modality: a small shared encoder/decoder predicts latent distributions, entropy-codes the latents, and applies output-guided error compensation. Unlike zlib, this may lower distortion as well as rate.
-|         gate: ROUND 25 BUILT: a charged learned-latent real-Qwen screen requires >=10% fewer bytes than W4 at no worse activation MSE. A pass must be promoted before Round 25 closes.
+|-- [x] Learned weight hyperprior codec  [bucket B/C]
+|         why: Round 25 trained the charged learned-latent premise on real Qwen weights. Candidate NMSE was .144333 versus .008654 for the W4 baseline: 16.7x the baseline MSE.
+|         gate: FAILED: the learned source model destroys far more signal than the conventional scalar representation; close this architecture rather than tune its latent width.
 |-- [x] Zero-overhead dual adaptive codebooks  [bucket B/C]
 |         why: Round 21 learns two scalar codebooks per W4 GDN tensor and stores each group selector in the scale sign. Round 22 makes every arm physically legal with LZMA or family selection.
 |         gate: FAILED under local distortion fitting: all five physical rows=.836-.861 and significantly regress versus R18 despite 25-43% lower selected MSE. Local MSE is not a cross-representation objective.
@@ -74,12 +74,12 @@ Sources: [Asymmetric numeral systems](https://arxiv.org/abs/1311.2540), [Success
 |   |-- [+] Answer-tail Fisher successive refinement  [bucket C]
 |   |         why: Round 18 reaches .946, but Round 19's independent tail, geometric consensus and EOS rankings reach only .914/.923/.927; exact-map tail-plus is .923.
 |   |         gate: FAILED REPLICATION. Do not reuse answer-tail Fisher as a general allocator; retain the anomalous Round-18 artifact only as best observed evidence.
-|   |-- [+] Log-scale DPCM  [bucket A]
-|   |         why: Six-bit log-scale residuals could free about 16.45 MB in a ternary-A body, funding 2-bit upgrades for ~351M weights.
-|   |         gate: ROUND 25 BUILT: physical six-bit log-scale reconstruction is compared with ordinary BF16 scales on real Qwen groups; it must preserve output cosine >=.999.
-|   `-- [+] Learned orthogonal butterfly transform  [bucket A/B]
-|             why: Replace the failed fixed Hadamard with layer-specific Givens angles. Orthogonality preserves the dense function before quantization; the sparse butterfly costs O(n log n), handles Qwen's non-power-of-two dimensions by Kronecker composition, and can target binary/ternary-friendly coordinates.
-|             gate: ROUND 25 BUILT: a bounded learned-Givens real-Qwen screen charges angles and requires >=25% activation-MSE gain over matched two-bit RTN.
+|   |-- [x] Log-scale DPCM  [bucket A]
+|   |         why: Round 25's physical six-bit scale reconstruction improved MSE by only .185% and produced output cosine .975975.
+|   |         gate: FAILED: it misses the frozen .999 cosine gate and supplies no meaningful quality-rate lever.
+|   `-- [ ] Learned orthogonal butterfly transform  [bucket A/B]
+|             why: Round 25's learned-Givens screen lowers matched two-bit activation MSE by 39.43%, clearing its relative gate. Absolute NMSE remains .211191 and output cosine .890126.
+|             gate: PASSED AS A PREMISE ONLY: build one exact charged whole-model artifact with an early coherence stop; it is not yet an A candidate.
 |-- [x] Block-floating scale normalization  [bucket C]
 |         why: Round 16 moved tiny group scales into FP16's normal range at unchanged tensor bytes, but scored .923 versus raw physical .932.
 |         gate: FAILED: raw-only=16, normalized-only=11 (p=.442), and measured maximum scale error was identical.
@@ -103,15 +103,15 @@ Sources: [Transform quantization](https://arxiv.org/abs/2009.01174), [Rate–dis
 ```text
 [+] Compress Qwen3.5's recurrent GDN as a dynamical system
 |     why: Every admissible recurrent premise is measured or represented by a Round-25 real-Qwen structural gate; full long-chain promotion remains conditional on passing it.
-|-- [+] Empirical balanced GDN head reduction  [bucket A/B]
-|         why: Rank coupled heads by state controllability and logit observability; prune whole compatible Q/K/V groups.
-|         gate: ROUND 25 BUILT: the bounded observability/response-energy screen requires discarded energy <2% and block NMSE <.02 before long-chain promotion.
+|-- [x] Empirical balanced GDN head reduction  [bucket A/B]
+|         why: Round 25 measured block NMSE .045136 after admissible coupled-head reduction.
+|         gate: FAILED the frozen .02 coherence limit; do not promote to long-chain generation.
 |-- [x] Round-24 recurrence-aware ternary STE proxy  [bucket A]
 |         why: Quantize a whole GDN group against teacher trajectories rather than correcting each projection after the fact. Recent ternary SSM work reports that post-hoc Transformer corrections fail because recurrence accumulates error and identifies zero-ratio collapse as a training instability to monitor.
 |         gate: FAILED SIZE GATE: recurrence drift improved 67.72%, but the projected representation is 919.5 MB and cannot enter A.
-|-- [+] KLT variance alignment for recurrent projections  [bucket A/B]
-|         why: Use calibration covariance eigenvectors and a fuseable smooth rotation on GDN input/output projections, rather than an isotropic Hadamard. This explicitly targets the parallel-scan variance amplification measured in state-space quantization work.
-|         gate: ROUND 25 BUILT: the real-GDN covariance rotation must lower matched two-bit activation error >=30%; only a pass earns the long-chain recurrence screen.
+|-- [x] KLT variance alignment for recurrent projections  [bucket A/B]
+|         why: Round 25's real-GDN covariance rotation worsened MSE by 5.74%; candidate NMSE was .388287.
+|         gate: FAILED: covariance alignment is not the missing recurrent quantization coordinate system.
 |-- [x] Arbitrary GDN channel pruning
 |         why: It can violate head grouping, recurrence layout and optimized-kernel shapes; only whole coupled structures are admissible.
 `-- [x] Direct LTI balanced-truncation formula
@@ -128,12 +128,12 @@ Sources: [Nonlinear balanced reduction](https://arxiv.org/abs/2207.14387), [Bala
 |-- [x] Permutation-aligned inter-layer codec  [bucket A]
 |         why: Exploit exact MLP neuron permutation symmetry before keyframe-plus-residual coding; this changes Round 10's failed premise.
 |         gate: FAILED Round 24: the signature-aligned predictive residual improved activation MSE only 13.35%, below the frozen 25% promotion threshold.
-|-- [+] Succinct adaptive sparse residuals  [bucket A]
-|         why: Select exceptions globally, encode sorted locations with Elias–Fano/gaps, and code values with a shared 8-bit dictionary.
-|         gate: ROUND 25 BUILT: a physically charged binary base plus gap-coded int8 exceptions must improve activation MSE >=15% at no more than matched two-bit bytes.
-|-- [+] Optimized product quantization  [bucket A]
-|         why: Learn a rotation over 32D/64D blocks, then split into 8D subquantizers; compare at exact VQ bytes.
-|         gate: ROUND 25 BUILT: OPQ and ordinary PQ use the same subcodebooks and are compared at charged bytes; require >=20% lower activation-weighted MSE.
+|-- [ ] Succinct adaptive sparse residuals  [bucket A]
+|         why: Round 25's binary base plus gap-coded exceptions lowers matched-budget MSE by 61.18%, clearing the relative gate. Absolute NMSE is .117658 and output cosine .940800.
+|         gate: PASSED AS A PREMISE ONLY: build one exact charged whole-model artifact with an early coherence stop; it is not yet an A candidate.
+|-- [x] Optimized product quantization  [bucket A]
+|         why: Round 25's OPQ candidate worsened activation-weighted MSE by 10.68%; NMSE was .494201.
+|         gate: FAILED against matched PQ; the learned rotation is closed.
 |-- [x] Fractional-bit trellis palette  [bucket A/B]
 |         why: Use QTIP/Q-Palette-style stateful trellis codes so effective vector dimension is not limited by an exponentially large codebook. Fractional rates let the physical allocator spend 1.5/1.75/2.25/... bits rather than jumping by a whole bit.
 |         gate: FAILED WHOLE MODEL: the Round-24 parity-lattice proxy improved local activation error 75.40% and recurrence drift 45.92%, then scored 0/30.
@@ -153,15 +153,15 @@ Sources: [Git Re-Basin](https://arxiv.org/abs/2209.04836), [Elias–Fano indexes
 |-- [x] Exact SwiGLU gauge fixing  [bucket C]
 |         why: Round 12 gauge C scored .909 versus ordinary short C .916; balanced source tied ordinary at .914.
 |         gate: FAILED to improve n=560 accuracy; preserve as a closed exact-symmetry result.
-|-- [+] Tensor-train / matrix-product-state embedding  [bucket A/B]
-|         why: A 248,320×2,560 table factorized as [10,8,32,97]×[10,8,8,4] costs ~2.68 MB at rank 64 or 10.61 MB at rank 128 in BF16.
-|         gate: ROUND 25 BUILT: ranks 32/64/128 are physically charged on 4,096 real embedding rows; NMSE <.02 is required before held-out token KL or generation.
-|-- [+] Symmetry-aligned depth Haar / renormalization codec  [bucket A]
-|         why: Align MLP neurons exactly, then code coarse depth coefficients plus sparse high-frequency corrections.
-|         gate: ROUND 25 BUILT: the complete same-shaped MLP depth stack must place >=90% of energy in eight Haar planes before any codec is built.
-|-- [+] Full MPO/MERA replacement  [bucket A]
-|         why: Potentially enormous compression, but tensor-axis structure is unproven and recovery training is substantial.
-|         gate: ROUND 25 BUILT: a charged matricization-rank proxy must preserve block outputs at NMSE <.05 while using fewer bytes than BF16.
+|-- [x] Tensor-train / matrix-product-state embedding  [bucket A/B]
+|         why: Round 25 physically charged the rank family on real embedding rows; the best NMSE was .491913.
+|         gate: FAILED far above the .02 token-fidelity prerequisite.
+|-- [x] Symmetry-aligned depth Haar / renormalization codec  [bucket A]
+|         why: Round 25 found only 34.94% of aligned depth energy in the first eight Haar planes.
+|         gate: FAILED the frozen 90% concentration prerequisite; no depth codec is justified.
+|-- [x] Full MPO/MERA replacement  [bucket A]
+|         why: Round 25's charged rank proxy gained 44.47% relative MSE but retained .149813 absolute NMSE.
+|         gate: FAILED the .05 coherence gate; relative improvement from a weak baseline is insufficient.
 `-- [x] Round-24 E8-inspired parity-lattice premise screen  [bucket B]
           why: A deterministic 8-vector even-parity code tests whether lattice coupling pays for its 0.125-bpw parity stream. It does not implement QuIP#'s incoherence transform or E8P table.
           gate: FAILED WHOLE MODEL: 75.40% activation-MSE and 45.92% recurrence gains promoted it, then generation scored 0/30 with zero parse.
@@ -192,18 +192,18 @@ Sources: [TensorGPT](https://arxiv.org/abs/2307.00526), [Model fusion via optima
 |-- [x] GSQ learned discrete grid  [bucket A]
 |         why: Local layer-output learning improved four-level coherence, but it remained 0/12 and 195 MB over A; ternary/binary were zero-parse.
 |         gate: FAILED as a local objective. Global reasoning-aware distillation is a different open premise.
-|-- [+] Global reasoning-aware 1/2-bit annealing  [bucket A]
-|         why: Recover the four-level control against BF16 token/sequence behavior, then anneal low-sensitivity blocks to binary under the same objective.
-|         gate: ROUND 25 BUILT: a real-Qwen learned two-bit control must beat RTN activation MSE by >=25%; only a pass may expand to the global A sequence objective.
+|-- [x] Global reasoning-aware 1/2-bit annealing  [bucket A]
+|         why: Round 25's learned two-bit representative worsened MSE by 250.38%; NMSE was 1.2062.
+|         gate: FAILED the control gate; do not expand this annealing parameterization globally.
 |-- [x] Round-24 TWLA-inspired asymmetric E2M screen  [bucket A]
 |         why: E2M asymmetric ternary relocation plus a Kronecker tri-modal rotation directly attacks the zero-parse ternary cold start. The released implementation supports Qwen3. At 1.58 bits, the 3.565B major body is about 704 MB; adding the project's roughly 87 MB fixed floor leaves about 49 MB below A before method metadata.
 |         gate: FAILED: only 5.23% local gain and the projected representation is 79.5 MB outside Bucket A.
 |-- [x] Round-24 NanoQuant-inspired binary ADMM screen  [bucket A]
 |         why: A calibration-only mixture of low-rank binary bases with ADMM initialization and block/model reconstruction. Official code supports Qwen3 and 1.0/0.8/0.55 effective bpw, provides Qwen3-4B results and binary CUDA kernels.
 |         gate: FAILED WHOLE MODEL: 39.12% activation-MSE and 37.47% recurrence gains promoted it, then generation scored 0/12 with 100% truncation.
-|-- [+] LittleBit-2 latent binary geometry alignment  [bucket A]
-|         why: Binarize low-rank factors after Joint-ITQ rotates the SVD latent geometry toward the hypercube, with row/column/latent scales and residual compensation. This is materially different from Round 10's untrained BF16 low-rank delta; released code supports Qwen3 and QAT.
-|         gate: ROUND 25 BUILT: matched-rank SVD-sign and Joint-ITQ are compared on a real-Qwen block; require >=25% activation-MSE reduction before whole-model QAT.
+|-- [x] LittleBit-2 latent binary geometry alignment  [bucket A]
+|         why: Round 25's Joint-ITQ variant improves matched SVD-sign MSE by 14.95%, below the required 25%; absolute NMSE is .612570.
+|         gate: FAILED: close this latent binary geometry route before whole-model QAT.
 |-- [x] Round-24 ExTernD-inspired ternary factor screen  [bucket C]
 |         why: Factor W as ternary B diag(D) C with inner rank above full rank so later components monotonically correct earlier residuals. ExTernD directly reports a Qwen3.5-4B conversion around 5.7 effective bpw with WikiText-2 perplexity only 3.2% above BF16; this is a credible C alternative, not an A method.
 |         gate: FAILED PROXY: the bounded Qwen3.5 factor transfer caused catastrophic activation and recurrence error, so no whole-model artifact was justified.
@@ -240,12 +240,12 @@ Sources: [Elastic Weight Consolidation](https://doi.org/10.1073/PNAS.1611835114)
 ```text
 [+] Replace dense interactions with compact shared factors
 |     why: Both distinct shared-factor premises now have bounded real-Qwen Round-25 kill gates.
-|-- [+] Tensor-hypercontracted SwiGLU  [bucket A]
-|         why: Approximate gate/up/down interactions through a smaller shared orbital basis rather than selecting existing neurons.
-|         gate: ROUND 25 BUILT: a complete real-Qwen gate/up/down bounded reconstruction must achieve one-layer output NMSE <5%.
-|-- [+] Global sparse tile dictionary  [bucket A]
-|         why: Represent 8×8 weight tiles as one or two atoms from a universal dictionary plus small coefficients.
-|         gate: ROUND 25 BUILT: one charged 8x8 dictionary is shared across MLP, full attention and GDN; mean activation NMSE must be <5%.
+|-- [x] Tensor-hypercontracted SwiGLU  [bucket A]
+|         why: Round 25's complete real-Qwen bounded reconstruction produced NMSE .077045.
+|         gate: FAILED the .05 one-layer output gate.
+|-- [x] Global sparse tile dictionary  [bucket A]
+|         why: Round 25's charged shared 8x8 dictionary produced mean activation NMSE .669986.
+|         gate: FAILED far above the .05 gate; global tile sharing is closed.
 `-- [x] Unstructured tensor SVD
           why: Without orbital/tile structure it repeats the low-rank failure already measured in Round 10.
 ```

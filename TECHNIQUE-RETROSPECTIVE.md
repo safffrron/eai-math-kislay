@@ -1,6 +1,6 @@
-# Technical retrospective after Round 24 and Week 2
+# Technical retrospective after Round 25 and Week 2
 
-This is the mechanism-level view of rounds 1–23 and the Week-2 submission.
+This is the mechanism-level view of rounds 1–25 and the Week-2 submission.
 Chronological details remain in each round document. Here, a technique
 counts as a model improvement only when a physically valid artifact improves
 generation—not when a proxy loss, nominal bit count, or uncharged model moves.
@@ -13,7 +13,14 @@ generation—not when a proxy loss, nominal bit count, or uncharged model moves.
 | B / 20% | **R18 `.896` historical; `.871` matched** | R13 `.879` historical; `.850` matched | R18 grouped-JSD submitted to both tracks |
 | C / 40% | **R18 `.946` historical; `.918` matched** | R16 `.932` historical; `.918` matched | R18 submitted by documented holdout-robustness override |
 
-Round 22 moves no frontier. LZMA makes full adaptive-codebook artifacts fit,
+Round 25 also moves no frontier. Its direct GDN code map wins the n=100 gate
+at `.910` but scores `.861` over n=560 versus `.889` for same-run R18. The
+physical realized-code training path is valid; the tested low-rank STE proposal
+and gate selector are not a B improvement. Twelve final cross-domain premises
+fail their gates. Butterfly and succinct sparse residuals alone earn one
+physical promotion each before the known-tree phase closes.
+
+Round 22 moved no frontier. LZMA makes full adaptive-codebook artifacts fit,
 but every AAAC row significantly loses to R18. Stochastic projection reaches
 `.891` without adapter bytes, but equal-gain seeds score `.871` and `.891`.
 Therefore neither lower local distortion nor unbiased expected codes is a
@@ -42,6 +49,8 @@ from their source repositories:
 | discrete recovery | deterministic and stochastic projection into frozen codes | nearest rounding erases updates; stochastic maps are seed-sensitive and not reliably selectable |
 | validation | n=12/30/100/560 funnel, paired flips, exact no-change controls | generation variance is material; one historical point estimate is not a causal effect |
 | changed representation | TWLA, NanoQuant, KronQ, trellis/E8, ExTernD, recurrence-aware ternary, predictive residuals | even 39–75% local proxy gains can become zero whole-model accuracy |
+| final cross-domain audit | hyperprior/DPCM, butterfly/KLT, GDN balance, sparse/OPQ, TT/Haar/MPO, LittleBit, THC/dictionaries, learned 2-bit | 12/14 gates close; butterfly and sparse residual remain promotion-only |
+| direct realized-code training | all/attention/GDN scopes, rank2/4/8, radius1/2, uniform/tail objectives | physical path works; GDN `.910` gate becomes `.861` checkpoint vs R18 `.889` |
 
 The search is globally constrained now, not exhausted in principle. New work
 must change a failed premise—such as training the realized discrete codes
@@ -67,6 +76,7 @@ different local quantizer—the next justified experiment.
 | block-64 physical allocation | R14/R15 `.929/.930/.927`; R16 **`.932` physical** | robust C reference |
 | teacher-distribution correction | hard `.850`, KL `.879`, mixed `.887`, JSD **`.896`** | best B objective family |
 | strict generation funnel | repeatedly rejects attractive proxy winners | mandatory decision instrument |
+| direct physical code serialization | four trained code maps restore exactly and remain at 1.6265 GB | infrastructure validated; tested optimizer rejected |
 
 The common feature is alignment with an observed failure mode. GPTQ preserves
 low-bit reasoning, short2500 reduces excessive chains, predictive embeddings
@@ -108,6 +118,8 @@ activations make errors consequential.
 | deterministic frozen-grid projection | 21 | best `.870`; MLP changes zero codes at 4× | nearest rounding erases the body update |
 | dual W4 adaptive codebooks | 21–22 | physical rows `.836–.861` despite 25–43% lower MSE | local reconstruction objective closed across grids |
 | stochastic grid sampling | 22 | gain-1 seeds `.871/.891`; no monotonic gain effect | do not select a lucky seed |
+| low-rank direct GPTQ code QAT | 25 | selected GDN `.910` gate, `.861` checkpoint vs R18 `.889` | close rank/radius/scope tuning of this proposal |
+| final bounded tree screens | 25 | 12/14 fail; several large relative gains retain `.077–1.206` absolute NMSE | close failed premises; promote butterfly/sparse once |
 
 “Closed” is premise-specific. Direct discrete QAT is not the same experiment
 as projecting a continuous LoRA update. Global sequence distillation is not
@@ -215,22 +227,19 @@ holdout into a supposedly sealed test.
 
 ## Post-submission research priorities
 
-After the weekly freeze, only changed-premise work is justified:
+After Round 25, the known-space queue is deliberately only two items:
 
-1. **Direct discrete teacher QAT for B.** Optimize realized W3/W4 codes or
-   logits with STE/Gumbel updates; do not project a continuous adapter afterward.
-2. **Global learned 2-bit precursor for A.** Require nonzero n=12 correctness
-   out of band, then anneal to the exact A byte budget.
-3. **Two-sided curvature for allocation.** Combine input covariance and output
-   gradient structure; local diagonal activation MSE alone is exhausted.
-4. **Architecture-changing A compression.** Only after the learned 2-bit gate:
-   permutation-aligned sharing, learned transforms, or recurrence-aware
-   grouped ternary training.
-5. **Track-2 format proof.** Benchmark the already winning W3/W5/W6/W8 formats
-   on actual Qwen3.5 shapes; do not spend another overnight accuracy round on
-   kernels.
+1. **Learned butterfly physical promotion.** Charge angles/metadata, expand one
+   whole-model artifact, and stop at the first failed coherence tier.
+2. **Succinct sparse-residual physical promotion.** Charge binary codes,
+   positions, dictionary values and scales; stop at the same early funnel.
 
-The important strategic result is not that ideas are exhausted. It is that
-small local refinements are exhausted. The next genuine gain must train the
-compressed discrete model globally or change the architecture while preserving
-teacher reasoning trajectories.
+The current direct-code parameterization is not item three. Repeating its
+rank, radius, seed or tail weighting would be local optimization after a
+negative n=560 result. A later return to discrete training must introduce a
+new global parameterization or long-horizon validation objective.
+
+If both promotions fail, the known trees are exhausted under the project's
+predeclared definition. The next genuine gain must then originate in a new
+method that trains the compressed model's global recurrent behavior, rather
+than another imported local reconstruction loss.

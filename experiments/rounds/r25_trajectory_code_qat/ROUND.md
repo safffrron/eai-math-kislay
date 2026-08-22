@@ -78,3 +78,33 @@ by default. The final evidence includes every intermediate premise metric,
 physical code-change counts, held-out sequence JSD, n=30/n=100 funnels, the
 frozen winner, and matched n=560 incumbents. Only after those reports are
 resolved may Round 26 be described as entirely new territory.
+
+## Final evidence and interpretation
+
+Round 25 completed 45/45 stages in 18h 08m. The frozen n=100 selector chose
+`b_code_gdn_r8_d1_tail` at `.910`, one problem ahead of the nearest direct-code
+alternative and tied with the R13 gate control. At
+n=560 it scores `.861`, while the same-run R18 grouped-JSD control scores
+`.889`. The candidate's conditional correctness is slightly higher
+(`.936` vs `.931`), but parse falls `.971→.936`, truncation rises
+`.048→.080`, and mean generation rises by 1,123 tokens. The direct changes
+therefore damage termination/stability rather than finished-answer quality.
+
+The code statistics explain why the four arms are not a smooth hyperparameter
+curve. All-body rank2/radius1 changes only 2,680 codes (`.000082%`), and the
+larger all-body radius2 arm changes only 11,819 (`.000361%`). Restricting the
+proposal creates 1.44M attention/GDN changes or 1.15M GDN changes. The present
+low-rank proposal is gradient-diluted across the full body; increasing radius
+does not fix threshold crossing. GDN also obtains the lowest held-out teacher
+JSD, but that loss and the n=100 maximum both fail to select the n=560 winner.
+
+Twelve of fourteen bounded tree gates fail. Butterfly and succinct sparse
+residuals pass their relative-improvement thresholds at `39.43%` and `61.18%`,
+respectively, but retain high absolute NMSE (`.2112/.1177`). They are the only
+known-tree leaves entitled to one physical whole-model promotion. They are not
+frontier candidates yet.
+
+Verdict: the physical direct-code mechanism is validated, but the tested
+low-rank STE parameterization and n=100 selector are rejected as a B
+improvement. Exact aggregates and the frozen conclusion are in
+`archived-summary.json` and `CHECKPOINT-9.md`.

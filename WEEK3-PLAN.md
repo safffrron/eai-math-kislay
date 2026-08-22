@@ -1,6 +1,6 @@
 # Week 3 plan — close the known space, then cross the frontier
 
-Status: **ROUND 24 COMPLETE; CHECKPOINT 8 FROZEN; ROUND 25 FINAL KNOWN-TREE + DIRECT-CODE SUITE BUILT**
+Status: **ROUND 25 COMPLETE; CHECKPOINT 9 FROZEN; TWO PHYSICAL PROMOTIONS REMAIN BEFORE NEW TERRITORY**
 
 Round 24 completed as one resumable suite. The upstream
 source audit pins exact commits without installing foreign packages into the
@@ -163,6 +163,26 @@ new premise, while only evidence-backed survivors receive expensive refinement.
 After the 14 gates and all required promotions are resolved, the known trees
 are exhausted under the definition above and Round 26 must introduce a new
 method rather than reopen a failed family.
+
+## Round 25 result
+
+The suite completed 45/45 stages in 18h 08m. Twelve bounded premises fail.
+Butterfly and succinct sparse residuals pass their relative activation-MSE
+gates by 39.43% and 61.18%, but absolute NMSE remains `.2112/.1177`; these are
+promotion rights, not viable models.
+
+Direct code QAT is physically successful and scientifically negative. The
+GDN rank8/tail arm changes 1.15M submitted codes, has the best held-out JSD,
+and wins n=100 at `.910`. At n=560 it falls to `.861` versus `.889` for R18.
+Its finished-answer accuracy is slightly higher, while parse falls, truncation
+rises and generations grow by 1,123 tokens. The low-rank STE proposal learned
+a locally plausible but long-horizon-unstable GDN map.
+
+The next bounded work is therefore fixed: build one exact charged butterfly
+artifact and one exact charged binary-plus-sparse-residual artifact, apply the
+existing n=12/30 early-stop funnel, and close either branch immediately if
+coherence fails. No new rank/seed/radius sweep is allowed. Once these two leaves
+resolve, the next round is the first genuinely new-method round.
 
 ## Frozen Round 24 implementation decisions
 

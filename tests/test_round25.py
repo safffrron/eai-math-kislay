@@ -120,7 +120,7 @@ def test_tree_exhaustion_primitives_preserve_shapes_and_charge_bytes() -> None:
     assert physical > 0
 
 
-def test_cross_domain_tree_has_no_unassigned_open_leaf() -> None:
+def test_cross_domain_tree_has_only_round25_promotions_open() -> None:
     namespace = runpy.run_path(str(ROOT / "scripts/render_out_of_box.py"))
     open_nodes = []
 
@@ -132,4 +132,21 @@ def test_cross_domain_tree_has_no_unassigned_open_leaf() -> None:
 
     for field in namespace["FIELDS"]:
         visit(field["root"])
-    assert open_nodes == []
+    assert set(open_nodes) == {
+        "Learned orthogonal butterfly transform",
+        "Succinct adaptive sparse residuals",
+    }
+
+
+def test_archived_round25_summary_freezes_the_negative_frontier_result() -> None:
+    summary = json.loads(
+        (ROOT / "experiments/rounds/r25_trajectory_code_qat/archived-summary.json").read_text()
+    )
+    assert summary["status"] == "complete"
+    assert summary["completed_stages"] == 45
+    passed = {name for name, row in summary["tree_screens"].items() if row["passed"]}
+    assert passed == {"butterfly", "sparse_residual"}
+    winner = summary["direct_code_qat"]["b_code_gdn_r8_d1_tail"]["checkpoint"]
+    incumbent = summary["controls"]["r18_checkpoint"]
+    assert winner["accuracy"] < incumbent["accuracy"]
+    assert summary["verdict"]["frontier_moved"] is False

@@ -1,0 +1,82 @@
+{
+  "format": "eaimath-r25-archived-summary-v1",
+  "round": 25,
+  "status": "complete",
+  "completed_stages": 45,
+  "elapsed": "18h 08m",
+  "evaluation": {
+    "max_new_tokens": 32768,
+    "repetition_penalty": 1.2,
+    "selection_rule": "maximize n=100 accuracy, then minimize truncation, then maximize parse"
+  },
+  "tree_screens": {
+    "hyperprior": {"passed": false, "activation_mse_improvement": -15.678045428574185, "candidate_nmse": 0.1443332299499047},
+    "scale_dpcm": {"passed": false, "activation_mse_improvement": 0.001849923058009012, "candidate_nmse": 0.0502757676887525},
+    "butterfly": {"passed": true, "activation_mse_improvement": 0.39426398023839665, "candidate_nmse": 0.21119057141038328, "candidate_cosine": 0.8901263475418091},
+    "gdn_balance": {"passed": false, "candidate_nmse": 0.04513572036395613},
+    "klt": {"passed": false, "activation_mse_improvement": -0.057434723251599415, "candidate_nmse": 0.38828687737566725},
+    "sparse_residual": {"passed": true, "activation_mse_improvement": 0.6118176662829758, "candidate_nmse": 0.11765844994768858, "candidate_cosine": 0.9408003091812134},
+    "opq": {"passed": false, "activation_mse_improvement": -0.10679236947330577, "candidate_nmse": 0.4942009911895499},
+    "tt_embedding": {"passed": false, "candidate_nmse": 0.4919125437736511, "physical_bytes": 696864},
+    "depth_haar": {"passed": false, "coarse_energy_fraction": 0.34936732053756714},
+    "mpo": {"passed": false, "activation_mse_improvement": 0.4447207181557698, "candidate_nmse": 0.14981303407504448},
+    "littlebit": {"passed": false, "activation_mse_improvement": 0.14949534980318183, "candidate_nmse": 0.6125704897977329},
+    "swiglu_thc": {"passed": false, "candidate_nmse": 0.07704459130764008, "physical_bytes": 196608},
+    "tile_dictionary": {"passed": false, "mean_candidate_nmse": 0.6699863671763939},
+    "annealed_2bit": {"passed": false, "activation_mse_improvement": -2.503808224747888, "candidate_nmse": 1.2061988792880096}
+  },
+  "direct_code_qat": {
+    "b_code_all_r2_d1_uniform": {
+      "disk_bytes": 1626476768,
+      "margin_bytes": 55923232,
+      "changed_codes": 2680,
+      "changed_fraction": 8.191817846053685e-7,
+      "selected_step": 6,
+      "validation_jsd_t2": 0.024725981493247673,
+      "signal": {"n": 30, "accuracy": 0.767, "parse": 0.933, "truncation": 0.067, "mean_tokens": 8561, "accuracy_when_finished": 0.821},
+      "gate": {"n": 100, "accuracy": 0.9, "parse": 0.96, "truncation": 0.06, "mean_tokens": 9015, "accuracy_when_finished": 0.957}
+    },
+    "b_code_attn_r4_d1_uniform": {
+      "disk_bytes": 1626500431,
+      "margin_bytes": 55899569,
+      "changed_codes": 1439283,
+      "changed_fraction": 0.001429799199104309,
+      "selected_step": 24,
+      "validation_jsd_t2": 0.021278102096403018,
+      "signal": {"n": 30, "accuracy": 0.9, "parse": 1.0, "truncation": 0.0, "mean_tokens": 7908, "accuracy_when_finished": 0.9},
+      "gate": {"n": 100, "accuracy": 0.89, "parse": 0.98, "truncation": 0.04, "mean_tokens": 8752, "accuracy_when_finished": 0.927}
+    },
+    "b_code_gdn_r8_d1_tail": {
+      "disk_bytes": 1626488268,
+      "margin_bytes": 55911732,
+      "changed_codes": 1147362,
+      "changed_fraction": 0.0011398017406463623,
+      "selected_step": 25,
+      "validation_jsd_t2": 0.018524907936807722,
+      "signal": {"n": 30, "accuracy": 0.9, "parse": 1.0, "truncation": 0.033, "mean_tokens": 9293, "accuracy_when_finished": 0.931},
+      "gate": {"n": 100, "accuracy": 0.91, "parse": 0.98, "truncation": 0.02, "mean_tokens": 8384, "accuracy_when_finished": 0.929},
+      "checkpoint": {"n": 560, "accuracy": 0.861, "parse": 0.936, "truncation": 0.08, "mean_tokens": 8717, "accuracy_when_finished": 0.936}
+    },
+    "b_code_all_r4_d2_tail": {
+      "disk_bytes": 1626476615,
+      "margin_bytes": 55923385,
+      "changed_codes": 11819,
+      "changed_fraction": 3.612652803078676e-6,
+      "selected_step": 3,
+      "validation_jsd_t2": 0.024912231601774693,
+      "signal": {"n": 30, "accuracy": 0.9, "parse": 0.967, "truncation": 0.033, "mean_tokens": 7652, "accuracy_when_finished": 0.931},
+      "gate": {"n": 100, "accuracy": 0.86, "parse": 0.97, "truncation": 0.04, "mean_tokens": 7962, "accuracy_when_finished": 0.896}
+    }
+  },
+  "controls": {
+    "r13_gate": {"n": 100, "accuracy": 0.91, "parse": 0.99, "truncation": 0.02, "mean_tokens": 8348, "accuracy_when_finished": 0.929},
+    "r18_gate": {"n": 100, "accuracy": 0.86, "parse": 0.97, "truncation": 0.05, "mean_tokens": 8117, "accuracy_when_finished": 0.905},
+    "r18_checkpoint": {"n": 560, "accuracy": 0.889, "parse": 0.971, "truncation": 0.048, "mean_tokens": 7594, "accuracy_when_finished": 0.931}
+  },
+  "verdict": {
+    "frontier_moved": false,
+    "direct_code_qat": "physical mechanism validated; tested low-rank proposal and n=100 selector failed to improve checkpoint accuracy",
+    "checkpoint_delta_vs_r18": -0.028,
+    "remaining_promotions": ["learned_butterfly", "succinct_sparse_residual"]
+  }
+}
