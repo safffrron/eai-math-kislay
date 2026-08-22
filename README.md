@@ -128,7 +128,9 @@ unset CUDA_VISIBLE_DEVICES
 The runner uses the first listed GPU for artifact construction and all listed
 GPUs for sharded generation. It resumes completed stages, reports progress
 every 30 minutes, and retains only a checkpoint-qualified winner plus compact
-sidecars.
+sidecars. Round 26 reserves 50% of each GPU for vLLM by default so a batch-two
+32k evaluation can coexist with moderate lab-server contention; override it
+only when needed, for example `ROUND26_GPU_MEMORY_UTILIZATION=0.40`.
 
 ## Post-Week-2 workspace cleanup
 

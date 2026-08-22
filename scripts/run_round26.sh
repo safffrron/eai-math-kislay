@@ -8,6 +8,7 @@ IFS=',' read -ra GPU_ARRAY <<<"$GPU_IDS"
 BUILD_GPU="${GPU_ARRAY[0]}"
 PYTHON="${ROUND26_PYTHON:-$(command -v python)}"
 HEARTBEAT_SECONDS="${ROUND26_HEARTBEAT_SECONDS:-1800}"
+GPU_MEMORY_UTILIZATION="${ROUND26_GPU_MEMORY_UTILIZATION:-0.50}"
 ROUND="r26_final_promotions"
 ROUND_DIR="experiments/rounds/$ROUND"
 LOG_DIR="$ROUND_DIR/logs"
@@ -31,6 +32,11 @@ if ! [[ "$HEARTBEAT_SECONDS" =~ ^[0-9]+$ ]] || (( HEARTBEAT_SECONDS < 900 )); th
   echo "ROUND26_HEARTBEAT_SECONDS must be an integer >= 900" >&2
   exit 2
 fi
+"$PYTHON" -c 'import sys; value=float(sys.argv[1]); raise SystemExit(0 if 0.25 <= value <= 0.90 else 1)' \
+  "$GPU_MEMORY_UTILIZATION" || {
+    echo "ROUND26_GPU_MEMORY_UTILIZATION must be between 0.25 and 0.90" >&2
+    exit 2
+  }
 if [[ -n "${CUDA_VISIBLE_DEVICES:-}" ]]; then
   echo "Clearing inherited CUDA_VISIBLE_DEVICES='${CUDA_VISIBLE_DEVICES}'."
   unset CUDA_VISIBLE_DEVICES
@@ -39,6 +45,7 @@ mkdir -p "$LOG_DIR" "$STATE_DIR" "$ARTIFACT_ROOT" "$RESTORE_ROOT" \
   "$CHECKPOINT_ROOT/shared"
 exec > >(tee -a "$LOG_DIR/runner.log") 2>&1
 echo "===== Round 26 invocation $(date -u +%Y-%m-%dT%H:%M:%SZ) ====="
+echo "Round 26 vLLM GPU-memory reservation: $GPU_MEMORY_UTILIZATION"
 
 progress() { "$PYTHON" scripts/49_round_progress.py "$1" --state "$PROGRESS_STATE" "${@:2}"; }
 start_stage() { progress start --key "$1"; }
@@ -101,6 +108,7 @@ eval_sharded() {
   run_heartbeat "$tag" ./scripts/run_sharded.sh "$GPU_IDS" \
     --backend vllm --model "$model" --datasets "$dataset" "${lim[@]}" \
     --max-new-tokens 32768 --batch-size 2 --repetition-penalty 1.20 \
+    --gpu-memory-utilization "$GPU_MEMORY_UTILIZATION" \
     --vocab-keep-file "$B_KEEP_IDS" --round "$ROUND" --run-name "$tag"
   "$PYTHON" scripts/03_merge_shards.py --experiments-dir "$ROUND_DIR" --prefix "$tag"
   complete_stage "$task"
@@ -128,7 +136,7 @@ complete_stage preflight
 
 echo "ROUND 26 / PHASE 1: shared representation and held-out bridge"
 start_stage shared
-if ! "$PYTHON" -c 'import sys,torch; p=torch.load(sys.argv[1],map_location="cpu",weights_only=False); raise SystemExit(0 if p.get("format")=="eaimath-r26-shared-v1" and p.get("keep_ids") is not None and p.get("embedding_predictor"))' "$SHARED" 2>/dev/null; then
+if ! "$PYTHON" -c 'import sys,torch; p=torch.load(sys.argv[1],map_location="cpu",weights_only=False); raise SystemExit(0 if p.get("format")=="eaimath-r26-shared-v1" and p.get("keep_ids") is not None and p.get("embedding_predictor") else 1)' "$SHARED" 2>/dev/null; then
   clean_path "$SHARED"
   clean_path "$SHARED.json"
   run_heartbeat "extract retained predictor and vocabulary" \
@@ -137,7 +145,7 @@ fi
 complete_stage shared
 
 start_stage sensitivity
-if ! "$PYTHON" -c 'import sys,torch; p=torch.load(sys.argv[1],map_location="cpu",weights_only=False); raise SystemExit(0 if p.get("format")=="eaimath-sensitivity-v1" and len(p.get("second_moments",{}))>=200)' "$SENSITIVITY" 2>/dev/null; then
+if ! "$PYTHON" -c 'import sys,torch; p=torch.load(sys.argv[1],map_location="cpu",weights_only=False); raise SystemExit(0 if p.get("format")=="eaimath-sensitivity-v1" and len(p.get("second_moments",{}))>=200 else 1)' "$SENSITIVITY" 2>/dev/null; then
   clean_path "$SENSITIVITY"
   clean_path "$SENSITIVITY.json"
   run_heartbeat "capture Round26 all-linear activation moments" \
@@ -149,7 +157,7 @@ fi
 complete_stage sensitivity
 
 start_stage fields
-if ! "$PYTHON" -c 'import sys,torch; p=torch.load(sys.argv[1],map_location="cpu",weights_only=False); raise SystemExit(0 if p.get("format")=="eaimath-r24-fields-v1" and p.get("modules") and p.get("inputs"))' "$FIELDS" 2>/dev/null; then
+if ! "$PYTHON" -c 'import sys,torch; p=torch.load(sys.argv[1],map_location="cpu",weights_only=False); raise SystemExit(0 if p.get("format")=="eaimath-r24-fields-v1" and p.get("modules") and p.get("inputs") else 1)' "$FIELDS" 2>/dev/null; then
   clean_path "$FIELDS"
   clean_path "$FIELDS.json"
   run_heartbeat "capture independent promotion activation fields" \
@@ -161,7 +169,7 @@ fi
 complete_stage fields
 
 start_stage tree_cache
-if ! "$PYTHON" -c 'import sys,torch; p=torch.load(sys.argv[1],map_location="cpu",weights_only=False); raise SystemExit(0 if p.get("format")=="eaimath-tree-exhaustion-cache-v1" and p.get("rows"))' "$TREE_CACHE" 2>/dev/null; then
+if ! "$PYTHON" -c 'import sys,torch; p=torch.load(sys.argv[1],map_location="cpu",weights_only=False); raise SystemExit(0 if p.get("format")=="eaimath-tree-exhaustion-cache-v1" and p.get("rows") else 1)' "$TREE_CACHE" 2>/dev/null; then
   clean_path "$TREE_CACHE"
   clean_path "$TREE_CACHE.json"
   run_heartbeat "build bounded held-out promotion cache" \
@@ -194,6 +202,43 @@ run_candidate() {
   local tag="$1" task="$2" kind="$3" seed="$4"
   local artifact="$ARTIFACT_ROOT/$tag.pta"
   local restore="$RESTORE_ROOT/$tag"
+  local n12="$ROUND_DIR/${tag}_signal_n12_t32768_rp120/summary.json"
+  local n30="$ROUND_DIR/${tag}_signal_n30_t32768_rp120/summary.json"
+  local gate="$ROUND_DIR/${tag}_gate_t32768_rp120/summary.json"
+
+  # A terminal evaluation result makes reconstruction unnecessary on resume.
+  # This avoids repeatedly materialising 8-GB BF16 models after an unrelated
+  # GPU-contention failure later in the round.
+  if [[ -f "$gate" ]]; then
+    echo "[resume] terminal n=100 result exists: $tag"
+    complete_stage "${task}_build"
+    complete_stage "${task}_restore"
+    complete_stage "${task}_n12"
+    complete_stage "${task}_n30"
+    complete_stage "${task}_gate"
+    clean_path "$restore"
+    return
+  fi
+  if [[ -f "$n30" ]] && ! metric_passes "$n30" 0.10 0.70; then
+    echo "[resume] terminal n=30 rejection exists: $tag"
+    complete_stage "${task}_build"
+    complete_stage "${task}_restore"
+    complete_stage "${task}_n12"
+    complete_stage "${task}_n30"
+    skip_stage "${task}_gate" "existing n=30 accuracy/parse gate failed"
+    clean_path "$restore"
+    return
+  fi
+  if [[ -f "$n12" ]] && ! metric_passes "$n12" 0.083 0.50; then
+    echo "[resume] terminal n=12 rejection exists: $tag"
+    complete_stage "${task}_build"
+    complete_stage "${task}_restore"
+    complete_stage "${task}_n12"
+    skip_stage "${task}_n30" "existing n=12 nonzero-correctness/parse gate failed"
+    skip_stage "${task}_gate" "existing n=12 nonzero-correctness/parse gate failed"
+    clean_path "$restore"
+    return
+  fi
   start_stage "${task}_build"
   if ! "$PYTHON" scripts/89_validate_round26_artifact.py \
       --artifact "$artifact" --expected-kind "$kind" --deep >/dev/null 2>&1; then

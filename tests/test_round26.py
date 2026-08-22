@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 from pathlib import Path
 
 import torch
@@ -137,8 +138,10 @@ def test_round26_manifest_and_runner_contract() -> None:
     assert keys[0] == "preflight" and keys[-1] == "cleanup"
     runner = (ROOT / "scripts/run_round26.sh").read_text()
     assert 'HEARTBEAT_SECONDS="${ROUND26_HEARTBEAT_SECONDS:-1800}"' in runner
+    assert 'GPU_MEMORY_UTILIZATION="${ROUND26_GPU_MEMORY_UTILIZATION:-0.50}"' in runner
     assert "--max-new-tokens 32768" in runner
     assert "--repetition-penalty 1.20" in runner
+    assert '--gpu-memory-utilization "$GPU_MEMORY_UTILIZATION"' in runner
     assert '"${tag}_signal_n12_t32768_rp120" gate 12' in runner
     assert "both families did not attain nonzero n=12 correctness" in runner
     assert "scripts/89_validate_round26_artifact.py" in runner
@@ -146,3 +149,7 @@ def test_round26_manifest_and_runner_contract() -> None:
     assert "clean_path \"$ARTIFACT_ROOT/$tag.pta\"" in runner
     builder = (ROOT / "scripts/88_build_round26_candidate.py").read_text()
     assert builder.count('"keep_ids": stored_keep_ids') == 2
+    snippets = re.findall(r'"\$PYTHON" -c \'([^\']+)\'', runner)
+    assert len(snippets) >= 8
+    for snippet in snippets:
+        compile(snippet, "run_round26.sh:-c", "exec")

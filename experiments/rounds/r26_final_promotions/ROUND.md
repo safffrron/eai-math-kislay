@@ -54,6 +54,9 @@ The runner is resumable at 41 weighted stages, reports progress every 30
 minutes, and deletes every BF16 restore plus every large artifact that fails
 the n=100 checkpoint floor after evidence collection. If no candidate attains
 nonzero correctness, Round 27 is the first entirely new-method round.
+Its vLLM reservation defaults to `.50` rather than `.90` because generation is
+batch two and Pandu is shared; `ROUND26_GPU_MEMORY_UTILIZATION` remains an
+explicit override for a more heavily occupied device.
 
 ## Research basis
 
