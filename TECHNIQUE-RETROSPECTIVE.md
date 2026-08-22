@@ -243,3 +243,8 @@ If both promotions fail, the known trees are exhausted under the project's
 predeclared definition. The next genuine gain must then originate in a new
 method that trains the compressed model's global recurrent behavior, rather
 than another imported local reconstruction loss.
+
+Round 26 is the single implementation of both items. It does not broaden the
+queue: uniform versus activation weighting and magnitude versus sensitivity
+selection are matched causal controls inside the same physical promotion, and
+the hybrid is permitted only after both individual families show correctness.

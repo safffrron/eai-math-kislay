@@ -597,8 +597,8 @@ BUCKET_TREES: dict[str, dict] = {
                 "children": [
                     {"label": "Round 24 A0: TWLA asymmetric-ternary premise screen", "note": "only 5.23% local gain and 919.5 MB projected size; rejected", "status": "DEAD"},
                     {"label": "Round 24 A1: NanoQuant latent-binary ADMM premise screen", "note": "39.12% local gain and valid projected size, then 0/12 with 100% truncation; training-free transfer closed", "status": "DEAD"},
-                    {"label": "A2: learned ButterflyQuant front-end", "note": "Round 25 premise PASS: 39.43% lower MSE than two-bit RTN, but NMSE .2112/cosine .8901; one physical early-stop promotion remains", "status": "OPEN"},
-                    {"label": "A2b: succinct binary plus sparse-residual artifact", "note": "Round 25 premise PASS: 61.18% lower matched-budget MSE, but NMSE .1177/cosine .9408; one physical early-stop promotion remains", "status": "OPEN"},
+                    {"label": "A2: learned ButterflyQuant front-end", "note": "ROUND 26 BUILT: uniform and activation-weighted block-256 Givens artifacts charge every FP16 angle and face n=12→30→100→560", "status": "OPEN"},
+                    {"label": "A2b: succinct binary plus sparse-residual artifact", "note": "ROUND 26 BUILT: matched magnitude/activation selectors store 8/256 positions and int8 residuals physically under A, with the same early-stop funnel", "status": "OPEN"},
                     {"label": "A3: LittleBit-2 Joint-ITQ QAT", "note": "Round 25 FAILED: 14.95% gain misses the 25% gate and absolute NMSE remains .6126", "status": "DEAD"},
                     {"label": "Round 24 A4: recurrence-aware grouped ternary proxy", "note": "67.72% recurrence gain but 919.5 MB projected size; physically invalid for A", "status": "DEAD"},
                     {"label": "Round 25: learned two-bit representative control", "note": "FAILED: MSE worsened 250.38% and NMSE reached 1.2062; this A expansion gate is closed", "status": "DEAD"},

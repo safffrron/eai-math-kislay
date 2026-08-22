@@ -162,7 +162,7 @@ FIELDS: list[dict] = [
                             "status": "OPEN",
                             "bucket": "A/B",
                             "note": "Round 25's learned-Givens screen lowers matched two-bit activation MSE by 39.43%, clearing its relative gate. Absolute NMSE remains .211191 and output cosine .890126.",
-                            "gate": "PASSED AS A PREMISE ONLY: build one exact charged whole-model artifact with an early coherence stop; it is not yet an A candidate.",
+                            "gate": "ROUND 26 BUILT: uniform and activation-weighted block-256 Givens artifacts charge every FP16 angle and face the n=12→30→100→560 funnel.",
                         },
                     ],
                 },
@@ -276,7 +276,7 @@ FIELDS: list[dict] = [
                     "status": "OPEN",
                     "bucket": "A",
                     "note": "Round 25's binary base plus gap-coded exceptions lowers matched-budget MSE by 61.18%, clearing the relative gate. Absolute NMSE is .117658 and output cosine .940800.",
-                    "gate": "PASSED AS A PREMISE ONLY: build one exact charged whole-model artifact with an early coherence stop; it is not yet an A candidate.",
+                    "gate": "ROUND 26 BUILT: matched magnitude/activation selectors physically store 8/256 positions, int8 residuals and both scale fields under the A ceiling.",
                 },
                 {
                     "label": "Optimized product quantization",
@@ -307,6 +307,8 @@ FIELDS: list[dict] = [
         "sources": [
             ("Git Re-Basin", "https://arxiv.org/abs/2209.04836"),
             ("Elias–Fano indexes", "https://arxiv.org/abs/1206.4300"),
+            ("SqueezeLLM", "https://proceedings.mlr.press/v235/kim24f.html"),
+            ("SpQR", "https://arxiv.org/abs/2306.03078"),
             ("Optimized product quantization", "https://openaccess.thecvf.com/content_cvpr_2013/html/Ge_Optimized_Product_Quantization_2013_CVPR_paper.html"),
             ("QTIP", "https://arxiv.org/abs/2406.11235"),
             ("Q-Palette", "https://arxiv.org/abs/2509.20214"),

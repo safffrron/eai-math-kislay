@@ -16,6 +16,7 @@ path), each at 20% and 40%.
 | **[CHECKPOINT-7.md](CHECKPOINT-7.md)** | rounds 19–22; replication failures, discrete recovery, and pre-Week-2 retrospective |
 | **[CHECKPOINT-8.md](CHECKPOINT-8.md)** | Round 24; seven changed-premise closures and the transition to direct code training |
 | **[CHECKPOINT-9.md](CHECKPOINT-9.md)** | Round 25; remaining-tree audit, physical direct-code QAT, and the final two promotion leaves |
+| **[Round 26](experiments/rounds/r26_final_promotions/ROUND.md)** | exact physical butterfly/sparse promotions and final known-space closure suite |
 | **[WEEKLY-CHECKPOINT-1.md](WEEKLY-CHECKPOINT-1.md)** | candidate bake-off, exact artifact manifest, submission links and receipt |
 | **[WEEKLY-CHECKPOINT-2.md](WEEKLY-CHECKPOINT-2.md)** | five-contender matched bake-off and Week-2 submission freeze |
 | **RESULTS.md** | untracked build artifact — run `python scripts/results.py` |
@@ -105,6 +106,29 @@ parse and termination regressed. The direct physical path works, but the tested
 low-rank STE proposal and n=100 selector do not improve B. See
 `CHECKPOINT-9.md`, `WEEK3-PLAN.md`, and
 `experiments/rounds/r25_trajectory_code_qat/archived-summary.json`.
+
+Round 26 is the final known-space promotion campaign. It builds one matched
+scalar A control, two exact learned-butterfly artifacts, two exact
+binary-plus-sparse-residual artifacts, and a conditional hybrid only if both
+families attain nonzero n=12 correctness. Every angle, position, residual,
+scale, vocabulary row and predictor tensor is physically stored and charged
+under 840 MB. The strict n=12→30→100→560 funnel prevents another multi-hour
+evaluation of a zero-coherence model, while five unconditional physical arms
+still separate transform/selection effects.
+
+```bash
+git pull
+conda activate eai
+cd ~/projects/eai-math-kislay
+unset CUDA_VISIBLE_DEVICES
+./scripts/setup_round26.sh
+./scripts/run_round26.sh 2,3 data/traces.jsonl
+```
+
+The runner uses the first listed GPU for artifact construction and all listed
+GPUs for sharded generation. It resumes completed stages, reports progress
+every 30 minutes, and retains only a checkpoint-qualified winner plus compact
+sidecars.
 
 ## Post-Week-2 workspace cleanup
 

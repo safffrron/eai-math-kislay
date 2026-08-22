@@ -79,7 +79,7 @@ Sources: [Asymmetric numeral systems](https://arxiv.org/abs/1311.2540), [Success
 |   |         gate: FAILED: it misses the frozen .999 cosine gate and supplies no meaningful quality-rate lever.
 |   `-- [ ] Learned orthogonal butterfly transform  [bucket A/B]
 |             why: Round 25's learned-Givens screen lowers matched two-bit activation MSE by 39.43%, clearing its relative gate. Absolute NMSE remains .211191 and output cosine .890126.
-|             gate: PASSED AS A PREMISE ONLY: build one exact charged whole-model artifact with an early coherence stop; it is not yet an A candidate.
+|             gate: ROUND 26 BUILT: uniform and activation-weighted block-256 Givens artifacts charge every FP16 angle and face the n=12→30→100→560 funnel.
 |-- [x] Block-floating scale normalization  [bucket C]
 |         why: Round 16 moved tiny group scales into FP16's normal range at unchanged tensor bytes, but scored .923 versus raw physical .932.
 |         gate: FAILED: raw-only=16, normalized-only=11 (p=.442), and measured maximum scale error was identical.
@@ -130,7 +130,7 @@ Sources: [Nonlinear balanced reduction](https://arxiv.org/abs/2207.14387), [Bala
 |         gate: FAILED Round 24: the signature-aligned predictive residual improved activation MSE only 13.35%, below the frozen 25% promotion threshold.
 |-- [ ] Succinct adaptive sparse residuals  [bucket A]
 |         why: Round 25's binary base plus gap-coded exceptions lowers matched-budget MSE by 61.18%, clearing the relative gate. Absolute NMSE is .117658 and output cosine .940800.
-|         gate: PASSED AS A PREMISE ONLY: build one exact charged whole-model artifact with an early coherence stop; it is not yet an A candidate.
+|         gate: ROUND 26 BUILT: matched magnitude/activation selectors physically store 8/256 positions, int8 residuals and both scale fields under the A ceiling.
 |-- [x] Optimized product quantization  [bucket A]
 |         why: Round 25's OPQ candidate worsened activation-weighted MSE by 10.68%; NMSE was .494201.
 |         gate: FAILED against matched PQ; the learned rotation is closed.
@@ -143,7 +143,7 @@ Sources: [Nonlinear balanced reduction](https://arxiv.org/abs/2207.14387), [Bala
           why: False positives make reconstruction inexact and offer no advantage over succinct exact sets.
 ```
 
-Sources: [Git Re-Basin](https://arxiv.org/abs/2209.04836), [Elias–Fano indexes](https://arxiv.org/abs/1206.4300), [Optimized product quantization](https://openaccess.thecvf.com/content_cvpr_2013/html/Ge_Optimized_Product_Quantization_2013_CVPR_paper.html), [QTIP](https://arxiv.org/abs/2406.11235), [Q-Palette](https://arxiv.org/abs/2509.20214).
+Sources: [Git Re-Basin](https://arxiv.org/abs/2209.04836), [Elias–Fano indexes](https://arxiv.org/abs/1206.4300), [SqueezeLLM](https://proceedings.mlr.press/v235/kim24f.html), [SpQR](https://arxiv.org/abs/2306.03078), [Optimized product quantization](https://openaccess.thecvf.com/content_cvpr_2013/html/Ge_Optimized_Product_Quantization_2013_CVPR_paper.html), [QTIP](https://arxiv.org/abs/2406.11235), [Q-Palette](https://arxiv.org/abs/2509.20214).
 
 ## Physics and quantum many-body methods
 

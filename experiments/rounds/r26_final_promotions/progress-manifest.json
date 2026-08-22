@@ -1,0 +1,54 @@
+{
+  "version": "r26-v1",
+  "round": "R26",
+  "tasks": [
+    {"key":"preflight","label":"environment, retained source and disk audit","expected_minutes":20},
+    {"key":"shared","label":"extract retained predictor and vocabulary representation","expected_minutes":30},
+    {"key":"sensitivity","label":"restore or capture all-linear activation moments","expected_minutes":150},
+    {"key":"fields","label":"restore or capture representative held-out activation fields","expected_minutes":90},
+    {"key":"tree_cache","label":"restore bounded real-Qwen promotion cache","expected_minutes":45},
+    {"key":"bridge","label":"A-compatible held-out butterfly/sparse bridge","expected_minutes":90},
+
+    {"key":"control_build","label":"build exact matched scalar A control","expected_minutes":180},
+    {"key":"control_restore","label":"validate and restore scalar A control","expected_minutes":90},
+    {"key":"control_n12","label":"scalar control n=12 coherence signal","expected_minutes":15},
+    {"key":"control_n30","label":"scalar control n=30 signal","expected_minutes":25},
+    {"key":"control_gate","label":"scalar control n=100 gate","expected_minutes":60},
+
+    {"key":"bfly_u_build","label":"build uniform-loss learned-butterfly A artifact","expected_minutes":480},
+    {"key":"bfly_u_restore","label":"validate and restore uniform butterfly","expected_minutes":90},
+    {"key":"bfly_u_n12","label":"uniform butterfly n=12 coherence signal","expected_minutes":15},
+    {"key":"bfly_u_n30","label":"uniform butterfly n=30 signal","expected_minutes":25},
+    {"key":"bfly_u_gate","label":"uniform butterfly n=100 gate","expected_minutes":60},
+
+    {"key":"bfly_a_build","label":"build activation-loss learned-butterfly A artifact","expected_minutes":480},
+    {"key":"bfly_a_restore","label":"validate and restore activation butterfly","expected_minutes":90},
+    {"key":"bfly_a_n12","label":"activation butterfly n=12 coherence signal","expected_minutes":15},
+    {"key":"bfly_a_n30","label":"activation butterfly n=30 signal","expected_minutes":25},
+    {"key":"bfly_a_gate","label":"activation butterfly n=100 gate","expected_minutes":60},
+
+    {"key":"sparse_m_build","label":"build magnitude-selected sparse-residual A artifact","expected_minutes":240},
+    {"key":"sparse_m_restore","label":"validate and restore magnitude sparse artifact","expected_minutes":90},
+    {"key":"sparse_m_n12","label":"magnitude sparse n=12 coherence signal","expected_minutes":15},
+    {"key":"sparse_m_n30","label":"magnitude sparse n=30 signal","expected_minutes":25},
+    {"key":"sparse_m_gate","label":"magnitude sparse n=100 gate","expected_minutes":60},
+
+    {"key":"sparse_a_build","label":"build activation-selected sparse-residual A artifact","expected_minutes":240},
+    {"key":"sparse_a_restore","label":"validate and restore activation sparse artifact","expected_minutes":90},
+    {"key":"sparse_a_n12","label":"activation sparse n=12 coherence signal","expected_minutes":15},
+    {"key":"sparse_a_n30","label":"activation sparse n=30 signal","expected_minutes":25},
+    {"key":"sparse_a_gate","label":"activation sparse n=100 gate","expected_minutes":60},
+
+    {"key":"hybrid_build","label":"conditional learned-butterfly plus sparse artifact","expected_minutes":540},
+    {"key":"hybrid_restore","label":"validate and restore conditional hybrid","expected_minutes":90},
+    {"key":"hybrid_n12","label":"conditional hybrid n=12 coherence signal","expected_minutes":15},
+    {"key":"hybrid_n30","label":"conditional hybrid n=30 signal","expected_minutes":25},
+    {"key":"hybrid_gate","label":"conditional hybrid n=100 gate","expected_minutes":60},
+
+    {"key":"selection","label":"freeze deepest surviving A candidate","expected_minutes":5},
+    {"key":"winner_restore","label":"restore frozen A winner","expected_minutes":90},
+    {"key":"winner_checkpoint","label":"frozen A winner n=560 checkpoint","expected_minutes":240},
+    {"key":"collect","label":"collect bridge, bytes and full funnel evidence","expected_minutes":15},
+    {"key":"cleanup","label":"retain only a nonzero winner and compact evidence","expected_minutes":30}
+  ]
+}

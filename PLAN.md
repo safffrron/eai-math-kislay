@@ -8,7 +8,8 @@ both tracks. Round 25 has now completed the known-tree audit and first physical
 direct-code QAT suite. Twelve final premises are closed; butterfly and succinct
 sparse residuals alone require one promotion each before the project crosses
 into wholly new territory. Exact Round-25 evidence is frozen in
-`CHECKPOINT-9.md`.
+`CHECKPOINT-9.md`. Round 26 now implements both promotions as exact physical
+artifacts; no additional known-method queue remains behind them.
 
 ---
 
@@ -83,7 +84,10 @@ strict physical promotion each. The direct GDN code map wins n=100 at `.910`
 but falls to `.861` over n=560 versus R18 `.889`; worse parse and truncation
 explain the loss. The tested low-rank STE proposal is closed as a B improvement,
 while direct discrete training remains technically feasible. After the two
-pending promotions, Round 26 must enter genuinely new territory.
+pending promotions, Round 27 must enter genuinely new territory. Round 26 is
+already built as the one permitted promotion campaign: matched control, two
+butterfly objectives, two sparse selectors, and a conditional interaction,
+all under exact A bytes and strict early stops.
 
 ---
 
@@ -802,6 +806,7 @@ artifact itself belongs in the prescribed Hugging Face repository.
 | Aug 21 | **Keep Round-24 projections out of the submission frontier** | project-native mathematical ports and expanded BF16 candidates test changed premises; only a later compact writer can establish physical eligibility |
 | Aug 21 | **Close the Round-24 literature-transfer campaign** | NanoQuant and trellis improve local proxies by 39–75% yet score 0/12 and 0/30; five other families fail frozen proxy/size gates |
 | Aug 21 | **Make Round 25 optimize the submitted integer map** | four physical B arms train bounded W3/W4 GPTQ code shifts inside sequence JSD, discard proposal parameters, and serialize the realized codes without an adapter or post-hoc projection |
-| Aug 21 | **Expand Round 25 into the final known-tree exhaustion round** | add 14 frozen real-Qwen gates for every distinct remaining experiment/out-of-box leaf; close duplicates and conditional-only nodes explicitly; promote every passing gate before declaring Round 26 new territory |
+| Aug 21 | **Expand Round 25 into the final known-tree exhaustion round** | add 14 frozen real-Qwen gates for every distinct remaining experiment/out-of-box leaf; close duplicates and conditional-only nodes explicitly; any pass must receive exactly one physical promotion before declaring new territory |
 | Aug 22 | **Reject low-rank direct-code QAT as a B frontier move** | GDN rank8/tail wins n=100 `.910` but scores `.861` at n=560 versus same-run R18 `.889`; parse/truncation regress while acc-when-finished is flat |
 | Aug 22 | **Promote only butterfly and succinct sparse residual once** | 12/14 final tree gates fail; butterfly/sparse improve local MSE 39.43%/61.18% but absolute NMSE remains `.211/.118`, so each gets one physical early-stop funnel before known-space closure |
+| Aug 22 | **Build Round 26 as the final known-space closure** | exact A codec charges angles/positions/residuals/scales; matched control plus 2×2 causal arms and one conditional hybrid use n=12→30→100→560; losing 0.8-GB artifacts are deleted after evidence |

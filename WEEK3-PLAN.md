@@ -1,6 +1,6 @@
 # Week 3 plan — close the known space, then cross the frontier
 
-Status: **ROUND 25 COMPLETE; CHECKPOINT 9 FROZEN; TWO PHYSICAL PROMOTIONS REMAIN BEFORE NEW TERRITORY**
+Status: **ROUND 25 COMPLETE; CHECKPOINT 9 FROZEN; ROUND 26 FINAL PHYSICAL PROMOTION SUITE BUILT**
 
 Round 24 completed as one resumable suite. The upstream
 source audit pins exact commits without installing foreign packages into the
@@ -160,9 +160,9 @@ winner is frozen before n=560 and compared with R18 in the same invocation.
 
 The plan intentionally separates breadth from depth: every round introduces a
 new premise, while only evidence-backed survivors receive expensive refinement.
-After the 14 gates and all required promotions are resolved, the known trees
-are exhausted under the definition above and Round 26 must introduce a new
-method rather than reopen a failed family.
+After the 14 gates and the two Round-26 promotions are resolved, the known
+trees are exhausted under the definition above and Round 27 must introduce a
+new method rather than reopen a failed family.
 
 ## Round 25 result
 
@@ -183,6 +183,25 @@ artifact and one exact charged binary-plus-sparse-residual artifact, apply the
 existing n=12/30 early-stop funnel, and close either branch immediately if
 coherence fails. No new rank/seed/radius sweep is allowed. Once these two leaves
 resolve, the next round is the first genuinely new-method round.
+
+## Round 26 implementation
+
+Round 26 realizes that bounded work as one 41-stage resumable campaign. A
+matched scalar control isolates the effect of the two promotions. Butterfly
+gets uniform-loss and activation-weighted variants at identical scalar widths;
+sparse residuals get magnitude and activation-weighted selectors at identical
+8/256 exception bytes. A hybrid is conditional on both families achieving
+nonzero n=12 correctness, so an interaction cannot consume time after either
+premise has already failed.
+
+The new `eaimath-a-promotion-v1` artifact is physical rather than analytic. It
+stores base codes, FP16 scales, all butterfly angles, group-local exception
+positions, int8 residuals, selected embedding rows, and the token predictor.
+Artifact plus sidecar must remain below 840,000,000 bytes and must restore to
+finite BF16 tensors before generation. The funnel requires one correct answer
+at n=12, `.10` at n=30, and `.30` at n=100 before the sole n=560 run. After
+collection, only a nonzero winner is retained; all other large artifacts are
+reproducible from their sidecars and fixed seeds.
 
 ## Frozen Round 24 implementation decisions
 
