@@ -1,6 +1,6 @@
 # Week 3 plan — close the known space, then cross the frontier
 
-Status: **ROUND 25 COMPLETE; CHECKPOINT 9 FROZEN; ROUND 26 FINAL PHYSICAL PROMOTION SUITE BUILT**
+Status: **ROUND 26 COMPLETE; LOCAL/PTQ TREE CLOSED; ROUND 27 IS A MEASUREMENT RESET**
 
 Round 24 completed as one resumable suite. The upstream
 source audit pins exact commits without installing foreign packages into the
@@ -160,9 +160,9 @@ winner is frozen before n=560 and compared with R18 in the same invocation.
 
 The plan intentionally separates breadth from depth: every round introduces a
 new premise, while only evidence-backed survivors receive expensive refinement.
-After the 14 gates and the two Round-26 promotions are resolved, the known
-trees are exhausted under the definition above and Round 27 must introduce a
-new method rather than reopen a failed family.
+After the 14 gates and the two Round-26 promotions are resolved, the bounded
+proxy trees are exhausted under the definition above. The subsequent repo
+audit inserts the Round-27 measurement reset before any new method.
 
 ## Round 25 result
 
@@ -202,6 +202,28 @@ finite BF16 tensors before generation. The funnel requires one correct answer
 at n=12, `.10` at n=30, and `.30` at n=100 before the sole n=560 run. After
 collection, only a nonzero winner is retained; all other large artifacts are
 reproducible from their sidecars and fixed seeds.
+
+## Round 26 result
+
+The suite completed 41/41 stages in 3h 49m. All five unconditional artifacts
+were valid and below 840 MB: scalar `.8074` GB, butterflies `.8129/.8129` GB,
+and sparse `.8145/.8242` GB. The representative held-out bridge improved local
+activation MSE by 42.85% for butterfly and 68.95% for the best sparse codec.
+
+None of that fidelity transferred to generation. The scalar control, both
+butterfly objectives, and both sparse selectors each score 0/12 with zero parse,
+100% truncation and 32,768 mean tokens. The hybrid precondition therefore fails,
+no candidate reaches n=30, and no winner is retained. Equal tensor bytes but
+9.75 MB different compressed size between the two sparse selectors also proves
+that selector-induced entropy is physically material without being semantic.
+
+This resolves the final two open leaves of the bounded proxy campaign. The
+repository audit then exposed unresolved denominator, mutable-data,
+termination, and reproducibility assumptions. Round 27 therefore introduces no
+candidate: it cleans and archives the workspace, freezes exact revisions and
+JSONL snapshots, tests deterministic replay and EOS handling, and reestablishes
+matched BF16/R13/R18 baselines. Global long-horizon training begins only after
+that reset passes.
 
 ## Frozen Round 24 implementation decisions
 

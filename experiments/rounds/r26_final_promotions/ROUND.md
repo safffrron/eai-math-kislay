@@ -53,7 +53,8 @@ promotion already earned in Round 25.
 The runner is resumable at 41 weighted stages, reports progress every 30
 minutes, and deletes every BF16 restore plus every large artifact that fails
 the n=100 checkpoint floor after evidence collection. If no candidate attains
-nonzero correctness, Round 27 is the first entirely new-method round.
+nonzero correctness, the next research method must leave this local basin. The
+later repository audit inserts a measurement reset as Round 27 first.
 Its vLLM reservation defaults to `.50` rather than `.90` because generation is
 batch two and Pandu is shared; `ROUND26_GPU_MEMORY_UTILIZATION` remains an
 explicit override for a more heavily occupied device.
@@ -66,3 +67,33 @@ binary/ternary artifact and reconstruction objective. The sparse formulation
 uses the dense-plus-sparse principle established by SqueezeLLM and SpQR, with a
 project-native fixed-rate group codec so every byte and reconstruction step is
 auditable.
+
+## Result
+
+Round 26 completed all 41 stages in 3h 49m. Every physical artifact fit Bucket
+A: the scalar control used 807,408,521 charged bytes, the two butterfly rows
+used 812,909,295/812,909,299, and the magnitude/activation sparse rows used
+814,472,640/824,220,722. All artifacts restored successfully to finite BF16
+models.
+
+The local bridge passed strongly but did not transfer. Learned butterfly
+reduced representative held-out activation MSE by 42.85% on average, and the
+best eight-residual sparse codec reduced it by 68.95%. Nevertheless, the
+control and all four promoted candidates produced the same generation outcome:
+0/12 accuracy, zero parse, 100% truncation, and exactly 32,768 mean generated
+tokens. Both butterfly objectives and both sparse selectors therefore fail the
+predeclared first coherence gate. The hybrid was correctly skipped and no
+winner was selected.
+
+This is stronger than another null accuracy row. The matched control shows that
+the base A allocation is incoherent; the promoted representations substantially
+improve local distortion without crossing that global reasoning boundary.
+Activation-aware sparse selection also changes physical entropy: it has the
+same 867,352,192 represented tensor bytes as magnitude selection but costs
+9,748,082 more compressed bytes. Neither the extra local fidelity nor its
+selector changes the terminal failure phenotype.
+
+The bounded local-method trees are exhausted under the frozen Round-25/26
+rule. This does not close canonical large-data QAT or the global literature.
+Round 27 resets provenance, size accounting and evaluation before those paths
+are compared.

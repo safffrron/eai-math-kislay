@@ -66,6 +66,10 @@ belongs in its summary or manifest.
   caches when needed.
 - Raw logs live with their round. Once a checkpoint is recorded, logs may be
   archived; they are diagnostic evidence, not the source of truth.
+- The Round-27 reset archives ignored historical evidence as verified
+  `experiments/log-archives/pre-round27-reset/<round>.tar.gz` bundles before
+  removing the original ignored paths. Archive hashes and source byte counts
+  are recorded in `.work/r27/cleanup-receipt.json`.
 - Direct one-off `run_sharded.sh` calls without a round use
   `experiments/adhoc/logs/`; promoted work must move into a named round.
 - Cleanup and organization commands must default to dry-run, use explicit

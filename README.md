@@ -17,6 +17,7 @@ path), each at 20% and 40%.
 | **[CHECKPOINT-8.md](CHECKPOINT-8.md)** | Round 24; seven changed-premise closures and the transition to direct code training |
 | **[CHECKPOINT-9.md](CHECKPOINT-9.md)** | Round 25; remaining-tree audit, physical direct-code QAT, and the final two promotion leaves |
 | **[Round 26](experiments/rounds/r26_final_promotions/ROUND.md)** | exact physical butterfly/sparse promotions and final known-space closure suite |
+| **[Round 27](experiments/rounds/r27_measurement_reset/ROUND.md)** | cleanup, immutable provenance, denominator/EOS audit, and matched baseline reset |
 | **[WEEKLY-CHECKPOINT-1.md](WEEKLY-CHECKPOINT-1.md)** | candidate bake-off, exact artifact manifest, submission links and receipt |
 | **[WEEKLY-CHECKPOINT-2.md](WEEKLY-CHECKPOINT-2.md)** | five-contender matched bake-off and Week-2 submission freeze |
 | **RESULTS.md** | untracked build artifact — run `python scripts/results.py` |
@@ -67,14 +68,16 @@ and the C model at 40% to both tracks, using one form response per target.
 
 | Bucket | Band | Size | bits/weight | Status |
 |---|---|---|---|---|
-| **A** | ≤10% | ≤0.84 GB | ≤1.60 | **No viable candidate; ordinary recovery closed** |
-| **B** | 10–20% | 0.84–1.68 GB | 1.60–3.20 | **1.657 GB R18 grouped-JSD; Week-2 submitted** |
-| **C** | 20–40% | 1.68–3.36 GB | 3.20–6.40 | **3.359 GB R18 tail refinement; Week-2 submitted** |
+| **A** | ≤10% | ≤0.84 GB historical / ≤0.93 GB full-HF hypothesis | ≤1.60 | **No viable candidate under the historical ceiling** |
+| **B** | 10–20% | ≤1.68 GB historical / ≤1.86 GB full-HF hypothesis | 1.60–3.20 | **1.657 GB R18 grouped-JSD; Week-2 submitted** |
+| **C** | 20–40% | ≤3.36 GB historical / ≤3.73 GB full-HF hypothesis | 3.20–6.40 | **3.359 GB R18 tail refinement; Week-2 submitted** |
 
 The scoring inverts the usual objective: **there is no reward for being smaller
 than your bucket allows**, so every submission should sit just under its ceiling.
-Denominator is 8.41 GB (text-only, conservative); if the graders measure against
-the full 9.31 GB repo, every limit is ~11% looser.
+The historical denominator is 8.412 GB of text-only weights. The submission
+wording may instead imply the full 9.31–9.34 GB Hugging Face checkpoint. Round
+27 records both hypotheses and adopts neither until the TA/evaluator resolves
+the definition.
 
 ## Where things stand
 
@@ -107,42 +110,47 @@ low-rank STE proposal and n=100 selector do not improve B. See
 `CHECKPOINT-9.md`, `WEEK3-PLAN.md`, and
 `experiments/rounds/r25_trajectory_code_qat/archived-summary.json`.
 
-Round 26 is the final known-space promotion campaign. It builds one matched
-scalar A control, two exact learned-butterfly artifacts, two exact
-binary-plus-sparse-residual artifacts, and a conditional hybrid only if both
-families attain nonzero n=12 correctness. Every angle, position, residual,
-scale, vocabulary row and predictor tensor is physically stored and charged
-under 840 MB. The strict n=12→30→100→560 funnel prevents another multi-hour
-evaluation of a zero-coherence model, while five unconditional physical arms
-still separate transform/selection effects.
+Round 26 completed the final known-space promotion campaign. One matched scalar
+A control, two learned-butterfly artifacts, and two binary-plus-sparse-residual
+artifacts all fit at 807–824 MB and restored correctly. The local bridge showed
+42.85% butterfly and 68.95% sparse activation-MSE improvements, but every model
+scored 0/12 with zero parse, 100% truncation, and 32,768 mean tokens. The hybrid
+was correctly skipped and no winner was retained. A repository-wide audit then
+showed that this closes only the bounded local/PTQ proxy tree—not the global
+method space. Round 27 is therefore a measurement reset before new research.
 
 ```bash
 git pull
 conda activate eai
 cd ~/projects/eai-math-kislay
 unset CUDA_VISIBLE_DEVICES
-./scripts/setup_round26.sh
-./scripts/run_round26.sh 2,3 data/traces.jsonl
+python scripts/94_cleanup_reset.py --archive-evidence
+# Review every printed target, then apply the identical plan.
+python scripts/94_cleanup_reset.py --archive-evidence --apply
+
+./scripts/setup_round27.sh
+./scripts/run_round27.sh 2,3 data/traces.jsonl
 ```
 
-The runner uses the first listed GPU for artifact construction and all listed
-GPUs for sharded generation. It resumes completed stages, reports progress
-every 30 minutes, and retains only a checkpoint-qualified winner plus compact
-sidecars. Round 26 reserves 50% of each GPU for vLLM by default so a batch-two
-32k evaluation can coexist with moderate lab-server contention; override it
-only when needed, for example `ROUND26_GPU_MEMORY_UTILIZATION=0.40`.
+Round 27 introduces no candidate and selects no winner. It resolves exact Hub
+revisions, freezes local JSONL snapshots, reconstructs the retained BF16/B/C
+frontiers, tests deterministic replay and explicit EOS handling, compares 32k
+against 65k on the hard development set, runs two Qwen-style 65k seeds, and
+reestablishes matched checkpoint baselines. It reports progress every 30
+minutes and safely resumes completed stages.
 
-## Post-Week-2 workspace cleanup
+## Pre-Round-27 reset cleanup
 
-`scripts/72_cleanup_week2_workspace.py` verifies the frozen winners and their
-published hashes before showing any cleanup target. It defaults to a dry run,
-uses no deletion globs, and can archive completed raw logs before removing the
-source directories. The retained state is the R13 compact B base, R18 B/C
-winners, short2500 source, and reusable R15–R18 sensitivity/allocation caches.
+`scripts/94_cleanup_reset.py` supersedes the Week-2 cleanup for the current
+workspace. It verifies the exact retained hashes, archives ignored evidence one
+round at a time, validates archive contents before deletion, removes only
+allow-listed checkpoints/caches, reports unknown paths without touching them,
+and writes the receipt required by Round 27.
 
 ```bash
-python scripts/72_cleanup_week2_workspace.py --include-caches --archive-logs
+python scripts/94_cleanup_reset.py --archive-evidence
 # Review every path, then repeat with --apply.
+python scripts/94_cleanup_reset.py --archive-evidence --apply
 ```
 
 bf16 baseline is **8.41 GB / 0.940** (`bf16_rp120`, greedy + rp=1.20 — bf16's

@@ -14,6 +14,8 @@ every recipe equally and discriminates between none of them.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+import json
+from pathlib import Path
 from typing import Any, Iterable, Sequence
 
 
@@ -194,6 +196,7 @@ def load_dataset_examples(
     spec: DatasetSpec | str,
     limit: int | None = None,
     cache_dir: str | None = None,
+    revision: str | None = None,
 ) -> list[MathExample]:
     """Load one benchmark into ``MathExample`` records.
 
@@ -214,6 +217,8 @@ def load_dataset_examples(
         kwargs["name"] = spec.config
     if cache_dir:
         kwargs["cache_dir"] = cache_dir
+    if revision:
+        kwargs["revision"] = revision
 
     dataset = load_dataset(spec.hf_id, **kwargs)
 
@@ -256,6 +261,52 @@ def load_dataset_examples(
         examples = _subsample(examples, spec.max_examples)
     if limit is not None:
         examples = examples[:limit]
+    return examples
+
+
+def load_examples_file(path: str | Path, limit: int | None = None) -> list[MathExample]:
+    """Load an immutable JSONL evaluation snapshot.
+
+    Reset/checkpoint rounds use this instead of reopening mutable Hub datasets.
+    Each row is validated and duplicate ids are rejected so a damaged snapshot
+    cannot silently change the evaluation denominator.
+    """
+    source = Path(path)
+    if not source.is_file():
+        raise FileNotFoundError(f"evaluation snapshot does not exist: {source}")
+    examples: list[MathExample] = []
+    seen: set[str] = set()
+    with source.open() as handle:
+        for line_number, line in enumerate(handle, 1):
+            if not line.strip():
+                continue
+            try:
+                row = json.loads(line)
+            except json.JSONDecodeError as exc:
+                raise ValueError(f"invalid JSON at {source}:{line_number}: {exc}") from exc
+            required = ("example_id", "problem", "answer", "source")
+            missing = [key for key in required if key not in row]
+            if missing:
+                raise ValueError(
+                    f"evaluation snapshot row {line_number} is missing {missing}: {source}"
+                )
+            example_id = str(row["example_id"])
+            if example_id in seen:
+                raise ValueError(f"duplicate example id {example_id!r} in {source}")
+            seen.add(example_id)
+            examples.append(
+                MathExample(
+                    example_id=example_id,
+                    problem=str(row["problem"]),
+                    answer=str(row["answer"]),
+                    source=str(row["source"]),
+                    metadata=dict(row.get("metadata") or {}),
+                )
+            )
+    if limit is not None:
+        examples = examples[:limit]
+    if not examples:
+        raise ValueError(f"evaluation snapshot is empty: {source}")
     return examples
 
 

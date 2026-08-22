@@ -20,11 +20,12 @@ import os
 os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
 
 import argparse  # noqa: E402
+import hashlib  # noqa: E402
 import json  # noqa: E402
 import time  # noqa: E402
 from pathlib import Path  # noqa: E402
 
-from eaimath.data import REGISTRY, SUITES, load_suite  # noqa: E402
+from eaimath.data import REGISTRY, SUITES, load_examples_file, load_suite  # noqa: E402
 from eaimath.evaluate import (  # noqa: E402
     format_summary,
     run_eval,
@@ -50,6 +51,13 @@ def parse_args() -> argparse.Namespace:
         default=["gate"],
         choices=sorted(REGISTRY) + sorted(SUITES),
         help="Benchmarks or a tier name (gate/checkpoint/holdout). --limit applies per dataset.",
+    )
+    parser.add_argument(
+        "--examples-file",
+        type=Path,
+        default=None,
+        help="Immutable JSONL evaluation snapshot. When supplied, --datasets is "
+        "recorded only as a label and no Hub dataset is opened.",
     )
     parser.add_argument(
         "--limit", type=int, default=None, help="Cap examples per dataset (default: all)"
@@ -84,6 +92,15 @@ def parse_args() -> argparse.Namespace:
         "Worth ~+33 accuracy points on this model -- see README.",
     )
     parser.add_argument("--top-k", type=int, default=20)
+    parser.add_argument("--seed", type=int, default=0, help="Generation seed")
+    parser.add_argument(
+        "--stop-token-id",
+        type=int,
+        action="append",
+        default=None,
+        help="Explicit vLLM stop token id; repeat for multiple ids. The reset "
+        "audit uses Qwen's <|im_end|> and <|endoftext|> ids.",
+    )
     parser.add_argument(
         "--presence-penalty",
         type=float,
@@ -243,6 +260,8 @@ def build_vocab_mask(tokenizer, target_size: int, examples, cache_dir, corpus_pa
 
 def main() -> None:
     args = parse_args()
+    if args.stop_token_id and args.backend != "vllm":
+        raise SystemExit("--stop-token-id currently requires --backend vllm")
     limit_tag = f"_n{args.limit}" if args.limit else ""
     run_name = args.run_name or (
         f"baseline_bf16_{'-'.join(args.datasets)}{limit_tag}_t{args.max_new_tokens}"
@@ -251,7 +270,10 @@ def main() -> None:
         run_name = f"{run_name}_shard{args.shard_index}of{args.num_shards}"
 
     print(f"[1/4] loading datasets: {args.datasets} (limit {args.limit} each)")
-    examples = load_suite(args.datasets, limit=args.limit, cache_dir=args.cache_dir)
+    if args.examples_file:
+        examples = load_examples_file(args.examples_file, limit=args.limit)
+    else:
+        examples = load_suite(args.datasets, limit=args.limit, cache_dir=args.cache_dir)
     if args.num_shards > 1:
         # Stride-slice rather than block-split so every shard gets a comparable
         # mix of problem difficulty (these sets are ordered by level).
@@ -361,6 +383,8 @@ def main() -> None:
             repetition_penalty=args.repetition_penalty,
             gpu_memory_utilization=args.gpu_memory_utilization,
             allowed_token_ids=allowed_token_ids,
+            stop_token_ids=args.stop_token_id,
+            seed=args.seed,
         )
     else:
         predictions = run_eval(
@@ -386,11 +410,19 @@ def main() -> None:
         "backend": args.backend,
         "top_p": args.top_p,
         "top_k": args.top_k,
+        "seed": args.seed,
+        "stop_token_ids": sorted(set(args.stop_token_id or [])) or None,
         "presence_penalty": args.presence_penalty,
         "repetition_penalty": args.repetition_penalty,
         "vocab_size": args.vocab_size,
         "vocab_corpus": ([str(path) for path in args.vocab_corpus] if args.vocab_corpus else None),
         "vocab_keep_file": str(args.vocab_keep_file) if args.vocab_keep_file else None,
+        "examples_file": str(args.examples_file) if args.examples_file else None,
+        "examples_sha256": (
+            hashlib.sha256(args.examples_file.read_bytes()).hexdigest()
+            if args.examples_file
+            else None
+        ),
         "stripped_vision_mtp": args.backend == "hf" and not args.keep_vision,
         "device": args.device,
         "num_shards": args.num_shards,

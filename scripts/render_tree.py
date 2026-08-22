@@ -559,7 +559,7 @@ BUCKET_TREES: dict[str, dict] = {
     },
     "A": {
         "label": "BUCKET A — ≤10% (≤0.84 GB) — EVERY TRAINING-FREE PATH CLOSED",
-        "note": "No viable candidate. Round 25 closes 12 final premises; only learned butterfly and succinct sparse residual have one bounded physical promotion remaining",
+        "note": "No viable candidate. Round 26 closes the final butterfly and sparse promotions at 0/12; A remains open only to a genuinely new global behavioral premise",
         "status": "OPEN",
         "children": [
             {"label": "4x sharing + 3-bit + 32k vocab = 855 MB", "note": "RETRACTED as the plan: 831 MB was a closed-form error. 855 MB is OUTSIDE the band", "status": "DEAD"},
@@ -592,13 +592,13 @@ BUCKET_TREES: dict[str, dict] = {
             {"label": "Round 18 transfer gate: teacher-distribution training", "note": "CLOSED FOR THE TESTED A CONTROL: Round 25's learned two-bit representative worsened MSE by 250.38% (NMSE 1.2062), so it cannot expand to global A training", "status": "DEAD"},
             {
                 "label": "new sub-2-bit portability ladder (researched after Round 18)",
-                "note": "Do not launch four whole-model ports. Run exact physical and block-coherence gates in this order, then promote only the first method that clears them",
-                "status": "OPEN",
+                "note": "CLOSED through Rounds 24–26: every premise either misses its physical/proxy gate or reaches a legal whole model that scores zero at the first generation gate",
+                "status": "DEAD",
                 "children": [
                     {"label": "Round 24 A0: TWLA asymmetric-ternary premise screen", "note": "only 5.23% local gain and 919.5 MB projected size; rejected", "status": "DEAD"},
                     {"label": "Round 24 A1: NanoQuant latent-binary ADMM premise screen", "note": "39.12% local gain and valid projected size, then 0/12 with 100% truncation; training-free transfer closed", "status": "DEAD"},
-                    {"label": "A2: learned ButterflyQuant front-end", "note": "ROUND 26 BUILT: uniform and activation-weighted block-256 Givens artifacts charge every FP16 angle and face n=12→30→100→560", "status": "OPEN"},
-                    {"label": "A2b: succinct binary plus sparse-residual artifact", "note": "ROUND 26 BUILT: matched magnitude/activation selectors store 8/256 positions and int8 residuals physically under A, with the same early-stop funnel", "status": "OPEN"},
+                    {"label": "A2: learned ButterflyQuant front-end", "note": "Round 26 physical uniform/activation artifacts are 812.909 MB; both score 0/12, zero parse and full truncation despite a 42.85% held-out bridge gain", "status": "DEAD"},
+                    {"label": "A2b: succinct binary plus sparse-residual artifact", "note": "Round 26 physical magnitude/activation artifacts are 814.473/824.221 MB; both score 0/12, zero parse and full truncation despite a 68.95% bridge gain", "status": "DEAD"},
                     {"label": "A3: LittleBit-2 Joint-ITQ QAT", "note": "Round 25 FAILED: 14.95% gain misses the 25% gate and absolute NMSE remains .6126", "status": "DEAD"},
                     {"label": "Round 24 A4: recurrence-aware grouped ternary proxy", "note": "67.72% recurrence gain but 919.5 MB projected size; physically invalid for A", "status": "DEAD"},
                     {"label": "Round 25: learned two-bit representative control", "note": "FAILED: MSE worsened 250.38% and NMSE reached 1.2062; this A expansion gate is closed", "status": "DEAD"},

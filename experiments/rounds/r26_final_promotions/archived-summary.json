@@ -1,0 +1,90 @@
+{
+  "format": "eaimath-r26-archived-summary-v1",
+  "round": 26,
+  "status": "complete",
+  "completed_stages": 41,
+  "elapsed": "3h 49m",
+  "evaluation": {
+    "max_new_tokens": 32768,
+    "repetition_penalty": 1.2,
+    "signal_n": 12,
+    "promotion_rule": "accuracy >= 0.083 and parse >= 0.50"
+  },
+  "heldout_bridge": {
+    "butterfly_mean_improvement": 0.42850711382087403,
+    "sparse_k8_best_mean_improvement": 0.6894614129289145,
+    "mlp": {
+      "butterfly_improvement": 0.44044815650059244,
+      "fixed_transform_improvement": 0.4111550393964234,
+      "sparse_magnitude_improvement": 0.5473919712678065,
+      "sparse_activation_improvement": 0.6617469934835751
+    },
+    "gdn_0": {
+      "butterfly_improvement": 0.4165660711411556,
+      "fixed_transform_improvement": 0.44518359387160467,
+      "sparse_magnitude_improvement": 0.5878605703452452,
+      "sparse_activation_improvement": 0.7171758323742538
+    }
+  },
+  "physical_candidates": {
+    "a_scalar_control": {
+      "charged_bytes": 807408521,
+      "margin_bytes": 32591479,
+      "tensor_bytes": 807190144,
+      "lossless_codec": "none",
+      "max_repack_rmse": 0.009548,
+      "n12": {"accuracy": 0.0, "parse": 0.0, "truncation": 1.0, "mean_tokens": 32768}
+    },
+    "a_butterfly_uniform": {
+      "charged_bytes": 812909295,
+      "margin_bytes": 27090705,
+      "tensor_bytes": 812629632,
+      "lossless_codec": "none",
+      "butterfly_modules": 168,
+      "max_repack_rmse": 0.009548,
+      "n12": {"accuracy": 0.0, "parse": 0.0, "truncation": 1.0, "mean_tokens": 32768}
+    },
+    "a_butterfly_activation": {
+      "charged_bytes": 812909299,
+      "margin_bytes": 27090701,
+      "tensor_bytes": 812629632,
+      "lossless_codec": "none",
+      "butterfly_modules": 168,
+      "max_repack_rmse": 0.009492,
+      "n12": {"accuracy": 0.0, "parse": 0.0, "truncation": 1.0, "mean_tokens": 32768}
+    },
+    "a_sparse_magnitude": {
+      "charged_bytes": 814472640,
+      "margin_bytes": 25527360,
+      "tensor_bytes": 867352192,
+      "lossless_codec": "zlib",
+      "max_repack_rmse": 0.008112,
+      "n12": {"accuracy": 0.0, "parse": 0.0, "truncation": 1.0, "mean_tokens": 32768}
+    },
+    "a_sparse_activation": {
+      "charged_bytes": 824220722,
+      "margin_bytes": 15779278,
+      "tensor_bytes": 867352192,
+      "lossless_codec": "zlib",
+      "max_repack_rmse": 0.008218,
+      "n12": {"accuracy": 0.0, "parse": 0.0, "truncation": 1.0, "mean_tokens": 32768}
+    }
+  },
+  "hybrid": {
+    "built": false,
+    "reason": "neither butterfly nor sparse family attained nonzero n=12 correctness"
+  },
+  "selection": null,
+  "retention": {
+    "large_artifacts_deleted": true,
+    "sidecars_retained": true,
+    "bf16_restores_deleted": true
+  },
+  "verdict": {
+    "frontier_moved": false,
+    "bucket_a_candidate": false,
+    "proxy_transfer": "failed decisively: strong held-out local improvements became identical zero-parse, full-truncation generation",
+    "known_method_tree": "exhausted under the predeclared Round-25/26 closure rule",
+    "next_round": "new global compressed-model training or another genuinely new premise; do not reopen butterfly, sparse selector, rank, seed, or decoding sweeps"
+  }
+}

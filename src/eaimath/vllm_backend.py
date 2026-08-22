@@ -73,6 +73,7 @@ def generate_vllm(
     max_model_len: int | None = None,
     seed: int = 0,
     allowed_token_ids: Sequence[int] | None = None,
+    stop_token_ids: Sequence[int] | None = None,
     llm=None,
 ) -> tuple[list[GenerationOutput], object]:
     """Generate with vLLM, returning the same records as the HF backend.
@@ -110,6 +111,8 @@ def generate_vllm(
         presence_penalty=presence_penalty,
         repetition_penalty=repetition_penalty,
     )
+    if stop_token_ids:
+        sampling_kwargs["stop_token_ids"] = sorted({int(value) for value in stop_token_ids})
     if allowed_token_ids:
         # Restricting generation to a token subset is how we measure the cost of
         # a trimmed vocabulary without rebuilding the tokenizer. Not every vLLM

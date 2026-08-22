@@ -153,3 +153,27 @@ def test_round26_manifest_and_runner_contract() -> None:
     assert len(snippets) >= 8
     for snippet in snippets:
         compile(snippet, "run_round26.sh:-c", "exec")
+
+
+def test_round26_archived_summary_closes_every_physical_promotion() -> None:
+    archived = json.loads(
+        (
+            ROOT
+            / "experiments/rounds/r26_final_promotions/archived-summary.json"
+        ).read_text()
+    )
+    assert archived["status"] == "complete"
+    assert archived["completed_stages"] == 41
+    assert archived["selection"] is None
+    assert len(archived["physical_candidates"]) == 5
+    assert all(
+        row["charged_bytes"] < 840_000_000
+        and row["n12"] == {
+            "accuracy": 0.0,
+            "parse": 0.0,
+            "truncation": 1.0,
+            "mean_tokens": 32768,
+        }
+        for row in archived["physical_candidates"].values()
+    )
+    assert archived["verdict"]["known_method_tree"].startswith("exhausted")

@@ -77,9 +77,9 @@ Sources: [Asymmetric numeral systems](https://arxiv.org/abs/1311.2540), [Success
 |   |-- [x] Log-scale DPCM  [bucket A]
 |   |         why: Round 25's physical six-bit scale reconstruction improved MSE by only .185% and produced output cosine .975975.
 |   |         gate: FAILED: it misses the frozen .999 cosine gate and supplies no meaningful quality-rate lever.
-|   `-- [ ] Learned orthogonal butterfly transform  [bucket A/B]
+|   `-- [x] Learned orthogonal butterfly transform  [bucket A/B]
 |             why: Round 25's learned-Givens screen lowers matched two-bit activation MSE by 39.43%, clearing its relative gate. Absolute NMSE remains .211191 and output cosine .890126.
-|             gate: ROUND 26 BUILT: uniform and activation-weighted block-256 Givens artifacts charge every FP16 angle and face the n=12→30→100→560 funnel.
+|             gate: FAILED Round 26: both legal 812.909 MB artifacts score 0/12, zero parse and full truncation despite a 42.85% held-out bridge gain.
 |-- [x] Block-floating scale normalization  [bucket C]
 |         why: Round 16 moved tiny group scales into FP16's normal range at unchanged tensor bytes, but scored .923 versus raw physical .932.
 |         gate: FAILED: raw-only=16, normalized-only=11 (p=.442), and measured maximum scale error was identical.
@@ -102,7 +102,7 @@ Sources: [Transform quantization](https://arxiv.org/abs/2009.01174), [Rate–dis
 
 ```text
 [+] Compress Qwen3.5's recurrent GDN as a dynamical system
-|     why: Every admissible recurrent premise is measured or represented by a Round-25 real-Qwen structural gate; full long-chain promotion remains conditional on passing it.
+|     why: Rounds 25–26 close every represented recurrent/local-code premise; none earns long-chain promotion, so future work must introduce a new global behavioral object.
 |-- [x] Empirical balanced GDN head reduction  [bucket A/B]
 |         why: Round 25 measured block NMSE .045136 after admissible coupled-head reduction.
 |         gate: FAILED the frozen .02 coherence limit; do not promote to long-chain generation.
@@ -128,9 +128,9 @@ Sources: [Nonlinear balanced reduction](https://arxiv.org/abs/2207.14387), [Bala
 |-- [x] Permutation-aligned inter-layer codec  [bucket A]
 |         why: Exploit exact MLP neuron permutation symmetry before keyframe-plus-residual coding; this changes Round 10's failed premise.
 |         gate: FAILED Round 24: the signature-aligned predictive residual improved activation MSE only 13.35%, below the frozen 25% promotion threshold.
-|-- [ ] Succinct adaptive sparse residuals  [bucket A]
+|-- [x] Succinct adaptive sparse residuals  [bucket A]
 |         why: Round 25's binary base plus gap-coded exceptions lowers matched-budget MSE by 61.18%, clearing the relative gate. Absolute NMSE is .117658 and output cosine .940800.
-|         gate: ROUND 26 BUILT: matched magnitude/activation selectors physically store 8/256 positions, int8 residuals and both scale fields under the A ceiling.
+|         gate: FAILED Round 26: legal 814.473/824.221 MB artifacts both score 0/12, zero parse and full truncation despite a 68.95% bridge gain.
 |-- [x] Optimized product quantization  [bucket A]
 |         why: Round 25's OPQ candidate worsened activation-weighted MSE by 10.68%; NMSE was .494201.
 |         gate: FAILED against matched PQ; the learned rotation is closed.

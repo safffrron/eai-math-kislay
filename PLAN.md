@@ -4,12 +4,13 @@ Working document. Every claim should be traceable to `RESULTS.md`,
 `EXPERIMENTS.md`, or a cited paper. Updated as results land.
 
 **Week-2 freeze:** R18 grouped-JSD B and R18 answer-tail C were published for
-both tracks. Round 25 has now completed the known-tree audit and first physical
-direct-code QAT suite. Twelve final premises are closed; butterfly and succinct
-sparse residuals alone require one promotion each before the project crosses
-into wholly new territory. Exact Round-25 evidence is frozen in
-`CHECKPOINT-9.md`. Round 26 now implements both promotions as exact physical
-artifacts; no additional known-method queue remains behind them.
+both tracks. Rounds 25–26 have now completed the predeclared known-tree closure.
+Round 26 physically promoted the final butterfly and sparse-residual premises;
+all four rows and their scalar control scored 0/12 with zero parse and full
+truncation despite strong held-out local gains. Exact Round-25 evidence is
+frozen in `CHECKPOINT-9.md`, and exact Round-26 evidence is archived with its
+round. The repository audit found that this exhausts a local/PTQ basin, not the
+global method space. Round 27 resets measurement and provenance before new work.
 
 ---
 
@@ -23,9 +24,9 @@ evaluation will reveal how to trade B's size advantage against C's accuracy.
 
 | Bucket | Band | Size | bits/weight | Aim for |
 |---|---|---|---|---|
-| **A** | ≤10% | ≤840 MB | ≤1.60 | 820 MB |
-| **B** | 10–20% | 840–1680 MB | 1.60–3.20 | 1650 MB |
-| **C** | 20–40% | 1680–3360 MB | 3.20–6.40 | 3300 MB |
+| **A** | ≤10% | 841 MB historical / 931 MB full-HF hypothesis | ≤1.60 | pending denominator audit |
+| **B** | 10–20% | 1682 MB historical / 1863 MB full-HF hypothesis | 1.60–3.20 | pending denominator audit |
+| **C** | 20–40% | 3365 MB historical / 3725 MB full-HF hypothesis | 3.20–6.40 | pending denominator audit |
 
 **No reward for coming in under the ceiling.** Every submission sits just below
 its limit and spends the bits.
@@ -43,7 +44,7 @@ CP1 is 30% of the course grade; its leaderboard component ~18%.
 |---|---|---|---|
 | **C** | **3.359426 GB / 0.946 historical; .918 matched** | Red Hat W4A16, 5.2 GB | **R18 submitted after documented holdout-robustness override** |
 | **B** | charged physical W3/W4/W8 + JSD **.896 historical; .871 matched** | unsloth UD-IQ2_XXS, 1.52 GB, usable | **R18 submitted; teacher-distribution correction retained** |
-| **A** | nothing | nothing published | open field |
+| **A** | nothing; final known-tree promotions all 0/12 | nothing published | **known local/PTQ tree exhausted; global new-method problem** |
 
 Round 8 removed the central uncertainty below 3.2 bpw: exact recipe
 `m3l3a8e8` rose **0.000 RTN → 0.860 GPTQ**. Round 9 then shipped that mechanism:
@@ -73,8 +74,8 @@ C's independent Round-19 allocator rows `.914–.927` fail to reproduce `.946`,
 so R16 `.932` remains its robust research reference. Round 21 closes
 nearest-grid projection; Round 22 makes adaptive codebooks physically fit but
 rejects them at `.836–.861`. Round 23 completed the matched bake-off and Week 2
-is frozen. The next decision is which changed-premise families receive one
-bounded closure campaign, as specified in `WEEK3-PLAN.md`.
+is frozen. Rounds 24–26 subsequently completed the bounded closure campaign
+specified in `WEEK3-PLAN.md`; none moved the physical frontier.
 
 Round 24 completed the literature-transfer closure. Round 25 then resolved 14
 remaining real-Qwen premise gates and trained four physical integer-code maps.
@@ -83,11 +84,12 @@ relative local thresholds and retain high absolute NMSE, so they receive one
 strict physical promotion each. The direct GDN code map wins n=100 at `.910`
 but falls to `.861` over n=560 versus R18 `.889`; worse parse and truncation
 explain the loss. The tested low-rank STE proposal is closed as a B improvement,
-while direct discrete training remains technically feasible. After the two
-pending promotions, Round 27 must enter genuinely new territory. Round 26 is
-already built as the one permitted promotion campaign: matched control, two
-butterfly objectives, two sparse selectors, and a conditional interaction,
-all under exact A bytes and strict early stops.
+while direct discrete training remains technically feasible. Round 26 then
+closes the two pending A promotions. All five legal 807–824 MB artifacts score
+0/12, zero parse, and full truncation, even though butterfly and sparse bridge
+improvements reach 42.85% and 68.95%. The hybrid is correctly skipped. The
+repository audit reclassifies this as closure of the bounded local proxy tree.
+Round 27 now resets the measurement substrate before any global premise is run.
 
 ---
 
@@ -99,9 +101,10 @@ down to 1.89 GB. Red Hat's own table confirms it independently: the *same* 4-bit
 weights lose **0.8 points on MATH-500 and 8.9 on AIME 2025** — damage scales with
 required CoT length.
 
-**L2 — Decoding is worth more than compression, and rp ≈ 1.20 is the optimum
-everywhere.** Same weights: greedy 0.620, greedy + `repetition_penalty=1.20`
-**0.940** — about +30 points for zero bytes.
+**L2 — Decoding is worth more than compression, and rp ≈ 1.20 was the best
+historical greedy setting.** The compressed model moved `.620→.900`; BF16
+moved `.680→.940`. The earlier `.620→.940` wording compared different weight
+sets. Round 27 retests protocol sensitivity on exact hashes.
 
 *Restated in checkpoint 3.* This law previously read "the optimum *rises* with
 compression (bf16 1.10, quantized 1.20)". Re-measuring bf16 shows it peaks at
@@ -810,3 +813,5 @@ artifact itself belongs in the prescribed Hugging Face repository.
 | Aug 22 | **Reject low-rank direct-code QAT as a B frontier move** | GDN rank8/tail wins n=100 `.910` but scores `.861` at n=560 versus same-run R18 `.889`; parse/truncation regress while acc-when-finished is flat |
 | Aug 22 | **Promote only butterfly and succinct sparse residual once** | 12/14 final tree gates fail; butterfly/sparse improve local MSE 39.43%/61.18% but absolute NMSE remains `.211/.118`, so each gets one physical early-stop funnel before known-space closure |
 | Aug 22 | **Build Round 26 as the final known-space closure** | exact A codec charges angles/positions/residuals/scales; matched control plus 2×2 causal arms and one conditional hybrid use n=12→30→100→560; losing 0.8-GB artifacts are deleted after evidence |
+| Aug 23 | **Declare the predeclared known-method tree exhausted** | Round 26 bridge gains of 42.85%/68.95% become identical 0/12, zero-parse, full-truncation physical models; local fidelity no longer earns another promotion |
+| Aug 23 | **Reset measurement before Round 28** | archive old raw evidence, pin model/data revisions, freeze local snapshots, resolve denominator accounting, force both Qwen EOS ids, test deterministic replay, and remeasure exact BF16/R13/R18 frontiers before new training |

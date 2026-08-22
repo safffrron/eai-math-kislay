@@ -1,4 +1,4 @@
-# Technical retrospective after Round 25 and Week 2
+# Technical retrospective after Round 26 and the repository audit
 
 This is the mechanism-level view of rounds 1–25 and the Week-2 submission.
 Chronological details remain in each round document. Here, a technique
@@ -30,9 +30,13 @@ conflict instead of hiding it. The exact Week-2 submission decision and URLs
 are in `WEEKLY-CHECKPOINT-2.md`; the bounded next campaign is in
 `WEEK3-PLAN.md`.
 
-## The global search was broad, not locally optimized
+## The search was broad inside one increasingly local basin
 
-The project has now tested every major lever independently and in composition.
+The project tested many levers independently and in composition, but mostly
+under the same 8.412 GB denominator, short2500/229-trace source, R13/R18
+representations, reused development sets, and 32k/rp1.20 evaluator. The table
+below maps project-native tests; it does not prove that canonical research
+implementations or large-data QAT are exhausted.
 Round 24 additionally ports seven changed-premise ideas from current literature
 onto real Qwen3.5 activation fields rather than accepting architecture claims
 from their source repositories:
@@ -67,7 +71,7 @@ different local quantizer—the next justified experiment.
 
 | mechanism | strongest controlled evidence | retained role |
 |---|---|---|
-| repetition penalty 1.20 | BF16 `.620→.940` in the original sweep | fixed evaluation baseline |
+| repetition penalty 1.20 | compressed `.620→.900`; BF16 `.680→.940` | historical evaluator baseline; reset pending |
 | calibrated GPTQ | exact B recipe RTN `.000→.860` | foundation of Bucket B |
 | short2500 completion adaptation | C `.905→.916`; physical B `.787→.834` | retained source model |
 | token-string embedding prediction | matched B `.814→.834` for 701,760 bytes | retained physical B component |
@@ -120,6 +124,7 @@ activations make errors consequential.
 | stochastic grid sampling | 22 | gain-1 seeds `.871/.891`; no monotonic gain effect | do not select a lucky seed |
 | low-rank direct GPTQ code QAT | 25 | selected GDN `.910` gate, `.861` checkpoint vs R18 `.889` | close rank/radius/scope tuning of this proposal |
 | final bounded tree screens | 25 | 12/14 fail; several large relative gains retain `.077–1.206` absolute NMSE | close failed premises; promote butterfly/sparse once |
+| final physical A promotions | 26 | five legal 807–824 MB artifacts all 0/12, zero parse, full truncation | known local/PTQ tree exhausted; require a new global behavioral premise |
 
 “Closed” is premise-specific. Direct discrete QAT is not the same experiment
 as projecting a continuous LoRA update. Global sequence distillation is not
@@ -227,7 +232,7 @@ holdout into a supposedly sealed test.
 
 ## Post-submission research priorities
 
-After Round 25, the known-space queue is deliberately only two items:
+After Round 25, the known-space queue was deliberately only two items:
 
 1. **Learned butterfly physical promotion.** Charge angles/metadata, expand one
    whole-model artifact, and stop at the first failed coherence tier.
@@ -248,3 +253,28 @@ Round 26 is the single implementation of both items. It does not broaden the
 queue: uniform versus activation weighting and magnitude versus sensitivity
 selection are matched causal controls inside the same physical promotion, and
 the hybrid is permitted only after both individual families show correctness.
+Both items fail their first coherence tier, so this historical queue is now
+empty.
+
+## Round 26: the proxy-to-coherence boundary
+
+Round 26 closes both promotions decisively. Its scalar control and four
+promoted artifacts all fit the 840 MB band and restore successfully. The local
+bridge is not weak: learned butterfly improves representative held-out
+activation MSE by 42.85%, while the best fixed-rate sparse residual improves it
+by 68.95%. Yet every model scores 0/12, parses nothing, truncates every problem,
+and emits the full 32,768 tokens.
+
+Three conclusions follow. First, this A regime has a coherence threshold that
+smooth local distortion metrics do not measure. Second, activation-aware
+selection is not the missing ingredient: it improves representative outputs
+and changes compressed entropy, but not behavior. Third, composition is not
+earned merely because two local mechanisms pass independently; neither family
+crosses the minimum correctness condition, so skipping the hybrid prevents a
+misleading interaction search.
+
+The negative result closes the known local/PTQ tree under its predeclared rule.
+The next useful experiment must optimize global compressed-model trajectories,
+recurrent state, or another genuinely new behavioral object. A new transform,
+exception budget, seed, rank, or decoding setting would be local optimization
+of a failure mode that is now reproduced five ways.

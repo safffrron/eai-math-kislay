@@ -159,10 +159,10 @@ FIELDS: list[dict] = [
                         },
                         {
                             "label": "Learned orthogonal butterfly transform",
-                            "status": "OPEN",
+                            "status": "DEAD",
                             "bucket": "A/B",
                             "note": "Round 25's learned-Givens screen lowers matched two-bit activation MSE by 39.43%, clearing its relative gate. Absolute NMSE remains .211191 and output cosine .890126.",
-                            "gate": "ROUND 26 BUILT: uniform and activation-weighted block-256 Givens artifacts charge every FP16 angle and face the n=12→30→100→560 funnel.",
+                            "gate": "FAILED Round 26: both legal 812.909 MB artifacts score 0/12, zero parse and full truncation despite a 42.85% held-out bridge gain.",
                         },
                     ],
                 },
@@ -214,7 +214,7 @@ FIELDS: list[dict] = [
         "root": {
             "label": "Compress Qwen3.5's recurrent GDN as a dynamical system",
             "status": "BUILT",
-            "note": "Every admissible recurrent premise is measured or represented by a Round-25 real-Qwen structural gate; full long-chain promotion remains conditional on passing it.",
+            "note": "Rounds 25–26 close every represented recurrent/local-code premise; none earns long-chain promotion, so future work must introduce a new global behavioral object.",
             "children": [
                 {
                     "label": "Empirical balanced GDN head reduction",
@@ -273,10 +273,10 @@ FIELDS: list[dict] = [
                 },
                 {
                     "label": "Succinct adaptive sparse residuals",
-                    "status": "OPEN",
+                    "status": "DEAD",
                     "bucket": "A",
                     "note": "Round 25's binary base plus gap-coded exceptions lowers matched-budget MSE by 61.18%, clearing the relative gate. Absolute NMSE is .117658 and output cosine .940800.",
-                    "gate": "ROUND 26 BUILT: matched magnitude/activation selectors physically store 8/256 positions, int8 residuals and both scale fields under the A ceiling.",
+                    "gate": "FAILED Round 26: legal 814.473/824.221 MB artifacts both score 0/12, zero parse and full truncation despite a 68.95% bridge gain.",
                 },
                 {
                     "label": "Optimized product quantization",

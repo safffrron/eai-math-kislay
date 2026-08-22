@@ -120,7 +120,7 @@ def test_tree_exhaustion_primitives_preserve_shapes_and_charge_bytes() -> None:
     assert physical > 0
 
 
-def test_cross_domain_tree_has_only_round25_promotions_open() -> None:
+def test_cross_domain_tree_is_closed_after_round26_promotions() -> None:
     namespace = runpy.run_path(str(ROOT / "scripts/render_out_of_box.py"))
     open_nodes = []
 
@@ -132,10 +132,7 @@ def test_cross_domain_tree_has_only_round25_promotions_open() -> None:
 
     for field in namespace["FIELDS"]:
         visit(field["root"])
-    assert set(open_nodes) == {
-        "Learned orthogonal butterfly transform",
-        "Succinct adaptive sparse residuals",
-    }
+    assert open_nodes == []
 
 
 def test_archived_round25_summary_freezes_the_negative_frontier_result() -> None:

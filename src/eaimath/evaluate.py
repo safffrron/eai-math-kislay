@@ -144,6 +144,8 @@ def run_eval_vllm(
     enable_thinking: bool | None = None,
     gpu_memory_utilization: float = 0.90,
     allowed_token_ids: Sequence[int] | None = None,
+    stop_token_ids: Sequence[int] | None = None,
+    seed: int = 0,
     llm=None,
 ) -> tuple[list[MathPrediction], object]:
     """Same scoring, vLLM engine. Returns the engine so it can be reused."""
@@ -162,6 +164,8 @@ def run_eval_vllm(
         enable_thinking=enable_thinking,
         gpu_memory_utilization=gpu_memory_utilization,
         allowed_token_ids=allowed_token_ids,
+        stop_token_ids=stop_token_ids,
+        seed=seed,
         llm=llm,
     )
     return [score_generation(ex, out) for ex, out in zip(examples, outputs)], llm
