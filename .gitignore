@@ -27,6 +27,7 @@ experiments/rounds/**/family-reports/
 experiments/rounds/**/tree-reports/
 experiments/rounds/**/*_build.json
 experiments/rounds/**/*_vocab_coverage.json
+experiments/rounds/**/vocab_coverage.json
 experiments/rounds/**/final-evidence.txt
 # Weekly machine evidence is generated on the GPU box, then distilled into the
 # tracked WEEKLY-CHECKPOINT markdown. Ignoring it prevents a later pull from
