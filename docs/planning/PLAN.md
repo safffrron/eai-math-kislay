@@ -14,9 +14,9 @@ global method space. Round 27 completed the measurement/provenance reset. Its
 frozen checkpoint reverses the B adapter ordering (R13 `.880`, R18 `.852`),
 confirms C at `.916`, and exposes non-exact B replay. The immediate constraint
 on new work is therefore replicated measurement, not another local variant.
-Round 28 is now built as a 76-stage, multi-day campaign: eight distinct
+Round 28 is now built as a 92-stage, multi-day campaign: eight distinct
 real-Qwen representation screens, four all-matrix exact-grid recovery arms,
-two full-grid sequence-level teacher-JSD arms, actual post-zlib charging, and
+four full-grid sequence-level teacher-JSD arms, actual post-zlib charging, and
 repeated n=100/n=560 selection against R13. All supplied GPUs are used; vLLM
 defaults to 0.90 memory utilization. Results, not local proxy scores, decide
 which branch survives into the post-round checkpoint.

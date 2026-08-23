@@ -567,12 +567,12 @@ BUCKET_TREES: dict[str, dict] = {
             },
             {
                 "label": "Round 28: exact-format full-grid QAD campaign",
-                "note": "BUILT after the Round-27 reset. Four all-matrix physical-grid arms plus two whole-sequence teacher-JSD arms train deployed codes/scales and use repeated n=100/n=560 controls",
+                "note": "BUILT after the Round-27 reset. Four all-matrix physical-grid arms plus a 2x2 set of whole-sequence teacher-JSD arms train deployed codes/scales and use repeated n=100/n=560 controls",
                 "status": "ADOPTED",
                 "children": [
                     {"label": "scale-only / frozen-code exact-grid arm", "note": "BUILT; actual zlib bytes and code/scale movement are charged before generation", "status": "ADOPTED"},
                     {"label": "all-matrix fixed-scale STE and Fourier arms", "note": "BUILT; every GPTQ matrix is sharded across supplied GPUs with per-tensor atomic resume", "status": "ADOPTED"},
-                    {"label": "whole-sequence full-grid teacher-JSD arms", "note": "BUILT with STE/uniform and Fourier/teacher-confidence objectives; no low-rank proposal or retained optimizer state", "status": "ADOPTED"},
+                    {"label": "whole-sequence full-grid teacher-JSD arms", "note": "BUILT 2x2 STE/Fourier by uniform/teacher-confidence; no low-rank proposal or retained optimizer state", "status": "ADOPTED"},
                     {"label": "CKA plus GDN-state trajectory QAD", "note": "architecture-specific arm; train against internal geometry and recurrent drift rather than use them only as local proxies", "status": "OPEN"},
                     {"label": "student-prefix on-policy QAD", "note": "teacher-confidence weighting is BUILT in R28; student-generated-prefix repair remains conditional on a healthy physical winner", "status": "OPEN"},
                 ],

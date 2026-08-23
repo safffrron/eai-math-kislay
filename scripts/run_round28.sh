@@ -32,8 +32,8 @@ GATE="data/r27_reset/gate.jsonl"
 CHECKPOINT="data/r27_reset/checkpoint.jsonl"
 TERMINATION="data/r27_reset/termination_dev.jsonl"
 LOCAL_MODES=(scale ste fourier fourier_scale)
-GLOBAL_MODES=(global_ste global_fourier_conf)
-MODES=(scale ste fourier fourier_scale global_ste global_fourier_conf)
+GLOBAL_MODES=(global_ste global_ste_conf global_fourier global_fourier_conf)
+MODES=(scale ste fourier fourier_scale global_ste global_ste_conf global_fourier global_fourier_conf)
 FAMILIES=(superweight lift_binary schur_residual astc_6x6 fpt_signed slim_2of4 structured_prune tile_entropy)
 export EAIMATH_LOG_DIR="$LOG_DIR"
 
@@ -231,7 +231,12 @@ complete_stage restore_r13
 
 echo "ROUND 28 / PHASE 3B: full-grid sequence-level distillation"
 for mode in "${GLOBAL_MODES[@]}"; do start_stage "qad_$mode"; done
-global_specs=("global_ste|ste|uniform|2811" "global_fourier_conf|fourier|confident|2812")
+global_specs=(
+  "global_ste|ste|uniform|2811"
+  "global_ste_conf|ste|confident|2812"
+  "global_fourier|fourier|uniform|2813"
+  "global_fourier_conf|fourier|confident|2814"
+)
 for wave_start in $(seq 0 "$NUM_GPUS" $((${#global_specs[@]} - 1))); do
   global_pids=(); wave_modes=()
   for offset in "${!GPU_ARRAY[@]}"; do

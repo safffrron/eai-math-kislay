@@ -97,11 +97,11 @@ def test_round28_manifest_and_gpu_contract() -> None:
         (ROOT / "experiments/rounds/r28_global_frontier/progress-manifest.json").read_text()
     )
     keys = [row["key"] for row in manifest["tasks"]]
-    assert len(keys) == len(set(keys)) == 76
+    assert len(keys) == len(set(keys)) == 92
     runner = (ROOT / "scripts/run_round28.sh").read_text()
     assert 'GPU_MEMORY_UTILIZATION="${ROUND28_GPU_MEMORY_UTILIZATION:-0.90}"' in runner
     assert "four concurrent exact-grid QAD lanes per GPU" in runner
-    assert 'MODES=(scale ste fourier fourier_scale global_ste global_fourier_conf)' in runner
+    assert 'MODES=(scale ste fourier fourier_scale global_ste global_ste_conf global_fourier global_fourier_conf)' in runner
     assert "--max-new-tokens 32768" in runner
     assert "--max-new-tokens 65536" in runner
     assert "--repetition-penalty 1.20" in runner

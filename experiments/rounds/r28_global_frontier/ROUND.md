@@ -25,11 +25,11 @@ rounded/clamped code, fixed zero point, and physical scale. Four arms isolate:
 3. fixed-scale full code fields with a one-harmonic Fourier surrogate; and
 4. joint code-plus-scale Fourier training.
 
-Those four matrix-wise arms are controls and scalable warm-start evidence. Two
-additional arms are genuinely sequence-global: every physical code is exposed
-to grouped teacher-distribution JSD through the whole restored model, once
-with STE/uniform positions and once with the Fourier estimator plus
-teacher-confidence weighting. They use sign-normalized, state-free code
+Those four matrix-wise arms are controls and scalable warm-start evidence. Four
+additional arms in a 2×2 design are genuinely sequence-global: every physical code is
+exposed to grouped teacher-distribution JSD through the whole restored model,
+crossing STE/Fourier estimators with uniform/teacher-confidence weighting.
+They use sign-normalized, state-free code
 updates because Adam moments for all 3.5B body codes exceed one Ada card and
 ordinary BF16 SGD steps vanish below a code quantum.
 
@@ -42,7 +42,8 @@ physical artifact is repacked and zlib-charged before any generation.
 All GPU IDs passed to the runner are used. During matrix-wise QAD, each GPU runs one shard
 from every arm concurrently; this is deliberate multi-lane occupancy on the
 48 GB Ada cards. Each completed matrix has an atomic resume checkpoint. The
-global arms run one full model per GPU in bounded waves. During
+global arms run one full model per GPU in bounded waves (four arms occupy four
+cards in one wave). During
 generation, examples are sharded across all GPUs and vLLM defaults to 0.90
 memory utilization. That reservation is for useful model/KV-cache work, not
 synthetic allocation.

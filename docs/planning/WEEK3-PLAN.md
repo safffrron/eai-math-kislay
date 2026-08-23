@@ -2,9 +2,9 @@
 
 Status: **ROUND 27 COMPLETE; LOCAL/PTQ TREE CLOSED; RESET EXPOSED B NONDETERMINISM**
 
-Implementation update: **ROUND 28 BUILT / EVIDENCE PENDING.** The 76-stage
-runner closes eight remaining representation premises and trains six charged
-R13-grid challengers. Four are all-matrix activation/Fisher arms; two train
+Implementation update: **ROUND 28 BUILT / EVIDENCE PENDING.** The 92-stage
+runner closes eight remaining representation premises and trains eight charged
+R13-grid challengers. Four are all-matrix activation/Fisher arms; four train
 every deployed code through whole-sequence grouped teacher JSD. The funnel
 uses repeated n=100 and n=560 runs because Round 27 invalidated single-run B
 deltas. See `experiments/rounds/r28_global_frontier/ROUND.md`.

@@ -12,7 +12,10 @@ from eaimath.workspace import round_log_files
 
 ROOT = Path("experiments/rounds/r28_global_frontier")
 ARTIFACTS = Path("checkpoints/r28/artifacts")
-MODES = ("scale", "ste", "fourier", "fourier_scale", "global_ste", "global_fourier_conf")
+MODES = (
+    "scale", "ste", "fourier", "fourier_scale",
+    "global_ste", "global_ste_conf", "global_fourier", "global_fourier_conf",
+)
 DIAGNOSTIC = re.compile(r"\b(?:ERROR|WARNING|Traceback|ABORT|FAILED)\b", re.I)
 
 

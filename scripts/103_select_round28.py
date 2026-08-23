@@ -8,7 +8,10 @@ import json
 from pathlib import Path
 
 
-MODES = ("scale", "ste", "fourier", "fourier_scale", "global_ste", "global_fourier_conf")
+MODES = (
+    "scale", "ste", "fourier", "fourier_scale",
+    "global_ste", "global_ste_conf", "global_fourier", "global_fourier_conf",
+)
 
 
 def metrics(path: Path) -> dict | None:
