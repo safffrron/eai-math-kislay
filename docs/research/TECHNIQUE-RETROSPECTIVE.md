@@ -27,8 +27,8 @@ Therefore neither lower local distortion nor unbiased expected codes is a
 submission-selection rule. Round 23 then froze all comparisons in one matched
 invocation, reconstructed every artifact, and exposed the checkpoint/holdout C
 conflict instead of hiding it. The exact Week-2 submission decision and URLs
-are in `WEEKLY-CHECKPOINT-2.md`; the bounded next campaign is in
-`WEEK3-PLAN.md`.
+are in `../weekly/WEEKLY-CHECKPOINT-2.md`; the bounded next campaign is in
+`../planning/WEEK3-PLAN.md`.
 
 ## Round 27 changes the interpretation, not the submitted files
 
@@ -223,8 +223,8 @@ fixed seeds/settings, and all official protocols.
 Do not train or invent another model before tomorrow's submission. The next
 round should be operational and immutable:
 
-1. create `CHECKPOINT-7.md` covering rounds 19–22 and freeze this retrospective;
-2. create `WEEKLY-CHECKPOINT-2.md` separately for the actual submission;
+1. create `../checkpoints/CHECKPOINT-7.md` covering rounds 19–22 and freeze this retrospective;
+2. create `../weekly/WEEKLY-CHECKPOINT-2.md` separately for the actual submission;
 3. predeclare the retained B/C candidate roster before opening any final
    holdout or alternate evaluation;
 4. evaluate every roster member through all three official evaluation modes

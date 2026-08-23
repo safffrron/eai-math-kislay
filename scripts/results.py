@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Rebuild and print RESULTS.md from the per-checkpoint records.
+"""Rebuild and print docs/generated/RESULTS.md from checkpoint records.
 
-RESULTS.md is a build artifact, not a tracked file — it is fully derived from the
-one-file-per-checkpoint records under `experiments/records/`. Keeping it out of
+The generated file is not tracked—it is fully derived from the one-file-per-
+checkpoint records under `experiments/records/`. Keeping it out of
 git is what stops it conflicting every time two machines both have results.
 
     python scripts/results.py              # rebuild and print

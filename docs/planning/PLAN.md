@@ -8,7 +8,7 @@ both tracks. Rounds 25–26 have now completed the predeclared known-tree closur
 Round 26 physically promoted the final butterfly and sparse-residual premises;
 all four rows and their scalar control scored 0/12 with zero parse and full
 truncation despite strong held-out local gains. Exact Round-25 evidence is
-frozen in `CHECKPOINT-9.md`, and exact Round-26 evidence is archived with its
+frozen in `../checkpoints/CHECKPOINT-9.md`, and exact Round-26 evidence is archived with its
 round. The repository audit found that this exhausts a local/PTQ basin, not the
 global method space. Round 27 completed the measurement/provenance reset. Its
 frozen checkpoint reverses the B adapter ordering (R13 `.880`, R18 `.852`),
@@ -442,7 +442,7 @@ All 13 A cold/recovery/transform rows remain zero accuracy and zero parse at
 n=12, closing ordinary post-projection MLP LoRA as well as pre-projection
 brevity. Exact zlib coding saves about 101.18 MB, earning physical reinvestment.
 Full evidence:
-[`experiments/rounds/r12_learned_cross_band/ROUND.md`](experiments/rounds/r12_learned_cross_band/ROUND.md).
+[`experiments/rounds/r12_learned_cross_band/ROUND.md`](../../experiments/rounds/r12_learned_cross_band/ROUND.md).
 
 ### W8c — Short-source allocation and physical reinvestment *(Round 13 complete)*
 
@@ -452,7 +452,7 @@ source/allocation interaction. B's physical W3/W4/W8 artifact reaches **.879**
 in 1,626,481,790 bytes after 164.46 MB exact zlib savings. More input rows help
 less than the body upgrade. All five A rows fail n=12; sigma-delta and rank-4/8
 structured residuals are closed. Full evidence:
-[`experiments/rounds/r13_discrete_allocation/ROUND.md`](experiments/rounds/r13_discrete_allocation/ROUND.md).
+[`experiments/rounds/r13_discrete_allocation/ROUND.md`](../../experiments/rounds/r13_discrete_allocation/ROUND.md).
 
 ### W8d — Block refinement and learned discrete A *(Round 14 complete)*
 
@@ -467,7 +467,7 @@ remained 0/12 and 195 MB over A. In-band ternary and binary were both 0/12 with
 zero parse. Local layer-output reconstruction is therefore closed as A's
 training objective; global token/sequence distillation and bit annealing remain
 materially different open mechanisms. Full evidence:
-[`experiments/rounds/r14_refinement_gsq/ROUND.md`](experiments/rounds/r14_refinement_gsq/ROUND.md).
+[`experiments/rounds/r14_refinement_gsq/ROUND.md`](../../experiments/rounds/r14_refinement_gsq/ROUND.md).
 
 ### W8e — Robust allocation and quantized-source recovery *(Round 15 complete)*
 
@@ -482,7 +482,7 @@ truncation to .093 but conditional correctness fell to .921.
 The B causal conclusion is deliberately limited: all four arms also changed
 the GPTQ calibration seed, and the round omitted a no-update seed-1505 control.
 The regression cannot yet be assigned wholly to adaptation. Full evidence:
-[`experiments/rounds/r15_reasoning_aware/ROUND.md`](experiments/rounds/r15_reasoning_aware/ROUND.md).
+[`experiments/rounds/r15_reasoning_aware/ROUND.md`](../../experiments/rounds/r15_reasoning_aware/ROUND.md).
 
 ### W8f — Physical equivalence and causal B isolation *(Round 16 complete)*
 
@@ -504,7 +504,7 @@ codec against a new same-byte block-floating scale codec that normalizes every
 entry's FP16 scales by an exact power of two. It also adds the missing unchanged
 seed-0/seed-1505 B controls and measures adaptation before and after seed-0
 requantization. See
-[`experiments/rounds/r16_physical_causal/ROUND.md`](experiments/rounds/r16_physical_causal/ROUND.md).
+[`experiments/rounds/r16_physical_causal/ROUND.md`](../../experiments/rounds/r16_physical_causal/ROUND.md).
 
 The result resolves both gates. Raw physical C reaches **.932** at
 3,350,409,198 bytes, while power-of-two scales reach .923 with no measured
@@ -522,7 +522,7 @@ matched 3.350 GB and headroom-funded 3.359 GB tensor budgets, plus a tempered
 Fisher robustness arm. All four candidates are physically packed before the
 generation funnel. This distinguishes capacity, importance signal, and their
 interaction rather than making another local one-variable sweep. See
-[`experiments/rounds/r17_fisher_physical/ROUND.md`](experiments/rounds/r17_fisher_physical/ROUND.md).
+[`experiments/rounds/r17_fisher_physical/ROUND.md`](../../experiments/rounds/r17_fisher_physical/ROUND.md).
 
 All four rows lose to the `.932` physical frontier. Activation at 3.359 GB
 scores `.909` and its paired regression is significant (p=.035). Fisher scores
@@ -552,7 +552,7 @@ is significantly harmful (p=.044); JSD has a positive but non-significant
 paired direction (33 new-only, 23 old-only, p=.229). Every soft objective has
 its best loss before the saved final step, making best-checkpoint retention the
 first follow-up rather than a new objective sweep. Full evidence:
-[`experiments/rounds/r18_checkpoint_refinement/ROUND.md`](experiments/rounds/r18_checkpoint_refinement/ROUND.md).
+[`experiments/rounds/r18_checkpoint_refinement/ROUND.md`](../../experiments/rounds/r18_checkpoint_refinement/ROUND.md).
 
 ### W8i — Replication and distillation depth *(Rounds 19–20 complete)*
 
@@ -571,7 +571,7 @@ does not improve B. Round 20 then closes held-out checkpoint timing,
 top100/T1 cache fidelity, fixed tail weighting, larger uniform rank and
 MLP/attention-only allocation: its best B row is `.886`, below Round 18 `.896`.
 See
-[`experiments/rounds/r19_replication_distillation/ROUND.md`](experiments/rounds/r19_replication_distillation/ROUND.md).
+[`experiments/rounds/r19_replication_distillation/ROUND.md`](../../experiments/rounds/r19_replication_distillation/ROUND.md).
 
 ### W8j — Discrete representation change *(Round 21 complete)*
 
@@ -593,7 +593,7 @@ changes no codes while GDN changes only 103. The exact no-change GDN row scores
 also carry meaningful run variance. The codebook premise reduces weighted GDN
 error by 41.19%, versus 25.36% for weight-only fitting, but both zlib artifacts
 miss Bucket B by about 10 MB because their index streams compress worse. See
-[`experiments/rounds/r21_grid_codebooks/ROUND.md`](experiments/rounds/r21_grid_codebooks/ROUND.md).
+[`experiments/rounds/r21_grid_codebooks/ROUND.md`](../../experiments/rounds/r21_grid_codebooks/ROUND.md).
 
 ### W8k — Entropy-rescued codebooks and stochastic projection *(Round 22 complete)*
 
@@ -619,7 +619,7 @@ peaks at `.891`, statistically tied to R18, but matched gain-1 seeds span
 `.871–.891` and the gain ladder is non-monotonic. No Round-22 model is promoted;
 discrete recovery must optimize the realized code map rather than rely on
 unbiased sampling. See
-[`experiments/rounds/r22_entropy_stochastic/ROUND.md`](experiments/rounds/r22_entropy_stochastic/ROUND.md).
+[`experiments/rounds/r22_entropy_stochastic/ROUND.md`](../../experiments/rounds/r22_entropy_stochastic/ROUND.md).
 
 ### W8l — Global reasoning-aware quantization for A *(now technically unlocked)*
 
@@ -688,7 +688,7 @@ rounds 19–22 together with the retrospective; Weekly Checkpoint 2 remains a
 separate immutable submission artifact.
 
 Each submission week also gets a separate immutable operational checkpoint.
-`WEEKLY-CHECKPOINT-1.md` freezes the top-five roster, derives gate metrics from
+`../weekly/WEEKLY-CHECKPOINT-1.md` freezes the top-five roster, derives gate metrics from
 the checkpoint generations, seals holdout until the submission is precommitted,
 and records exact Git/Hugging Face revisions, hashes, form values, and receipt.
 

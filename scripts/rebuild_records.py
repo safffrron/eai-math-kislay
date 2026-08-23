@@ -157,7 +157,7 @@ def main() -> None:
             suite=run["suite"],
         )
     print(f"\nwrote {len(repaired) + len(created)} records. "
-          "Run `python scripts/results.py` to rebuild RESULTS.md.")
+          "Run `python scripts/results.py` to rebuild docs/generated/RESULTS.md.")
 
 
 if __name__ == "__main__":

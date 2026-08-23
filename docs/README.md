@@ -1,0 +1,32 @@
+# Project documentation
+
+This directory contains durable human-readable project state. Raw logs,
+generations, expanded restores, and model artifacts remain machine-local; a
+tracked `ROUND.md`, `archived-summary.json`, checkpoint, or weekly freeze is the
+source of truth.
+
+## Navigation
+
+- [`HANDOFF.md`](HANDOFF.md): current factual handoff and retained frontier.
+- [`checkpoints/`](checkpoints/): frozen research checkpoints 1–9.
+- [`weekly/`](weekly/): immutable Week-1 and Week-2 submission records.
+- [`planning/`](planning/): the experiment plan, decision log, and Week-3 plan.
+- [`research/`](research/): technique retrospective, cross-domain tree, and the
+  [2026-08-23 frontier survey](research/FRONTIER-SURVEY-2026-08-23.md).
+- [`operations/`](operations/): naming, retention, and workspace conventions.
+- `generated/`: ignored reproducible views produced from tracked records and
+  topology (`RESULTS.md` and `EXPERIMENTS.md`).
+
+## Rebuild generated views
+
+From the repository root:
+
+```bash
+python scripts/results.py
+python scripts/render_tree.py
+python scripts/render_out_of_box.py
+```
+
+The first two outputs are intentionally ignored because GPU and local machines
+can regenerate them independently. The cross-domain tree is tracked because it
+contains the maintained research topology.

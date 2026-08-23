@@ -7,7 +7,7 @@ Enrollment: `25M2111`
 Base model: `Qwen/Qwen3.5-4B`
 
 This document will be frozen after the Week-2 submission. Research history is
-kept separately in `CHECKPOINT-7.md`; this file records only the matched final
+kept separately in `../checkpoints/CHECKPOINT-7.md`; this file records only the matched final
 bake-off, selected physical representations, clean reconstruction tests, and
 submitted URLs.
 

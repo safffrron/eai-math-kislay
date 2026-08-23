@@ -107,4 +107,4 @@ frontier candidates yet.
 Verdict: the physical direct-code mechanism is validated, but the tested
 low-rank STE parameterization and n=100 selector are rejected as a B
 improvement. Exact aggregates and the frozen conclusion are in
-`archived-summary.json` and `CHECKPOINT-9.md`.
+`archived-summary.json` and `../../../docs/checkpoints/CHECKPOINT-9.md`.

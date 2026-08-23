@@ -7,8 +7,8 @@ immutable reset evidence is in
 checkpoint documents remain frozen historical snapshots.
 
 Submission links, hashes and decisions are frozen in
-[WEEKLY-CHECKPOINT-1.md](WEEKLY-CHECKPOINT-1.md) and
-[WEEKLY-CHECKPOINT-2.md](WEEKLY-CHECKPOINT-2.md).
+[WEEKLY-CHECKPOINT-1.md](weekly/WEEKLY-CHECKPOINT-1.md) and
+[WEEKLY-CHECKPOINT-2.md](weekly/WEEKLY-CHECKPOINT-2.md).
 
 ---
 
@@ -74,7 +74,7 @@ HMMT Feb26=.424, with .317 truncation and .791 accuracy among finished rows.
 All four prescribed GitHub folders and public Hugging Face repositories are
 live, and the user confirmed both 20% and 40% form responses were submitted on
 August 14. Official acceptance/accuracy is pending. Exact URLs, artifact hashes,
-and the clean-room C40 restore record are in `WEEKLY-CHECKPOINT-1.md`.
+and the clean-room C40 restore record are in `weekly/WEEKLY-CHECKPOINT-1.md`.
 
 Track accuracy, parse rate, truncation, generated tokens, and accuracy when
 finished. Gate noise is roughly ±5 points; n=560 or paired flips decide small
@@ -267,7 +267,7 @@ Round 15 rejected raw sensitivity consensus, boundary blending, and every
 hard-target B recovery artifact. Round 16 promoted raw physical C to .932,
 rejected power-of-two scale normalization, and traced B's loss to re-GPTQ rather
 than calibration seed. The durable mechanism-by-mechanism audit is
-`TECHNIQUE-RETROSPECTIVE.md`.
+`research/TECHNIQUE-RETROSPECTIVE.md`.
 
 If A is revisited, its next premise is global reasoning-aware quantization. First recover
 nonzero correctness in the out-of-band four-level GSQ control using token- or
@@ -302,7 +302,7 @@ applying that script's exact allow-list.
 From Round 15 onward, logs live under each round's `logs/` directory and new
 checkpoints use `checkpoints/rNN/` subdirectories. The historical flat logs can
 be moved without deletion using `scripts/46_workspace_hygiene.py`; exact rules
-and legacy exceptions are in `NAMING-CONVENTIONS.md`.
+and legacy exceptions are in `operations/NAMING-CONVENTIONS.md`.
 
 The verified one-environment stack is installed by `scripts/setup_round8.sh`.
 Do not install the combined quantization extra: GPTQModel and vLLM have an
@@ -370,7 +370,7 @@ total runtime is valid, but Round-18 per-stage durations are not: repeated
 completion updates overwrote old timestamps after resume. The progress helper
 is fixed and regression-tested. Evidence and decisions:
 `experiments/rounds/r18_checkpoint_refinement/ROUND.md`; frozen snapshot:
-`CHECKPOINT-6.md`.
+`checkpoints/CHECKPOINT-6.md`.
 
 Round 19 is ready as the first post-checkpoint suite:
 

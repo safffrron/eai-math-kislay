@@ -13,7 +13,8 @@ Qwen3.5-4B, so we take it, with truncation rate as a first-class metric.
 
 Each config runs as two subprocesses — build, then evaluate — so every vLLM
 engine is torn down with its process and cannot strand GPU memory for the next
-config. Safe to leave running for hours; results land in RESULTS.md as they go,
+config. Safe to leave running for hours; results land in
+docs/generated/RESULTS.md as they go,
 and a crash costs one config rather than the whole sweep.
 
     python scripts/06_quant_sweep.py --preset gdn     # ~1.5 h
@@ -265,7 +266,10 @@ def main() -> None:
     print(f"\n{table}")
     write_round_log(round_dir, round_name, args, configs, table, started_all)
 
-    print(f"\nledger updated -> RESULTS.md      round log -> {round_dir / 'ROUND.md'}")
+    print(
+        f"\nledger updated -> docs/generated/RESULTS.md      "
+        f"round log -> {round_dir / 'ROUND.md'}"
+    )
 
 
 # bf16 reference, per suite. Printing the gate number under a checkpoint-tier

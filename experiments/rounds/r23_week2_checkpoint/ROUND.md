@@ -61,7 +61,7 @@ Round 23 is deliberately operational rather than exploratory. Rounds 19–22
 did not move either live frontier, and the submission deadline is tomorrow.
 This round therefore compares every distinct retained submission contender
 under one evaluator, freezes a per-band decision before holdout, and produces
-the evidence needed for `WEEKLY-CHECKPOINT-2.md`.
+the evidence needed for `../../../docs/weekly/WEEKLY-CHECKPOINT-2.md`.
 
 ## Frozen roster
 

@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-OUTPUT = Path("out-of-the-box.md")
+OUTPUT = Path("docs/research/out-of-the-box.md")
 MARK = {"BUILT": "[+]", "OPEN": "[ ]", "DEAD": "[x]"}
 
 
@@ -38,6 +38,13 @@ FIELDS: list[dict] = [
                             "bucket": "A/B",
                             "note": "Decode the identical GPTQ, ternary, sparse or VQ symbols; accuracy must be bit-identical.",
                             "gate": "Count streams, tables and decoder; exact code hash is mandatory.",
+                        },
+                        {
+                            "label": "Tile-parallel rANS decoded into GEMM shared memory",
+                            "status": "OPEN",
+                            "bucket": "B",
+                            "note": "ISCA 2026 makes the earlier context-rANS idea concrete: independent tile streams can be decoded while the previous tile feeds MMA. Audit R13 after zlib before building a kernel.",
+                            "gate": "Proceed only for 20–40 MB of measured savings beyond zlib; restore exact integer codes and charge tables, offsets and initial states.",
                         },
                         {
                             "label": "Reinvest entropy savings",
@@ -120,6 +127,7 @@ FIELDS: list[dict] = [
             ("DeepCABAC", "https://arxiv.org/abs/1907.11900"),
             ("Neural Weight Compression", "https://arxiv.org/abs/2510.11234"),
             ("AAAC adaptive codebooks", "https://arxiv.org/abs/2605.08692"),
+            ("Tile-rANS weight compression", "https://arxiv.org/abs/2606.15789"),
         ],
     },
     {
@@ -231,6 +239,13 @@ FIELDS: list[dict] = [
                     "gate": "FAILED SIZE GATE: recurrence drift improved 67.72%, but the projected representation is 919.5 MB and cannot enter A.",
                 },
                 {
+                    "label": "CKA-QAD plus GDN state-trajectory alignment",
+                    "status": "OPEN",
+                    "bucket": "B/A",
+                    "note": "Train exact deployed codes against layer geometry and recurrent states at logarithmic horizons; Round 24 measured drift but never optimized the trajectory.",
+                    "gate": "Require ≥25% lower free-running state-drift area, healthier held-out KL, and repeated physical n=560 improvement before transfer to A.",
+                },
+                {
                     "label": "KLT variance alignment for recurrent projections",
                     "status": "DEAD",
                     "bucket": "A/B",
@@ -255,6 +270,7 @@ FIELDS: list[dict] = [
             ("Qwen3.5 architecture", "https://github.com/huggingface/transformers/blob/main/src/transformers/models/qwen3_5/modular_qwen3_5.py"),
             ("Ternary Mamba", "https://arxiv.org/abs/2606.18114"),
             ("MambaQuant", "https://arxiv.org/abs/2501.13484"),
+            ("CKA-QAD", "https://arxiv.org/abs/2606.05682"),
         ],
     },
     {
@@ -293,6 +309,27 @@ FIELDS: list[dict] = [
                     "gate": "FAILED WHOLE MODEL: the Round-24 parity-lattice proxy improved local activation error 75.40% and recurrence drift 45.92%, then scored 0/30.",
                 },
                 {
+                    "label": "ASTC 6×6 fixed-block weight texture",
+                    "status": "OPEN",
+                    "bucket": "B",
+                    "note": "One 128-bit endpoint/interpolation block represents 36 weights (3.556 bpw). Apple used ASTC for decoder weights; projected Qwen body plus 4-bit 30K embedding is near 1.625 GB before metadata.",
+                    "gate": "Encode representative MLP/GDN/attention tiles with ARM's reference codec, charge all metadata, and promote only if activation behavior survives; CUDA speed remains a hypothesis.",
+                },
+                {
+                    "label": "SLiM joint 2:4 W4 plus analytic low-rank correction",
+                    "status": "OPEN",
+                    "bucket": "B",
+                    "note": "Jointly solve hardware-valid sparsity and quantization error, then execute through Sparse-Marlin. Distinct from plain pruning or the repo's unstructured residuals.",
+                    "gate": "Count 2:4 indices and correction; require a legal Sparse-Marlin layout, physical B bytes, and whole-model generation before any Track-2 claim.",
+                },
+                {
+                    "label": "HyperQuant transform–lattice–Rice pipeline",
+                    "status": "OPEN",
+                    "bucket": "B",
+                    "note": "Faithfully combine randomized tile transforms, optimal lattices, bit stripping and Rice entropy coding; Round 24 tested only a parity-lattice proxy.",
+                    "gate": "Wait for usable implementation or reproduce one complete tile codec; charge variable streams, scales, seeds and tables.",
+                },
+                {
                     "label": "Exact substring deduplication / grammar coding",
                     "status": "DEAD",
                     "note": "Independent dense tensors should have negligible exact repetition; no GPU work unless a byte audit finds >2% duplication.",
@@ -312,6 +349,10 @@ FIELDS: list[dict] = [
             ("Optimized product quantization", "https://openaccess.thecvf.com/content_cvpr_2013/html/Ge_Optimized_Product_Quantization_2013_CVPR_paper.html"),
             ("QTIP", "https://arxiv.org/abs/2406.11235"),
             ("Q-Palette", "https://arxiv.org/abs/2509.20214"),
+            ("Apple ASTC model compression", "https://machinelearning.apple.com/research/apple-foundation-models-2025-updates"),
+            ("ARM ASTC format", "https://github.com/ARM-software/astc-encoder/blob/main/Docs/FormatOverview.md"),
+            ("SLiM", "https://github.com/Paramathic/slim"),
+            ("HyperQuant", "https://arxiv.org/abs/2606.23406"),
         ],
     },
     {
@@ -370,9 +411,53 @@ FIELDS: list[dict] = [
         "name": "Applied mathematics and optimization",
         "root": {
             "label": "Exploit exact invariances before low-dimensional approximation",
-            "status": "BUILT",
-            "note": "Every remaining distinct optimization premise is now implemented as a frozen Round-25 gate or already closed by generation evidence.",
+            "status": "OPEN",
+            "note": "The static/local proxy tree is closed, but the August-2026 survey identifies untested global deployed-grid training and architecture-changing branches.",
             "children": [
+                {
+                    "label": "Full-weight fixed-grid quantization-aware distillation",
+                    "status": "OPEN",
+                    "bucket": "B",
+                    "note": "Train every BF16 shadow weight while the student forward uses the exact R13 mixed-bit grid; pack only realized codes/scales. This is not R18 side-LoRA or R25 low-rank code movement.",
+                    "gate": "Step-zero bit identity; >0.01% all-body code churn; ≥20% held-out KL reduction; two matched n=560 repeats; actual charged .ptz bytes.",
+                    "children": [
+                        {
+                            "label": "StableQAT backward estimator",
+                            "status": "OPEN",
+                            "bucket": "B/A",
+                            "note": "Replace STE with the published rotated damped Fourier surrogate at identical data/grid/init; use only if code balance and physical n=30 improve.",
+                            "gate": "One matched ablation, not a new rank/seed sweep.",
+                        },
+                        {
+                            "label": "Low-entropy and student-prefix reasoning repair",
+                            "status": "OPEN",
+                            "bucket": "B",
+                            "note": "Weight confident symbolic decisions and train on prefixes visited by the quantized student after ordinary QAD proves healthy.",
+                            "gate": "Fewer symbolic flips, later first divergence, preserved verification/backtracking and repeated accuracy gain.",
+                        },
+                    ],
+                },
+                {
+                    "label": "Hybrid-aware structured prune → KD → W4",
+                    "status": "OPEN",
+                    "bucket": "B",
+                    "note": "Remove 20–25% admissible coupled GDN/FFN/head structure, globally distill the coherent subnetwork, then spend four bits on retained weights. Prior depth pruning and sparse residuals do not test this.",
+                    "gate": "BF16 subnet round-trips through Transformers/vLLM and scores about ≥.85 gate before KD; final physical W4 beats repeated R13 controls.",
+                },
+                {
+                    "label": "LiftQuant dimensional lifting",
+                    "status": "OPEN",
+                    "bucket": "B",
+                    "note": "Lift short vectors into larger binary sign vectors and decode through a shared projection. Distinct from NanoQuant low-rank binary bases; official Qwen3.5 and BitBLAS paths exist.",
+                    "gate": "Faithful 3-bpw port, charged projection/transforms, exact restore and n=12→30→100→560 physical funnel.",
+                },
+                {
+                    "label": "SchurQuant discrete residual optimization",
+                    "status": "OPEN",
+                    "bucket": "B",
+                    "note": "Schur complements, quantized-prefix reconstruction, residual-add targets and teacher-decision weighting directly address local-MSE/model-quality mismatch.",
+                    "gate": "Reproduce one full Qwen3.5 block before full model; do not wait for a favorable local-MSE rank to run the bounded generation gate.",
+                },
                 {
                     "label": "Round-24 signature-aligned predictive residual",
                     "status": "DEAD",
@@ -474,6 +559,11 @@ FIELDS: list[dict] = [
             ("NanoQuant", "https://arxiv.org/abs/2602.06694"),
             ("LittleBit", "https://arxiv.org/abs/2506.13771"),
             ("ExTernD", "https://arxiv.org/abs/2607.13511"),
+            ("Qwen3.5-4B fixed-grid QAD", "https://arxiv.org/abs/2607.04244"),
+            ("StableQAT", "https://arxiv.org/abs/2601.19320"),
+            ("Minitron-SSM", "https://arxiv.org/abs/2504.11409"),
+            ("LiftQuant", "https://arxiv.org/abs/2606.04050"),
+            ("SchurQuant", "https://arxiv.org/abs/2608.15567"),
         ],
     },
     {
@@ -573,6 +663,7 @@ def render_node(node: dict, prefix: str = "", is_last: bool = True, is_root: boo
 
 
 def main() -> None:
+    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     sections = []
     for field in FIELDS:
         tree = "\n".join(render_node(field["root"], is_root=True))

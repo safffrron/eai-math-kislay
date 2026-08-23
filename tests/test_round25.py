@@ -120,11 +120,13 @@ def test_tree_exhaustion_primitives_preserve_shapes_and_charge_bytes() -> None:
     assert physical > 0
 
 
-def test_cross_domain_tree_is_closed_after_round26_promotions() -> None:
+def test_cross_domain_tree_preserves_post_reset_frontier_leaves() -> None:
     namespace = runpy.run_path(str(ROOT / "scripts/render_out_of_box.py"))
     open_nodes = []
+    statuses = []
 
     def visit(node: dict) -> None:
+        statuses.append(node["status"])
         if node["status"] == "OPEN":
             open_nodes.append(node["label"])
         for child in node.get("children", []):
@@ -132,7 +134,15 @@ def test_cross_domain_tree_is_closed_after_round26_promotions() -> None:
 
     for field in namespace["FIELDS"]:
         visit(field["root"])
-    assert open_nodes == []
+    assert set(statuses) <= {"BUILT", "OPEN", "DEAD"}
+    assert {
+        "Full-weight fixed-grid quantization-aware distillation",
+        "Hybrid-aware structured prune → KD → W4",
+        "LiftQuant dimensional lifting",
+        "SchurQuant discrete residual optimization",
+        "CKA-QAD plus GDN state-trajectory alignment",
+        "ASTC 6×6 fixed-block weight texture",
+    } <= set(open_nodes)
 
 
 def test_archived_round25_summary_freezes_the_negative_frontier_result() -> None:

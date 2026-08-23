@@ -2,7 +2,7 @@
 
 Status: **complete; 31/31 stages; no frontier movement**
 
-Round 24 is the bounded Week-3 closure campaign defined in `WEEK3-PLAN.md`.
+Round 24 is the bounded Week-3 closure campaign defined in `../../../docs/planning/WEEK3-PLAN.md`.
 It deliberately combines breadth and depth in one resumable long run.
 
 ## Fixed roster
@@ -66,4 +66,4 @@ bytes and improved activation MSE 75.40%, but scored 0/30 with zero parse and
 The other five families failed their frozen proxy or size gate. This closes
 training-free local representation transfer and sends the next round to direct
 sequence training of the realized physical code map. Exact evidence is in
-`archived-summary.json`; the durable interpretation is `CHECKPOINT-8.md`.
+`archived-summary.json`; the durable interpretation is `../../../docs/checkpoints/CHECKPOINT-8.md`.

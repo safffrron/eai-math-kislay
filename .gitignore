@@ -10,7 +10,7 @@ venv/
 
 # Model artifacts — never commit weights
 models/
-checkpoints/
+/checkpoints/
 *.safetensors
 *.pt
 *.bin
@@ -43,7 +43,7 @@ experiments/logs/
 experiments/rounds/**/logs/
 experiments/adhoc/logs/
 experiments/log-archives/
-checkpoints/
+/checkpoints/
 data/
 .round11/
 .round12/
@@ -54,7 +54,10 @@ data/
 # Generated documents. Both are fully derived -- RESULTS.md from the records,
 # EXPERIMENTS.md from render_tree.py plus the records -- and both were being
 # regenerated on two machines, so every pull collided on them. Tracking a build
-# artifact buys nothing that `python scripts/render_tree.py` does not.
+# artifact buys nothing that `python scripts/render_tree.py` does not. Legacy
+# root paths remain ignored until every GPU workspace has run the hygiene tool.
 RESULTS.md
 EXPERIMENTS.md
+docs/generated/RESULTS.md
+docs/generated/EXPERIMENTS.md
 experiments/ledger.json

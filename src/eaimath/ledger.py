@@ -11,8 +11,8 @@ machines recording different checkpoints create different files, which git
 merges without even noticing. Recording the *same* checkpoint twice still
 conflicts, and should — that is a real collision.
 
-`RESULTS.md` is a **build artifact and is gitignored**, fully derived from these
-records. Rebuild or print it with `python scripts/results.py`.
+`docs/generated/RESULTS.md` is a **build artifact and is gitignored**, fully
+derived from these records. Rebuild or print it with `python scripts/results.py`.
 """
 
 from __future__ import annotations
@@ -22,7 +22,7 @@ from pathlib import Path
 from typing import Any
 
 RECORDS = Path("experiments/records")  # one JSON file per checkpoint
-RESULTS_MD = Path("RESULTS.md")        # derived, gitignored
+RESULTS_MD = Path("docs/generated/RESULTS.md")  # derived, gitignored
 
 # Commentary lives in code so nobody has to hand-edit a generated file.
 # The reference every result is quoted against. It must be a row that a run
@@ -220,5 +220,6 @@ def render(rows: list[dict[str, Any]]) -> str:
 
 
 def write_results_md() -> Path:
+    RESULTS_MD.parent.mkdir(parents=True, exist_ok=True)
     RESULTS_MD.write_text(render(load()))
     return RESULTS_MD

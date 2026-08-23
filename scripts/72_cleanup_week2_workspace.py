@@ -148,7 +148,7 @@ def validate_root(project_root: Path) -> Path:
     checkpoint_root = project_root / "checkpoints"
     if not checkpoint_root.is_dir():
         raise SystemExit(f"checkpoint directory is missing: {checkpoint_root}")
-    weekly = project_root / "WEEKLY-CHECKPOINT-2.md"
+    weekly = project_root / "docs/weekly/WEEKLY-CHECKPOINT-2.md"
     if not weekly.is_file() or "ARTIFACTS PUBLISHED AND FROZEN" not in weekly.read_text():
         raise SystemExit("Week-2 publication is not frozen; cleanup is locked")
 

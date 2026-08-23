@@ -16,7 +16,7 @@
 in the supplied guidelines and must be confirmed.
 
 This is the operational record for the weekly submission. It is distinct from
-`CHECKPOINT-5.md`, which freezes research conclusions. After submission this
+`../checkpoints/CHECKPOINT-5.md`, which freezes research conclusions. After submission this
 file becomes immutable except for a clearly dated correction appendix and the
 official evaluation result.
 

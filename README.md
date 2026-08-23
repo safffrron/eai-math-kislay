@@ -5,28 +5,21 @@ two tracks and four repositories per week: **Track 1** (pure size) and
 **Track 2** (size, restricted to techniques with a credible CUDA speedup
 path), each at 20% and 40%.
 
-| | |
+Project documentation is organized under **[docs/](docs/README.md)**:
+
+| Area | Entry point |
 |---|---|
-| **[CHECKPOINT-1.md](CHECKPOINT-1.md)** | setup, methodology, first quantization ladder |
-| **[CHECKPOINT-2.md](CHECKPOINT-2.md)** | the frontier, corrections, and what blocks A and B |
-| **[CHECKPOINT-3.md](CHECKPOINT-3.md)** | bucket C validated at n=560; buckets A and B mapped |
-| **[CHECKPOINT-4.md](CHECKPOINT-4.md)** | calibrated GPTQ ships B; training-free sharing closes for A |
-| **[CHECKPOINT-5.md](CHECKPOINT-5.md)** | rounds 11–14; week-1 form correction and Track-1 C selection |
-| **[CHECKPOINT-6.md](CHECKPOINT-6.md)** | rounds 15–18; physical replication, causal controls, and new B/C frontiers |
-| **[CHECKPOINT-7.md](CHECKPOINT-7.md)** | rounds 19–22; replication failures, discrete recovery, and pre-Week-2 retrospective |
-| **[CHECKPOINT-8.md](CHECKPOINT-8.md)** | Round 24; seven changed-premise closures and the transition to direct code training |
-| **[CHECKPOINT-9.md](CHECKPOINT-9.md)** | Round 25; remaining-tree audit, physical direct-code QAT, and the final two promotion leaves |
-| **[Round 26](experiments/rounds/r26_final_promotions/ROUND.md)** | exact physical butterfly/sparse promotions and final known-space closure suite |
-| **[Round 27](experiments/rounds/r27_measurement_reset/ROUND.md)** | cleanup, immutable provenance, denominator/EOS audit, and matched baseline reset |
-| **[WEEKLY-CHECKPOINT-1.md](WEEKLY-CHECKPOINT-1.md)** | candidate bake-off, exact artifact manifest, submission links and receipt |
-| **[WEEKLY-CHECKPOINT-2.md](WEEKLY-CHECKPOINT-2.md)** | five-contender matched bake-off and Week-2 submission freeze |
-| **RESULTS.md** | untracked build artifact — run `python scripts/results.py` |
-| **EXPERIMENTS.md** | untracked decision-tree build — run `python scripts/render_tree.py` |
-| **[out-of-the-box.md](out-of-the-box.md)** | cross-domain idea forest — generated, run `python scripts/render_out_of_box.py` |
-| **[TECHNIQUE-RETROSPECTIVE.md](TECHNIQUE-RETROSPECTIVE.md)** | what worked, failed, and which premise is next |
-| **[PLAN.md](PLAN.md)** | workstreams, priorities, open questions, decision log |
-| **[WEEK3-PLAN.md](WEEK3-PLAN.md)** | bounded closure of known methods and the transition to a new discrete objective |
-| **[NAMING-CONVENTIONS.md](NAMING-CONVENTIONS.md)** | canonical Round-15+ workspace layout and retention rules |
+| Checkpoint history | [docs/checkpoints/](docs/checkpoints/) |
+| Weekly submission freezes | [docs/weekly/](docs/weekly/) |
+| Plans and decision log | [docs/planning/PLAN.md](docs/planning/PLAN.md) |
+| Research and retrospectives | [docs/research/](docs/research/) |
+| Workspace operations | [docs/operations/NAMING-CONVENTIONS.md](docs/operations/NAMING-CONVENTIONS.md) |
+| Current handoff | [docs/HANDOFF.md](docs/HANDOFF.md) |
+| Round 27 reset | [experiments/rounds/r27_measurement_reset/ROUND.md](experiments/rounds/r27_measurement_reset/ROUND.md) |
+
+`docs/generated/RESULTS.md` and `docs/generated/EXPERIMENTS.md` are ignored,
+reproducible views. Build them with `python scripts/results.py` and
+`python scripts/render_tree.py` respectively.
 
 Checkpoint documents are frozen snapshots. Checkpoint 4 freezes rounds 8–10;
 Checkpoint 5 freezes rounds 11–14 and the first weekly submission decision;
@@ -107,7 +100,7 @@ inference. GDN rank8/tail won n=100 at `.910`, then fell to `.861` over n=560
 versus `.889` for the same-run R18 control. Conditional accuracy was unchanged;
 parse and termination regressed. The direct physical path works, but the tested
 low-rank STE proposal and n=100 selector do not improve B. See
-`CHECKPOINT-9.md`, `WEEK3-PLAN.md`, and
+`docs/checkpoints/CHECKPOINT-9.md`, `docs/planning/WEEK3-PLAN.md`, and
 `experiments/rounds/r25_trajectory_code_qat/archived-summary.json`.
 
 Round 26 completed the final known-space promotion campaign. One matched scalar
@@ -297,8 +290,14 @@ Round 15 onward stores raw logs beside its round instead of mixing every run in
 `experiments/logs/`. Audit the complete Pandu workspace at any time:
 
 ```bash
-python scripts/46_workspace_hygiene.py
+python scripts/99_workspace_audit.py
 ```
+
+The audit reports disk use, unknown top-level paths, misplaced Markdown, broken
+local documentation links, Git state, and an exact allow-list of reproducible
+clutter. After reviewing it, remove only those caches and obsolete generated
+root files with `python scripts/99_workspace_audit.py --apply`. It never touches
+checkpoints, data, logs, evidence, submissions, or unknown paths.
 
 To archive old direct children of the flat log directory, first inspect the
 move-only plan. Files modified in the last 12 hours are skipped by default:
@@ -312,7 +311,7 @@ The organizer moves logs to
 `experiments/logs/archive/pre_round15/`; it deletes nothing and never renames a
 checkpoint. Existing checkpoint names and historical round names remain stable
 because records, sidecars, and resume logic refer to them. New work follows
-[`NAMING-CONVENTIONS.md`](NAMING-CONVENTIONS.md), including nested
+[`docs/operations/NAMING-CONVENTIONS.md`](docs/operations/NAMING-CONVENTIONS.md), including nested
 `checkpoints/r15/` and `.work/r15/` paths.
 
 ## Setup
@@ -670,9 +669,9 @@ as an inference acceleration technique.
 
 ## Results files
 
-`RESULTS.md` and `EXPERIMENTS.md` are **build artifacts and are not tracked** —
-both are fully derived, and both used to collide on every pull because two
-machines regenerated them. Rebuild either any time:
+`docs/generated/RESULTS.md` and `docs/generated/EXPERIMENTS.md` are **build
+artifacts and are not tracked**—both are fully derived, and both used to collide
+on every pull because two machines regenerated them. Rebuild either any time:
 
 ```bash
 python scripts/results.py && python scripts/render_tree.py
@@ -706,7 +705,15 @@ src/eaimath/
   vllm_backend.py  vLLM generation (default for eval)
   evaluate.py      eval loop + the three metrics
   answers.py       \boxed{} extraction + math equivalence
-  ledger.py        per-checkpoint records -> RESULTS.md
+  ledger.py        per-checkpoint records -> docs/generated/RESULTS.md
+docs/
+  README.md        documentation index
+  checkpoints/     frozen research checkpoints
+  weekly/          immutable submission freezes
+  planning/        plans and decision log
+  research/        retrospective and idea trees
+  operations/      naming and retention rules
+  generated/       ignored reproducible result/tree views
 scripts/           numbered entry points, run in order
 experiments/
   records/         one JSON per checkpoint (source of truth, merge-safe)

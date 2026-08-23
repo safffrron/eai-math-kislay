@@ -1,0 +1,29 @@
+# Script index
+
+Scripts remain in one flat directory because round runners, checkpoint records,
+submission packages, and server resume commands refer to these stable paths.
+Moving historical entry points into subdirectories would create compatibility
+risk without improving experimental evidence.
+
+## Families
+
+- `00_`–`46_`: shared evaluation/compression primitives, rounds 0–14, Week 1,
+  and legacy workspace hygiene.
+- `47_`–`72_`: rounds 15–23, Week-2 packaging, validation, and cleanup.
+- `73_`–`93_`: known-space closure in rounds 24–26.
+- `94_`–`98_`: Round-27 reset, immutable provenance, runtime smoke testing,
+  comparisons, and collection.
+- `99_workspace_audit.py`: current read-only repository/server audit; add
+  `--apply` only after reviewing its exact safe-clutter list.
+- `setup_roundNN.sh`, `run_roundNN.sh`: resumable per-round server entry points.
+- `render_*.py`, `results.py`: documentation views derived from tracked sources.
+- Unnumbered compatibility tools (`run_sharded.sh`, `fix_g64_dirs.py`, and
+  similar files) predate the numbered pipeline and retain their names.
+
+## Rule for new scripts
+
+Use the next unused numeric prefix for an ordered pipeline stage. A new round's
+setup and runner use `setup_roundNN.sh` and `run_roundNN.sh`; do not encode
+timestamps, GPU IDs, or words such as `latest` and `final_final` into filenames.
+Historical scripts are not renamed after their command has been given to the
+GPU server.

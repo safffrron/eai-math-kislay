@@ -16,7 +16,7 @@ a wrong one silently destroys the association between a run and its result.
 
 The g=128 generations are gone -- overwritten in place, before any of this was
 noticed. Their *results* survive in the ledger, which is what the tree and
-RESULTS.md are built from, so nothing downstream is affected.
+docs/generated/RESULTS.md are built from, so nothing downstream is affected.
 """
 
 from __future__ import annotations

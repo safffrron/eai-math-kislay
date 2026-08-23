@@ -7,6 +7,18 @@ bulk-renamed, because scripts, records, and checkpoint sidecars refer to them.
 ## Canonical layout
 
 ```text
+docs/
+  README.md
+  HANDOFF.md
+  checkpoints/
+    CHECKPOINT-N.md
+  weekly/
+    WEEKLY-CHECKPOINT-N.md
+  planning/
+  research/
+  operations/
+  generated/                 # ignored, rebuilt from tracked sources
+
 experiments/
   rounds/
     r15_<theme>/
@@ -41,6 +53,11 @@ Generated logs, generations, checkpoints, and `.work/` are ignored. Durable
 evidence is a tracked record JSON, `archived-summary.json`, `ROUND.md`, or weekly
 manifest—not a raw log or expanded model.
 
+The repository root contains only entry points and project configuration. New
+human-authored Markdown belongs in the matching `docs/` category; a round's
+implementation notes stay beside that round as `experiments/rounds/rNN_*/ROUND.md`.
+Do not add new checkpoint, weekly, plan, or research Markdown files at root.
+
 ## Names
 
 - Round directory: `rNN_<lower_snake_case_theme>`.
@@ -52,6 +69,8 @@ manifest—not a raw log or expanded model.
 - Shard log: `<run_id>__shard-<one_based>-of-<count>__gpu-<physical_id>.log`.
 - Weekly material: `experiments/weekly/weekNN/` and submission paths prescribed
   by the course, which override this internal convention.
+- Generated documentation: `docs/generated/<UPPERCASE_NAME>.md`; generators
+  must create the directory and the output stays ignored.
 
 Do not use spaces, uppercase category letters, `latest`, `new`, `final_final`,
 or timestamps as identity. A resumable experiment needs one stable name; status

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Render EXPERIMENTS.md — the decision tree of what we have tried.
+"""Render docs/generated/EXPERIMENTS.md — the decision tree of what we tried.
 
-RESULTS.md answers "what did each checkpoint score". This answers "why did we
-try it, and what did we conclude" — the shape of the search, so dead ends are
-visible and we do not re-walk them.
+docs/generated/RESULTS.md answers "what did each checkpoint score". This
+answers "why did we try it, and what did we conclude" — the shape of the search,
+so dead ends are visible and we do not re-walk them.
 
 Topology is declared here; every number is pulled from the per-checkpoint records
 under experiments/records/, so the tree cannot drift from the measurements.
@@ -24,7 +24,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 # metrics come from the ledger loader so the two formats stay in sync
-OUTPUT = Path("EXPERIMENTS.md")
+OUTPUT = Path("docs/generated/EXPERIMENTS.md")
 
 # status: ADOPTED (on the path forward) / DEAD (measured, rejected) / OPEN (queued)
 TREE: dict = {
@@ -565,7 +565,23 @@ BUCKET_TREES: dict[str, dict] = {
                     {"label": "65k hard termination", "note": "B .350→.450 and truncation .317→.150; high output cap is a real accuracy lever", "status": "ADOPTED"},
                 ],
             },
-            {"label": "EfficientQAT / KD", "note": "Grouped JSD remains a useful historical signal, but Round 27 rejects it as a robust artifact improvement; any return needs replicated frozen evaluation", "status": "OPEN"},
+            {
+                "label": "NEW TERRITORY: exact-format full-weight QAD",
+                "note": "OPEN after the Round-27 reset. Unlike R18 side adapters and R25 low-rank code proposals, train every BF16 shadow weight through the exact R13 mixed-bit forward, then pack only realized codes/scales",
+                "status": "OPEN",
+                "children": [
+                    {"label": "scale-only / frozen-code QAD", "note": "cheap training-health arm; zero schema bytes but physical zlib size must be remeasured", "status": "OPEN"},
+                    {"label": "fixed-scale full-weight forward-KL QAD", "note": "primary depth arm, supported by 2026 Qwen3.5-4B and NVIDIA hybrid-model evidence", "status": "OPEN"},
+                    {"label": "learned-scale and StableQAT backward arms", "note": "only after step-zero identity and fixed-scale training are healthy", "status": "OPEN"},
+                    {"label": "CKA plus GDN-state trajectory QAD", "note": "architecture-specific arm; train against internal geometry and recurrent drift rather than use them only as local proxies", "status": "OPEN"},
+                    {"label": "selective-entropy / student-prefix QAD", "note": "second-stage reasoning repair after off-policy QAD proves a physical gain", "status": "OPEN"},
+                ],
+            },
+            {
+                "label": "NEW BREADTH: architecture and representation reset",
+                "note": "LiftQuant, SchurQuant, hybrid-aware prune→KD→W4 and ASTC are not duplicates of the closed local PTQ proxies; each requires physical bytes and whole-model generation",
+                "status": "OPEN",
+            },
         ],
     },
     "A": {
@@ -621,6 +637,7 @@ BUCKET_TREES: dict[str, dict] = {
             {"label": "marker-penalty baked into the weights", "note": "CLOSED: it is a model-baked decoding heuristic, while repeated penalty sweeps, learned brevity, boundary weighting, EOS Fisher and final-answer Fisher already test the termination premise more directly", "status": "DEAD"},
             {"label": "structural depth pruning", "note": "DISQUALIFIED: GSM8K 79.3 -> 0.9 at 25% removal; AIME24 collapses after ONE layer", "status": "DEAD"},
             {"label": "Round 7 decision: defer sub-2-bit PTQ", "note": "RETRACTED after all training-free sharing paths failed; the new controlled extreme-low-bit screen above supersedes it", "status": "DEAD"},
+            {"label": "progressive B→A precision homotopy", "note": "OPEN only after a coherent full-weight QAD B model exists: anneal 4→3→2→ternary globally and re-equilibrate GDN trajectories at every step; never cold-jump to A again", "status": "OPEN"},
         ],
     },
 }
@@ -643,6 +660,8 @@ SHARED = {
         {"label": "group_size 64", "note": "no gain on any config, +0.06 GB — rejected", "status": "DEAD"},
         {"label": "3-bit cliffs were RTN artifacts", "note": "ROUND 8 exact control: m3l3a8e8 0.000 RTN → 0.860 GPTQ", "status": "ADOPTED"},
         {"label": "±5 points on n=100 is noise", "note": "two runs of the SAME config gave 0.680 and 0.620. Rank by KLD, gate the top 3", "status": "ADOPTED"},
+        {"label": "local proxy improvement is not whole-model evidence", "note": "Rounds 24–26 repeatedly improved activation error, recurrence drift, or cosine and then collapsed in generation; every new representation gets a physical whole-model funnel", "status": "ADOPTED"},
+        {"label": "Round-27 B replay is nondeterministic", "note": "all repeated responses changed and gate accuracy moved three points; serious B claims require matched repeated controls or pooled paired significance", "status": "ADOPTED"},
     ],
 }
 
@@ -679,6 +698,7 @@ def render(node: dict, metrics: dict, prefix: str = "", is_last: bool = True,
 
 
 def main() -> None:
+    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     metrics = load_metrics()
     sections = [("Search so far", TREE), ("Shared findings", SHARED)]
     sections += [
@@ -692,7 +712,7 @@ def main() -> None:
 
     OUTPUT.write_text(
         "# Experiment tree\n\n"
-        "What we tried, why, and what it settled. `RESULTS.md` has the scores;\n"
+        "What we tried, why, and what it settled. `docs/generated/RESULTS.md` has the scores;\n"
         "this has the *shape of the search*, so dead ends stay visible.\n\n"
         "Auto-generated by `scripts/render_tree.py` — topology is declared there,\n"
         "numbers come from the per-checkpoint records in `experiments/records/`.\n\n"
