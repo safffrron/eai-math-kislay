@@ -39,6 +39,16 @@ Hardware is `pandu` with 4 × RTX 6000 Ada 48 GB, normally using physical GPUs
 2 and 3 for data-parallel evaluation. A100-80GB is reserved for work that truly
 needs it. Code is edited locally, pushed to GitHub, then pulled on the server.
 
+Round 28 is the active campaign. It is a 76-stage, multi-day, resumable suite
+under `experiments/rounds/r28_global_frontier`. It runs eight breadth screens,
+four matrix-wise exact-grid code/scale arms, and two genuinely global
+sequence-level full-grid distillation arms. It defaults generation to 90% vLLM
+memory utilization, launches one matrix shard from every local arm per supplied
+GPU, and runs global models in one-per-GPU waves. Each expensive matrix is
+atomically resumable; candidate artifacts are physically packed and charged
+before any generation. The round checkpoints only after repeated n=560
+evidence arrives.
+
 ---
 
 ## 2. Model and evaluation facts

@@ -2,6 +2,13 @@
 
 Status: **ROUND 27 COMPLETE; LOCAL/PTQ TREE CLOSED; RESET EXPOSED B NONDETERMINISM**
 
+Implementation update: **ROUND 28 BUILT / EVIDENCE PENDING.** The 76-stage
+runner closes eight remaining representation premises and trains six charged
+R13-grid challengers. Four are all-matrix activation/Fisher arms; two train
+every deployed code through whole-sequence grouped teacher JSD. The funnel
+uses repeated n=100 and n=560 runs because Round 27 invalidated single-run B
+deltas. See `experiments/rounds/r28_global_frontier/ROUND.md`.
+
 Round 27 completed 34/34 stages in 18h 02m. Frozen n=560 scores are BF16
 `.943`, R13 B `.880`, R18 B `.852`, and R18 C `.916`. C replay is exact. B
 replay changes all 100 gate responses and moves `.860→.890`, so the historical

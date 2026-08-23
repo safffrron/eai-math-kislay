@@ -310,14 +310,14 @@ FIELDS: list[dict] = [
                 },
                 {
                     "label": "ASTC 6×6 fixed-block weight texture",
-                    "status": "OPEN",
+                    "status": "BUILT",
                     "bucket": "B",
                     "note": "One 128-bit endpoint/interpolation block represents 36 weights (3.556 bpw). Apple used ASTC for decoder weights; projected Qwen body plus 4-bit 30K embedding is near 1.625 GB before metadata.",
                     "gate": "Encode representative MLP/GDN/attention tiles with ARM's reference codec, charge all metadata, and promote only if activation behavior survives; CUDA speed remains a hypothesis.",
                 },
                 {
                     "label": "SLiM joint 2:4 W4 plus analytic low-rank correction",
-                    "status": "OPEN",
+                    "status": "BUILT",
                     "bucket": "B",
                     "note": "Jointly solve hardware-valid sparsity and quantization error, then execute through Sparse-Marlin. Distinct from plain pruning or the repo's unstructured residuals.",
                     "gate": "Count 2:4 indices and correction; require a legal Sparse-Marlin layout, physical B bytes, and whole-model generation before any Track-2 claim.",
@@ -411,19 +411,19 @@ FIELDS: list[dict] = [
         "name": "Applied mathematics and optimization",
         "root": {
             "label": "Exploit exact invariances before low-dimensional approximation",
-            "status": "OPEN",
-            "note": "The static/local proxy tree is closed, but the August-2026 survey identifies untested global deployed-grid training and architecture-changing branches.",
+            "status": "BUILT",
+            "note": "Round 28 implements the first global deployed-grid campaign plus bounded architecture-changing screens; results remain pending.",
             "children": [
                 {
                     "label": "Full-weight fixed-grid quantization-aware distillation",
-                    "status": "OPEN",
+                    "status": "BUILT",
                     "bucket": "B",
                     "note": "Train every BF16 shadow weight while the student forward uses the exact R13 mixed-bit grid; pack only realized codes/scales. This is not R18 side-LoRA or R25 low-rank code movement.",
                     "gate": "Step-zero bit identity; >0.01% all-body code churn; ≥20% held-out KL reduction; two matched n=560 repeats; actual charged .ptz bytes.",
                     "children": [
                         {
                             "label": "StableQAT backward estimator",
-                            "status": "OPEN",
+                            "status": "BUILT",
                             "bucket": "B/A",
                             "note": "Replace STE with the published rotated damped Fourier surrogate at identical data/grid/init; use only if code balance and physical n=30 improve.",
                             "gate": "One matched ablation, not a new rank/seed sweep.",
@@ -439,21 +439,21 @@ FIELDS: list[dict] = [
                 },
                 {
                     "label": "Hybrid-aware structured prune → KD → W4",
-                    "status": "OPEN",
+                    "status": "BUILT",
                     "bucket": "B",
                     "note": "Remove 20–25% admissible coupled GDN/FFN/head structure, globally distill the coherent subnetwork, then spend four bits on retained weights. Prior depth pruning and sparse residuals do not test this.",
                     "gate": "BF16 subnet round-trips through Transformers/vLLM and scores about ≥.85 gate before KD; final physical W4 beats repeated R13 controls.",
                 },
                 {
                     "label": "LiftQuant dimensional lifting",
-                    "status": "OPEN",
+                    "status": "BUILT",
                     "bucket": "B",
                     "note": "Lift short vectors into larger binary sign vectors and decode through a shared projection. Distinct from NanoQuant low-rank binary bases; official Qwen3.5 and BitBLAS paths exist.",
                     "gate": "Faithful 3-bpw port, charged projection/transforms, exact restore and n=12→30→100→560 physical funnel.",
                 },
                 {
                     "label": "SchurQuant discrete residual optimization",
-                    "status": "OPEN",
+                    "status": "BUILT",
                     "bucket": "B",
                     "note": "Schur complements, quantized-prefix reconstruction, residual-add targets and teacher-decision weighting directly address local-MSE/model-quality mismatch.",
                     "gate": "Reproduce one full Qwen3.5 block before full model; do not wait for a favorable local-MSE rank to run the bounded generation gate.",

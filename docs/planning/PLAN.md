@@ -3,7 +3,7 @@
 Working document. Every claim should be traceable to `RESULTS.md`,
 `EXPERIMENTS.md`, or a cited paper. Updated as results land.
 
-**Week-2 freeze:** R18 grouped-JSD B and R18 answer-tail C were published for
+**Round-28 build freeze:** R18 grouped-JSD B and R18 answer-tail C were published for
 both tracks. Rounds 25–26 have now completed the predeclared known-tree closure.
 Round 26 physically promoted the final butterfly and sparse-residual premises;
 all four rows and their scalar control scored 0/12 with zero parse and full
@@ -14,6 +14,12 @@ global method space. Round 27 completed the measurement/provenance reset. Its
 frozen checkpoint reverses the B adapter ordering (R13 `.880`, R18 `.852`),
 confirms C at `.916`, and exposes non-exact B replay. The immediate constraint
 on new work is therefore replicated measurement, not another local variant.
+Round 28 is now built as a 76-stage, multi-day campaign: eight distinct
+real-Qwen representation screens, four all-matrix exact-grid recovery arms,
+two full-grid sequence-level teacher-JSD arms, actual post-zlib charging, and
+repeated n=100/n=560 selection against R13. All supplied GPUs are used; vLLM
+defaults to 0.90 memory utilization. Results, not local proxy scores, decide
+which branch survives into the post-round checkpoint.
 
 ---
 

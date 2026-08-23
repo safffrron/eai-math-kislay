@@ -143,10 +143,10 @@ Sources: [Nonlinear balanced reduction](https://arxiv.org/abs/2207.14387), [Bala
 |-- [x] Fractional-bit trellis palette  [bucket A/B]
 |         why: Use QTIP/Q-Palette-style stateful trellis codes so effective vector dimension is not limited by an exponentially large codebook. Fractional rates let the physical allocator spend 1.5/1.75/2.25/... bits rather than jumping by a whole bit.
 |         gate: FAILED WHOLE MODEL: the Round-24 parity-lattice proxy improved local activation error 75.40% and recurrence drift 45.92%, then scored 0/30.
-|-- [ ] ASTC 6×6 fixed-block weight texture  [bucket B]
+|-- [+] ASTC 6×6 fixed-block weight texture  [bucket B]
 |         why: One 128-bit endpoint/interpolation block represents 36 weights (3.556 bpw). Apple used ASTC for decoder weights; projected Qwen body plus 4-bit 30K embedding is near 1.625 GB before metadata.
 |         gate: Encode representative MLP/GDN/attention tiles with ARM's reference codec, charge all metadata, and promote only if activation behavior survives; CUDA speed remains a hypothesis.
-|-- [ ] SLiM joint 2:4 W4 plus analytic low-rank correction  [bucket B]
+|-- [+] SLiM joint 2:4 W4 plus analytic low-rank correction  [bucket B]
 |         why: Jointly solve hardware-valid sparsity and quantization error, then execute through Sparse-Marlin. Distinct from plain pruning or the repo's unstructured residuals.
 |         gate: Count 2:4 indices and correction; require a legal Sparse-Marlin layout, physical B bytes, and whole-model generation before any Track-2 claim.
 |-- [ ] HyperQuant transform–lattice–Rice pipeline  [bucket B]
@@ -187,24 +187,24 @@ Sources: [TensorGPT](https://arxiv.org/abs/2307.00526), [Model fusion via optima
 ## Applied mathematics and optimization
 
 ```text
-[ ] Exploit exact invariances before low-dimensional approximation
-|     why: The static/local proxy tree is closed, but the August-2026 survey identifies untested global deployed-grid training and architecture-changing branches.
-|-- [ ] Full-weight fixed-grid quantization-aware distillation  [bucket B]
+[+] Exploit exact invariances before low-dimensional approximation
+|     why: Round 28 implements the first global deployed-grid campaign plus bounded architecture-changing screens; results remain pending.
+|-- [+] Full-weight fixed-grid quantization-aware distillation  [bucket B]
 |   |     why: Train every BF16 shadow weight while the student forward uses the exact R13 mixed-bit grid; pack only realized codes/scales. This is not R18 side-LoRA or R25 low-rank code movement.
 |   |     gate: Step-zero bit identity; >0.01% all-body code churn; ≥20% held-out KL reduction; two matched n=560 repeats; actual charged .ptz bytes.
-|   |-- [ ] StableQAT backward estimator  [bucket B/A]
+|   |-- [+] StableQAT backward estimator  [bucket B/A]
 |   |         why: Replace STE with the published rotated damped Fourier surrogate at identical data/grid/init; use only if code balance and physical n=30 improve.
 |   |         gate: One matched ablation, not a new rank/seed sweep.
 |   `-- [ ] Low-entropy and student-prefix reasoning repair  [bucket B]
 |             why: Weight confident symbolic decisions and train on prefixes visited by the quantized student after ordinary QAD proves healthy.
 |             gate: Fewer symbolic flips, later first divergence, preserved verification/backtracking and repeated accuracy gain.
-|-- [ ] Hybrid-aware structured prune → KD → W4  [bucket B]
+|-- [+] Hybrid-aware structured prune → KD → W4  [bucket B]
 |         why: Remove 20–25% admissible coupled GDN/FFN/head structure, globally distill the coherent subnetwork, then spend four bits on retained weights. Prior depth pruning and sparse residuals do not test this.
 |         gate: BF16 subnet round-trips through Transformers/vLLM and scores about ≥.85 gate before KD; final physical W4 beats repeated R13 controls.
-|-- [ ] LiftQuant dimensional lifting  [bucket B]
+|-- [+] LiftQuant dimensional lifting  [bucket B]
 |         why: Lift short vectors into larger binary sign vectors and decode through a shared projection. Distinct from NanoQuant low-rank binary bases; official Qwen3.5 and BitBLAS paths exist.
 |         gate: Faithful 3-bpw port, charged projection/transforms, exact restore and n=12→30→100→560 physical funnel.
-|-- [ ] SchurQuant discrete residual optimization  [bucket B]
+|-- [+] SchurQuant discrete residual optimization  [bucket B]
 |         why: Schur complements, quantized-prefix reconstruction, residual-add targets and teacher-decision weighting directly address local-MSE/model-quality mismatch.
 |         gate: Reproduce one full Qwen3.5 block before full model; do not wait for a favorable local-MSE rank to run the bounded generation gate.
 |-- [x] Round-24 signature-aligned predictive residual  [bucket A]
