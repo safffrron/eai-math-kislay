@@ -30,3 +30,46 @@ def test_broken_markdown_links_are_repo_bounded(tmp_path: Path) -> None:
     )
 
     assert MODULE.broken_markdown_links(tmp_path) == ["docs/README.md -> missing.md"]
+
+
+def test_legacy_gptq_logs_are_recognized_and_moved(tmp_path: Path) -> None:
+    (tmp_path / "logs").mkdir()
+    source = tmp_path / "logs/gptq_log_abcd_time_08_17_2026.log"
+    source.write_text("old log\n")
+    unknown = tmp_path / "logs/keep-me.txt"
+    unknown.write_text("not recognized\n")
+
+    moves = MODULE.legacy_log_moves(tmp_path)
+    assert moves == [
+        (
+            source,
+            tmp_path / "experiments/adhoc/logs/gptqmodel_legacy" / source.name,
+        )
+    ]
+
+    rows = [
+        {
+            "source": str(old.relative_to(tmp_path)),
+            "destination": str(new.relative_to(tmp_path)),
+            "bytes": old.stat().st_size,
+        }
+        for old, new in moves
+    ]
+    MODULE.move_legacy_logs(tmp_path, rows)
+
+    assert not source.exists()
+    assert unknown.exists()
+    assert (tmp_path / rows[0]["destination"]).read_text() == "old log\n"
+
+
+def test_weekly_completion_marker_is_exact_cleanup(tmp_path: Path) -> None:
+    marker = tmp_path / ".weekly-w01/complete"
+    marker.parent.mkdir()
+    marker.write_text("done\n")
+
+    assert MODULE.legacy_markers(tmp_path) == [marker]
+    MODULE.remove_safe(
+        tmp_path,
+        [{"path": ".weekly-w01/complete", "bytes": marker.stat().st_size}],
+    )
+    assert not marker.parent.exists()

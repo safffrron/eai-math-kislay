@@ -297,7 +297,10 @@ The audit reports disk use, unknown top-level paths, misplaced Markdown, broken
 local documentation links, Git state, and an exact allow-list of reproducible
 clutter. After reviewing it, remove only those caches and obsolete generated
 root files with `python scripts/99_workspace_audit.py --apply`. It never touches
-checkpoints, data, logs, evidence, submissions, or unknown paths.
+checkpoints, data, round evidence, submissions, or unknown paths. It also moves
+recognized root-level GPTQModel logs into
+`experiments/adhoc/logs/gptqmodel_legacy/` and removes the exact frozen Week-1
+completion marker; unrecognized files are left in place.
 
 To archive old direct children of the flat log directory, first inspect the
 move-only plan. Files modified in the last 12 hours are skipped by default:

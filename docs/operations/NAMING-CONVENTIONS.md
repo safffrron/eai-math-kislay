@@ -91,6 +91,9 @@ belongs in its summary or manifest.
   are recorded in `.work/r27/cleanup-receipt.json`.
 - Direct one-off `run_sharded.sh` calls without a round use
   `experiments/adhoc/logs/`; promoted work must move into a named round.
+- GPTQModel's automatic root `logs/gptq_log_*.log` files are legacy one-off
+  diagnostics. `scripts/99_workspace_audit.py --apply` relocates only that exact
+  pattern to `experiments/adhoc/logs/gptqmodel_legacy/`.
 - Cleanup and organization commands must default to dry-run, use explicit
   allow-lists or exact direct children, and never rename unknown checkpoint
   paths automatically.

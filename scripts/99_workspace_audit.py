@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Audit repository organization and optionally remove reproducible clutter.
+"""Audit repository organization and optionally normalize reproducible clutter.
 
 Default mode is read-only. ``--apply`` removes only Python/tool caches and the
-two obsolete root-level generated Markdown files. It never touches checkpoints,
-data, logs, round evidence, submissions, or unknown paths.
+two obsolete root-level generated Markdown files, removes one frozen Week-1
+completion marker, and moves GPTQModel's root logs into the canonical ignored
+log area. It never touches checkpoints, data, round evidence, submissions, or
+unrecognized paths.
 """
 
 from __future__ import annotations
@@ -54,6 +56,9 @@ ALLOWED_TOP_LEVEL = {
     "EXPERIMENTS.md",
 }
 MARKDOWN_LINK = re.compile(r"(?<!!)\[[^]]+\]\(([^)]+)\)")
+GPTQ_LOG = re.compile(r"gptq_log_[a-z0-9_]+\.log$")
+LEGACY_LOG_DESTINATION = Path("experiments/adhoc/logs/gptqmodel_legacy")
+LEGACY_MARKERS = (Path(".weekly-w01/complete"),)
 
 
 @dataclass(frozen=True)
@@ -115,6 +120,21 @@ def cache_paths(root: Path) -> list[Path]:
     return sorted(set(rows))
 
 
+def legacy_log_moves(root: Path) -> list[tuple[Path, Path]]:
+    source_root = root / "logs"
+    if not source_root.is_dir():
+        return []
+    moves = []
+    for source in sorted(source_root.iterdir()):
+        if source.is_file() and GPTQ_LOG.fullmatch(source.name):
+            moves.append((source, root / LEGACY_LOG_DESTINATION / source.name))
+    return moves
+
+
+def legacy_markers(root: Path) -> list[Path]:
+    return [root / relative for relative in LEGACY_MARKERS if (root / relative).is_file()]
+
+
 def broken_markdown_links(root: Path) -> list[str]:
     broken: list[str] = []
     for source in sorted((root / "docs").rglob("*.md")) + [root / "README.md"]:
@@ -154,7 +174,9 @@ def inventory(root: Path) -> dict:
     unknown = sorted(root_entries - ALLOWED_TOP_LEVEL)
     caches = cache_paths(root)
     legacy = sorted(root / name for name in LEGACY_GENERATED if (root / name).exists())
-    safe = caches + legacy
+    markers = legacy_markers(root)
+    safe = caches + legacy + markers
+    log_moves = legacy_log_moves(root)
     heavy = []
     for name in ("checkpoints", "data", "experiments", ".work", "hf_cache"):
         path = root / name
@@ -165,6 +187,14 @@ def inventory(root: Path) -> dict:
         "misplaced_root_markdown": misplaced_markdown,
         "broken_markdown_links": broken_markdown_links(root),
         "safe_cleanup": [asdict(PathRow(str(path.relative_to(root)), bytes_used(path))) for path in safe],
+        "legacy_log_moves": [
+            {
+                "source": str(source.relative_to(root)),
+                "destination": str(destination.relative_to(root)),
+                "bytes": bytes_used(source),
+            }
+            for source, destination in log_moves
+        ],
         "large_roots": [asdict(row) for row in heavy],
         "git_status": git_status(root),
     }
@@ -177,6 +207,27 @@ def remove_safe(root: Path, rows: list[dict]) -> None:
             shutil.rmtree(path)
         elif path.exists() or path.is_symlink():
             path.unlink()
+    for relative in (Path(".weekly-w01"),):
+        directory = root / relative
+        if directory.is_dir() and not any(directory.iterdir()):
+            directory.rmdir()
+
+
+def move_legacy_logs(root: Path, rows: list[dict]) -> None:
+    conflicts = [row["destination"] for row in rows if (root / row["destination"]).exists()]
+    if conflicts:
+        raise SystemExit(
+            "refusing legacy-log destination conflicts; nothing was moved:\n  "
+            + "\n  ".join(conflicts)
+        )
+    for row in rows:
+        source = root / row["source"]
+        destination = root / row["destination"]
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.move(str(source), str(destination))
+    source_root = root / "logs"
+    if source_root.is_dir() and not any(source_root.iterdir()):
+        source_root.rmdir()
 
 
 def print_report(report: dict, apply: bool) -> None:
@@ -200,6 +251,14 @@ def print_report(report: dict, apply: bool) -> None:
         print(f"    {verb:<12} {human_bytes(row['bytes']):>12}  {row['path']}")
     if report["safe_cleanup"] and not apply:
         print("  dry run only; add --apply after reviewing the exact list")
+    log_total = sum(row["bytes"] for row in report["legacy_log_moves"])
+    log_verb = "MOVED" if apply else "WOULD MOVE"
+    print(
+        f"  recognized legacy GPTQ logs: {len(report['legacy_log_moves'])} files / "
+        f"{human_bytes(log_total)}"
+    )
+    for row in report["legacy_log_moves"]:
+        print(f"    {log_verb:<12} {row['source']} -> {row['destination']}")
     print(f"  git status rows: {len(report['git_status'])}")
 
 
@@ -211,6 +270,7 @@ def main() -> None:
     print_report(before, args.apply)
     report = {"before": before, "applied": args.apply}
     if args.apply:
+        move_legacy_logs(root, before["legacy_log_moves"])
         remove_safe(root, before["safe_cleanup"])
         report["after"] = inventory(root)
         print("\nPOST-CLEANUP AUDIT")

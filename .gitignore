@@ -24,6 +24,10 @@ experiments/**/generations.jsonl
 experiments/**/*.raw.jsonl
 experiments/rounds/**/live-*.json
 experiments/rounds/**/family-reports/
+experiments/rounds/**/tree-reports/
+experiments/rounds/**/*_build.json
+experiments/rounds/**/*_vocab_coverage.json
+experiments/rounds/**/final-evidence.txt
 # Weekly machine evidence is generated on the GPU box, then distilled into the
 # tracked WEEKLY-CHECKPOINT markdown. Ignoring it prevents a later pull from
 # colliding with the immutable local precommit/evidence files.
@@ -43,6 +47,11 @@ experiments/logs/
 experiments/rounds/**/logs/
 experiments/adhoc/logs/
 experiments/log-archives/
+# GPTQModel may emit automatic logs at repository root. The workspace audit
+# relocates these into experiments/adhoc/logs/gptqmodel_legacy/.
+/logs/
+# Frozen Week-1 runner completion marker; the submission freeze is tracked.
+/.weekly-w01/
 /checkpoints/
 data/
 .round11/
