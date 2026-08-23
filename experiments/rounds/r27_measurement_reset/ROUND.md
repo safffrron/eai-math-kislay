@@ -62,3 +62,75 @@ be resolved before comparing new compression methods.
 No denominator is silently adopted. The collector reports every artifact under
 the historical text-only, resolved weight-file and full-repository hypotheses;
 TA clarification remains authoritative.
+
+## Result
+
+Round 27 completed all 34 stages in 18h 02m. The runtime smoke resolved the
+Transformers-5 tokenizer API break before the successful invocation, all
+frontier hashes validated, and the final reproducible BF16 restores were
+deleted. The immutable source is Qwen revision
+`851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a`; exact dataset and snapshot hashes
+are frozen in `archived-summary.json`.
+
+### Frozen current-protocol checkpoint
+
+| model | n | accuracy | parse | truncation | mean tokens | acc when finished |
+|---|---:|---:|---:|---:|---:|---:|
+| BF16 short2500 | 560 | **.943** | .970 | .030 | 7,158 | .972 |
+| R13 B base | 560 | **.880** | .961 | .050 | 8,016 | .925 |
+| R18 B + grouped JSD | 560 | .852 | .950 | .064 | 7,903 | .910 |
+| R18 C answer-tail | 560 | **.916** | .950 | .052 | 7,747 | .964 |
+
+The B result reverses Round 23's `.871/.850` R18/R13 ordering. On the frozen
+gate R13 and R18 are `.870/.860`; over the two 65k sampled seeds their means
+are `.575/.567`. The grouped-JSD adapter therefore has no robustly reproduced
+advantage. This round selects no winner by contract, but R13 is now the safer B
+research control because it is smaller, simpler, and leads on the largest
+frozen comparison. The C result is stable: replay is byte-exact at the
+generation level and its checkpoint score is only `.002` below Round 23.
+
+### Reproducibility and EOS
+
+R18 C replayed exactly: 0/100 responses, finishes, predictions, or correctness
+labels changed. R18 B did not: all 100 response strings changed, eight finish
+labels changed, and accuracy moved `.860→.890` despite identical requested
+settings and seed. A three-point B gate delta is therefore inside observed
+execution variance, not evidence of a model improvement.
+
+Explicit versus implicit Qwen stops are causal only when ordinary replay is
+stable. C is stable and its explicit/implicit outputs are identical. B changes
+under both ordinary replay and the EOS comparison, so its `.860→.900` EOS
+difference is confounded. Round 27 therefore establishes **no causal EOS
+benefit**; it does establish that both ids are valid and retained by the B
+vocabulary.
+
+### Termination and sampled protocol
+
+On the 60 hard development problems, raising the greedy cap from 32,768 to
+65,536 tokens moves B `.350→.450` and C `.583→.650`, while truncation falls
+`.317→.150` and `.300→.117`. Every truncated row is wrong. The high cap is not
+cosmetic; it recovers real accuracy.
+
+Qwen-style 65k sampling is seed-sensitive even with per-request seeds. Across
+2701/2702, accuracy ranges are BF16 `.683–.750`, R13 B `.550–.600`, R18 B
+`.550–.583`, and R18 C `.667–.717`. Future sampled comparisons must report at
+least a range or mean across seeds rather than promote a one-seed maximum.
+
+### Denominator audit
+
+Resolved HF weight files total **9,319,828,096 bytes** and all repository files
+total **9,342,907,469 bytes**, versus the historical 8,412,000,000-byte
+text-only denominator. R18 B is 19.701% historical but 17.782% of resolved
+weights; R18 C is 39.936% historical but 36.046% of resolved weights. If the
+grader uses resolved BF16 weight bytes, the old ceilings leave approximately
+181.6 MB of B capacity and 367.9 MB of C capacity unexplored. That opportunity
+is recorded, not adopted, until the evaluator's exact accounting rule is known.
+
+## Decision
+
+The reset passes operationally but rejects the assumption that all greedy B
+runs are deterministic. Before a new method is compared by small deltas, the
+next measurement harness must isolate whether the B variance comes from the
+30k `allowed_token_ids` mask, vLLM scheduling/kernels, or the restored model.
+New global training may proceed in parallel only if selection uses frozen
+snapshots, matched controls, and replicated or multi-seed evidence.

@@ -10,7 +10,10 @@ all four rows and their scalar control scored 0/12 with zero parse and full
 truncation despite strong held-out local gains. Exact Round-25 evidence is
 frozen in `CHECKPOINT-9.md`, and exact Round-26 evidence is archived with its
 round. The repository audit found that this exhausts a local/PTQ basin, not the
-global method space. Round 27 resets measurement and provenance before new work.
+global method space. Round 27 completed the measurement/provenance reset. Its
+frozen checkpoint reverses the B adapter ordering (R13 `.880`, R18 `.852`),
+confirms C at `.916`, and exposes non-exact B replay. The immediate constraint
+on new work is therefore replicated measurement, not another local variant.
 
 ---
 
@@ -24,9 +27,9 @@ evaluation will reveal how to trade B's size advantage against C's accuracy.
 
 | Bucket | Band | Size | bits/weight | Aim for |
 |---|---|---|---|---|
-| **A** | ≤10% | 841 MB historical / 931 MB full-HF hypothesis | ≤1.60 | pending denominator audit |
-| **B** | 10–20% | 1682 MB historical / 1863 MB full-HF hypothesis | 1.60–3.20 | pending denominator audit |
-| **C** | 20–40% | 3365 MB historical / 3725 MB full-HF hypothesis | 3.20–6.40 | pending denominator audit |
+| **A** | ≤10% | 841.2 MB historical / 932.0 MB resolved-weight hypothesis | ≤1.60 | grader rule pending |
+| **B** | 10–20% | 1682.4 MB historical / 1864.0 MB resolved-weight hypothesis | 1.60–3.20 | grader rule pending |
+| **C** | 20–40% | 3364.8 MB historical / 3727.9 MB resolved-weight hypothesis | 3.20–6.40 | grader rule pending |
 
 **No reward for coming in under the ceiling.** Every submission sits just below
 its limit and spends the bits.
@@ -42,8 +45,8 @@ CP1 is 30% of the course grade; its leaderboard component ~18%.
 
 | Bucket | Ours | Best published | Verdict |
 |---|---|---|---|
-| **C** | **3.359426 GB / 0.946 historical; .918 matched** | Red Hat W4A16, 5.2 GB | **R18 submitted after documented holdout-robustness override** |
-| **B** | charged physical W3/W4/W8 + JSD **.896 historical; .871 matched** | unsloth UD-IQ2_XXS, 1.52 GB, usable | **R18 submitted; teacher-distribution correction retained** |
+| **C** | **3.359426 GB / .916 frozen R27** (`.946` historical) | Red Hat W4A16, 5.2 GB | **stable exact replay; retained C control** |
+| **B** | R13 base **.880 frozen R27**; R18 JSD `.852` (`.896` historical) | unsloth UD-IQ2_XXS, 1.52 GB, usable | **R13 is the robust research control; R18 gain did not replicate** |
 | **A** | nothing; final known-tree promotions all 0/12 | nothing published | **known local/PTQ tree exhausted; global new-method problem** |
 
 Round 8 removed the central uncertainty below 3.2 bpw: exact recipe
@@ -89,22 +92,38 @@ closes the two pending A promotions. All five legal 807–824 MB artifacts score
 0/12, zero parse, and full truncation, even though butterfly and sparse bridge
 improvements reach 42.85% and 68.95%. The hybrid is correctly skipped. The
 repository audit reclassifies this as closure of the bounded local proxy tree.
-Round 27 now resets the measurement substrate before any global premise is run.
+Round 27 completes that reset. On the immutable n=560 snapshot BF16/R13-B/
+R18-B/R18-C score `.943/.880/.852/.916`. R18 C moves only `-.002` from Round
+23 and replays exactly. R18 B reverses its Round-23 advantage, while an exact
+requested repeat changes all 100 gate responses and shifts accuracy by three
+points. The grouped-JSD result remains historically interesting but is no
+longer a robust frontier claim. The next harness must isolate B mask/runtime
+nondeterminism before using one- or two-point improvements as selection rules.
+
+The denominator audit resolves the upstream byte counts without choosing the
+grader's rule: HF weight files are 9,319,828,096 bytes and all files are
+9,342,907,469 bytes. Existing conservative B/C ceilings are therefore 181.6 MB
+and 367.9 MB below 20%/40% of resolved weights. Do not spend that capacity until
+the evaluator's denominator is confirmed, but do not continue optimizing under
+the 8.412 GB restriction as though it were settled either.
 
 ---
 
 ## 3. Five established results that constrain everything
 
-**L1 — Compression breaks termination, not reasoning.**
-`accuracy ≈ (1 − truncation) × acc|finished`, with `acc|finished` at 0.95–1.00
-down to 1.89 GB. Red Hat's own table confirms it independently: the *same* 4-bit
-weights lose **0.8 points on MATH-500 and 8.9 on AIME 2025** — damage scales with
-required CoT length.
+**L1 — Termination is dominant, but not the only compressed-model loss.**
+Round 27 confirms that every truncated hard-set row is wrong and that a 65k cap
+raises B `.350→.450` and C `.583→.650`. It also measures frozen checkpoint
+`acc|finished` of BF16 `.972`, C `.964`, R13 B `.925`, and R18 B `.910`.
+Compression therefore introduces some finished-answer damage in B; the older
+“not reasoning” wording was too absolute.
 
 **L2 — Decoding is worth more than compression, and rp ≈ 1.20 was the best
 historical greedy setting.** The compressed model moved `.620→.900`; BF16
 moved `.680→.940`. The earlier `.620→.940` wording compared different weight
-sets. Round 27 retests protocol sensitivity on exact hashes.
+sets. Round 27 confirms that 32k is too restrictive on the hard set and that
+Qwen-style 65k sampling varies by roughly five to seven points across two
+seeds. Keep rp1.20 as the frozen greedy protocol, but report sampled ranges.
 
 *Restated in checkpoint 3.* This law previously read "the optimum *rises* with
 compression (bf16 1.10, quantized 1.20)". Re-measuring bf16 shows it peaks at
@@ -815,3 +834,7 @@ artifact itself belongs in the prescribed Hugging Face repository.
 | Aug 22 | **Build Round 26 as the final known-space closure** | exact A codec charges angles/positions/residuals/scales; matched control plus 2×2 causal arms and one conditional hybrid use n=12→30→100→560; losing 0.8-GB artifacts are deleted after evidence |
 | Aug 23 | **Declare the predeclared known-method tree exhausted** | Round 26 bridge gains of 42.85%/68.95% become identical 0/12, zero-parse, full-truncation physical models; local fidelity no longer earns another promotion |
 | Aug 23 | **Reset measurement before Round 28** | archive old raw evidence, pin model/data revisions, freeze local snapshots, resolve denominator accounting, force both Qwen EOS ids, test deterministic replay, and remeasure exact BF16/R13/R18 frontiers before new training |
+| Aug 23 | **Use R13 as the robust B research control** | frozen n=560 scores R13 `.880` vs R18 JSD `.852`; gate and two-seed 65k evidence also show no adapter advantage, while B replay itself moves three points |
+| Aug 23 | **Do not attribute the B EOS contrast causally** | C replay is exact and explicit/implicit outputs match; B changes all responses even under an ordinary identical repeat, so its EOS difference is confounded |
+| Aug 23 | **Retain a 65k evaluation arm** | on 60 hard problems 32k→65k raises B `.350→.450` and C `.583→.650`, with every truncated generation incorrect |
+| Aug 23 | **Treat the denominator as unresolved but no longer unknown** | resolved HF weights are 9.319828096 GB; historical ceilings leave 181.6 MB B and 367.9 MB C capacity unused if the grader uses original weight bytes |

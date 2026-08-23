@@ -117,7 +117,8 @@ artifacts all fit at 807–824 MB and restored correctly. The local bridge showe
 scored 0/12 with zero parse, 100% truncation, and 32,768 mean tokens. The hybrid
 was correctly skipped and no winner was retained. A repository-wide audit then
 showed that this closes only the bounded local/PTQ proxy tree—not the global
-method space. Round 27 is therefore a measurement reset before new research.
+method space. Round 27 therefore performed a measurement reset before new
+research and completed all 34 stages in 18h 02m.
 
 ```bash
 git pull
@@ -136,8 +137,12 @@ Round 27 introduces no candidate and selects no winner. It resolves exact Hub
 revisions, freezes local JSONL snapshots, reconstructs the retained BF16/B/C
 frontiers, tests deterministic replay and explicit EOS handling, compares 32k
 against 65k on the hard development set, runs two Qwen-style 65k seeds, and
-reestablishes matched checkpoint baselines. It reports progress every 30
-minutes and safely resumes completed stages.
+reestablishes matched checkpoint baselines. The frozen checkpoint scores are
+BF16 `.943`, R13 B `.880`, R18 B `.852`, and R18 C `.916`. C replay is exact;
+B replay changes every response and moves three gate points, so small B deltas
+are not currently causal evidence. The 65k cap recovers 10.0 B points and 6.7 C
+points on the hard set. Full results and hashes are in
+`experiments/rounds/r27_measurement_reset/archived-summary.json`.
 
 ## Pre-Round-27 reset cleanup
 

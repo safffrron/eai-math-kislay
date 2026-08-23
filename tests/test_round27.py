@@ -156,6 +156,20 @@ def test_reset_comparator_detects_exact_and_behavioral_changes() -> None:
     assert changed["paired_correctness"] == {"left_only": 1, "right_only": 0}
 
 
+def test_collector_reports_only_latest_real_diagnostics(tmp_path: Path) -> None:
+    collector = load_script("97_collect_round27.py")
+    log = tmp_path / "runner.log"
+    log.write_text(
+        "===== Round 27 invocation old =====\n"
+        "Traceback (most recent call last):\n"
+        "ERROR: old failure\n"
+        "===== Round 27 invocation new =====\n"
+        '"max_abs_repack_error": 0.01\n'
+        "ROUND 27 COMPLETE\n"
+    )
+    assert collector.diagnostic_matches(log) == []
+
+
 def test_round27_manifest_and_runner_are_a_reset_not_a_search() -> None:
     manifest = json.loads(
         (ROOT / "experiments/rounds/r27_measurement_reset/progress-manifest.json").read_text()

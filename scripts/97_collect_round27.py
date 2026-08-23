@@ -13,7 +13,8 @@ from eaimath.workspace import round_log_files
 
 ROOT = Path("experiments/rounds/r27_measurement_reset")
 PROVENANCE = ROOT / "live-provenance-lock.json"
-DIAGNOSTIC = re.compile(r"ERROR|WARNING|Traceback|ABORT|FAILED", re.I)
+DIAGNOSTIC = re.compile(r"\b(?:ERROR|WARNING|Traceback|ABORT|FAILED)\b", re.I)
+INVOCATION = "===== Round 27 invocation "
 
 RUNS = (
     ("bf16_gate_explicit", "current gate"),
@@ -70,6 +71,21 @@ def format_row(tag: str, kind: str, row: dict) -> str:
         f"{row['mean_generated_tokens']:>11.0f}"
         f"{('—' if finished is None else f'{finished:.3f}'):>10}"
     )
+
+
+def diagnostic_matches(path: Path) -> list[str]:
+    """Return real diagnostics from the latest invocation in an append-only log."""
+    lines = path.read_text(errors="replace").splitlines()
+    start = 0
+    if path.name == "runner.log":
+        markers = [index for index, line in enumerate(lines) if INVOCATION in line]
+        if markers:
+            start = markers[-1]
+    return [
+        f"{path.name}:{number}: {line}"
+        for number, line in enumerate(lines[start:], start + 1)
+        if DIAGNOSTIC.search(line)
+    ]
 
 
 def main() -> None:
@@ -173,16 +189,32 @@ def main() -> None:
         row is not None and row["exact_match"]
         for name, row in comparisons.items() if name.endswith("repeat")
     )
-    eos_sensitive = any(
+    eos_observed_change = any(
         row is not None and row["changed_fields"]["response"] > 0
         for name, row in comparisons.items() if name.endswith("eos")
+    )
+    # A changed EOS run is causal evidence only when the same model's exact
+    # repeat is stable. B changes on every replay; C is stable and unchanged
+    # by explicit stops. Round 27 therefore observes changes but attributes
+    # none of them to EOS.
+    eos_causal = any(
+        comparisons.get(f"{model}_repeat") is not None
+        and comparisons[f"{model}_repeat"]["exact_match"]
+        and comparisons.get(f"{model}_eos") is not None
+        and comparisons[f"{model}_eos"]["changed_fields"]["response"] > 0
+        for model in ("b18", "c18")
     )
     report = {
         "format": "eaimath-round27-reset-report-v1",
         "status": "complete" if not missing else "incomplete",
         "missing_runs": missing,
         "deterministic_replicates_exact": repeat_exact,
-        "explicit_eos_changes_outputs": eos_sensitive,
+        "explicit_eos_changes_outputs": eos_observed_change,
+        "explicit_eos_causal_effect_detected": eos_causal,
+        "explicit_eos_interpretation": (
+            "B differences are confounded by non-exact replay; C replay is exact "
+            "and explicit/implicit outputs are identical"
+        ),
         "cap_contrasts": cap_contrasts,
         "sample_ranges": sample_ranges,
         "checkpoint_drift_from_r23": drift,
@@ -196,11 +228,7 @@ def main() -> None:
     print("\nDIAGNOSTICS")
     matches = []
     for path in round_log_files("r27_measurement_reset"):
-        matches.extend(
-            f"{path.name}:{number}: {line}"
-            for number, line in enumerate(path.read_text(errors="replace").splitlines(), 1)
-            if DIAGNOSTIC.search(line)
-        )
+        matches.extend(diagnostic_matches(path))
     print("\n".join(matches[:250]) if matches else "none")
 
 

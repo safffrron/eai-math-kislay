@@ -1,6 +1,15 @@
 # Week 3 plan — close the known space, then cross the frontier
 
-Status: **ROUND 26 COMPLETE; LOCAL/PTQ TREE CLOSED; ROUND 27 IS A MEASUREMENT RESET**
+Status: **ROUND 27 COMPLETE; LOCAL/PTQ TREE CLOSED; RESET EXPOSED B NONDETERMINISM**
+
+Round 27 completed 34/34 stages in 18h 02m. Frozen n=560 scores are BF16
+`.943`, R13 B `.880`, R18 B `.852`, and R18 C `.916`. C replay is exact. B
+replay changes all 100 gate responses and moves `.860→.890`, so the historical
+R18 adapter gain is not a robust frontier and small B deltas cannot yet select
+a new method. The next campaign must pair genuinely new global training with a
+small causal measurement lane that isolates the B vocabulary-mask/runtime
+variance. The 65k hard arm remains mandatory because it raises B `.350→.450`
+and C `.583→.650`.
 
 Round 24 completed as one resumable suite. The upstream
 source audit pins exact commits without installing foreign packages into the

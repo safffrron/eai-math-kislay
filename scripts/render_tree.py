@@ -340,8 +340,8 @@ TREE: dict = {
 # ceiling -- not points on a shared frontier.
 BUCKET_TREES: dict[str, dict] = {
     "C": {
-        "label": "BUCKET C — 20–40% (1.68–3.36 GB) — OBSERVED .946 / ROBUST .932",
-        "note": "Round 18 remains the best observed artifact; Round 19 fails to reproduce its allocator, so Round 16 is the conservative hidden-distribution baseline",
+        "label": "BUCKET C — 20–40% — HISTORICAL .946 / FROZEN RESET .916",
+        "note": "Round 27 confirms the retained R18 artifact at .916 on frozen n=560 with exact gate replay; the .946 mechanism still does not independently replicate",
         "status": "ADOPTED",
         "children": [
             {
@@ -391,7 +391,7 @@ BUCKET_TREES: dict[str, dict] = {
                                     {
                                         "key": "r18_c_nested_tail_checkpoint",
                                         "label": "Round 18: answer-tail Fisher successive refinement <- BEST OBSERVED",
-                                        "note": "3.359426 GB / .946; 212 monotonic upgrades. Round 19 could not reproduce the mechanism, so retain the artifact but not the allocation rule",
+                                        "note": "3.359426 GB / .946 historically; Round 27 frozen checkpoint .916 with exact replay. Retain the artifact as stable, not the non-replicating allocation rule",
                                         "status": "ADOPTED",
                                         "children": [
                                             {"key": "r18_c_nested_act_checkpoint", "label": "activation-ranked monotonic upgrades", "note": ".909; freezing widths alone does not rescue a poor ranking", "status": "DEAD"},
@@ -415,6 +415,7 @@ BUCKET_TREES: dict[str, dict] = {
                                                 "children": [
                                                     {"key": "r23_c_r18_tail_checkpoint", "label": "R18 exact artifact on matched evaluator", "note": ".918 checkpoint / .603 holdout; selected and submitted in Week 2 by a documented cross-year robustness override", "status": "ADOPTED"},
                                                     {"key": "r23_c_r16_raw_checkpoint", "label": "R16 robust artifact on matched evaluator", "note": ".918 checkpoint / .524 holdout; gate-best .970, neither decision frontier", "status": "DEAD"},
+                                                    {"label": "Round 27 immutable reset", "note": "R18 C=.916 checkpoint and .950 gate; exact gate repeat and identical explicit/implicit EOS outputs. 65k raises hard accuracy .583→.650", "status": "ADOPTED"},
                                                 ],
                                             },
                                         ],
@@ -428,8 +429,8 @@ BUCKET_TREES: dict[str, dict] = {
         ],
     },
     "B": {
-        "label": "BUCKET B — 10–20% (0.84–1.68 GB) — CHARGED PHYSICAL FRONTIER .896",
-        "note": "Round 18's grouped-JSD rank-8 correction remains the frontier; R19 and R22 each reach .891 but neither adapter tuning nor discrete projection improves .896",
+        "label": "BUCKET B — 10–20% — HISTORICAL .896; FROZEN RESET CONTROL R13 .880",
+        "note": "Round 27 reverses the R18/R13 ordering (.852/.880) and finds non-exact B replay; R13 is the robust research control until variance is isolated",
         "status": "ADOPTED",
         "children": [
             {"key": "all3", "label": "all3 (RTN 3-bit)", "note": "0.000 at every penalty from 1.10 to 1.50 — decoding is exhausted here", "status": "DEAD"},
@@ -481,9 +482,9 @@ BUCKET_TREES: dict[str, dict] = {
                             },
                             {
                                 "key": "r18_b_postq_jsd_r8_checkpoint",
-                                "label": "Round 18: charged post-quantization grouped JSD <- PHYSICAL FRONTIER",
-                                "note": "1.657231 GB / .896; 33 new-only vs 23 old-only (p=.229); replicate and retain best step before Week-2 freeze",
-                                "status": "ADOPTED",
+                                "label": "Round 18: charged post-quantization grouped JSD <- HISTORICAL FRONTIER",
+                                "note": "1.657231 GB / .896 historically and Week-2 submission; Round 27 scores .852 versus R13 .880, so the claimed adapter advantage is demoted",
+                                "status": "DEAD",
                                 "children": [
                                     {"key": "r18_b_postq_hard_r8_checkpoint", "label": "hard CE", "note": ".850 and paired-significant regression (p=.044); hard labels are the wrong recovery signal", "status": "DEAD"},
                                     {"key": "r18_b_postq_kl_r8_checkpoint", "label": "forward KL", "note": ".879 with 23/23 paired flips; exactly ties the incumbent", "status": "DEAD"},
@@ -521,8 +522,8 @@ BUCKET_TREES: dict[str, dict] = {
                                             {
                                                 "key": "r23_b_r18_jsd_checkpoint",
                                                 "label": "Round 23: matched Week-2 B selection",
-                                                "note": "R18 JSD .871 vs R13 .850 checkpoint, preserving the historical relative gap; holdout .444/.460 is tied",
-                                                "status": "ADOPTED",
+                                                "note": "R18 JSD .871 vs R13 .850 selected Week 2; Round 27 later reverses this ordering, so this remains submission history rather than the research control",
+                                                "status": "DEAD",
                                                 "children": [
                                                     {"key": "r23_b_r13_base_checkpoint", "label": "adapter-free R13 fallback", "note": ".850 checkpoint, .460 holdout; simpler representation but loses the frozen selection metric", "status": "DEAD"},
                                                 ],
@@ -554,7 +555,17 @@ BUCKET_TREES: dict[str, dict] = {
                     },
                 ],
             },
-            {"label": "EfficientQAT / KD", "note": "Grouped JSD remains useful at the exact Round18 recipe, but Round20 closes held-out timing, top100/T1, fixed tailboost, larger uniform rank and component-only LoRA as further levers", "status": "ADOPTED"},
+            {
+                "label": "Round 27 immutable measurement reset",
+                "note": "Frozen n=560: BF16 .943, R13 .880, R18 JSD .852, C .916. B repeat moves .860→.890 and all responses change; do not select small B deltas until runtime/mask variance is isolated",
+                "status": "ADOPTED",
+                "children": [
+                    {"label": "R13 adapter-free robust control", "note": "1.626482 GB base; .880 checkpoint and .575 mean across two sampled 65k seeds", "status": "ADOPTED"},
+                    {"label": "R18 grouped-JSD reset", "note": "1.657231 GB package; .852 checkpoint and .567 sampled mean. Historical gain does not replicate", "status": "DEAD"},
+                    {"label": "65k hard termination", "note": "B .350→.450 and truncation .317→.150; high output cap is a real accuracy lever", "status": "ADOPTED"},
+                ],
+            },
+            {"label": "EfficientQAT / KD", "note": "Grouped JSD remains a useful historical signal, but Round 27 rejects it as a robust artifact improvement; any return needs replicated frozen evaluation", "status": "OPEN"},
         ],
     },
     "A": {

@@ -1,6 +1,6 @@
-# Technical retrospective after Round 26 and the repository audit
+# Technical retrospective after the Round 27 measurement reset
 
-This is the mechanism-level view of rounds 1–25 and the Week-2 submission.
+This is the mechanism-level view of rounds 1–27 and the Week-2 submission.
 Chronological details remain in each round document. Here, a technique
 counts as a model improvement only when a physically valid artifact improves
 generation—not when a proxy loss, nominal bit count, or uncharged model moves.
@@ -10,8 +10,8 @@ generation—not when a proxy loss, nominal bit count, or uncharged model moves.
 | bucket | best observed | robust reference | confidence and action |
 |---|---:|---:|---|
 | A / 10% | no correct candidate | none | pause; every training-free and local-learning path scored zero |
-| B / 20% | **R18 `.896` historical; `.871` matched** | R13 `.879` historical; `.850` matched | R18 grouped-JSD submitted to both tracks |
-| C / 40% | **R18 `.946` historical; `.918` matched** | R16 `.932` historical; `.918` matched | R18 submitted by documented holdout-robustness override |
+| B / 20% | R18 `.896` historical; **R13 `.880` frozen reset** | R18 `.852` frozen reset | historical JSD gain did not replicate; use R13 as the research control |
+| C / 40% | R18 `.946` historical; **`.916` frozen reset** | exact gate replay; Round-23 `.918` | stable retained C control |
 
 Round 25 also moves no frontier. Its direct GDN code map wins the n=100 gate
 at `.910` but scores `.861` over n=560 versus `.889` for same-run R18. The
@@ -29,6 +29,36 @@ invocation, reconstructed every artifact, and exposed the checkpoint/holdout C
 conflict instead of hiding it. The exact Week-2 submission decision and URLs
 are in `WEEKLY-CHECKPOINT-2.md`; the bounded next campaign is in
 `WEEK3-PLAN.md`.
+
+## Round 27 changes the interpretation, not the submitted files
+
+All 34 reset stages completed on immutable snapshots. The current-protocol
+n=560 scores are BF16 `.943`, R13 B `.880`, R18 B `.852`, and R18 C `.916`.
+This is not a new model-selection round, but it invalidates two assumptions
+used by the earlier narrative.
+
+First, R18 B is not a robustly established improvement over R13. Round 23 put
+the adapter ahead `.871/.850`; the reset reverses that ordering by 2.8 points.
+The frozen gate and two-seed 65k means also show no R18 advantage. Worse, an
+identical requested R18-B gate replay changes all 100 response strings and
+moves accuracy `.860→.890`. Until that variance is isolated, one- to
+three-point B deltas cannot select methods. R13 is now the appropriate robust
+control because it is smaller, simpler, and wins the largest frozen run.
+
+Second, explicit EOS did not produce a demonstrated gain. R18 C repeats exactly
+and is byte-identical between explicit and implicit stop runs. R18 B changes in
+both its ordinary repeat and EOS contrast, so the apparent EOS movement is
+confounded. The stable fact is termination capacity: on the hard 60-example
+development set, 65k raises B `.350→.450` and C `.583→.650`; every truncated
+generation is wrong.
+
+The reset also resolves the arithmetic. Upstream BF16 weight files total
+9,319,828,096 bytes, not the conservative 8,412,000,000-byte text-only working
+denominator. R18 B/C occupy 17.782%/36.046% of resolved weights. If that is the
+grader's rule, the search has been locally optimizing under ceilings that are
+181.6 MB and 367.9 MB too low. The opportunity is real but remains conditional
+on evaluator accounting; the project records both denominators and silently
+adopts neither.
 
 ## The search was broad inside one increasingly local basin
 
@@ -71,15 +101,15 @@ different local quantizer—the next justified experiment.
 
 | mechanism | strongest controlled evidence | retained role |
 |---|---|---|
-| repetition penalty 1.20 | compressed `.620→.900`; BF16 `.680→.940` | historical evaluator baseline; reset pending |
+| repetition penalty 1.20 | compressed `.620→.900`; BF16 `.680→.940`; R27 freezes the protocol | greedy reference, not a universal sampled optimum |
 | calibrated GPTQ | exact B recipe RTN `.000→.860` | foundation of Bucket B |
 | short2500 completion adaptation | C `.905→.916`; physical B `.787→.834` | retained source model |
 | token-string embedding prediction | matched B `.814→.834` for 701,760 bytes | retained physical B component |
 | exact lossless storage | 164.46 MB funded R13 W3/W4/W8 | enabling storage layer |
 | activation-aware precision allocation | R13 C `.923` vs weight-MSE `.914` | useful within the same representation family |
 | block-64 physical allocation | R14/R15 `.929/.930/.927`; R16 **`.932` physical** | robust C reference |
-| teacher-distribution correction | hard `.850`, KL `.879`, mixed `.887`, JSD **`.896`** | best B objective family |
-| strict generation funnel | repeatedly rejects attractive proxy winners | mandatory decision instrument |
+| teacher-distribution correction | hard `.850`, KL `.879`, mixed `.887`, JSD `.896` historically; R18 `.852` vs R13 `.880` at reset | useful training signal, but adapter frontier claim demoted |
+| strict generation funnel | repeatedly rejects attractive proxy winners; Round 27 reveals non-exact B replay | mandatory, with repeats/multi-seed ranges |
 | direct physical code serialization | four trained code maps restore exactly and remain at 1.6265 GB | infrastructure validated; tested optimizer rejected |
 
 The common feature is alignment with an observed failure mode. GPTQ preserves
@@ -131,14 +161,16 @@ as projecting a continuous LoRA update. Global sequence distillation is not
 the same as fitting local codebooks. Learned permutation-aligned sharing is not
 the same as mean-merging layers.
 
-## What rounds 19–22 taught us
+## What rounds 19–22 appeared to show before the reset
 
 ### 1. The two Round-18 frontiers have different confidence
 
-The B grouped-JSD result approximately repeats: R18 `.896`, R19 rank-8 `.891`,
-and R22's best adapter-free projection `.891`. These are not identical models,
-but together they support a real high-.88/low-.89 regime. R18 remains the best
-observed artifact, while R13 `.879` is the simplest robust base.
+The pre-reset reading was that B grouped-JSD approximately repeated: R18 `.896`,
+R19 rank-8 `.891`, and R22's best adapter-free projection `.891`. Those are not
+identical models and Round 27 now rejects the inference that they establish an
+R18 artifact advantage. On frozen evidence R13 `.880` leads R18 `.852`, while
+the B evaluator itself is non-exact. Only the high-.80 B regime survives; R13
+is the robust control.
 
 The C story is less stable. R18 answer-tail Fisher reaches `.946`, but R19's
 independent tail, consensus, EOS, and tail-plus arms score
@@ -186,7 +218,7 @@ help, but comparisons across different generation runs are not pure weight
 effects. Submission selection must use one frozen evaluator, matched datasets,
 fixed seeds/settings, and all official protocols.
 
-## Submission-eve recommendation
+## Historical submission-eve recommendation
 
 Do not train or invent another model before tomorrow's submission. The next
 round should be operational and immutable:
@@ -203,8 +235,8 @@ round should be operational and immutable:
 7. retain a fallback artifact until the submitted repository is independently
    reconstructed from a clean checkout.
 
-The initial technical favorites are R18 B `.896`, R18 C `.946`, and robust R16
-C `.932`. R13 B `.879` is the clean fallback. Round-22 seed2202 `.891` is
+The initial technical favorites were R18 B `.896`, R18 C `.946`, and robust R16
+C `.932`; R13 B `.879` was the clean fallback. Round-22 seed2202 `.891` is
 scientifically interesting but was correctly deleted under the no-frontier
 retention rule; it should not be regenerated merely to chase one historical
 point estimate unless the adapter-free format is operationally required.
@@ -216,6 +248,11 @@ Matched reevaluation confirms B more clearly than C. R18 grouped-JSD scores
 gap as the historical `.896/.879` comparison even though both absolute scores
 fall. Their 2026 holdouts tie. The soft-teacher residual is therefore retained
 as the 20% protocol choice, with a modest rather than decisive effect.
+
+This paragraph records the Week-2 decision, not the current research verdict.
+Round 27 subsequently reverses the frozen B ordering to R13 `.880` versus R18
+`.852` and exposes non-exact B replay; the adapter is no longer the robust
+control.
 
 C exposes a selection-distribution conflict. The already-submitted Week-1
 artifact wins checkpoint `.929` versus `.918/.918`, but R18 wins holdout `.603`

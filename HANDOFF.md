@@ -1,14 +1,14 @@
-# Handoff — checkpoint 6, Week-1 submission, and Round 18 complete
+# Handoff — Week-2 submissions and Round 27 measurement reset complete
 
-A factual briefing for someone picking this up cold. Detailed evidence for
-rounds 15–18 is frozen in [CHECKPOINT-6.md](CHECKPOINT-6.md). Rounds 11–14 and
-the week-1 submission decision are frozen in
-[CHECKPOINT-5.md](CHECKPOINT-5.md); rounds 8–10 are frozen in
-[CHECKPOINT-4.md](CHECKPOINT-4.md), and earlier checkpoints remain historical
-snapshots.
+A factual briefing for someone picking this up cold. Checkpoints 7–9 cover
+Rounds 19–25; Round 26 evidence is archived with its round and Round 27's
+immutable reset evidence is in
+`experiments/rounds/r27_measurement_reset/archived-summary.json`. Earlier
+checkpoint documents remain frozen historical snapshots.
 
-The live week-1 artifact, evaluation, link, hash, and submission receipt record
-is [WEEKLY-CHECKPOINT-1.md](WEEKLY-CHECKPOINT-1.md).
+Submission links, hashes and decisions are frozen in
+[WEEKLY-CHECKPOINT-1.md](WEEKLY-CHECKPOINT-1.md) and
+[WEEKLY-CHECKPOINT-2.md](WEEKLY-CHECKPOINT-2.md).
 
 ---
 
@@ -19,9 +19,9 @@ independently inside three size bands, with no reward for being below a ceiling:
 
 | Bucket | size ceiling | current state |
 |---|--:|---|
-| A | 0.84 GB | no viable candidate |
-| B | 1.68 GB | 1,657,231,034-byte W3/W4/W8 + charged JSD artifact / **0.896 at n=560** |
-| C | 3.36 GB | 3,359,426,040-byte monotonic tail-Fisher artifact / **0.946 at n=560** |
+| A | 0.84 GB historical | no viable candidate; bounded local/PTQ tree closed |
+| B | 1.68 GB historical | R13 base **.880 frozen R27**; R18 JSD `.852` (`.896` historical) |
+| C | 3.36 GB historical | R18 tail artifact **.916 frozen R27** (`.946` historical) |
 
 The final TA clarification allowed any or all targets, with one Track 1 and one
 Track 2 model of the same target per form response. Week 1 submitted physical
@@ -31,9 +31,9 @@ accuracy. A is paused because every candidate remains at zero accuracy.
 
 Retraining and custom compression/decompression are allowed. Research runs use
 a 32,768-token cap; the submitted evaluator defaults to 65,536 while remaining
-configurable. The conservative denominator is 8.41 GB of text-only BF16
-parameters; whether the course measures that or the full 9.31 GB repository is
-still unresolved.
+configurable. Round 27 resolves the byte hypotheses: text-only is 8.412 GB, HF
+BF16 weight files are 9.319828096 GB, and the full repository is 9.342907469
+GB. Which one the grader adopts remains unresolved.
 
 Hardware is `pandu` with 4 × RTX 6000 Ada 48 GB, normally using physical GPUs
 2 and 3 for data-parallel evaluation. A100-80GB is reserved for work that truly
@@ -53,7 +53,7 @@ Evaluation is generation-based, greedy plus a configured repetition penalty:
 |---|---|--:|
 | gate | hard MATH-500 | 100 |
 | checkpoint | MATH-500 + AIME25 + HMMT Feb25 | 560 |
-| holdout | AIME26 + HMMT Feb26 | 63 |
+| legacy holdout development | AIME26 + HMMT Feb26 | 63 |
 
 The Week-1 C candidate is frozen as R14 `short_c_block64_activation`; the B
 candidate is R13 `short_b_m3l4a8e8_body_token_zlib`. The repository contains a real flat-payload
@@ -87,6 +87,15 @@ damaging completed answers.
 ---
 
 ## 3. Current candidates
+
+Round 27 is authoritative for current comparisons: BF16/R13-B/R18-B/R18-C
+score `.943/.880/.852/.916` on the frozen n=560 checkpoint. C has exact gate
+replay. B does not: the same requested R18-B run changes all 100 responses and
+moves `.860→.890`. Therefore R13 is the robust B control, R18 C is the stable C
+control, and small B improvements cannot be selected until the mask/runtime
+variance is isolated. The detailed Round-13–18 narrative below is preserved as
+mechanism and submission history; its provisional-frontier language is
+superseded by this reset.
 
 ### Bucket C
 
