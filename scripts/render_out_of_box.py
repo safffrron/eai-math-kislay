@@ -41,10 +41,10 @@ FIELDS: list[dict] = [
                         },
                         {
                             "label": "Tile-parallel rANS decoded into GEMM shared memory",
-                            "status": "OPEN",
+                            "status": "BUILT",
                             "bucket": "B",
                             "note": "Round 28's independent-tile audit passes exact decodability while leaving reconstruction unchanged; it is a storage premise, not an accuracy candidate.",
-                            "gate": "PROMOTED TO PHYSICAL CODEC: require 20–40 MB beyond zlib, exact code hashes, and charged tables/offsets before kernel work.",
+                            "gate": "ROUND 29 BUILT: compiled 1 MiB order-0 rANS tiles charge frequency tables and require byte-identical SHA-256 recovery; actual bytes decide whether kernel work is earned.",
                         },
                         {
                             "label": "Reinvest entropy savings",
@@ -310,17 +310,24 @@ FIELDS: list[dict] = [
                 },
                 {
                     "label": "ASTC 6×6 fixed-block weight texture",
-                    "status": "OPEN",
+                    "status": "BUILT",
                     "bucket": "B",
                     "note": "Round 28's representative fixed-block screen reaches NMSE .03130 and improves matched MSE 57.35%; this earns one whole-model physical promotion.",
-                    "gate": "PROXY PASSED: encode all MLP/GDN/attention tiles, charge endpoints/selectors/headers, restore exactly and run the generation funnel; CUDA speed remains a hypothesis.",
+                    "gate": "ROUND 29 BUILT: selective 128-bit streams at 20/50 MB budgets charge endpoints and indices, restore exactly and enter the repeated physical funnel.",
                 },
                 {
                     "label": "SLiM joint 2:4 W4 plus analytic low-rank correction",
-                    "status": "OPEN",
+                    "status": "BUILT",
                     "bucket": "B",
                     "note": "Round 28's representative 2:4-plus-correction screen reaches NMSE .05586 and improves matched MSE 12.98%. It remains distinct from plain pruning and unstructured residuals.",
-                    "gate": "PROXY PASSED: count 2:4 indices and correction; require a legal Sparse-Marlin layout, physical B bytes, and whole-model generation before any Track-2 claim.",
+                    "gate": "ROUND 29 BUILT: whole-MLP rank-8/rank-32 physical streams charge pair selectors, W4 values, scales and BF16 recovery factors before generation.",
+                },
+                {
+                    "label": "PATCH adaptive dense/2:4 tile allocation",
+                    "status": "BUILT",
+                    "bucket": "B",
+                    "note": "Select dense W4 for the 20% of 64x128 tiles with the highest activation-weighted sparse penalty and use 2:4 W4 elsewhere, then add a charged low-rank recovery term.",
+                    "gate": "ROUND 29 NEW TERRITORY: rank-8/rank-32 physical artifacts must beat both global SLiM and repeated R13, not merely lower local error.",
                 },
                 {
                     "label": "HyperQuant transform–lattice–Rice pipeline",
@@ -439,10 +446,10 @@ FIELDS: list[dict] = [
                 },
                 {
                     "label": "Hybrid-aware structured prune → KD → W4",
-                    "status": "OPEN",
+                    "status": "BUILT",
                     "bucket": "B",
                     "note": "Round 28's coupled representative screen reaches NMSE .03085 and improves matched MSE 45.51%; prior depth pruning and sparse residuals do not test this premise.",
-                    "gate": "PROXY PASSED: build a BF16 subnet that round-trips through Transformers/vLLM and scores about ≥.85 before KD; final physical W4 must beat repeated R13.",
+                    "gate": "ROUND 29 BUILT: coupled 7296/6912 channel sets are stored at W4, restored as the mathematically equivalent zero-channel subnet, and compared with repeated R13.",
                 },
                 {
                     "label": "LiftQuant dimensional lifting",

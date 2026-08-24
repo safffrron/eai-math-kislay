@@ -3,7 +3,7 @@
 Working document. Every claim should be traceable to `RESULTS.md`,
 `EXPERIMENTS.md`, or a cited paper. Updated as results land.
 
-**Round-28 evidence freeze:** R18 grouped-JSD B and R18 answer-tail C were published for
+**Round-29 physical frontier built:** R18 grouped-JSD B and R18 answer-tail C were published for
 both tracks. Rounds 25–26 have now completed the predeclared known-tree closure.
 Round 26 physically promoted the final butterfly and sparse-residual premises;
 all four rows and their scalar control scored 0/12 with zero parse and full
@@ -22,6 +22,12 @@ STE/Fourier QAD is therefore closed at this parameterization. ASTC 6×6,
 coupled structured pruning, SLiM 2:4 plus correction, and tile entropy pass
 only representative screens and each receives one physical promotion. Exact
 evidence is frozen in `../checkpoints/CHECKPOINT-10.md`.
+Round 29 now physicalizes those four promoted branches rather than reopening a
+closed optimizer sweep. Eight real Bucket-B arms cross selective 128-bit block
+coding, whole-MLP 2:4-plus-low-rank coding, PATCH-style adaptive dense/sparse
+tiles, and coupled SwiGLU width removal. A compiled tile-rANS lane measures an
+exact lossless alternative to zlib. All lossy arms face repeated same-invocation
+R13 controls before any frontier claim.
 
 ---
 
@@ -115,6 +121,12 @@ initial physical grid. At repeated n=560 they score `.8598/.8688`, below R13
 `.8714`, with worse termination. The local arms change at most 1,587 of 3.27B
 codes. More estimator/seed sweeps on this exact-grid parameterization are
 closed; physical breadth is the next unit of experimentation.
+
+Round 29 is that physical breadth campaign. It deliberately contains only one
+depth knob per sparse family (rank 8 versus 32) and spends the rest of the
+roster on different decoder algebras. The round therefore answers both whether
+the four Round-28 proxy promotions survive whole-model packing and whether a
+tile-adaptive sparse representation is more useful than global 2:4 sparsity.
 
 The denominator audit resolves the upstream byte counts without choosing the
 grader's rule: HF weight files are 9,319,828,096 bytes and all files are

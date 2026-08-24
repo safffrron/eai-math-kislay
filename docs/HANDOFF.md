@@ -1,8 +1,9 @@
-# Handoff — Round 28 QAD closure and breadth-promotion freeze
+# Handoff — Round 29 post-exhaustion physical frontier built
 
 A factual briefing for someone picking this up cold. Checkpoints 7–10 cover
 Rounds 19–28. Round 27's immutable reset evidence and Round 28's repeated QAD
-evidence are in their respective `archived-summary.json` files. Earlier
+evidence are in their respective `archived-summary.json` files. Round 29 is
+built but has no Pandu evidence yet. Earlier
 checkpoint documents remain frozen historical snapshots.
 
 Submission links, hashes and decisions are frozen in
@@ -46,6 +47,14 @@ confidence-Fourier `.8688`; R13 remains the Bucket-B research control. Four
 breadth screens earn exact physical promotion: ASTC 6×6, coupled structured
 pruning, SLiM 2:4 plus correction, and tile entropy. The formal freeze is
 `checkpoints/CHECKPOINT-10.md`.
+
+Round 29 physicalizes that queue and adds one new adaptive-sparsity family.
+Eight actual Bucket-B artifacts span selective 128-bit block coding, global
+2:4-plus-low-rank coding, PATCH-style dense/sparse tile allocation, and coupled
+SwiGLU width removal. A compiled tile-rANS codec runs an exact lossless audit.
+All lossy arms face same-invocation R13 at n=30 and repeated n=100/n=560 before
+the sole 65k winner diagnostic. The design is
+`experiments/rounds/r29_physical_frontier/ROUND.md`.
 
 ---
 

@@ -1,6 +1,6 @@
 # Week 3 plan — close the known space, then cross the frontier
 
-Status: **ROUND 28 COMPLETE; FULL-GRID QAD CLOSED; PHYSICAL BREADTH NEXT**
+Status: **ROUND 29 BUILT; PHYSICAL POST-EXHAUSTION FRONTIER RUN PENDING**
 
 Implementation update: **ROUND 28 COMPLETE / CHECKPOINT 10 FROZEN.** The
 92-stage runner built eight charged R13-grid challengers and completed repeated
@@ -9,6 +9,14 @@ means are R13 `.8714`, global Fourier `.8598`, and confidence-Fourier `.8688`.
 The QAD branch is closed at this parameterization. ASTC, coupled structured
 pruning, SLiM and tile entropy pass only proxy screens and now require exact
 physical artifacts. See `experiments/rounds/r28_global_frontier/ROUND.md`.
+
+Round 29 implements that requirement as eight real artifacts rather than more
+representative screens. Selective ASTC-like 128-bit blocks, SLiM 2:4 plus
+rank-8/rank-32 recovery, PATCH-style adaptive dense/sparse tiles, and coupled
+SwiGLU width removal all receive actual byte accounting, restore and generation.
+An exact C++ tile-rANS lane tests the storage premise without conflating it with
+accuracy. The funnel retains repeated R13 controls and a separate 65k winner
+diagnostic. See `experiments/rounds/r29_physical_frontier/ROUND.md`.
 
 Round 27 completed 34/34 stages in 18h 02m. Frozen n=560 scores are BF16
 `.943`, R13 B `.880`, R18 B `.852`, and R18 C `.916`. C replay is exact. B

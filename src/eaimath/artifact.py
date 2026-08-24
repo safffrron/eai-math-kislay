@@ -26,6 +26,12 @@ import numpy as np
 import torch
 
 from .embedding_predictor import predict_token_rows
+from .frontier_physical import (
+    unpack_astc_6x6,
+    unpack_patch_tiles,
+    unpack_slim_2of4,
+    unpack_structured_axis,
+)
 from .model import DEFAULT_MODEL, load_model, load_tokenizer, save_checkpoint
 from .pack import (
     pack_bits,
@@ -589,6 +595,14 @@ def restore_artifact(
                 value = unpack_gptq_entry(entry)
             elif entry["kind"] == "adaptive_codebook":
                 value = unpack_adaptive_codebook(entry)
+            elif entry["kind"] == "astc_6x6":
+                value = unpack_astc_6x6(entry)
+            elif entry["kind"] == "slim_2of4":
+                value = unpack_slim_2of4(entry)
+            elif entry["kind"] == "patch_tiles":
+                value = unpack_patch_tiles(entry)
+            elif entry["kind"] == "structured_axis":
+                value = unpack_structured_axis(entry)
             elif entry["kind"] in {"quant_rows", "raw_rows"}:
                 if embedding_fill == "base":
                     selected_entry = {
