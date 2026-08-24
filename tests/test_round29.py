@@ -80,6 +80,9 @@ def test_round29_manifest_runner_and_codec_contract(tmp_path: Path) -> None:
     assert "one full-model builder per GPU" in runner
     assert "--max-new-tokens 32768" in runner
     assert "--max-new-tokens 65536" in runner
+    collector = (ROOT / "scripts/109_collect_round29.py").read_text()
+    assert 'ROOT / "live-archive.json"' in collector
+    assert 'ROOT / "archived-summary.json"' not in collector
     for candidate in (
         "astc20", "astc50", "slim_r8", "slim_r32",
         "patch_r8", "patch_r32", "width_k7296", "width_k6912",

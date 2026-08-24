@@ -53,6 +53,11 @@ Generated logs, generations, checkpoints, and `.work/` are ignored. Durable
 evidence is a tracked record JSON, `archived-summary.json`, `ROUND.md`, or weekly
 manifest—not a raw log or expanded model.
 
+Collectors running on Pandu must write machine evidence as `live-*.json`
+(normally `live-archive.json`). Only the reviewed local analysis may create the
+tracked `archived-summary.json`. This prevents a generated untracked file from
+blocking the later pull that delivers its reviewed freeze.
+
 The repository root contains only entry points and project configuration. New
 human-authored Markdown belongs in the matching `docs/` category; a round's
 implementation notes stay beside that round as `experiments/rounds/rNN_*/ROUND.md`.

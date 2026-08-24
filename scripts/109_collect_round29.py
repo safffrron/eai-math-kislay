@@ -102,7 +102,10 @@ def main() -> None:
         "selections": selections,
         "diagnostics": diagnostics,
     }
-    (ROOT / "archived-summary.json").write_text(json.dumps(report, indent=2) + "\n")
+    # This is GPU-side live evidence, not the reviewed research freeze.  Keep
+    # it under the ignored live-* namespace so a later commit of the analyzed
+    # archived-summary.json cannot block `git pull` on Pandu.
+    (ROOT / "live-archive.json").write_text(json.dumps(report, indent=2) + "\n")
     print("ROUND 29 COMPLETE")
 
 
