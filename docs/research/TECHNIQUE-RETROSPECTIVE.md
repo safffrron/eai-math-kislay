@@ -1,6 +1,6 @@
-# Technical retrospective after the Round 27 measurement reset
+# Technical retrospective after the Round 28 full-grid QAD closure
 
-This is the mechanism-level view of rounds 1–27 and the Week-2 submission.
+This is the mechanism-level view of rounds 1–28 and the Week-2 submission.
 Chronological details remain in each round document. Here, a technique
 counts as a model improvement only when a physically valid artifact improves
 generation—not when a proxy loss, nominal bit count, or uncharged model moves.
@@ -12,6 +12,13 @@ generation—not when a proxy loss, nominal bit count, or uncharged model moves.
 | A / 10% | no correct candidate | none | pause; every training-free and local-learning path scored zero |
 | B / 20% | R18 `.896` historical; **R13 `.880` frozen reset** | R18 `.852` frozen reset | historical JSD gain did not replicate; use R13 as the research control |
 | C / 40% | R18 `.946` historical; **`.916` frozen reset** | exact gate replay; Round-23 `.918` | stable retained C control |
+
+Round 28 moves no frontier and closes the tested all-body exact-grid QAD
+parameterization. All four global arms retain step zero, so their n=30/n=100
+score differences are pure measurement variation. Repeated n=560 means are
+R13 `.8714`, global Fourier `.8598`, and confidence-Fourier `.8688`. The local
+arms move at most 1,587 of 3.27B codes. ASTC, coupled structured pruning, SLiM
+and tile entropy pass bounded screens but remain unbuilt physical premises.
 
 Round 25 also moves no frontier. Its direct GDN code map wins the n=100 gate
 at `.910` but scores `.861` over n=560 versus `.889` for same-run R18. The
@@ -59,6 +66,37 @@ grader's rule, the search has been locally optimizing under ceilings that are
 181.6 MB and 367.9 MB too low. The opportunity is real but remains conditional
 on evaluator accounting; the project records both denominators and silently
 adopts neither.
+
+## Round 28 makes the variance causal
+
+Round 27 showed non-exact B replay; Round 28 supplies the missing no-change
+experiment. All four sequence-global QAD artifacts serialize the same deployed
+code grid as their initialization. Nonetheless their small-gate accuracies
+differ, confidence-Fourier ranges `.850–.930` across n=100 repeats, and R13
+itself ranges `.900–.850`. Because the physical treatment is null, these
+differences cannot be credited to compression training.
+
+The repeated checkpoint prevents the resulting winner's curse. Confidence-
+Fourier wins the candidate-only n=100 mean at `.890`, then scores `.8688` over
+two n=560 runs versus `.8714` for R13. It also has lower parse and higher
+truncation. This is stronger than an ordinary negative comparison: the method
+fails its mechanism gate (no realized code motion, no held-out JSD change) and
+its model-selection gate.
+
+Matrix-local QAD reaches the same boundary differently. Scale optimization
+reduces a weighted proxy by 1.75% without changing codes; fixed-scale STE moves
+only 1,587 of 3.27B codes; Fourier variants move three and one. These results
+close more learning-rate/estimator/seed sweeps over the same independent
+integer grid. Reopening discrete training requires a parameterization that
+crosses thresholds and a behavioral held-out objective that improves before
+generation.
+
+The breadth screens are deliberately weaker evidence. ASTC, structured
+pruning and SLiM improve representative reconstruction, while tile entropy
+passes an exact-storage premise. They are promotion rights, not model wins.
+The next audit must construct and charge each whole-model representation; the
+project will no longer count a five-second proxy as equivalent to a generated
+candidate.
 
 ## The search was broad inside one increasingly local basin
 

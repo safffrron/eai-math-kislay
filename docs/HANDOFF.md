@@ -1,9 +1,8 @@
-# Handoff — Week-2 submissions and Round 27 measurement reset complete
+# Handoff — Round 28 QAD closure and breadth-promotion freeze
 
-A factual briefing for someone picking this up cold. Checkpoints 7–9 cover
-Rounds 19–25; Round 26 evidence is archived with its round and Round 27's
-immutable reset evidence is in
-`experiments/rounds/r27_measurement_reset/archived-summary.json`. Earlier
+A factual briefing for someone picking this up cold. Checkpoints 7–10 cover
+Rounds 19–28. Round 27's immutable reset evidence and Round 28's repeated QAD
+evidence are in their respective `archived-summary.json` files. Earlier
 checkpoint documents remain frozen historical snapshots.
 
 Submission links, hashes and decisions are frozen in
@@ -39,15 +38,14 @@ Hardware is `pandu` with 4 × RTX 6000 Ada 48 GB, normally using physical GPUs
 2 and 3 for data-parallel evaluation. A100-80GB is reserved for work that truly
 needs it. Code is edited locally, pushed to GitHub, then pulled on the server.
 
-Round 28 is the active campaign. It is a 92-stage, multi-day, resumable suite
-under `experiments/rounds/r28_global_frontier`. It runs eight breadth screens,
-four matrix-wise exact-grid code/scale arms, and four genuinely global
-sequence-level full-grid distillation arms. It defaults generation to 90% vLLM
-memory utilization, launches one matrix shard from every local arm per supplied
-GPU, and runs global models in one-per-GPU waves. Each expensive matrix is
-atomically resumable; candidate artifacts are physically packed and charged
-before any generation. The round checkpoints only after repeated n=560
-evidence arrives.
+Round 28 is complete: 92/92 stages in 7h57m on two GPUs. Eight QAD artifacts
+were physically packed and evaluated, but no frontier moved. All four global
+arms retained step zero—zero changed deployed codes and unchanged held-out
+JSD. Repeated n=560 means are R13 `.8714`, global Fourier `.8598`, and global
+confidence-Fourier `.8688`; R13 remains the Bucket-B research control. Four
+breadth screens earn exact physical promotion: ASTC 6×6, coupled structured
+pruning, SLiM 2:4 plus correction, and tile entropy. The formal freeze is
+`checkpoints/CHECKPOINT-10.md`.
 
 ---
 
@@ -98,14 +96,14 @@ damaging completed answers.
 
 ## 3. Current candidates
 
-Round 27 is authoritative for current comparisons: BF16/R13-B/R18-B/R18-C
-score `.943/.880/.852/.916` on the frozen n=560 checkpoint. C has exact gate
-replay. B does not: the same requested R18-B run changes all 100 responses and
-moves `.860→.890`. Therefore R13 is the robust B control, R18 C is the stable C
-control, and small B improvements cannot be selected until the mask/runtime
-variance is isolated. The detailed Round-13–18 narrative below is preserved as
-mechanism and submission history; its provisional-frontier language is
-superseded by this reset.
+Round 27 remains the immutable cross-model reference: BF16/R13-B/R18-B/R18-C
+score `.943/.880/.852/.916`. Round 28 adds the authoritative same-invocation B
+replication: identical R13 runs score `.882/.861`, while two step-zero global
+QAD artifacts produce different outputs and lower repeated means. This proves
+that small B improvements cannot be selected from one n=30/n=100 maximum.
+R13 is the robust B control and R18 C the stable C control. The detailed
+Round-13–18 narrative below is preserved as mechanism and submission history;
+its provisional-frontier language is superseded by the reset and replication.
 
 ### Bucket C
 

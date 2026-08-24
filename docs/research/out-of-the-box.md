@@ -28,8 +28,8 @@ input/output vocabulary storage.
 |   |         why: Decode the identical GPTQ, ternary, sparse or VQ symbols; accuracy must be bit-identical.
 |   |         gate: Count streams, tables and decoder; exact code hash is mandatory.
 |   |-- [ ] Tile-parallel rANS decoded into GEMM shared memory  [bucket B]
-|   |         why: ISCA 2026 makes the earlier context-rANS idea concrete: independent tile streams can be decoded while the previous tile feeds MMA. Audit R13 after zlib before building a kernel.
-|   |         gate: Proceed only for 20–40 MB of measured savings beyond zlib; restore exact integer codes and charge tables, offsets and initial states.
+|   |         why: Round 28's independent-tile audit passes exact decodability while leaving reconstruction unchanged; it is a storage premise, not an accuracy candidate.
+|   |         gate: PROMOTED TO PHYSICAL CODEC: require 20–40 MB beyond zlib, exact code hashes, and charged tables/offsets before kernel work.
 |   `-- [+] Reinvest entropy savings  [bucket A/B]
 |             why: Upgrade only groups with the largest activation-weighted distortion per added byte.
 |             gate: Round 13 passed: 164.46 MB funded W3/W4/W8 and B=.879. Round 14 then closed extra rows/W9+: best .868.
@@ -143,12 +143,12 @@ Sources: [Nonlinear balanced reduction](https://arxiv.org/abs/2207.14387), [Bala
 |-- [x] Fractional-bit trellis palette  [bucket A/B]
 |         why: Use QTIP/Q-Palette-style stateful trellis codes so effective vector dimension is not limited by an exponentially large codebook. Fractional rates let the physical allocator spend 1.5/1.75/2.25/... bits rather than jumping by a whole bit.
 |         gate: FAILED WHOLE MODEL: the Round-24 parity-lattice proxy improved local activation error 75.40% and recurrence drift 45.92%, then scored 0/30.
-|-- [+] ASTC 6×6 fixed-block weight texture  [bucket B]
-|         why: One 128-bit endpoint/interpolation block represents 36 weights (3.556 bpw). Apple used ASTC for decoder weights; projected Qwen body plus 4-bit 30K embedding is near 1.625 GB before metadata.
-|         gate: Encode representative MLP/GDN/attention tiles with ARM's reference codec, charge all metadata, and promote only if activation behavior survives; CUDA speed remains a hypothesis.
-|-- [+] SLiM joint 2:4 W4 plus analytic low-rank correction  [bucket B]
-|         why: Jointly solve hardware-valid sparsity and quantization error, then execute through Sparse-Marlin. Distinct from plain pruning or the repo's unstructured residuals.
-|         gate: Count 2:4 indices and correction; require a legal Sparse-Marlin layout, physical B bytes, and whole-model generation before any Track-2 claim.
+|-- [ ] ASTC 6×6 fixed-block weight texture  [bucket B]
+|         why: Round 28's representative fixed-block screen reaches NMSE .03130 and improves matched MSE 57.35%; this earns one whole-model physical promotion.
+|         gate: PROXY PASSED: encode all MLP/GDN/attention tiles, charge endpoints/selectors/headers, restore exactly and run the generation funnel; CUDA speed remains a hypothesis.
+|-- [ ] SLiM joint 2:4 W4 plus analytic low-rank correction  [bucket B]
+|         why: Round 28's representative 2:4-plus-correction screen reaches NMSE .05586 and improves matched MSE 12.98%. It remains distinct from plain pruning and unstructured residuals.
+|         gate: PROXY PASSED: count 2:4 indices and correction; require a legal Sparse-Marlin layout, physical B bytes, and whole-model generation before any Track-2 claim.
 |-- [ ] HyperQuant transform–lattice–Rice pipeline  [bucket B]
 |         why: Faithfully combine randomized tile transforms, optimal lattices, bit stripping and Rice entropy coding; Round 24 tested only a parity-lattice proxy.
 |         gate: Wait for usable implementation or reproduce one complete tile codec; charge variable streams, scales, seeds and tables.
@@ -188,25 +188,31 @@ Sources: [TensorGPT](https://arxiv.org/abs/2307.00526), [Model fusion via optima
 
 ```text
 [+] Exploit exact invariances before low-dimensional approximation
-|     why: Round 28 implements the first global deployed-grid campaign plus bounded architecture-changing screens; results remain pending.
-|-- [+] Full-weight fixed-grid quantization-aware distillation  [bucket B]
-|   |     why: Train every BF16 shadow weight while the student forward uses the exact R13 mixed-bit grid; pack only realized codes/scales. This is not R18 side-LoRA or R25 low-rank code movement.
-|   |     gate: Step-zero bit identity; >0.01% all-body code churn; ≥20% held-out KL reduction; two matched n=560 repeats; actual charged .ptz bytes.
-|   |-- [+] StableQAT backward estimator  [bucket B/A]
-|   |         why: Replace STE with the published rotated damped Fourier surrogate at identical data/grid/init; use only if code balance and physical n=30 improve.
-|   |         gate: One matched ablation, not a new rank/seed sweep.
-|   `-- [ ] Low-entropy and student-prefix reasoning repair  [bucket B]
+|     why: Round 28 closes its full-grid QAD parameterization at step zero and promotes only ASTC, structured pruning, SLiM and tile entropy to physical tests.
+|-- [x] Full-weight fixed-grid quantization-aware distillation  [bucket B]
+|   |     why: Round 28 trains the exact R13 mixed-bit grid with matrix-local and sequence-global objectives, then packs only realized codes/scales.
+|   |     gate: FAILED: every global arm selects step zero, changes no deployed code and leaves held-out JSD unchanged; repeated n=560 remains below R13.
+|   |-- [x] StableQAT backward estimator  [bucket B/A]
+|   |         why: Round 28 matches fixed-scale and code-plus-scale Fourier surrogates against STE at identical data/grid initialization.
+|   |         gate: FAILED AS TESTED: local Fourier moves 3/1 codes and global Fourier arms retain step zero; do not run another estimator/seed sweep.
+|   `-- [x] Low-entropy and student-prefix reasoning repair  [bucket B]
 |             why: Weight confident symbolic decisions and train on prefixes visited by the quantized student after ordinary QAD proves healthy.
-|             gate: Fewer symbolic flips, later first divergence, preserved verification/backtracking and repeated accuracy gain.
-|-- [+] Hybrid-aware structured prune → KD → W4  [bucket B]
-|         why: Remove 20–25% admissible coupled GDN/FFN/head structure, globally distill the coherent subnetwork, then spend four bits on retained weights. Prior depth pruning and sparse residuals do not test this.
-|         gate: BF16 subnet round-trips through Transformers/vLLM and scores about ≥.85 gate before KD; final physical W4 beats repeated R13 controls.
-|-- [+] LiftQuant dimensional lifting  [bucket B]
+|             gate: PRECONDITION FAILED: ordinary and confidence-weighted Round-28 QAD both retain step zero, so this dependent refinement is not earned.
+|-- [ ] Hybrid-aware structured prune → KD → W4  [bucket B]
+|         why: Round 28's coupled representative screen reaches NMSE .03085 and improves matched MSE 45.51%; prior depth pruning and sparse residuals do not test this premise.
+|         gate: PROXY PASSED: build a BF16 subnet that round-trips through Transformers/vLLM and scores about ≥.85 before KD; final physical W4 must beat repeated R13.
+|-- [x] LiftQuant dimensional lifting  [bucket B]
 |         why: Lift short vectors into larger binary sign vectors and decode through a shared projection. Distinct from NanoQuant low-rank binary bases; official Qwen3.5 and BitBLAS paths exist.
-|         gate: Faithful 3-bpw port, charged projection/transforms, exact restore and n=12→30→100→560 physical funnel.
-|-- [+] SchurQuant discrete residual optimization  [bucket B]
+|         gate: FAILED BOUNDED PORT: Round 28 NMSE .09027 and MSE 83.23% worse than its matched control; no whole-model artifact earned.
+|-- [x] SchurQuant discrete residual optimization  [bucket B]
 |         why: Schur complements, quantized-prefix reconstruction, residual-add targets and teacher-decision weighting directly address local-MSE/model-quality mismatch.
-|         gate: Reproduce one full Qwen3.5 block before full model; do not wait for a favorable local-MSE rank to run the bounded generation gate.
+|         gate: FAILED BOUNDED PORT: Round 28 NMSE .22727 and MSE 199.36% worse; no full-model promotion.
+|-- [x] Function-preserving signed transform  [bucket B]
+|         why: Round 28 tests a bounded signed reparameterization on the shared real-Qwen field.
+|         gate: FAILED: NMSE .06381 with no MSE improvement over the matched representation.
+|-- [x] Causal super-weight preservation  [bucket B]
+|         why: Round 28 protects the bounded set of weights with the largest measured causal leverage.
+|         gate: FAILED PROMOTION: NMSE .06193 and only 1.78% MSE improvement, below the frozen screen threshold.
 |-- [x] Round-24 signature-aligned predictive residual  [bucket A]
 |         why: Match same-shaped MLP rows by deterministic signatures before anchor-plus-residual prediction; this is a cheap alignment premise, not an optimal-transport solver.
 |         gate: FAILED PROMOTION: only 13.35% activation-MSE and 6.67% recurrence gains, below the frozen threshold.

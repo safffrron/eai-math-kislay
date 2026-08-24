@@ -1,13 +1,14 @@
 # Week 3 plan — close the known space, then cross the frontier
 
-Status: **ROUND 27 COMPLETE; LOCAL/PTQ TREE CLOSED; RESET EXPOSED B NONDETERMINISM**
+Status: **ROUND 28 COMPLETE; FULL-GRID QAD CLOSED; PHYSICAL BREADTH NEXT**
 
-Implementation update: **ROUND 28 BUILT / EVIDENCE PENDING.** The 92-stage
-runner closes eight remaining representation premises and trains eight charged
-R13-grid challengers. Four are all-matrix activation/Fisher arms; four train
-every deployed code through whole-sequence grouped teacher JSD. The funnel
-uses repeated n=100 and n=560 runs because Round 27 invalidated single-run B
-deltas. See `experiments/rounds/r28_global_frontier/ROUND.md`.
+Implementation update: **ROUND 28 COMPLETE / CHECKPOINT 10 FROZEN.** The
+92-stage runner built eight charged R13-grid challengers and completed repeated
+n=100/n=560 selection. All global arms select step zero, and repeated n=560
+means are R13 `.8714`, global Fourier `.8598`, and confidence-Fourier `.8688`.
+The QAD branch is closed at this parameterization. ASTC, coupled structured
+pruning, SLiM and tile entropy pass only proxy screens and now require exact
+physical artifacts. See `experiments/rounds/r28_global_frontier/ROUND.md`.
 
 Round 27 completed 34/34 stages in 18h 02m. Frozen n=560 scores are BF16
 `.943`, R13 B `.880`, R18 B `.852`, and R18 C `.916`. C replay is exact. B
@@ -254,3 +255,25 @@ that reset passes.
 - Use n=12/30 signal gates and n=100 gates before any n=560 evaluation; run
   R18 physical incumbents only for bands that produce a challenger.
 - Use a 30-minute progress heartbeat and make every completed stage resumable.
+
+## Round 28 result
+
+Round 28 completed 92/92 stages in 7h57m. The physical and evaluation harness
+is healthy, but the full-grid learning premise fails its own falsifier. Local
+scale/STE/Fourier arms change `0/1,587/3/1` of 3.27B codes. Every sequence-global
+arm selects step zero and leaves held-out JSD unchanged. The apparent n=100
+Fourier lead is therefore execution variance around the R13 function.
+
+Repeated n=560 makes the decision robust: R13 scores `.8821/.8607` (pooled
+`.8714`), global Fourier `.8571/.8625` (`.8598`), and confidence-Fourier
+`.8643/.8732` (`.8688`). R13 leads the nominal winner by three correct answers
+over 1,120 rows and has healthier parse/truncation. No Round-28 artifact is
+retained as a frontier.
+
+The breadth lane is now the active queue. ASTC 6×6 and coupled structured
+pruning improve representative MSE by 57.35% and 45.51%; SLiM improves it by
+12.98%; tile entropy passes as a storage premise. Each receives exactly one
+charged whole-model promotion. LiftQuant-like lifting, Schur residuals, signed
+transforms and super-weight preservation fail their project-native screens.
+The next campaign must count physical models and generations explicitly rather
+than present proxy screens or weighted stage minutes as experiment breadth.

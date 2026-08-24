@@ -3,7 +3,7 @@
 Working document. Every claim should be traceable to `RESULTS.md`,
 `EXPERIMENTS.md`, or a cited paper. Updated as results land.
 
-**Round-28 build freeze:** R18 grouped-JSD B and R18 answer-tail C were published for
+**Round-28 evidence freeze:** R18 grouped-JSD B and R18 answer-tail C were published for
 both tracks. Rounds 25–26 have now completed the predeclared known-tree closure.
 Round 26 physically promoted the final butterfly and sparse-residual premises;
 all four rows and their scalar control scored 0/12 with zero parse and full
@@ -14,12 +14,14 @@ global method space. Round 27 completed the measurement/provenance reset. Its
 frozen checkpoint reverses the B adapter ordering (R13 `.880`, R18 `.852`),
 confirms C at `.916`, and exposes non-exact B replay. The immediate constraint
 on new work is therefore replicated measurement, not another local variant.
-Round 28 is now built as a 92-stage, multi-day campaign: eight distinct
-real-Qwen representation screens, four all-matrix exact-grid recovery arms,
-four full-grid sequence-level teacher-JSD arms, actual post-zlib charging, and
-repeated n=100/n=560 selection against R13. All supplied GPUs are used; vLLM
-defaults to 0.90 memory utilization. Results, not local proxy scores, decide
-which branch survives into the post-round checkpoint.
+Round 28 completed 92/92 stages in 7h57m. All eight QAD artifacts fit and
+restore, but the four global arms retain step zero: no deployed codes change
+and held-out JSD is unchanged. Repeated n=560 means are R13 `.8714`, global
+Fourier `.8598`, and confidence-Fourier `.8688`. Exact-grid all-body
+STE/Fourier QAD is therefore closed at this parameterization. ASTC 6×6,
+coupled structured pruning, SLiM 2:4 plus correction, and tile entropy pass
+only representative screens and each receives one physical promotion. Exact
+evidence is frozen in `../checkpoints/CHECKPOINT-10.md`.
 
 ---
 
@@ -105,6 +107,14 @@ requested repeat changes all 100 gate responses and shifts accuracy by three
 points. The grouped-JSD result remains historically interesting but is no
 longer a robust frontier claim. The next harness must isolate B mask/runtime
 nondeterminism before using one- or two-point improvements as selection rules.
+
+Round 28 turns that warning into a controlled mechanism result. R13 itself
+moves `.900→.850` across n=100 repeats and `.882→.861` across n=560 repeats.
+Two global Fourier arms appear to win n=100 at mean `.890`, but both retain the
+initial physical grid. At repeated n=560 they score `.8598/.8688`, below R13
+`.8714`, with worse termination. The local arms change at most 1,587 of 3.27B
+codes. More estimator/seed sweeps on this exact-grid parameterization are
+closed; physical breadth is the next unit of experimentation.
 
 The denominator audit resolves the upstream byte counts without choosing the
 grader's rule: HF weight files are 9,319,828,096 bytes and all files are
@@ -844,3 +854,7 @@ artifact itself belongs in the prescribed Hugging Face repository.
 | Aug 23 | **Do not attribute the B EOS contrast causally** | C replay is exact and explicit/implicit outputs match; B changes all responses even under an ordinary identical repeat, so its EOS difference is confounded |
 | Aug 23 | **Retain a 65k evaluation arm** | on 60 hard problems 32k→65k raises B `.350→.450` and C `.583→.650`, with every truncated generation incorrect |
 | Aug 23 | **Treat the denominator as unresolved but no longer unknown** | resolved HF weights are 9.319828096 GB; historical ceilings leave 181.6 MB B and 367.9 MB C capacity unused if the grader uses original weight bytes |
+| Aug 24 | **Close tested full-grid QAD at step zero** | all four global arms change zero deployed codes and leave held-out JSD unchanged; local arms move at most 1,587/3.27B codes |
+| Aug 24 | **Retain R13 after repeated Round-28 measurement** | pooled n=560 is R13 `.8714`, confidence-Fourier `.8688`, uniform Fourier `.8598`; the nominal QAD winner loses parse and termination too |
+| Aug 24 | **Treat small B gates as coherence filters only** | unchanged confidence-Fourier ranges `.850→.930` at n=100 and R13 `.882→.861` at n=560, directly measuring execution variance and winner's curse |
+| Aug 24 | **Physicalize the four passing breadth screens** | ASTC, structured pruning, SLiM and tile entropy pass bounded proxies; none is a model claim until exact bytes, restore and generation pass |
