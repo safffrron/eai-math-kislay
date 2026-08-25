@@ -41,10 +41,10 @@ FIELDS: list[dict] = [
                         },
                         {
                             "label": "Tile-parallel rANS decoded into GEMM shared memory",
-                            "status": "BUILT",
+                            "status": "DEAD",
                             "bucket": "B",
                             "note": "Round 28's independent-tile audit passes exact decodability while leaving reconstruction unchanged; it is a storage premise, not an accuracy candidate.",
-                            "gate": "ROUND 29 BUILT: compiled 1 MiB order-0 rANS tiles charge frequency tables and require byte-identical SHA-256 recovery; actual bytes decide whether kernel work is earned.",
+                            "gate": "ROUND 29 PHYSICAL CLOSE: byte-identical 1 MiB order-0 tiles are 1,025,138 bytes larger than zlib. Reopen only with semantic contexts, not a tile-size sweep.",
                         },
                         {
                             "label": "Reinvest entropy savings",
@@ -310,24 +310,24 @@ FIELDS: list[dict] = [
                 },
                 {
                     "label": "ASTC 6×6 fixed-block weight texture",
-                    "status": "BUILT",
+                    "status": "DEAD",
                     "bucket": "B",
                     "note": "Round 28's representative fixed-block screen reaches NMSE .03130 and improves matched MSE 57.35%; this earns one whole-model physical promotion.",
-                    "gate": "ROUND 29 BUILT: selective 128-bit streams at 20/50 MB budgets charge endpoints and indices, restore exactly and enter the repeated physical funnel.",
+                    "gate": "ROUND 29 PHYSICAL CLOSE: ASTC-20 scores 966/1120 versus matched R13 968/1120 and has worse termination; ASTC-50 is 12.90 MB oversize. Near-neutral, not a frontier.",
                 },
                 {
                     "label": "SLiM joint 2:4 W4 plus analytic low-rank correction",
-                    "status": "BUILT",
+                    "status": "DEAD",
                     "bucket": "B",
                     "note": "Round 28's representative 2:4-plus-correction screen reaches NMSE .05586 and improves matched MSE 12.98%. It remains distinct from plain pruning and unstructured residuals.",
-                    "gate": "ROUND 29 BUILT: whole-MLP rank-8/rank-32 physical streams charge pair selectors, W4 values, scales and BF16 recovery factors before generation.",
+                    "gate": "FAILED WHOLE MODEL: charged rank-8/rank-32 artifacts fit but score 1/30 and 0/30; slightly lower rank-32 RMSE does not restore coherence.",
                 },
                 {
                     "label": "PATCH adaptive dense/2:4 tile allocation",
-                    "status": "BUILT",
+                    "status": "DEAD",
                     "bucket": "B",
                     "note": "Select dense W4 for the 20% of 64x128 tiles with the highest activation-weighted sparse penalty and use 2:4 W4 elsewhere, then add a charged low-rank recovery term.",
-                    "gate": "ROUND 29 NEW TERRITORY: rank-8/rank-32 physical artifacts must beat both global SLiM and repeated R13, not merely lower local error.",
+                    "gate": "FAILED WHOLE MODEL: rank 32 rises to 6/30 from rank 8's 1/30 but remains incoherent; close minor rank/tile-fraction sweeps of this port.",
                 },
                 {
                     "label": "HyperQuant transform–lattice–Rice pipeline",
@@ -446,10 +446,10 @@ FIELDS: list[dict] = [
                 },
                 {
                     "label": "Hybrid-aware structured prune → KD → W4",
-                    "status": "BUILT",
+                    "status": "OPEN",
                     "bucket": "B",
                     "note": "Round 28's coupled representative screen reaches NMSE .03085 and improves matched MSE 45.51%; prior depth pruning and sparse residuals do not test this premise.",
-                    "gate": "ROUND 29 BUILT: coupled 7296/6912 channel sets are stored at W4, restored as the mathematically equivalent zero-channel subnet, and compared with repeated R13.",
+                    "gate": "PARTIAL ROUND 29 PASS: width 7296 stays coherent and frees 88.7 MB but loses 50/1120 without KD. Width-only selection is closed; behavioral distillation before W4 is the one earned continuation.",
                 },
                 {
                     "label": "LiftQuant dimensional lifting",

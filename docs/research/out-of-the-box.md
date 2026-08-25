@@ -27,9 +27,9 @@ input/output vocabulary storage.
 |   |-- [+] Streaming zlib physical repack; context-rANS refinement  [bucket A/B]
 |   |         why: Decode the identical GPTQ, ternary, sparse or VQ symbols; accuracy must be bit-identical.
 |   |         gate: Count streams, tables and decoder; exact code hash is mandatory.
-|   |-- [+] Tile-parallel rANS decoded into GEMM shared memory  [bucket B]
+|   |-- [x] Tile-parallel rANS decoded into GEMM shared memory  [bucket B]
 |   |         why: Round 28's independent-tile audit passes exact decodability while leaving reconstruction unchanged; it is a storage premise, not an accuracy candidate.
-|   |         gate: ROUND 29 BUILT: compiled 1 MiB order-0 rANS tiles charge frequency tables and require byte-identical SHA-256 recovery; actual bytes decide whether kernel work is earned.
+|   |         gate: ROUND 29 PHYSICAL CLOSE: byte-identical 1 MiB order-0 tiles are 1,025,138 bytes larger than zlib. Reopen only with semantic contexts, not a tile-size sweep.
 |   `-- [+] Reinvest entropy savings  [bucket A/B]
 |             why: Upgrade only groups with the largest activation-weighted distortion per added byte.
 |             gate: Round 13 passed: 164.46 MB funded W3/W4/W8 and B=.879. Round 14 then closed extra rows/W9+: best .868.
@@ -143,15 +143,15 @@ Sources: [Nonlinear balanced reduction](https://arxiv.org/abs/2207.14387), [Bala
 |-- [x] Fractional-bit trellis palette  [bucket A/B]
 |         why: Use QTIP/Q-Palette-style stateful trellis codes so effective vector dimension is not limited by an exponentially large codebook. Fractional rates let the physical allocator spend 1.5/1.75/2.25/... bits rather than jumping by a whole bit.
 |         gate: FAILED WHOLE MODEL: the Round-24 parity-lattice proxy improved local activation error 75.40% and recurrence drift 45.92%, then scored 0/30.
-|-- [+] ASTC 6×6 fixed-block weight texture  [bucket B]
+|-- [x] ASTC 6×6 fixed-block weight texture  [bucket B]
 |         why: Round 28's representative fixed-block screen reaches NMSE .03130 and improves matched MSE 57.35%; this earns one whole-model physical promotion.
-|         gate: ROUND 29 BUILT: selective 128-bit streams at 20/50 MB budgets charge endpoints and indices, restore exactly and enter the repeated physical funnel.
-|-- [+] SLiM joint 2:4 W4 plus analytic low-rank correction  [bucket B]
+|         gate: ROUND 29 PHYSICAL CLOSE: ASTC-20 scores 966/1120 versus matched R13 968/1120 and has worse termination; ASTC-50 is 12.90 MB oversize. Near-neutral, not a frontier.
+|-- [x] SLiM joint 2:4 W4 plus analytic low-rank correction  [bucket B]
 |         why: Round 28's representative 2:4-plus-correction screen reaches NMSE .05586 and improves matched MSE 12.98%. It remains distinct from plain pruning and unstructured residuals.
-|         gate: ROUND 29 BUILT: whole-MLP rank-8/rank-32 physical streams charge pair selectors, W4 values, scales and BF16 recovery factors before generation.
-|-- [+] PATCH adaptive dense/2:4 tile allocation  [bucket B]
+|         gate: FAILED WHOLE MODEL: charged rank-8/rank-32 artifacts fit but score 1/30 and 0/30; slightly lower rank-32 RMSE does not restore coherence.
+|-- [x] PATCH adaptive dense/2:4 tile allocation  [bucket B]
 |         why: Select dense W4 for the 20% of 64x128 tiles with the highest activation-weighted sparse penalty and use 2:4 W4 elsewhere, then add a charged low-rank recovery term.
-|         gate: ROUND 29 NEW TERRITORY: rank-8/rank-32 physical artifacts must beat both global SLiM and repeated R13, not merely lower local error.
+|         gate: FAILED WHOLE MODEL: rank 32 rises to 6/30 from rank 8's 1/30 but remains incoherent; close minor rank/tile-fraction sweeps of this port.
 |-- [ ] HyperQuant transform–lattice–Rice pipeline  [bucket B]
 |         why: Faithfully combine randomized tile transforms, optimal lattices, bit stripping and Rice entropy coding; Round 24 tested only a parity-lattice proxy.
 |         gate: Wait for usable implementation or reproduce one complete tile codec; charge variable streams, scales, seeds and tables.
@@ -201,9 +201,9 @@ Sources: [TensorGPT](https://arxiv.org/abs/2307.00526), [Model fusion via optima
 |   `-- [x] Low-entropy and student-prefix reasoning repair  [bucket B]
 |             why: Weight confident symbolic decisions and train on prefixes visited by the quantized student after ordinary QAD proves healthy.
 |             gate: PRECONDITION FAILED: ordinary and confidence-weighted Round-28 QAD both retain step zero, so this dependent refinement is not earned.
-|-- [+] Hybrid-aware structured prune → KD → W4  [bucket B]
+|-- [ ] Hybrid-aware structured prune → KD → W4  [bucket B]
 |         why: Round 28's coupled representative screen reaches NMSE .03085 and improves matched MSE 45.51%; prior depth pruning and sparse residuals do not test this premise.
-|         gate: ROUND 29 BUILT: coupled 7296/6912 channel sets are stored at W4, restored as the mathematically equivalent zero-channel subnet, and compared with repeated R13.
+|         gate: PARTIAL ROUND 29 PASS: width 7296 stays coherent and frees 88.7 MB but loses 50/1120 without KD. Width-only selection is closed; behavioral distillation before W4 is the one earned continuation.
 |-- [x] LiftQuant dimensional lifting  [bucket B]
 |         why: Lift short vectors into larger binary sign vectors and decode through a shared projection. Distinct from NanoQuant low-rank binary bases; official Qwen3.5 and BitBLAS paths exist.
 |         gate: FAILED BOUNDED PORT: Round 28 NMSE .09027 and MSE 83.23% worse than its matched control; no whole-model artifact earned.

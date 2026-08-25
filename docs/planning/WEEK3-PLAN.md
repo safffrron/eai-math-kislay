@@ -1,6 +1,6 @@
 # Week 3 plan — close the known space, then cross the frontier
 
-Status: **ROUND 29 BUILT; PHYSICAL POST-EXHAUSTION FRONTIER RUN PENDING**
+Status: **ROUND 29 COMPLETE; NO NEW FRONTIER; STRUCTURED-DISTILLATION PRECURSOR RETAINED**
 
 Implementation update: **ROUND 28 COMPLETE / CHECKPOINT 10 FROZEN.** The
 92-stage runner built eight charged R13-grid challengers and completed repeated
@@ -10,13 +10,17 @@ The QAD branch is closed at this parameterization. ASTC, coupled structured
 pruning, SLiM and tile entropy pass only proxy screens and now require exact
 physical artifacts. See `experiments/rounds/r28_global_frontier/ROUND.md`.
 
-Round 29 implements that requirement as eight real artifacts rather than more
-representative screens. Selective ASTC-like 128-bit blocks, SLiM 2:4 plus
-rank-8/rank-32 recovery, PATCH-style adaptive dense/sparse tiles, and coupled
-SwiGLU width removal all receive actual byte accounting, restore and generation.
-An exact C++ tile-rANS lane tests the storage premise without conflating it with
-accuracy. The funnel retains repeated R13 controls and a separate 65k winner
-diagnostic. See `experiments/rounds/r29_physical_frontier/ROUND.md`.
+Round 29 implemented that requirement as eight real artifacts rather than more
+representative screens. It completed 78/78 stages in 12h58m. Selective
+ASTC-20 is nearly neutral but trails matched R13 966/1120 to 968/1120 and has
+worse termination. SLiM and PATCH rank-8/rank-32 ports fail n=30 coherence.
+The 7296-wide coupled subnet remains coherent but scores 918/1120; the
+6912-wide endpoint is worse at n=100. Exact C++ tile-rANS round-trips but costs
+1,025,138 bytes more than zlib. No frontier moves. The only remaining depth
+right is the step Round 28 originally specified but Round 29 did not execute:
+behavioral distillation/recovery of the coherent structured subnet before W4.
+See `experiments/rounds/r29_physical_frontier/ROUND.md` and
+`docs/checkpoints/CHECKPOINT-11.md`.
 
 Round 27 completed 34/34 stages in 18h 02m. Frozen n=560 scores are BF16
 `.943`, R13 B `.880`, R18 B `.852`, and R18 C `.916`. C replay is exact. B
@@ -278,10 +282,11 @@ Repeated n=560 makes the decision robust: R13 scores `.8821/.8607` (pooled
 over 1,120 rows and has healthier parse/truncation. No Round-28 artifact is
 retained as a frontier.
 
-The breadth lane is now the active queue. ASTC 6×6 and coupled structured
-pruning improve representative MSE by 57.35% and 45.51%; SLiM improves it by
-12.98%; tile entropy passes as a storage premise. Each receives exactly one
-charged whole-model promotion. LiftQuant-like lifting, Schur residuals, signed
-transforms and super-weight preservation fail their project-native screens.
-The next campaign must count physical models and generations explicitly rather
-than present proxy screens or weighted stage minutes as experiment breadth.
+Round 29 completed the breadth queue. ASTC-20 is nearly neutral but loses to
+matched R13; SLiM/PATCH fail coherence; tile-rANS loses to zlib; and coupled
+width removal stays functional while losing 4.46 points. The physical campaign
+therefore validates the promotion discipline and rejects the proxy winners as
+frontiers. Only the omitted distillation stage of the structured-pruning
+premise remains open. Future breadth must continue to count physical models
+and generations explicitly rather than present proxy screens or weighted stage
+minutes as experiment breadth.

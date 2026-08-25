@@ -8,7 +8,7 @@ source of truth.
 ## Navigation
 
 - [`HANDOFF.md`](HANDOFF.md): current factual handoff and retained frontier.
-- [`checkpoints/`](checkpoints/): frozen research checkpoints 1–10.
+- [`checkpoints/`](checkpoints/): frozen research checkpoints 1–11.
 - [`weekly/`](weekly/): immutable Week-1 and Week-2 submission records.
 - [`planning/`](planning/): the experiment plan, decision log, and Week-3 plan.
 - [`research/`](research/): technique retrospective, cross-domain tree, and the

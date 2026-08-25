@@ -1,6 +1,6 @@
 # Round 29 — post-exhaustion physical frontier
 
-Status: **BUILT; awaiting Pandu evidence**
+Status: **COMPLETE — 78/78 stages; no Bucket-B frontier**
 
 Round 29 is the first campaign after the known local/PTQ tree and fixed-grid
 QAD branch were frozen. It does not tune the R13 grid. It changes the physical
@@ -88,3 +88,34 @@ Primary method lineage: [Apple block texture compression](https://machinelearnin
 [PATCH](https://github.com/Paramathic/patch),
 [Sparse-Marlin](https://github.com/IST-DASLab/Sparse-Marlin), and
 [group-aware hybrid pruning](https://arxiv.org/abs/2504.11409).
+
+## Result
+
+The suite completed all 78 stages in 12h58m on one RTX 6000 Ada. Seven of
+eight artifacts fit the conservative Bucket-B ceiling; `astc50` missed it by
+12,902,838 bytes and was rejected before generation. Every valid artifact
+restored successfully and the collector reported no diagnostics.
+
+| family | decisive physical result | generation verdict |
+|---|---|---|
+| ASTC-like | `astc20` = 1,652,903,828 bytes; 15 MLP tensors changed | nearly neutral but not a frontier: 966/1120 versus R13 968/1120, with 74 versus 63 truncations |
+| SLiM 2:4 | rank 8/32 = 1.549/1.600 GB | incoherent at n=30: 1/30 and 0/30 correct |
+| PATCH hybrid | rank 8/32 = 1.570/1.621 GB | rank 32 improves to 6/30 but remains incoherent; no promotion |
+| coupled width | 7296/6912 = 1.594/1.552 GB | coherent, but 7296 loses 50 answers at repeated n=560; stronger removal is worse at n=100 |
+| tile-rANS | exact 1 MiB-tile decode | 1,627,506,928 bytes, 1,025,138 bytes larger than source zlib |
+
+The funnel's `n560: astc20` label is candidate-only. It does not supersede the
+matched R13 control. R13 pooled `.8643` accuracy, `.9536` parse and `.0563`
+truncation; ASTC pooled `.8625`, `.9509` and `.0661`. The 65k ASTC diagnostic
+also remains fragile at `.400` accuracy and `.283` truncation, although there
+is no same-invocation 65k R13 control for a causal delta.
+
+The sparse result is a warning against using local tensor RMSE as a promotion
+metric: rank-32 lowers RMSE relative to rank-8 in both sparse families without
+restoring coherent generation. Coupled pruning is the only useful precursor:
+it preserves a functioning model while freeing 88.7 MB at width 7296. Its next
+test must spend those bytes on behavioral distillation or a trained recovery
+path. Another width-only sweep is not justified.
+
+Authoritative machine-readable evidence is frozen in `archived-summary.json`;
+the research decision is frozen in `../../../docs/checkpoints/CHECKPOINT-11.md`.

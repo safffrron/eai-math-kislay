@@ -3,7 +3,7 @@
 Working document. Every claim should be traceable to `RESULTS.md`,
 `EXPERIMENTS.md`, or a cited paper. Updated as results land.
 
-**Round-29 physical frontier built:** R18 grouped-JSD B and R18 answer-tail C were published for
+**Round-29 physical frontier complete:** R18 grouped-JSD B and R18 answer-tail C were published for
 both tracks. Rounds 25–26 have now completed the predeclared known-tree closure.
 Round 26 physically promoted the final butterfly and sparse-residual premises;
 all four rows and their scalar control scored 0/12 with zero parse and full
@@ -22,12 +22,14 @@ STE/Fourier QAD is therefore closed at this parameterization. ASTC 6×6,
 coupled structured pruning, SLiM 2:4 plus correction, and tile entropy pass
 only representative screens and each receives one physical promotion. Exact
 evidence is frozen in `../checkpoints/CHECKPOINT-10.md`.
-Round 29 now physicalizes those four promoted branches rather than reopening a
-closed optimizer sweep. Eight real Bucket-B arms cross selective 128-bit block
-coding, whole-MLP 2:4-plus-low-rank coding, PATCH-style adaptive dense/sparse
-tiles, and coupled SwiGLU width removal. A compiled tile-rANS lane measures an
-exact lossless alternative to zlib. All lossy arms face repeated same-invocation
-R13 controls before any frontier claim.
+Round 29 physicalized those four promoted branches rather than reopening a
+closed optimizer sweep. It completed 78/78 stages in 12h58m. R13 wins the
+repeated checkpoint at 968/1120 (`.8643`) versus ASTC-20 966/1120 (`.8625`)
+and width-7296 918/1120 (`.8196`). SLiM/PATCH sparse models fail coherence;
+order-0 tile-rANS is exact but 1.025 MB larger than zlib. Exact evidence is
+frozen in `../checkpoints/CHECKPOINT-11.md`. The only justified continuation
+is trained behavioral recovery of the coherent 7296-wide subnet; ASTC budget,
+sparse rank, and lossless tile-size sweeps are not reopened.
 
 ---
 
@@ -122,11 +124,13 @@ initial physical grid. At repeated n=560 they score `.8598/.8688`, below R13
 codes. More estimator/seed sweeps on this exact-grid parameterization are
 closed; physical breadth is the next unit of experimentation.
 
-Round 29 is that physical breadth campaign. It deliberately contains only one
-depth knob per sparse family (rank 8 versus 32) and spends the rest of the
-roster on different decoder algebras. The round therefore answers both whether
-the four Round-28 proxy promotions survive whole-model packing and whether a
-tile-adaptive sparse representation is more useful than global 2:4 sparsity.
+Round 29 was that physical breadth campaign. Its proxy promotions did not
+become a frontier. ASTC is nearly neutral but lower and less terminating than
+R13; both sparse families collapse despite slightly improved rank-32 RMSE;
+coupled width removal remains coherent but loses 4.46 points at width 7296;
+and exact tile-rANS loses to zlib. Width pruning alone is closed, but the
+healthy 7296 subnet and its 88.7 MB margin earn the omitted
+prune→distill→quantize depth test.
 
 The denominator audit resolves the upstream byte counts without choosing the
 grader's rule: HF weight files are 9,319,828,096 bytes and all files are
@@ -870,3 +874,6 @@ artifact itself belongs in the prescribed Hugging Face repository.
 | Aug 24 | **Retain R13 after repeated Round-28 measurement** | pooled n=560 is R13 `.8714`, confidence-Fourier `.8688`, uniform Fourier `.8598`; the nominal QAD winner loses parse and termination too |
 | Aug 24 | **Treat small B gates as coherence filters only** | unchanged confidence-Fourier ranges `.850→.930` at n=100 and R13 `.882→.861` at n=560, directly measuring execution variance and winner's curse |
 | Aug 24 | **Physicalize the four passing breadth screens** | ASTC, structured pruning, SLiM and tile entropy pass bounded proxies; none is a model claim until exact bytes, restore and generation pass |
+| Aug 25 | **Retain R13 after the Round-29 physical frontier** | pooled R13 968/1120 beats ASTC-20 966/1120 and width-7296 918/1120; candidate-only selection is not a frontier claim |
+| Aug 25 | **Close post-hoc 2:4 recovery and order-0 tile-rANS** | SLiM/PATCH rank-8/rank-32 variants fail coherence; exact 1 MiB tile-rANS is 1,025,138 bytes larger than zlib |
+| Aug 25 | **Deepen only the coherent structured subnet** | width 7296 frees 88.7 MB and remains functional; the missing changed premise is behavioral distillation/recovery, not another width sweep |

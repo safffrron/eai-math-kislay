@@ -1,6 +1,6 @@
-# Technical retrospective after the Round 28 full-grid QAD closure
+# Technical retrospective after the Round 29 physical frontier
 
-This is the mechanism-level view of rounds 1–28 and the Week-2 submission.
+This is the mechanism-level view of rounds 1–29 and the Week-2 submission.
 Chronological details remain in each round document. Here, a technique
 counts as a model improvement only when a physically valid artifact improves
 generation—not when a proxy loss, nominal bit count, or uncharged model moves.
@@ -17,8 +17,18 @@ Round 28 moves no frontier and closes the tested all-body exact-grid QAD
 parameterization. All four global arms retain step zero, so their n=30/n=100
 score differences are pure measurement variation. Repeated n=560 means are
 R13 `.8714`, global Fourier `.8598`, and confidence-Fourier `.8688`. The local
-arms move at most 1,587 of 3.27B codes. ASTC, coupled structured pruning, SLiM
-and tile entropy pass bounded screens but remain unbuilt physical premises.
+arms move at most 1,587 of 3.27B codes. At the Round-28 close, ASTC, coupled
+structured pruning, SLiM and tile entropy were bounded screens awaiting the
+physical tests reported next.
+
+Round 29 physicalizes those premises and moves no frontier. Pooled repeated
+n=560 is R13 `.8643`, ASTC-20 `.8625`, and width-7296 `.8196`. ASTC establishes
+a near-neutral coupled block codec but loses two answers and eleven additional
+terminations. SLiM/PATCH post-hoc 2:4 recovery collapses at n=30 even as rank-32
+slightly lowers tensor RMSE. Coupled width removal remains coherent and frees
+88.7 MB, but loses 50/1120 answers before distillation. Exact tile-rANS is
+1.025 MB larger than zlib. The representation screens are now physical
+evidence, not promotion-only proxies.
 
 Round 25 also moves no frontier. Its direct GDN code map wins the n=100 gate
 at `.910` but scores `.861` over n=560 versus `.889` for same-run R18. The
@@ -97,6 +107,35 @@ passes an exact-storage premise. They are promotion rights, not model wins.
 The next audit must construct and charge each whole-model representation; the
 project will no longer count a five-second proxy as equivalent to a generated
 candidate.
+
+## Round 29 converts breadth proxies into model evidence
+
+All seven size-valid representations restore, so Round 29 isolates method
+quality rather than packer failure. The strongest result is ASTC-20's
+near-neutrality: changing 15 MLP tensors costs only two pooled answers relative
+to R13. It is still not a frontier because parse and truncation also move in
+the wrong direction. ASTC-50 is 12.9 MB outside the conservative ceiling; its
+lower RMSE is not a quality result and does not justify a budget sweep.
+
+Post-hoc 2:4 sparsity fails much more sharply. SLiM rank 8/32 scores 1/30 and
+0/30; PATCH rank 8/32 scores 1/30 and 6/30. Rank-32 improves local RMSE in both
+families, yet only PATCH shows partial behavioral recovery. That disconnect
+repeats the Round-24–26 lesson at a less extreme rate: local reconstruction is
+not a reliable model selector. Close small rank, seed, and tile-fraction
+extensions of these project-native physical ports.
+
+Coupled SwiGLU pruning is qualitatively different. Width 7296 remains coherent
+over 1,120 problems, and width 6912 degrades monotonically at n=100. It is not
+a viable model as packed, but it is the first tested structural removal that
+leaves a healthy enough subnet to train. The one earned continuation is
+therefore the missing canonical sequence—structured prune, behavioral
+distillation, then quantization—using the 88.7 MB margin for recovery. Another
+width-only grid would be local optimization.
+
+The tile codec resolves its premise exactly: 1 MiB independent order-0 rANS
+tiles reproduce the raw SHA-256 but occupy 1,025,138 more bytes than zlib. Any
+return must add semantic contexts or separate symbol streams; tile-size tuning
+alone does not change the failed entropy model.
 
 ## The search was broad inside one increasingly local basin
 

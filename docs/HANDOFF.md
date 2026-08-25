@@ -1,10 +1,10 @@
-# Handoff — Round 29 post-exhaustion physical frontier built
+# Handoff — Round 29 physical frontier complete
 
-A factual briefing for someone picking this up cold. Checkpoints 7–10 cover
-Rounds 19–28. Round 27's immutable reset evidence and Round 28's repeated QAD
-evidence are in their respective `archived-summary.json` files. Round 29 is
-built but has no Pandu evidence yet. Earlier
-checkpoint documents remain frozen historical snapshots.
+A factual briefing for someone picking this up cold. Checkpoints 7–11 cover
+Rounds 19–29. Round 27's immutable reset and Rounds 28–29's repeated evidence
+are in their respective `archived-summary.json` files. Round 29 completed all
+78 stages and moved no frontier. Earlier checkpoint documents remain frozen
+historical snapshots.
 
 Submission links, hashes and decisions are frozen in
 [WEEKLY-CHECKPOINT-1.md](weekly/WEEKLY-CHECKPOINT-1.md) and
@@ -48,13 +48,16 @@ breadth screens earn exact physical promotion: ASTC 6×6, coupled structured
 pruning, SLiM 2:4 plus correction, and tile entropy. The formal freeze is
 `checkpoints/CHECKPOINT-10.md`.
 
-Round 29 physicalizes that queue and adds one new adaptive-sparsity family.
-Eight actual Bucket-B artifacts span selective 128-bit block coding, global
-2:4-plus-low-rank coding, PATCH-style dense/sparse tile allocation, and coupled
-SwiGLU width removal. A compiled tile-rANS codec runs an exact lossless audit.
-All lossy arms face same-invocation R13 at n=30 and repeated n=100/n=560 before
-the sole 65k winner diagnostic. The design is
-`experiments/rounds/r29_physical_frontier/ROUND.md`.
+Round 29 then physicalized that queue and added one adaptive-sparsity family.
+It completed 78/78 stages in 12h58m on one RTX 6000 Ada with no diagnostics.
+The repeated checkpoint is R13 968/1120 (`.8643`), ASTC-20 966/1120 (`.8625`),
+and width-7296 918/1120 (`.8196`). Whole-MLP SLiM/PATCH variants fail the n=30
+coherence gate; exact tile-rANS round-trips but is 1,025,138 bytes larger than
+zlib. R13 remains the Bucket-B research control. Coupled width pruning is the
+only earned precursor: it stays coherent and frees 88.7 MB, so a later return
+must add behavioral distillation rather than tune widths. Exact decisions are
+frozen in `checkpoints/CHECKPOINT-11.md` and evidence is archived beside the
+round design.
 
 ---
 
@@ -106,11 +109,13 @@ damaging completed answers.
 ## 3. Current candidates
 
 Round 27 remains the immutable cross-model reference: BF16/R13-B/R18-B/R18-C
-score `.943/.880/.852/.916`. Round 28 adds the authoritative same-invocation B
+score `.943/.880/.852/.916`. Round 28 adds one authoritative same-invocation B
 replication: identical R13 runs score `.882/.861`, while two step-zero global
-QAD artifacts produce different outputs and lower repeated means. This proves
-that small B improvements cannot be selected from one n=30/n=100 maximum.
-R13 is the robust B control and R18 C the stable C control. The detailed
+QAD artifacts produce different outputs and lower repeated means. Round 29
+adds another: R13 scores `.863/.866` and defeats ASTC-20 `.857/.868` in pooled
+accuracy, parse, and termination. Small B improvements cannot be selected from
+one n=30/n=100 maximum. R13 is the robust B control and R18 C the stable C
+control. The detailed
 Round-13–18 narrative below is preserved as mechanism and submission history;
 its provisional-frontier language is superseded by the reset and replication.
 
