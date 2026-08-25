@@ -1,10 +1,19 @@
-# Handoff — Round 29 physical frontier complete
+# Handoff — Round 30 structured recovery ready
 
 A factual briefing for someone picking this up cold. Checkpoints 7–11 cover
 Rounds 19–29. Round 27's immutable reset and Rounds 28–29's repeated evidence
 are in their respective `archived-summary.json` files. Round 29 completed all
 78 stages and moved no frontier. Earlier checkpoint documents remain frozen
 historical snapshots.
+
+Round 30 is implemented but has no evidence yet. It is the earned depth test
+for Round 29's coherent width-7296 model: five physically charged recovery
+mechanisms, a long-trace tau-1 top-256 teacher cache, held-out proxy/code-motion
+falsifiers, repeated R13 and unrecovered-width controls, and a 65k termination
+diagnostic. The 63-stage runner is resumable, checkpoints long training every
+10 optimizer steps, uses all supplied GPUs for independent arms, and reports
+progress every 30 minutes. Design and primary-source rationale are in
+`../experiments/rounds/r30_structured_recovery/ROUND.md`.
 
 Submission links, hashes and decisions are frozen in
 [WEEKLY-CHECKPOINT-1.md](weekly/WEEKLY-CHECKPOINT-1.md) and

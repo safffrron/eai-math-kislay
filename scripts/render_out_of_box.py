@@ -446,10 +446,10 @@ FIELDS: list[dict] = [
                 },
                 {
                     "label": "Hybrid-aware structured prune → KD → W4",
-                    "status": "OPEN",
+                    "status": "BUILT",
                     "bucket": "B",
-                    "note": "Round 28's coupled representative screen reaches NMSE .03085 and improves matched MSE 45.51%; prior depth pruning and sparse residuals do not test this premise.",
-                    "gate": "PARTIAL ROUND 29 PASS: width 7296 stays coherent and frees 88.7 MB but loses 50/1120 without KD. Width-only selection is closed; behavioral distillation before W4 is the one earned continuation.",
+                    "note": "Round 30 now trains the coherent width-7296 subnet through five physical recovery mechanisms, including exact-code, geometry-guarded, continuous-repack and progressive paths.",
+                    "gate": "BUILT: require held-out teacher improvement, physical code motion, repeated recovery over the unrecovered width control, and a repeated R13 frontier win.",
                 },
                 {
                     "label": "LiftQuant dimensional lifting",

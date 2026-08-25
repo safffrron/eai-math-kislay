@@ -595,7 +595,19 @@ BUCKET_TREES: dict[str, dict] = {
                 "note": "COMPLETE 78/78 in 12h58m. R13 .8643 beats ASTC-20 .8625 and width-7296 .8196; no frontier moves",
                 "status": "DEAD",
                 "children": [
-                    {"label": "structured subnet behavioral distillation", "note": "Earned changed-premise continuation: recover the coherent 7296-wide subnet before W4 under exact byte charging", "status": "OPEN"},
+                    {"label": "structured subnet behavioral distillation", "note": "Promoted into Round 30 with five physically charged recovery mechanisms and matched controls", "status": "ADOPTED"},
+                ],
+            },
+            {
+                "label": "Round 30: physical structured-subnet recovery",
+                "note": "BUILT: five causal arms train the coherent 7296-wide subnet under tau-1 top-256 teacher evidence, exact byte charging and repeated R13/width controls",
+                "status": "OPEN",
+                "children": [
+                    {"label": "exact-code forward KL", "note": "train the deployed W4 codes; ≥0.2% held-out gain and ≥1 ppm code motion required", "status": "OPEN"},
+                    {"label": "KL plus hard labels", "note": "tests SlimQwen's combined-loss transfer at the actual small dense-Qwen budget", "status": "OPEN"},
+                    {"label": "late-layer geometry/eRank guard", "note": "RED-inspired cosine preservation at the last two cached hidden horizons", "status": "OPEN"},
+                    {"label": "continuous JSD then W4 repack", "note": "isolates exact-grid threshold failure from subnet capacity", "status": "OPEN"},
+                    {"label": "progressive 8064→7680→7296 KL", "note": "tests progressive versus one-shot pruning with cumulative physical-code audit", "status": "OPEN"},
                 ],
             },
         ],

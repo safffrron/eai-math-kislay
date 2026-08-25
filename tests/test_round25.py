@@ -146,13 +146,7 @@ def test_cross_domain_tree_preserves_post_reset_frontier_leaves() -> None:
 
     for field in namespace["FIELDS"]:
         collect_built(field["root"])
-    assert {
-        "Hybrid-aware structured prune → KD → W4",
-        "ASTC 6×6 fixed-block weight texture",
-        "SLiM joint 2:4 W4 plus analytic low-rank correction",
-        "Tile-parallel rANS decoded into GEMM shared memory",
-        "PATCH adaptive dense/2:4 tile allocation",
-    } <= set(built_nodes)
+    assert "Hybrid-aware structured prune → KD → W4" in built_nodes
     dead_nodes = []
 
     def collect_dead(node: dict) -> None:
@@ -168,6 +162,10 @@ def test_cross_domain_tree_preserves_post_reset_frontier_leaves() -> None:
         "StableQAT backward estimator",
         "LiftQuant dimensional lifting",
         "SchurQuant discrete residual optimization",
+        "ASTC 6×6 fixed-block weight texture",
+        "SLiM joint 2:4 W4 plus analytic low-rank correction",
+        "Tile-parallel rANS decoded into GEMM shared memory",
+        "PATCH adaptive dense/2:4 tile allocation",
     } <= set(dead_nodes)
 
 

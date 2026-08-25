@@ -30,6 +30,13 @@ order-0 tile-rANS is exact but 1.025 MB larger than zlib. Exact evidence is
 frozen in `../checkpoints/CHECKPOINT-11.md`. The only justified continuation
 is trained behavioral recovery of the coherent 7296-wide subnet; ASTC budget,
 sparse rank, and lossless tile-size sweeps are not reopened.
+Round 30 is now built around exactly that changed premise. Five physical arms
+compare tau-1 top-256 forward KL, KL plus hard labels, late-layer geometry/eRank
+guarding, continuous JSD followed by W4 repacking, and progressive
+8064→7680→7296 recovery. A held-out improvement and physical code-motion gate
+precedes repeated n=100/n=560 controls against both R13 and the unrecovered
+subnet. Its resumable implementation and research caveats are frozen in
+`../../experiments/rounds/r30_structured_recovery/ROUND.md`.
 
 ---
 

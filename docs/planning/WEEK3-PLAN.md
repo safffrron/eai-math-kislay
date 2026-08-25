@@ -290,3 +290,22 @@ frontiers. Only the omitted distillation stage of the structured-pruning
 premise remains open. Future breadth must continue to count physical models
 and generations explicitly rather than present proxy screens or weighted stage
 minutes as experiment breadth.
+
+## Round 30 frozen plan — structured recovery rather than another sweep
+
+Round 30 is the only continuation earned by Round 29: train the coherent
+7,296-wide coupled SwiGLU subnet and preserve its exact physical structure.
+Primary-source review changes four historical defaults at once: temperature
+falls from 2 to 1, teacher support rises from top-64 to top-256, forward KL is
+the main loss, and recovery is judged against both the unrecovered subnet and
+R13 under repeated controls. RED-inspired late-layer geometry/eRank alignment,
+a KL+hard-label arm, progressive 8,064→7,680→7,296 pruning, and a
+continuous-then-W4-repack control separate representation, training trajectory,
+and code-threshold hypotheses.
+
+All five outputs are real compressed artifacts. A held-out proxy improvement,
+nonzero physical code motion, and exact disk eligibility are required before
+generation. The 63-stage runner uses all supplied GPUs for independent training
+arms, remains resumable, reports every 30 minutes, and culminates in repeated
+n=100/n=560 comparisons plus one 65k termination diagnostic. See
+`../../experiments/rounds/r30_structured_recovery/ROUND.md`.

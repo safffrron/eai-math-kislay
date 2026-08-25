@@ -137,6 +137,15 @@ are not currently causal evidence. The 65k cap recovers 10.0 B points and 6.7 C
 points on the hard set. Full results and hashes are in
 `experiments/rounds/r27_measurement_reset/archived-summary.json`.
 
+Rounds 28–29 then close the exact-grid QAD and changed-representation breadth
+campaigns without moving R13. Round 30 is ready to run: it trains Round 29's
+coherent 7,296-wide structured subnet using exact-code forward KL, KL plus hard
+labels, late-layer geometry/eRank guarding, continuous JSD followed by W4
+repacking, and progressive 8,064→7,680→7,296 recovery. Its teacher cache and
+long training jobs are resumable, and proxy/code-motion gates precede repeated
+R13 and unrecovered-width controls. See
+`experiments/rounds/r30_structured_recovery/ROUND.md`.
+
 ## Pre-Round-27 reset cleanup
 
 `scripts/94_cleanup_reset.py` supersedes the Week-2 cleanup for the current
