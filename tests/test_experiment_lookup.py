@@ -1,0 +1,29 @@
+from __future__ import annotations
+
+import importlib.util
+import sys
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+PATH = ROOT / "scripts/experiment_lookup.py"
+SPEC = importlib.util.spec_from_file_location("experiment_lookup", PATH)
+assert SPEC and SPEC.loader
+LOOKUP = importlib.util.module_from_spec(SPEC)
+sys.modules[SPEC.name] = LOOKUP
+SPEC.loader.exec_module(LOOKUP)
+
+
+def test_lookup_covers_exact_records_and_decision_trees() -> None:
+    entries = LOOKUP.build_entries()
+    assert any(row.kind == "record" and "r29_b_width7296" in row.label for row in entries)
+    structured = LOOKUP.search_entries(entries, "structured subnet recovery")
+    assert any(row.kind == "method" and row.status == "DEAD" for row in structured)
+    continuous = LOOKUP.search_entries(entries, "continuous JSD")
+    assert any("926/1120" in row.detail for row in continuous)
+
+
+def test_lookup_preserves_open_research_condition() -> None:
+    entries = LOOKUP.build_entries()
+    matches = LOOKUP.search_entries(entries, "student visited long horizon", status="OPEN")
+    assert any("behavioral training" in row.label for row in matches)

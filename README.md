@@ -682,6 +682,21 @@ as an inference acceleration technique.
 
 ## Results files
 
+Before designing a new round, query the durable experiment memory rather than
+relying on recollection or filenames:
+
+```bash
+python scripts/experiment_lookup.py "structured pruning"
+python scripts/experiment_lookup.py "JSD" --status DEAD
+python scripts/experiment_lookup.py "m3l4a8e8" --kind record
+```
+
+The lookup searches both maintained method trees, every exact evaluation record,
+all tracked round archives, round briefs, and frozen checkpoints. A `DEAD` or
+closed match may be reopened only by stating the changed premise and its new
+falsifier. An exact configuration is never rerun merely because a later round
+forgot its name.
+
 `docs/generated/RESULTS.md` and `docs/generated/EXPERIMENTS.md` are **build
 artifacts and are not tracked**—both are fully derived, and both used to collide
 on every pull because two machines regenerated them. Rebuild either any time:

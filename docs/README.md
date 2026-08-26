@@ -8,7 +8,7 @@ source of truth.
 ## Navigation
 
 - [`HANDOFF.md`](HANDOFF.md): current factual handoff and retained frontier.
-- [`checkpoints/`](checkpoints/): frozen research checkpoints 1–11.
+- [`checkpoints/`](checkpoints/): frozen research checkpoints 1–12.
 - [`weekly/`](weekly/): immutable Week-1 and Week-2 submission records.
 - [`planning/`](planning/): the experiment plan, decision log, and Week-3 plan.
 - [`research/`](research/): technique retrospective, cross-domain tree, and the
@@ -26,6 +26,16 @@ python scripts/results.py
 python scripts/render_tree.py
 python scripts/render_out_of_box.py
 ```
+
+Before adding a candidate or calling a premise new, search all durable layers:
+
+```bash
+python scripts/experiment_lookup.py "name or mechanism"
+```
+
+The command covers exact records, method-tree decisions, round archives, round
+briefs, and checkpoints. Closed matches require an explicit changed premise;
+exact configurations must not be repeated accidentally.
 
 The first two outputs are intentionally ignored because GPU and local machines
 can regenerate them independently. The cross-domain tree is tracked because it

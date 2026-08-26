@@ -329,6 +329,10 @@ in `experiments/rounds/r15_reasoning_aware/ROUND.md` and
 `PLAN.md` is the live strategy document. `experiments/rounds/<round>/ROUND.md`
 holds per-round evidence. `experiments/records/*.json` is the durable result
 ledger. Generated `RESULTS.md` and `EXPERIMENTS.md` are gitignored.
+Before designing any new round, run
+`python scripts/experiment_lookup.py "<mechanism>"`; it searches the ledger,
+both maintained decision trees, round archives, round briefs, and checkpoints.
+A closed match needs an explicit changed premise and reopen condition.
 
 ---
 
