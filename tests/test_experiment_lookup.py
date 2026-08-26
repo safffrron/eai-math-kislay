@@ -23,7 +23,7 @@ def test_lookup_covers_exact_records_and_decision_trees() -> None:
     assert any("926/1120" in row.detail for row in continuous)
 
 
-def test_lookup_preserves_open_research_condition() -> None:
+def test_lookup_records_student_visited_research_as_built() -> None:
     entries = LOOKUP.build_entries()
-    matches = LOOKUP.search_entries(entries, "student visited long horizon", status="OPEN")
+    matches = LOOKUP.search_entries(entries, "student visited long horizon", status="ADOPTED")
     assert any("behavioral training" in row.label for row in matches)

@@ -3,7 +3,7 @@
 Working document. Every claim should be traceable to `RESULTS.md`,
 `EXPERIMENTS.md`, or a cited paper. Updated as results land.
 
-**Round-30 structured recovery complete:** R18 grouped-JSD B and R18 answer-tail C were published for
+**Round-31 on-policy frontier built:** R18 grouped-JSD B and R18 answer-tail C were published for
 both tracks. Rounds 25–26 have now completed the predeclared known-tree closure.
 Round 26 physically promoted the final butterfly and sparse-residual premises;
 all four rows and their scalar control scored 0/12 with zero parse and full
@@ -38,6 +38,12 @@ below the unrecovered width control 937/1120 (`.8366`) and R13 965/1120
 (`.8616`). Progressive KL is lower still at 908/1120. The bounded
 prune→distill→W4 family is closed, and offline KL/JSD is demoted from selector
 to falsifier. Exact evidence is frozen in `../checkpoints/CHECKPOINT-12.md`.
+Round 31 now changes both visitation distribution and teacher behavior:
+R13-generated prefixes are scored by identity, concise, or difficulty-adaptive
+teachers; reverse-KL, JSD, hidden-trajectory alignment, and one true policy
+refresh are separated causally. Every deployable result is R13 plus a charged
+rank-8 adapter under the Bucket-B ceiling, and only fresh generation can
+promote it.
 
 ---
 

@@ -1,4 +1,4 @@
-# Handoff — Round 30 structured recovery complete
+# Handoff — Round 31 on-policy frontier built
 
 A factual briefing for someone picking this up cold. Checkpoints 7–12 cover
 Rounds 19–30. Round 27's immutable reset and Rounds 28–30's repeated evidence
@@ -77,6 +77,15 @@ unrecovered width model and 39 to R13 over 1,120 repeated rows. R13 remains the
 robust B control. A future behavioral-training return must change the signal to
 student-visited long-horizon trajectories rather than retune this offline
 KL/JSD formulation.
+
+Round 31 implements that return without discarding the robust base. Seven
+physically charged R13+rank8 candidates isolate student-visited support,
+concise conditioning, reverse-KL versus JSD, response-aligned hidden
+trajectories, learning-rate transfer, and a genuine second policy rollout.
+The 83-stage runner is resumable, uses `.92` vLLM memory by default, promotes
+only on generation, reruns R13 at every tier, and ends with matched 65k
+termination evidence. The design is frozen in
+`../experiments/rounds/r31_onpolicy_frontier/ROUND.md`.
 
 ---
 

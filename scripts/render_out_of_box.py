@@ -242,8 +242,8 @@ FIELDS: list[dict] = [
                     "label": "CKA-QAD plus GDN state-trajectory alignment",
                     "status": "OPEN",
                     "bucket": "B/A",
-                    "note": "Train exact deployed codes against layer geometry and recurrent states at logarithmic horizons; Round 24 measured drift but never optimized the trajectory.",
-                    "gate": "Require ≥25% lower free-running state-drift area, healthier held-out KL, and repeated physical n=560 improvement before transfer to A.",
+                    "note": "Round 31 tests response-aligned hidden horizons 8/16/24/32 on student-visited prefixes. It is a bounded hidden-trajectory bridge, not yet direct recurrent-state supervision.",
+                    "gate": "Require repeated physical n=560 improvement over fresh R13 plus healthier matched 65k termination before any direct GDN-state expansion.",
                 },
                 {
                     "label": "KLT variance alignment for recurrent projections",

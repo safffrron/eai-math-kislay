@@ -147,6 +147,14 @@ physical optimization, not another code-threshold failure. See
 `experiments/rounds/r30_structured_recovery/ROUND.md` and
 `docs/checkpoints/CHECKPOINT-12.md`.
 
+Round 31 is the changed-signal frontier attempt. It preserves R13 and uses the
+legal Bucket-B margin for seven rank-8 residuals trained on R13-generated
+prefixes: identity-teacher GKD, concise reverse-KL at two learning rates,
+difficulty-adaptive concision, JSD, response-aligned hidden trajectories, and
+a genuine second rollout/teacher refresh. Cross-arm promotion is based only on
+fresh generation with repeated R13 controls. See
+`experiments/rounds/r31_onpolicy_frontier/ROUND.md`.
+
 ## Pre-Round-27 reset cleanup
 
 `scripts/94_cleanup_reset.py` supersedes the Week-2 cleanup for the current

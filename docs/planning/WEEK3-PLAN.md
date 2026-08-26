@@ -339,3 +339,22 @@ optimizer on the same teacher cache; it needs a behavioral objective whose
 training distribution includes student-visited prefixes and whose validation
 measures long-horizon GDN/termination drift. Offline teacher KL/JSD remains a
 cheap rejection signal, never a promotion signal by itself.
+
+## Round 31 built plan — on-policy self-distillation
+
+Round 31 acts on that diagnosis while retaining the strongest R13 physical
+representation. Six first-pass rank-8 arms share 384 temperature-one R13
+rollouts and isolate identity-teacher GKD, concise reverse-KL at published and
+rank-adapted learning rates, difficulty-adaptive concision, JSD, and
+response-aligned hidden trajectories. A seventh arm regenerates responses from
+the updated concise model, refreshes the concise teacher, and continues the
+same adapter. This is a true policy iteration, not another epoch on a frozen
+cache.
+
+All packages charge the R13 artifact, keep map, adapter, and metadata against
+the Bucket-B ceiling. Offline validation may select a checkpoint within an
+arm, but only generation promotes between arms. The funnel uses fresh matched
+R13 controls at n=30, repeated n=100 and repeated n=560, followed by matched
+65k termination runs for R13 and the frozen winner. Full rationale and exact
+contracts are in
+`../../experiments/rounds/r31_onpolicy_frontier/ROUND.md`.
