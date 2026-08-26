@@ -16,6 +16,7 @@ Project documentation is organized under **[docs/](docs/README.md)**:
 | Workspace operations | [docs/operations/NAMING-CONVENTIONS.md](docs/operations/NAMING-CONVENTIONS.md) |
 | Current handoff | [docs/HANDOFF.md](docs/HANDOFF.md) |
 | Round 27 reset | [experiments/rounds/r27_measurement_reset/ROUND.md](experiments/rounds/r27_measurement_reset/ROUND.md) |
+| Current built round | [experiments/rounds/r32_reliability_opd/ROUND.md](experiments/rounds/r32_reliability_opd/ROUND.md) |
 
 `docs/generated/RESULTS.md` and `docs/generated/EXPERIMENTS.md` are ignored,
 reproducible views. Build them with `python scripts/results.py` and
@@ -161,6 +162,17 @@ different invocation. Concise conditioning, adaptive selection, JSD, the
 tested response-hidden bridge, and refresh did not survive the funnel. See
 `experiments/rounds/r31_onpolicy_frontier/ROUND.md` and
 `docs/checkpoints/CHECKPOINT-13.md`.
+
+Round 32 is built as the earned reliability test, not another local sweep. Its
+seven physical Bucket-B candidates separate new-seed exact replication,
+all-data scaling, early-prefix versus late-position weighting, FiRe-style
+confidence filtering, verifier-routed teacher rescue, and a true second
+identity-policy iteration. Exact replication is forced through repeated n=560;
+fresh R13 and frozen Round-31 controls run at every promoted tier. The
+91-stage resumable runner uses all supplied GPUs at `.92` vLLM utilization and
+ends with matched 65k diagnostics. See
+`experiments/rounds/r32_reliability_opd/ROUND.md` and
+`docs/research/OPD-RELIABILITY-SURVEY-2026-08-27.md`.
 
 ## Pre-Round-27 reset cleanup
 

@@ -1,0 +1,462 @@
+{
+  "version": 1,
+  "round": "R32",
+  "tasks": [
+    {
+      "key": "preflight",
+      "label": "environment, retained controls, GPU and disk audit",
+      "expected_minutes": 8
+    },
+    {
+      "key": "restore_r13",
+      "label": "restore immutable R13 Bucket-B control",
+      "expected_minutes": 5
+    },
+    {
+      "key": "restore_r31_identity",
+      "label": "apply frozen Round-31 identity-GKD control",
+      "expected_minutes": 3
+    },
+    {
+      "key": "snapshot",
+      "label": "freeze all 685 usable rollout problems with new ordering",
+      "expected_minutes": 2
+    },
+    {
+      "key": "rollout_base",
+      "label": "sample new R13 student-policy population",
+      "expected_minutes": 20
+    },
+    {
+      "key": "rollout_r31_identity",
+      "label": "sample new Round-31 winner policy population",
+      "expected_minutes": 20
+    },
+    {
+      "key": "rollout_teacher",
+      "label": "sample retained BF16 teacher trajectories",
+      "expected_minutes": 20
+    },
+    {
+      "key": "rescue_mix",
+      "label": "build outcome-routed student/teacher rescue mixture",
+      "expected_minutes": 2
+    },
+    {
+      "key": "cache_base",
+      "label": "cache identity-teacher reliability evidence for base trajectories",
+      "expected_minutes": 12
+    },
+    {
+      "key": "cache_refresh",
+      "label": "cache identity-teacher reliability evidence for refresh trajectories",
+      "expected_minutes": 12
+    },
+    {
+      "key": "cache_rescue",
+      "label": "cache identity-teacher reliability evidence for rescue trajectories",
+      "expected_minutes": 12
+    },
+    {
+      "key": "train_rep_identity_384",
+      "label": "train rep_identity_384 rank-8 residual",
+      "expected_minutes": 55
+    },
+    {
+      "key": "train_scale_identity_685",
+      "label": "train scale_identity_685 rank-8 residual",
+      "expected_minutes": 55
+    },
+    {
+      "key": "train_iw_identity_685",
+      "label": "train iw_identity_685 rank-8 residual",
+      "expected_minutes": 55
+    },
+    {
+      "key": "train_late_identity_685",
+      "label": "train late_identity_685 rank-8 residual",
+      "expected_minutes": 55
+    },
+    {
+      "key": "train_fire_identity_685",
+      "label": "train fire_identity_685 rank-8 residual",
+      "expected_minutes": 55
+    },
+    {
+      "key": "train_rescue_identity_685",
+      "label": "train rescue_identity_685 rank-8 residual",
+      "expected_minutes": 55
+    },
+    {
+      "key": "train_refresh_identity_685",
+      "label": "train refresh_identity_685 rank-8 residual",
+      "expected_minutes": 55
+    },
+    {
+      "key": "n30_r13",
+      "label": "R13 n=30 matched control",
+      "expected_minutes": 9
+    },
+    {
+      "key": "n30_r31_identity",
+      "label": "frozen Round-31 identity n=30 matched control",
+      "expected_minutes": 9
+    },
+    {
+      "key": "package_rep_identity_384",
+      "label": "physically charge rep_identity_384",
+      "expected_minutes": 2
+    },
+    {
+      "key": "restore_rep_identity_384",
+      "label": "apply rep_identity_384 for generation",
+      "expected_minutes": 3
+    },
+    {
+      "key": "n30_rep_identity_384",
+      "label": "rep_identity_384 n=30 causal screen",
+      "expected_minutes": 9
+    },
+    {
+      "key": "package_scale_identity_685",
+      "label": "physically charge scale_identity_685",
+      "expected_minutes": 2
+    },
+    {
+      "key": "restore_scale_identity_685",
+      "label": "apply scale_identity_685 for generation",
+      "expected_minutes": 3
+    },
+    {
+      "key": "n30_scale_identity_685",
+      "label": "scale_identity_685 n=30 causal screen",
+      "expected_minutes": 9
+    },
+    {
+      "key": "package_iw_identity_685",
+      "label": "physically charge iw_identity_685",
+      "expected_minutes": 2
+    },
+    {
+      "key": "restore_iw_identity_685",
+      "label": "apply iw_identity_685 for generation",
+      "expected_minutes": 3
+    },
+    {
+      "key": "n30_iw_identity_685",
+      "label": "iw_identity_685 n=30 causal screen",
+      "expected_minutes": 9
+    },
+    {
+      "key": "package_late_identity_685",
+      "label": "physically charge late_identity_685",
+      "expected_minutes": 2
+    },
+    {
+      "key": "restore_late_identity_685",
+      "label": "apply late_identity_685 for generation",
+      "expected_minutes": 3
+    },
+    {
+      "key": "n30_late_identity_685",
+      "label": "late_identity_685 n=30 causal screen",
+      "expected_minutes": 9
+    },
+    {
+      "key": "package_fire_identity_685",
+      "label": "physically charge fire_identity_685",
+      "expected_minutes": 2
+    },
+    {
+      "key": "restore_fire_identity_685",
+      "label": "apply fire_identity_685 for generation",
+      "expected_minutes": 3
+    },
+    {
+      "key": "n30_fire_identity_685",
+      "label": "fire_identity_685 n=30 causal screen",
+      "expected_minutes": 9
+    },
+    {
+      "key": "package_rescue_identity_685",
+      "label": "physically charge rescue_identity_685",
+      "expected_minutes": 2
+    },
+    {
+      "key": "restore_rescue_identity_685",
+      "label": "apply rescue_identity_685 for generation",
+      "expected_minutes": 3
+    },
+    {
+      "key": "n30_rescue_identity_685",
+      "label": "rescue_identity_685 n=30 causal screen",
+      "expected_minutes": 9
+    },
+    {
+      "key": "package_refresh_identity_685",
+      "label": "physically charge refresh_identity_685",
+      "expected_minutes": 2
+    },
+    {
+      "key": "restore_refresh_identity_685",
+      "label": "apply refresh_identity_685 for generation",
+      "expected_minutes": 3
+    },
+    {
+      "key": "n30_refresh_identity_685",
+      "label": "refresh_identity_685 n=30 causal screen",
+      "expected_minutes": 9
+    },
+    {
+      "key": "select_n30",
+      "label": "freeze n=30 top four plus exact replication",
+      "expected_minutes": 1
+    },
+    {
+      "key": "r13_n100_a",
+      "label": "r13 n=100 replicate A",
+      "expected_minutes": 14
+    },
+    {
+      "key": "r13_n100_b",
+      "label": "r13 n=100 replicate B",
+      "expected_minutes": 14
+    },
+    {
+      "key": "r31_identity_n100_a",
+      "label": "r31_identity n=100 replicate A",
+      "expected_minutes": 14
+    },
+    {
+      "key": "r31_identity_n100_b",
+      "label": "r31_identity n=100 replicate B",
+      "expected_minutes": 14
+    },
+    {
+      "key": "n100_rep_identity_384_a",
+      "label": "rep_identity_384 n=100 replicate A or frozen skip",
+      "expected_minutes": 14
+    },
+    {
+      "key": "n100_rep_identity_384_b",
+      "label": "rep_identity_384 n=100 replicate B or frozen skip",
+      "expected_minutes": 14
+    },
+    {
+      "key": "n100_scale_identity_685_a",
+      "label": "scale_identity_685 n=100 replicate A or frozen skip",
+      "expected_minutes": 14
+    },
+    {
+      "key": "n100_scale_identity_685_b",
+      "label": "scale_identity_685 n=100 replicate B or frozen skip",
+      "expected_minutes": 14
+    },
+    {
+      "key": "n100_iw_identity_685_a",
+      "label": "iw_identity_685 n=100 replicate A or frozen skip",
+      "expected_minutes": 14
+    },
+    {
+      "key": "n100_iw_identity_685_b",
+      "label": "iw_identity_685 n=100 replicate B or frozen skip",
+      "expected_minutes": 14
+    },
+    {
+      "key": "n100_late_identity_685_a",
+      "label": "late_identity_685 n=100 replicate A or frozen skip",
+      "expected_minutes": 14
+    },
+    {
+      "key": "n100_late_identity_685_b",
+      "label": "late_identity_685 n=100 replicate B or frozen skip",
+      "expected_minutes": 14
+    },
+    {
+      "key": "n100_fire_identity_685_a",
+      "label": "fire_identity_685 n=100 replicate A or frozen skip",
+      "expected_minutes": 14
+    },
+    {
+      "key": "n100_fire_identity_685_b",
+      "label": "fire_identity_685 n=100 replicate B or frozen skip",
+      "expected_minutes": 14
+    },
+    {
+      "key": "n100_rescue_identity_685_a",
+      "label": "rescue_identity_685 n=100 replicate A or frozen skip",
+      "expected_minutes": 14
+    },
+    {
+      "key": "n100_rescue_identity_685_b",
+      "label": "rescue_identity_685 n=100 replicate B or frozen skip",
+      "expected_minutes": 14
+    },
+    {
+      "key": "n100_refresh_identity_685_a",
+      "label": "refresh_identity_685 n=100 replicate A or frozen skip",
+      "expected_minutes": 14
+    },
+    {
+      "key": "n100_refresh_identity_685_b",
+      "label": "refresh_identity_685 n=100 replicate B or frozen skip",
+      "expected_minutes": 14
+    },
+    {
+      "key": "select_n100",
+      "label": "freeze n=100 top two plus exact replication",
+      "expected_minutes": 1
+    },
+    {
+      "key": "r13_n560_a",
+      "label": "r13 checkpoint replicate A",
+      "expected_minutes": 32
+    },
+    {
+      "key": "r13_n560_b",
+      "label": "r13 checkpoint replicate B",
+      "expected_minutes": 32
+    },
+    {
+      "key": "r31_identity_n560_a",
+      "label": "r31_identity checkpoint replicate A",
+      "expected_minutes": 32
+    },
+    {
+      "key": "r31_identity_n560_b",
+      "label": "r31_identity checkpoint replicate B",
+      "expected_minutes": 32
+    },
+    {
+      "key": "n560_rep_identity_384_a",
+      "label": "rep_identity_384 checkpoint replicate A or frozen skip",
+      "expected_minutes": 32
+    },
+    {
+      "key": "n560_rep_identity_384_b",
+      "label": "rep_identity_384 checkpoint replicate B or frozen skip",
+      "expected_minutes": 32
+    },
+    {
+      "key": "n560_scale_identity_685_a",
+      "label": "scale_identity_685 checkpoint replicate A or frozen skip",
+      "expected_minutes": 32
+    },
+    {
+      "key": "n560_scale_identity_685_b",
+      "label": "scale_identity_685 checkpoint replicate B or frozen skip",
+      "expected_minutes": 32
+    },
+    {
+      "key": "n560_iw_identity_685_a",
+      "label": "iw_identity_685 checkpoint replicate A or frozen skip",
+      "expected_minutes": 32
+    },
+    {
+      "key": "n560_iw_identity_685_b",
+      "label": "iw_identity_685 checkpoint replicate B or frozen skip",
+      "expected_minutes": 32
+    },
+    {
+      "key": "n560_late_identity_685_a",
+      "label": "late_identity_685 checkpoint replicate A or frozen skip",
+      "expected_minutes": 32
+    },
+    {
+      "key": "n560_late_identity_685_b",
+      "label": "late_identity_685 checkpoint replicate B or frozen skip",
+      "expected_minutes": 32
+    },
+    {
+      "key": "n560_fire_identity_685_a",
+      "label": "fire_identity_685 checkpoint replicate A or frozen skip",
+      "expected_minutes": 32
+    },
+    {
+      "key": "n560_fire_identity_685_b",
+      "label": "fire_identity_685 checkpoint replicate B or frozen skip",
+      "expected_minutes": 32
+    },
+    {
+      "key": "n560_rescue_identity_685_a",
+      "label": "rescue_identity_685 checkpoint replicate A or frozen skip",
+      "expected_minutes": 32
+    },
+    {
+      "key": "n560_rescue_identity_685_b",
+      "label": "rescue_identity_685 checkpoint replicate B or frozen skip",
+      "expected_minutes": 32
+    },
+    {
+      "key": "n560_refresh_identity_685_a",
+      "label": "refresh_identity_685 checkpoint replicate A or frozen skip",
+      "expected_minutes": 32
+    },
+    {
+      "key": "n560_refresh_identity_685_b",
+      "label": "refresh_identity_685 checkpoint replicate B or frozen skip",
+      "expected_minutes": 32
+    },
+    {
+      "key": "select_n560",
+      "label": "freeze matched checkpoint winner",
+      "expected_minutes": 1
+    },
+    {
+      "key": "term65_r13",
+      "label": "R13 matched 65k hard-tail control",
+      "expected_minutes": 35
+    },
+    {
+      "key": "term65_r31_identity",
+      "label": "Round-31 identity matched 65k hard-tail control",
+      "expected_minutes": 35
+    },
+    {
+      "key": "term65_rep_identity_384",
+      "label": "rep_identity_384 65k diagnostic or frozen skip",
+      "expected_minutes": 35
+    },
+    {
+      "key": "term65_scale_identity_685",
+      "label": "scale_identity_685 65k diagnostic or frozen skip",
+      "expected_minutes": 35
+    },
+    {
+      "key": "term65_iw_identity_685",
+      "label": "iw_identity_685 65k diagnostic or frozen skip",
+      "expected_minutes": 35
+    },
+    {
+      "key": "term65_late_identity_685",
+      "label": "late_identity_685 65k diagnostic or frozen skip",
+      "expected_minutes": 35
+    },
+    {
+      "key": "term65_fire_identity_685",
+      "label": "fire_identity_685 65k diagnostic or frozen skip",
+      "expected_minutes": 35
+    },
+    {
+      "key": "term65_rescue_identity_685",
+      "label": "rescue_identity_685 65k diagnostic or frozen skip",
+      "expected_minutes": 35
+    },
+    {
+      "key": "term65_refresh_identity_685",
+      "label": "refresh_identity_685 65k diagnostic or frozen skip",
+      "expected_minutes": 35
+    },
+    {
+      "key": "collect",
+      "label": "collect reliability, paired, physical and generation evidence",
+      "expected_minutes": 2
+    },
+    {
+      "key": "cleanup",
+      "label": "remove reproducible restores and tensor caches",
+      "expected_minutes": 5
+    }
+  ]
+}
+

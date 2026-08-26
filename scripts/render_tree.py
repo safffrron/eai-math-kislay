@@ -623,6 +623,19 @@ BUCKET_TREES: dict[str, dict] = {
                     {"label": "iterative policy refresh", "note": "second student rollout and refreshed concise teacher score .800 at n=30; close this iteration at the tested budget", "status": "DEAD"},
                 ],
             },
+            {
+                "label": "Round 32: reliability-aware identity OPD",
+                "note": "BUILT 91-stage suite. Exact new-seed replication is mandatory through n=560; six changed-signal arms test scale, position reliability, filtering, rescue and true identity refresh",
+                "status": "OPEN",
+                "children": [
+                    {"label": "independent identity-GKD replication", "note": "Exact Round-31 recipe, new 685-problem rollout population and training seed; forced through repeated n=560", "status": "OPEN"},
+                    {"label": "all-data identity scaling", "note": "Changes 384 records to all 685 usable traces while preserving the objective and physical representation", "status": "OPEN"},
+                    {"label": "IW early-prefix versus late-position weighting", "note": "Matched opposing trajectory-reliability hypotheses at the same maximum multiplier", "status": "OPEN"},
+                    {"label": "FiRe-style confidence filtering", "note": "Drops the lowest teacher-confidence quartile and weights confident-teacher/uncertain-student tokens", "status": "OPEN"},
+                    {"label": "outcome-routed teacher rescue", "note": "Whole-trajectory bridge only: failed student rows use independently verifier-correct teacher rows; not a Relay-OPD reproduction", "status": "OPEN"},
+                    {"label": "second identity-policy iteration", "note": "Starts from frozen Round-31 identity, samples its visited trajectories, and trains another charged rank-8 update", "status": "OPEN"},
+                ],
+            },
         ],
     },
     "A": {

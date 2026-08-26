@@ -204,6 +204,15 @@ Sources: [TensorGPT](https://arxiv.org/abs/2307.00526), [Model fusion via optima
 |-- [x] Hybrid-aware structured prune → KD → W4  [bucket B]
 |         why: Round 30 trains the coherent width-7296 subnet through exact-code, geometry-guarded, continuous-repack and progressive paths.
 |         gate: FAILED: continuous JSD improves the offline proxy 37.3% and moves 3.40% of codes, yet scores 926/1120 versus unrecovered width 937 and R13 965. Reopen only with student-visited long-horizon supervision.
+|-- [ ] Reliability-aware on-policy distillation  [bucket B]
+|   |     why: Round 32 transfers trajectory reliability rather than another quantizer-local proxy: independent replication, prefix/late weighting, confidence filtering, verifier-routed rescue and a second identity-policy iteration.
+|   |     gate: BUILT: exact replication is mandatory through repeated n=560; a new frontier must beat fresh R13 and frozen Round-31 controls and avoid a clear 65k hard-tail reversal.
+|   |-- [ ] IW/PW competing position priors  [bucket B]
+|   |         why: Test early reliable prefixes and late informative positions under the same reverse-KL support and multiplier.
+|   |         gate: Generation-only promotion; offline validation selects checkpoints within arms but cannot select the method.
+|   `-- [ ] FiRe confidence and outcome-routed rescue  [bucket B]
+|             why: Filter unreliable teacher trajectories and separately test whether verifier-correct teacher traces can rescue failed student paths.
+|             gate: The coarse rescue is explicitly not token-level Relay-OPD; only a positive bridge earns that implementation.
 |-- [x] LiftQuant dimensional lifting  [bucket B]
 |         why: Lift short vectors into larger binary sign vectors and decode through a shared projection. Distinct from NanoQuant low-rank binary bases; official Qwen3.5 and BitBLAS paths exist.
 |         gate: FAILED BOUNDED PORT: Round 28 NMSE .09027 and MSE 83.23% worse than its matched control; no whole-model artifact earned.

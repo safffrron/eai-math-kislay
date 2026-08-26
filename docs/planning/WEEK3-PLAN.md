@@ -1,6 +1,6 @@
 # Week 3 plan — close the known space, then cross the frontier
 
-Status: **ROUND 31 COMPLETE; PROVISIONAL MATCHED B FRONTIER; REPLICATION REQUIRED**
+Status: **ROUND 31 COMPLETE; ROUND 32 RELIABILITY SUITE BUILT**
 
 Implementation update: **ROUND 28 COMPLETE / CHECKPOINT 10 FROZEN.** The
 92-stage runner built eight charged R13-grid challengers and completed repeated
@@ -43,6 +43,23 @@ ordering (23/60 versus R13 25/60), so this is checkpoint evidence rather than a
 new robust submission choice. Round 31 earns one narrow continuation:
 independent identity-GKD replication using new student rollouts and a new
 training seed. Exact evidence is in `docs/checkpoints/CHECKPOINT-13.md`.
+
+## Round 32 built plan
+
+Round 32 spends that single depth right while preserving causal breadth. One
+arm exactly repeats the Round-31 identity recipe under a new population and
+seed and cannot be screened out before repeated n=560. Six changed-premise
+arms test all 685 traces, IW-style prefix reliability, the competing
+late-position hypothesis, FiRe-style filtering and entropy weights,
+verifier-correct teacher rescue, and a true second identity-policy iteration.
+All results are physically charged R13-plus-rank8 packages.
+
+Both R13 and the frozen Round-31 identity adapter are regenerated at every
+promoted tier. The funnel is n=30, repeated n=100, repeated n=560, then matched
+65k diagnostics. Offline loss may choose a checkpoint within an arm but cannot
+rank arms. The 91-stage runner uses all supplied GPUs and is resumable. See
+`../../experiments/rounds/r32_reliability_opd/ROUND.md` and
+`../research/OPD-RELIABILITY-SURVEY-2026-08-27.md`.
 
 Round 27 completed 34/34 stages in 18h 02m. Frozen n=560 scores are BF16
 `.943`, R13 B `.880`, R18 B `.852`, and R18 C `.916`. C replay is exact. B

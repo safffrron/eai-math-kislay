@@ -49,6 +49,10 @@ def arguments() -> argparse.Namespace:
     parser.add_argument("--temperature", type=float, default=1.0)
     parser.add_argument("--hidden-layers", type=int, nargs="*", default=())
     parser.add_argument("--hidden-positions", type=int, default=32)
+    parser.add_argument(
+        "--reliability-metadata", action="store_true",
+        help="store exact teacher label probability and entropy for reliability weighting",
+    )
     parser.add_argument("--device", default="cuda:0")
     return parser.parse_args()
 
@@ -148,6 +152,14 @@ def main() -> None:
             )
             top_probs, top_local = probabilities.topk(args.top_k, dim=-1)
             other_prob = (1.0 - top_probs.sum(-1)).clamp_min(0)
+            teacher_label_logprob = teacher_entropy = None
+            if args.reliability_metadata:
+                teacher_label_logprob = probabilities.gather(
+                    -1, labels_local.to(args.device)[:, None]
+                ).squeeze(-1).clamp_min(1e-12).log()
+                teacher_entropy = -(
+                    probabilities * probabilities.clamp_min(1e-12).log()
+                ).sum(-1)
             trajectory_offsets = evenly_spaced(len(all_offsets), args.hidden_positions)
             trajectory_offsets = all_offsets[trajectory_offsets]
             record = {
@@ -168,6 +180,15 @@ def main() -> None:
                 "response_tokens": len(completion),
                 "finished": bool(generation.get("finished")),
             }
+            if args.reliability_metadata:
+                assert teacher_label_logprob is not None and teacher_entropy is not None
+                record.update({
+                    "teacher_label_logprob": teacher_label_logprob.cpu().to(torch.float16),
+                    "teacher_entropy": teacher_entropy.cpu().to(torch.float16),
+                    "teacher_mean_label_logprob": float(teacher_label_logprob.mean()),
+                    "rollout_correct": bool(generation.get("correct")),
+                    "rollout_truncated": bool(generation.get("truncated")),
+                })
             records.append(record)
             supervised += len(offsets)
             response_tokens += len(completion)
@@ -175,6 +196,8 @@ def main() -> None:
             mass_sum += float(top_probs.sum())
             selected_hashes.append(hashlib.sha256((example_id + "\0" + response).encode()).hexdigest())
             del outputs, logits, probabilities, top_probs, top_local, tensor_ids
+            if args.reliability_metadata:
+                del teacher_label_logprob, teacher_entropy
             if index % 8 == 0:
                 torch.cuda.empty_cache()
             if index == 1 or index % 16 == 0 or index == len(examples):
@@ -191,6 +214,7 @@ def main() -> None:
         "top_k": args.top_k,
         "temperature": args.temperature,
         "hidden_layers": hidden_layers,
+        "reliability_metadata": bool(args.reliability_metadata),
         "selection_sha256": hashlib.sha256("\n".join(selected_hashes).encode()).hexdigest(),
         "records": records,
     }
@@ -204,6 +228,7 @@ def main() -> None:
         "mean_topk_probability_mass": mass_sum / max(supervised, 1),
         "top_k": args.top_k, "temperature": args.temperature,
         "hidden_layers": hidden_layers, "selection_sha256": payload["selection_sha256"],
+        "reliability_metadata": bool(args.reliability_metadata),
         "cache_bytes": args.out.stat().st_size,
         "elapsed_seconds": round(time.time() - started, 1),
     }

@@ -1,4 +1,4 @@
-# Handoff — Round 31 on-policy frontier complete
+# Handoff — Round 32 reliability-aware OPD built
 
 A factual briefing for someone picking this up cold. Checkpoints 7–13 cover
 Rounds 19–31. Round 27's immutable reset and Rounds 28–31's repeated evidence
@@ -89,6 +89,31 @@ selection won n=30 but regressed to 950/1120; concise conditioning, JSD,
 response-hidden alignment, and refresh also failed promotion. Exact decisions
 are frozen in `checkpoints/CHECKPOINT-13.md` and
 `../experiments/rounds/r31_onpolicy_frontier/archived-summary.json`.
+
+Round 32 is the sole earned continuation. It does not reopen concise prompts,
+nearby learning rates, local quantizer proxies, or an unconstrained adapter
+sweep. Seven physically charged R13-plus-rank8 candidates test independent
+identity replication, 685-example scaling, IW-style early-prefix weighting,
+matched late-position weighting, FiRe-style reliability, verifier-routed
+teacher rescue, and a second identity-policy iteration. The exact replication
+is forced through repeated n=560, while R13 and frozen Round-31 identity are
+rerun as controls at every promoted tier. Full contracts and sources are in
+`../experiments/rounds/r32_reliability_opd/ROUND.md` and
+`research/OPD-RELIABILITY-SURVEY-2026-08-27.md`.
+
+Current server command:
+
+```bash
+cd ~/projects/eai-math-kislay
+git pull
+conda activate eai
+unset CUDA_VISIBLE_DEVICES
+./scripts/setup_round32.sh
+./scripts/run_round32.sh 2,3 data/traces.jsonl
+```
+
+The runner is resumable and intentionally retains the adapters, physical
+package reports, selections, generations, and evidence needed for analysis.
 
 ---
 

@@ -3,7 +3,7 @@
 Working document. Every claim should be traceable to `RESULTS.md`,
 `EXPERIMENTS.md`, or a cited paper. Updated as results land.
 
-**Round-31 on-policy frontier complete:** R18 grouped-JSD B and R18 answer-tail C were published for
+**Round 32 reliability suite built:** R18 grouped-JSD B and R18 answer-tail C were published for
 both tracks. Rounds 25–26 have now completed the predeclared known-tree closure.
 Round 26 physically promoted the final butterfly and sparse-residual premises;
 all four rows and their scalar control scored 0/12 with zero parse and full
@@ -53,6 +53,15 @@ Concise conditioning, adaptive concision, JSD, response-hidden alignment, and
 refresh are closed at the tested rank/budget. The next depth right is an
 independent identity-GKD replication with a new rollout selection and seed,
 not another seven-arm sweep. See `../checkpoints/CHECKPOINT-13.md`.
+
+Round 32 implements that replication inside a controlled seven-candidate
+matrix. Replication is mandatory through n=560; the other arms change one
+high-level premise each: data scale, early-prefix reliability, late-position
+reliability, confidence filtering, verified teacher rescue, or a second policy
+iteration. Fresh R13 and frozen Round-31 controls make this a matched method
+test rather than a comparison to historical maxima. The suite is built but has
+no result yet; no Round-32 candidate is a frontier until repeated generation
+says so.
 
 ---
 
@@ -910,3 +919,6 @@ artifact itself belongs in the prescribed Hugging Face repository.
 | Aug 25 | **Deepen only the coherent structured subnet** | width 7296 frees 88.7 MB and remains functional; the missing changed premise is behavioral distillation/recovery, not another width sweep |
 | Aug 26 | **Close bounded structured-subnet recovery** | continuous JSD moves 3.40% of physical codes and improves its proxy 37.3%, yet loses to unrecovered width7296 926/1120 to 937/1120; exact-code and progressive arms also fail |
 | Aug 26 | **Demote offline KL/JSD from selector to falsifier** | top-256 retains 99.9753% teacher mass, but strong held-out improvement does not transfer to repeated long-form generation; future training must include student-visited trajectory behavior |
+| Aug 27 | **Spend Round 31's depth right on reliability, not local tuning** | current OPD work identifies trajectory reliability and teacher/student thinking compatibility as changed premises; ranks, nearby learning rates, concise prompts and local quantizer proxies stay closed |
+| Aug 27 | **Force exact identity replication through n=560** | the 24/1120 Round-31 gain is encouraging but could still reflect rollout luck or invocation drift; no small-tier selector may remove the independent replication |
+| Aug 27 | **Build Round 32 as a matched seven-candidate causal matrix** | scale, early/late weighting, FiRe filtering, verifier-routed rescue and true policy refresh run beside replication, fresh R13 and frozen Round-31 controls; generation alone promotes arms |

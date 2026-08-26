@@ -452,6 +452,29 @@ FIELDS: list[dict] = [
                     "gate": "FAILED: continuous JSD improves the offline proxy 37.3% and moves 3.40% of codes, yet scores 926/1120 versus unrecovered width 937 and R13 965. Reopen only with student-visited long-horizon supervision.",
                 },
                 {
+                    "label": "Reliability-aware on-policy distillation",
+                    "status": "OPEN",
+                    "bucket": "B",
+                    "note": "Round 32 transfers trajectory reliability rather than another quantizer-local proxy: independent replication, prefix/late weighting, confidence filtering, verifier-routed rescue and a second identity-policy iteration.",
+                    "gate": "BUILT: exact replication is mandatory through repeated n=560; a new frontier must beat fresh R13 and frozen Round-31 controls and avoid a clear 65k hard-tail reversal.",
+                    "children": [
+                        {
+                            "label": "IW/PW competing position priors",
+                            "status": "OPEN",
+                            "bucket": "B",
+                            "note": "Test early reliable prefixes and late informative positions under the same reverse-KL support and multiplier.",
+                            "gate": "Generation-only promotion; offline validation selects checkpoints within arms but cannot select the method.",
+                        },
+                        {
+                            "label": "FiRe confidence and outcome-routed rescue",
+                            "status": "OPEN",
+                            "bucket": "B",
+                            "note": "Filter unreliable teacher trajectories and separately test whether verifier-correct teacher traces can rescue failed student paths.",
+                            "gate": "The coarse rescue is explicitly not token-level Relay-OPD; only a positive bridge earns that implementation.",
+                        },
+                    ],
+                },
+                {
                     "label": "LiftQuant dimensional lifting",
                     "status": "DEAD",
                     "bucket": "B",

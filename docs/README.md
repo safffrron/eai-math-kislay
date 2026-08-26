@@ -12,7 +12,8 @@ source of truth.
 - [`weekly/`](weekly/): immutable Week-1 and Week-2 submission records.
 - [`planning/`](planning/): the experiment plan, decision log, and Week-3 plan.
 - [`research/`](research/): technique retrospective, cross-domain tree, and the
-  [2026-08-23 frontier survey](research/FRONTIER-SURVEY-2026-08-23.md).
+  [2026-08-23 frontier survey](research/FRONTIER-SURVEY-2026-08-23.md) plus the
+  [Round-32 OPD reliability survey](research/OPD-RELIABILITY-SURVEY-2026-08-27.md).
 - [`operations/`](operations/): naming, retention, and workspace conventions.
 - `generated/`: ignored reproducible views produced from tracked records and
   topology (`RESULTS.md` and `EXPERIMENTS.md`).

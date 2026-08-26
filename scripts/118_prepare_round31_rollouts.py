@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Freeze a leakage-free problem snapshot for Round-31 student rollouts."""
+"""Freeze a leakage-free problem snapshot for on-policy student rollouts."""
 
 from __future__ import annotations
 
@@ -19,6 +19,8 @@ def arguments() -> argparse.Namespace:
     parser.add_argument("--report", type=Path, required=True)
     parser.add_argument("--num-problems", type=int, default=384)
     parser.add_argument("--seed", type=int, default=3101)
+    parser.add_argument("--id-prefix", default="r31-train")
+    parser.add_argument("--format-name", default="eaimath-r31-rollout-snapshot-v1")
     return parser.parse_args()
 
 
@@ -54,7 +56,7 @@ def main() -> None:
     with args.out.open("w") as handle:
         for index, (digest, row) in enumerate(selected):
             record = {
-                "example_id": f"r31-train:{index:04d}:{digest[:12]}",
+                "example_id": f"{args.id_prefix}:{index:04d}:{digest[:12]}",
                 "problem": row["problem"],
                 "answer": row["answer"],
                 "source": "r31_student_visited_train",
@@ -62,7 +64,7 @@ def main() -> None:
             }
             handle.write(json.dumps(record, ensure_ascii=False) + "\n")
     report = {
-        "format": "eaimath-r31-rollout-snapshot-v1",
+        "format": args.format_name,
         "source": str(args.traces),
         "usable_unique": len(values),
         "selected": len(selected),
