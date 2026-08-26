@@ -113,7 +113,7 @@ Sources: [Transform quantization](https://arxiv.org/abs/2009.01174), [Rate–dis
 |         why: Quantize a whole GDN group against teacher trajectories rather than correcting each projection after the fact. Recent ternary SSM work reports that post-hoc Transformer corrections fail because recurrence accumulates error and identifies zero-ratio collapse as a training instability to monitor.
 |         gate: FAILED SIZE GATE: recurrence drift improved 67.72%, but the projected representation is 919.5 MB and cannot enter A.
 |-- [ ] CKA-QAD plus GDN state-trajectory alignment  [bucket B/A]
-|         why: Round 31 tests response-aligned hidden horizons 8/16/24/32 on student-visited prefixes. It is a bounded hidden-trajectory bridge, not yet direct recurrent-state supervision.
+|         why: Round 31's response-aligned hidden horizons 8/16/24/32 score only .833 at n=30. That bounded hidden-state bridge is closed; it was not direct recurrent-state supervision.
 |         gate: Require repeated physical n=560 improvement over fresh R13 plus healthier matched 65k termination before any direct GDN-state expansion.
 |-- [x] KLT variance alignment for recurrent projections  [bucket A/B]
 |         why: Round 25's real-GDN covariance rotation worsened MSE by 5.74%; candidate NMSE was .388287.

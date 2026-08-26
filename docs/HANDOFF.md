@@ -1,7 +1,7 @@
-# Handoff — Round 31 on-policy frontier built
+# Handoff — Round 31 on-policy frontier complete
 
-A factual briefing for someone picking this up cold. Checkpoints 7–12 cover
-Rounds 19–30. Round 27's immutable reset and Rounds 28–30's repeated evidence
+A factual briefing for someone picking this up cold. Checkpoints 7–13 cover
+Rounds 19–31. Round 27's immutable reset and Rounds 28–31's repeated evidence
 are in their respective `archived-summary.json` files. Earlier checkpoint
 documents remain frozen historical snapshots.
 
@@ -30,7 +30,7 @@ independently inside three size bands, with no reward for being below a ceiling:
 | Bucket | size ceiling | current state |
 |---|--:|---|
 | A | 0.84 GB historical | no viable candidate; bounded local/PTQ tree closed |
-| B | 1.68 GB historical | R13 base **.880 frozen R27**; R18 JSD `.852` (`.896` historical) |
+| B | 1.68 GB historical | R13 robust control `.880` frozen R27; R31 identity GKD **provisional matched `.8786`** |
 | C | 3.36 GB historical | R18 tail artifact **.916 frozen R27** (`.946` historical) |
 
 The final TA clarification allowed any or all targets, with one Track 1 and one
@@ -78,14 +78,17 @@ robust B control. A future behavioral-training return must change the signal to
 student-visited long-horizon trajectories rather than retune this offline
 KL/JSD formulation.
 
-Round 31 implements that return without discarding the robust base. Seven
-physically charged R13+rank8 candidates isolate student-visited support,
-concise conditioning, reverse-KL versus JSD, response-aligned hidden
-trajectories, learning-rate transfer, and a genuine second policy rollout.
-The 83-stage runner is resumable, uses `.92` vLLM memory by default, promotes
-only on generation, reruns R13 at every tier, and ends with matched 65k
-termination evidence. The design is frozen in
-`../experiments/rounds/r31_onpolicy_frontier/ROUND.md`.
+Round 31 implements that return without discarding the robust base and
+completed 83/83 stages in 7h23m. Identity-teacher on-policy GKD scored 984/1120
+(`.8786`) against the same-run R13 control's 960/1120 (`.8571`), with positive
+movement in both 560-problem replicates. It is the first durable generation
+gain from the changed-signal program. The result is a provisional matched
+frontier, not yet a robust replacement: R13 retains the historical `.880`
+control, and the 65k diagnostic favored R13 25/60 to 23/60. Difficulty-adaptive
+selection won n=30 but regressed to 950/1120; concise conditioning, JSD,
+response-hidden alignment, and refresh also failed promotion. Exact decisions
+are frozen in `checkpoints/CHECKPOINT-13.md` and
+`../experiments/rounds/r31_onpolicy_frontier/archived-summary.json`.
 
 ---
 

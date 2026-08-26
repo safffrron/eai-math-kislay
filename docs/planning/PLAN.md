@@ -3,7 +3,7 @@
 Working document. Every claim should be traceable to `RESULTS.md`,
 `EXPERIMENTS.md`, or a cited paper. Updated as results land.
 
-**Round-31 on-policy frontier built:** R18 grouped-JSD B and R18 answer-tail C were published for
+**Round-31 on-policy frontier complete:** R18 grouped-JSD B and R18 answer-tail C were published for
 both tracks. Rounds 25–26 have now completed the predeclared known-tree closure.
 Round 26 physically promoted the final butterfly and sparse-residual premises;
 all four rows and their scalar control scored 0/12 with zero parse and full
@@ -44,6 +44,15 @@ teachers; reverse-KL, JSD, hidden-trajectory alignment, and one true policy
 refresh are separated causally. Every deployable result is R13 plus a charged
 rank-8 adapter under the Bucket-B ceiling, and only fresh generation can
 promote it.
+
+Round 31's result validates only the identity-teacher branch. It reaches
+984/1120 (`.8786`) versus the matched R13 control's 960/1120 (`.8571`) and wins
+both replicates, but loses the small 65k diagnostic 23/60 to 25/60. It is
+therefore a provisional matched checkpoint frontier, not a submission swap.
+Concise conditioning, adaptive concision, JSD, response-hidden alignment, and
+refresh are closed at the tested rank/budget. The next depth right is an
+independent identity-GKD replication with a new rollout selection and seed,
+not another seven-arm sweep. See `../checkpoints/CHECKPOINT-13.md`.
 
 ---
 

@@ -1,0 +1,116 @@
+{
+  "format": "eaimath-round31-archive-v1",
+  "status": "complete",
+  "completed_stages": 83,
+  "total_stages": 83,
+  "elapsed_seconds": 26580,
+  "diagnostics": [],
+  "rollouts": {
+    "base": {
+      "examples": 384,
+      "accuracy": 0.680,
+      "parse": 0.760,
+      "truncation": 0.320,
+      "mean_tokens": 5361
+    },
+    "teacher_caches": {
+      "identity": {"records": 384, "positions": 392313, "top256_mass": 0.999544, "finished": 0.680},
+      "concise": {"records": 384, "positions": 392313, "top256_mass": 0.999515, "finished": 0.680},
+      "adaptive": {"records": 384, "positions": 392313, "top256_mass": 0.999509, "finished": 0.680},
+      "refresh2": {"records": 384, "positions": 391596, "top256_mass": 0.999375, "finished": 0.698}
+    }
+  },
+  "physical_adapters": {
+    "gkd_identity_rkl": {"bytes": 1657231037, "margin_bytes": 25168963, "objective": "reverse_kl", "lr": 0.000005, "selected_step": 20, "validation": 0.043139},
+    "crisp_concise_rkl_lr1": {"bytes": 1657231007, "margin_bytes": 25168993, "objective": "reverse_kl", "lr": 0.000001, "selected_step": 16, "validation": 0.063565},
+    "crisp_concise_rkl_lr5": {"bytes": 1657231011, "margin_bytes": 25168989, "objective": "reverse_kl", "lr": 0.000005, "selected_step": 22, "validation": 0.062433},
+    "crisp_adaptive_rkl": {"bytes": 1657231014, "margin_bytes": 25168986, "objective": "reverse_kl", "lr": 0.000005, "selected_step": 20, "validation": 0.065087},
+    "crisp_concise_jsd": {"bytes": 1657231050, "margin_bytes": 25168950, "objective": "jsd", "lr": 0.000005, "selected_step": 20, "validation": 0.013048},
+    "crisp_trajectory_rkl": {"bytes": 1657231490, "margin_bytes": 25168510, "objective": "reverse_kl_trajectory", "lr": 0.000005, "selected_step": 22, "validation": 0.064158},
+    "crisp_refresh2": {"bytes": 1657231115, "margin_bytes": 25168885, "objective": "reverse_kl", "lr": 0.000001, "selected_step": 20, "validation": 0.020785}
+  },
+  "generation": {
+    "n30": {
+      "r13": 0.867,
+      "gkd_identity_rkl": 0.933,
+      "crisp_concise_rkl_lr1": 0.900,
+      "crisp_concise_rkl_lr5": 0.833,
+      "crisp_adaptive_rkl": 0.967,
+      "crisp_concise_jsd": 0.800,
+      "crisp_trajectory_rkl": 0.833,
+      "crisp_refresh2": 0.800
+    },
+    "n100": {
+      "r13": {"replicates": [0.890, 0.850], "pooled_correct": 174, "pooled_n": 200, "pooled_accuracy": 0.870},
+      "gkd_identity_rkl": {"replicates": [0.880, 0.910], "pooled_correct": 179, "pooled_n": 200, "pooled_accuracy": 0.895},
+      "crisp_concise_rkl_lr1": {"replicates": [0.860, 0.830], "pooled_correct": 169, "pooled_n": 200, "pooled_accuracy": 0.845},
+      "crisp_adaptive_rkl": {"replicates": [0.880, 0.900], "pooled_correct": 178, "pooled_n": 200, "pooled_accuracy": 0.890}
+    },
+    "n560": {
+      "r13": {
+        "replicates": [
+          {"accuracy": 0.850, "parse": 0.950, "truncation": 0.057, "mean_tokens": 7786},
+          {"accuracy": 0.864, "parse": 0.957, "truncation": 0.055, "mean_tokens": 7776}
+        ],
+        "pooled_correct": 960,
+        "pooled_n": 1120,
+        "pooled_accuracy": 0.8571428571428571
+      },
+      "gkd_identity_rkl": {
+        "replicates": [
+          {"accuracy": 0.884, "parse": 0.952, "truncation": 0.061, "mean_tokens": 7875},
+          {"accuracy": 0.873, "parse": 0.950, "truncation": 0.059, "mean_tokens": 7984}
+        ],
+        "pooled_correct": 984,
+        "pooled_n": 1120,
+        "pooled_accuracy": 0.8785714285714286
+      },
+      "crisp_adaptive_rkl": {
+        "replicates": [
+          {"accuracy": 0.852, "parse": 0.957, "truncation": 0.061, "mean_tokens": 7668},
+          {"accuracy": 0.845, "parse": 0.955, "truncation": 0.059, "mean_tokens": 7808}
+        ],
+        "pooled_correct": 950,
+        "pooled_n": 1120,
+        "pooled_accuracy": 0.8482142857142857
+      }
+    },
+    "n560_pooled_by_dataset": {
+      "r13": {"aime25": 25, "hmmt_feb25": 19, "math500": 916},
+      "gkd_identity_rkl": {"aime25": 30, "hmmt_feb25": 29, "math500": 925},
+      "crisp_adaptive_rkl": {"aime25": 27, "hmmt_feb25": 18, "math500": 905}
+    },
+    "term65": {
+      "r13": {"n": 60, "correct": 25, "accuracy": 0.4166666666666667, "parse": 0.800, "truncation": 0.217, "mean_tokens": 28284, "accuracy_finished": 0.532},
+      "gkd_identity_rkl": {"n": 60, "correct": 23, "accuracy": 0.3833333333333333, "parse": 0.817, "truncation": 0.200, "mean_tokens": 27726, "accuracy_finished": 0.479}
+    }
+  },
+  "frozen_selection": {
+    "n30": ["crisp_adaptive_rkl", "gkd_identity_rkl", "crisp_concise_rkl_lr1"],
+    "n100": ["gkd_identity_rkl", "crisp_adaptive_rkl"],
+    "n560": ["gkd_identity_rkl"]
+  },
+  "paired_evidence": {
+    "reported_n560": {"shared": 560, "r13_only": 22, "candidate_only": 27, "candidate_shorter": 252},
+    "reported_term65": {"shared": 60, "r13_only": 8, "candidate_only": 6, "candidate_shorter": 22},
+    "limitation": "The original collector keyed two n560 replicates by example_id and therefore overwrote replicate A with replicate B. The reported n560 flips describe replicate B only; pooled paired significance is not claimed. The collector is fixed after this checkpoint."
+  },
+  "decision": {
+    "matched_checkpoint_frontier_moved": true,
+    "absolute_robust_frontier_confirmed": false,
+    "retained_candidate": "gkd_identity_rkl",
+    "retained_base": "r13_short_b_m3l4a8e8_body_token_zlib.ptz",
+    "main_finding": "Identity-teacher on-policy reverse-KL gains 24/1120 matched checkpoint answers and wins both replicates, while concise, JSD, hidden-trajectory and iterative-refresh variants fail. The candidate loses 2/60 answers on the matched 65k hard diagnostic, so it is retained as a provisional checkpoint frontier rather than replacing R13 as the robustness control.",
+    "close": [
+      "concise-conditioned reverse-KL at the tested data/rank budget",
+      "concise-conditioned grouped JSD at the tested data/rank budget",
+      "response-aligned hidden-trajectory regularization at the tested weight and data budget",
+      "one-step iterative concise self-policy refresh at the tested weight and data budget"
+    ],
+    "promote": [
+      "independent replication of identity-teacher on-policy reverse-KL",
+      "larger or more diverse student-visited training data",
+      "hard-tail protection without concise-teacher conditioning"
+    ]
+  }
+}

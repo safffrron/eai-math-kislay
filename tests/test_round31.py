@@ -66,3 +66,54 @@ def test_round31_design_records_primary_sources_and_generation_selection() -> No
     assert "2603.05433" in design
     assert "2602.15260" in design
     assert "cross-arm promotion uses generation only" in design
+
+
+def test_paired_collector_keeps_replicates_with_duplicate_example_ids(tmp_path) -> None:
+    collector = load_script("122_collect_round31.py")
+    collector.ROOT = tmp_path
+    for suffix, control_correct, candidate_correct in (
+        ("a", True, False), ("b", False, True)
+    ):
+        control = tmp_path / f"b_r13_n560_{suffix}"
+        candidate = tmp_path / f"b_winner_n560_{suffix}"
+        control.mkdir(); candidate.mkdir()
+        (control / "generations.jsonl").write_text(json.dumps({
+            "example_id": "same-id", "correct": control_correct,
+            "num_generated_tokens": 10,
+        }) + "\n")
+        (candidate / "generations.jsonl").write_text(json.dumps({
+            "example_id": "same-id", "correct": candidate_correct,
+            "num_generated_tokens": 9,
+        }) + "\n")
+    result = collector.paired("winner", "n560")
+    assert result is not None
+    assert result["shared"] == 2
+    assert result["r13_only"] == result["candidate_only"] == 1
+    assert result["replicates"]["a"]["shared"] == 1
+    assert result["replicates"]["b"]["shared"] == 1
+
+
+def test_round31_frozen_evidence_matches_checkpoint_decision() -> None:
+    archive = json.loads(
+        (ROOT / "experiments/rounds/r31_onpolicy_frontier/archived-summary.json").read_text()
+    )
+    assert archive["status"] == "complete"
+    assert archive["completed_stages"] == archive["total_stages"] == 83
+    pooled = archive["generation"]["n560"]
+    assert pooled["gkd_identity_rkl"]["pooled_correct"] == 984
+    assert pooled["r13"]["pooled_correct"] == 960
+    assert pooled["crisp_adaptive_rkl"]["pooled_correct"] == 950
+    by_dataset = archive["generation"]["n560_pooled_by_dataset"]
+    assert by_dataset["gkd_identity_rkl"]["aime25"] - by_dataset["r13"]["aime25"] == 5
+    assert by_dataset["gkd_identity_rkl"]["hmmt_feb25"] - by_dataset["r13"]["hmmt_feb25"] == 10
+    assert by_dataset["gkd_identity_rkl"]["math500"] - by_dataset["r13"]["math500"] == 9
+    termination = archive["generation"]["term65"]
+    assert termination["gkd_identity_rkl"]["correct"] == 23
+    assert termination["r13"]["correct"] == 25
+    assert archive["decision"]["matched_checkpoint_frontier_moved"] is True
+    assert archive["decision"]["absolute_robust_frontier_confirmed"] is False
+
+    checkpoint = (ROOT / "docs/checkpoints/CHECKPOINT-13.md").read_text()
+    assert "provisional matched checkpoint frontier" in checkpoint
+    assert "984/1120" in checkpoint
+    assert "23/60" in checkpoint

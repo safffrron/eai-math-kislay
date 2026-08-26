@@ -31,6 +31,10 @@ Checkpoint 8 freezes Round 24's seven changed-premise closures. Checkpoint 9
 freezes Round 25: twelve final premise gates close, direct low-rank code QAT
 fails to move B, and only butterfly plus succinct sparse residual retain one
 physical promotion each.
+Checkpoint 13 freezes Round 31: identity-teacher on-policy GKD establishes a
+provisional matched Bucket-B frontier at 984/1120 (`.8786`) versus the same-run
+R13 control's 960/1120 (`.8571`), while a matched 65k diagnostic does not
+corroborate the gain.
 The Week-1 Track-1_40 finalization was implemented by
 `scripts/run_weekly_checkpoint1.sh`: it writes the real adaptive artifact,
 restores it through the submission path, verifies gate/checkpoint quality, runs
@@ -147,13 +151,16 @@ physical optimization, not another code-threshold failure. See
 `experiments/rounds/r30_structured_recovery/ROUND.md` and
 `docs/checkpoints/CHECKPOINT-12.md`.
 
-Round 31 is the changed-signal frontier attempt. It preserves R13 and uses the
-legal Bucket-B margin for seven rank-8 residuals trained on R13-generated
-prefixes: identity-teacher GKD, concise reverse-KL at two learning rates,
-difficulty-adaptive concision, JSD, response-aligned hidden trajectories, and
-a genuine second rollout/teacher refresh. Cross-arm promotion is based only on
-fresh generation with repeated R13 controls. See
-`experiments/rounds/r31_onpolicy_frontier/ROUND.md`.
+Round 31 completed all 83 stages in 7h23m. Identity-teacher on-policy GKD is the
+first changed-signal method to improve the matched repeated Bucket-B
+checkpoint: 984/1120 (`.8786`) versus R13's 960/1120 (`.8571`), winning both
+replicates. The gain comes from finished-answer quality rather than shorter
+responses or fewer truncations. It remains provisional: at 65k it scored 23/60
+against R13's 25/60, and an older R27 R13 control reached `.880` under a
+different invocation. Concise conditioning, adaptive selection, JSD, the
+tested response-hidden bridge, and refresh did not survive the funnel. See
+`experiments/rounds/r31_onpolicy_frontier/ROUND.md` and
+`docs/checkpoints/CHECKPOINT-13.md`.
 
 ## Pre-Round-27 reset cleanup
 

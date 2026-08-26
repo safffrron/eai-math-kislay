@@ -28,23 +28,27 @@ def overall(tag: str):
 
 
 def paired(candidate: str, tier: str) -> dict | None:
-    control_rows = []; candidate_rows = []
     suffixes = ("",) if tier in ("n30", "term65") else ("_a", "_b")
+    replicates = {}
     for suffix in suffixes:
         cpath = ROOT / f"b_r13_{tier}{suffix}" / "generations.jsonl"
         xpath = ROOT / f"b_{candidate}_{tier}{suffix}" / "generations.jsonl"
         if not cpath.is_file() or not xpath.is_file(): return None
-        control_rows.extend(json.loads(line) for line in cpath.open())
-        candidate_rows.extend(json.loads(line) for line in xpath.open())
-    control = {row["example_id"]: row for row in control_rows}
-    treatment = {row["example_id"]: row for row in candidate_rows}
-    shared = sorted(set(control) & set(treatment))
-    return {
-        "shared": len(shared),
-        "r13_only": sum(bool(control[key]["correct"]) and not treatment[key]["correct"] for key in shared),
-        "candidate_only": sum(not control[key]["correct"] and bool(treatment[key]["correct"]) for key in shared),
-        "candidate_shorter": sum(treatment[key]["num_generated_tokens"] < control[key]["num_generated_tokens"] for key in shared),
+        control = {row["example_id"]: row for row in map(json.loads, cpath.open())}
+        treatment = {row["example_id"]: row for row in map(json.loads, xpath.open())}
+        shared = sorted(set(control) & set(treatment))
+        label = suffix.removeprefix("_") or "single"
+        replicates[label] = {
+            "shared": len(shared),
+            "r13_only": sum(bool(control[key]["correct"]) and not treatment[key]["correct"] for key in shared),
+            "candidate_only": sum(not control[key]["correct"] and bool(treatment[key]["correct"]) for key in shared),
+            "candidate_shorter": sum(treatment[key]["num_generated_tokens"] < control[key]["num_generated_tokens"] for key in shared),
+        }
+    pooled = {
+        key: sum(row[key] for row in replicates.values())
+        for key in ("shared", "r13_only", "candidate_only", "candidate_shorter")
     }
+    return {**pooled, "replicates": replicates}
 
 
 def main() -> None:

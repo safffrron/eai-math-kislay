@@ -1,6 +1,6 @@
 # Round 31 — student-visited self-policy frontier
 
-Status: **BUILT — seven physically charged Bucket-B candidates; 83 resumable stages**
+Status: **COMPLETE — 83/83 stages in 7h23m; provisional matched B frontier**
 
 Round 30 proved that successfully improving an offline teacher proxy can make
 generation worse. Round 31 therefore keeps the robust 1,626,481,790-byte R13
@@ -96,3 +96,33 @@ The round retains the compressed base, final adapters, package reports,
 generation evidence, cache summaries, and frozen selections. Expanded BF16
 restores and multi-gigabyte teacher tensors are reproducible and removed only
 after evidence collection.
+
+## Result
+
+All seven packages fit at about 1.657231 GB with 25.17 MB margin and the run
+reports no diagnostics. Top-256 retains at least 99.9375% probability mass for
+every teacher profile, so the grouped distribution is well covered.
+
+Identity-teacher on-policy reverse-KL is the only mechanism that survives the
+full funnel. It scores 984/1120 (`.8786`) over two n=560 checkpoint replicates,
+against matched R13 at 960/1120 (`.8571`), winning both replicates. Adaptive
+concision leads n=30 at `.967` and remains competitive at n=100, then falls to
+950/1120 (`.8482`). Concise RKL, concise JSD, hidden-trajectory RKL, and the
+second rollout refresh all stop earlier.
+
+The mechanism is distribution correction, not reasoning compression. The
+identity winner emits about 149 more tokens than R13 and has four additional
+truncations; its gain comes from more correct finished answers. Conversely, on
+the matched 65k hard diagnostic it scores 23/60 versus R13's 25/60 despite one
+fewer truncation. It is therefore retained as a provisional matched-checkpoint
+frontier, while R13 remains the robustness control.
+
+The original paired collector accidentally overwrote replicate A with B when
+the two files reused the same example ids. The printed 22/27 n=560 flip count
+describes replicate B only. This does not change any aggregate accuracy or
+selection, but pooled paired significance is deliberately not claimed; the
+collector is fixed after the freeze.
+
+Detailed interpretation is frozen in
+`../../../docs/checkpoints/CHECKPOINT-13.md`; machine-readable evidence is in
+`archived-summary.json`.

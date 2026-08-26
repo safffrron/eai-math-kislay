@@ -1,6 +1,6 @@
 # Week 3 plan — close the known space, then cross the frontier
 
-Status: **ROUND 30 COMPLETE; NO NEW FRONTIER; BOUNDED STRUCTURED RECOVERY CLOSED**
+Status: **ROUND 31 COMPLETE; PROVISIONAL MATCHED B FRONTIER; REPLICATION REQUIRED**
 
 Implementation update: **ROUND 28 COMPLETE / CHECKPOINT 10 FROZEN.** The
 92-stage runner built eight charged R13-grid challengers and completed repeated
@@ -30,6 +30,19 @@ The result closes this bounded prune→distill→W4 transfer and proves that the
 current offline proxy cannot select a recovered reasoner. See
 `experiments/rounds/r30_structured_recovery/ROUND.md` and
 `docs/checkpoints/CHECKPOINT-12.md`.
+
+## Round 31 result
+
+The changed-signal reset produced one real positive. Identity-teacher
+on-policy GKD scored 984/1120 (`.8786`) over two matched n=560 replicates,
+versus R13's 960/1120 (`.8571`), and improved both replicates independently.
+The difficulty-adaptive arm's `.967` n=30 result collapsed to `.8482` at full
+scale, while concise reverse-KL, JSD, response-hidden alignment, and policy
+refresh failed the funnel. The 65k diagnostic slightly reversed the identity
+ordering (23/60 versus R13 25/60), so this is checkpoint evidence rather than a
+new robust submission choice. Round 31 earns one narrow continuation:
+independent identity-GKD replication using new student rollouts and a new
+training seed. Exact evidence is in `docs/checkpoints/CHECKPOINT-13.md`.
 
 Round 27 completed 34/34 stages in 18h 02m. Frozen n=560 scores are BF16
 `.943`, R13 B `.880`, R18 B `.852`, and R18 C `.916`. C replay is exact. B
