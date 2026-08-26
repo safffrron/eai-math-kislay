@@ -1,0 +1,125 @@
+{
+  "format": "eaimath-round30-archive-v1",
+  "status": "complete",
+  "completed_stages": 63,
+  "total_stages": 63,
+  "elapsed_seconds": 55980,
+  "diagnostics": [],
+  "teacher": {
+    "records": 685,
+    "supervised_positions": 2082640,
+    "geometry_positions": 21920,
+    "top_k": 256,
+    "temperature": 1.0,
+    "mean_topk_probability_mass": 0.9997533800635571,
+    "cache_bytes": 3679590308
+  },
+  "physical_recovery": {
+    "code_kl": {
+      "bytes": 1593698531,
+      "margin_bytes": 88701469,
+      "changed_code_fraction": 0.0,
+      "proxy_improvement_fraction": 0.0,
+      "heldout_kl": 0.077193,
+      "selected_step": 0,
+      "proxy_valid": false
+    },
+    "code_mixed": {
+      "bytes": 1593699353,
+      "margin_bytes": 88700647,
+      "changed_code_fraction": 0.0,
+      "proxy_improvement_fraction": 0.0,
+      "heldout_kl": 0.075597,
+      "selected_step": 0,
+      "proxy_valid": false
+    },
+    "code_geometry": {
+      "bytes": 1593700070,
+      "margin_bytes": 88699930,
+      "changed_code_fraction": 0.0,
+      "proxy_improvement_fraction": 0.0,
+      "heldout_kl": 0.074954,
+      "geometry_loss": 0.075610,
+      "selected_step": 0,
+      "proxy_valid": false
+    },
+    "continuous_jsd": {
+      "bytes": 1593391217,
+      "margin_bytes": 89008783,
+      "changed_code_fraction": 0.03402805,
+      "proxy_improvement_fraction": 0.37312,
+      "heldout_kl": 0.050011,
+      "selected_step": 233,
+      "proxy_valid": true
+    },
+    "progressive_kl": {
+      "bytes": 1594019815,
+      "margin_bytes": 88380185,
+      "changed_code_fraction": 0.03008154,
+      "proxy_improvement_fraction": 0.0,
+      "heldout_kl": 0.076721,
+      "selected_step": 0,
+      "proxy_valid": true,
+      "note": "Proxy admission used cumulative motion from earlier width stages; the final 7296 stage retained step zero."
+    }
+  },
+  "generation": {
+    "r13": {
+      "n560": [
+        {"accuracy": 0.868, "parse": 0.954, "truncation": 0.059, "mean_tokens": 7985},
+        {"accuracy": 0.855, "parse": 0.955, "truncation": 0.061, "mean_tokens": 7949}
+      ],
+      "pooled_correct": 965,
+      "pooled_n": 1120,
+      "pooled_accuracy": 0.8616071428571429
+    },
+    "width7296": {
+      "n560": [
+        {"accuracy": 0.834, "parse": 0.907, "truncation": 0.104, "mean_tokens": 10058},
+        {"accuracy": 0.839, "parse": 0.905, "truncation": 0.098, "mean_tokens": 9846}
+      ],
+      "pooled_correct": 937,
+      "pooled_n": 1120,
+      "pooled_accuracy": 0.8366071428571429
+    },
+    "continuous_jsd": {
+      "n30_accuracy": 0.800,
+      "n100_accuracy": [0.880, 0.860],
+      "n560": [
+        {"accuracy": 0.820, "parse": 0.914, "truncation": 0.093, "mean_tokens": 9481, "accuracy_finished": 0.904},
+        {"accuracy": 0.834, "parse": 0.914, "truncation": 0.089, "mean_tokens": 9165, "accuracy_finished": 0.916}
+      ],
+      "pooled_correct": 926,
+      "pooled_n": 1120,
+      "pooled_accuracy": 0.8267857142857142,
+      "term65": {"n": 60, "accuracy": 0.250, "parse": 0.650, "truncation": 0.333, "mean_tokens": 39317, "accuracy_finished": 0.375}
+    },
+    "progressive_kl": {
+      "n30_accuracy": 0.900,
+      "n100_accuracy": [0.850, 0.820],
+      "n560": [
+        {"accuracy": 0.820, "parse": 0.870, "truncation": 0.134, "mean_tokens": 10452, "accuracy_finished": 0.946},
+        {"accuracy": 0.802, "parse": 0.875, "truncation": 0.136, "mean_tokens": 10469, "accuracy_finished": 0.928}
+      ],
+      "pooled_correct": 908,
+      "pooled_n": 1120,
+      "pooled_accuracy": 0.8107142857142857
+    }
+  },
+  "frozen_selection": {
+    "n30": ["progressive_kl", "continuous_jsd"],
+    "n100": ["continuous_jsd", "progressive_kl"],
+    "n560": ["continuous_jsd"]
+  },
+  "decision": {
+    "frontier_moved": false,
+    "retained_bucket_b": "r13_short_b_m3l4a8e8_body_token_zlib.ptz",
+    "close": [
+      "exact-code low-rank recovery at this data/grid budget",
+      "hard-label and late-layer geometry additions at this data/grid budget",
+      "progressive width recovery at this data/grid budget",
+      "continuous-JSD recovery of width7296 under the current offline proxy"
+    ],
+    "main_finding": "The continuous arm crosses the physical-code and held-out proxy gates but loses to both the unrecovered width control and R13 on repeated generation; the proxy is not sufficient for model selection."
+  }
+}

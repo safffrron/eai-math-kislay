@@ -137,14 +137,15 @@ are not currently causal evidence. The 65k cap recovers 10.0 B points and 6.7 C
 points on the hard set. Full results and hashes are in
 `experiments/rounds/r27_measurement_reset/archived-summary.json`.
 
-Rounds 28–29 then close the exact-grid QAD and changed-representation breadth
-campaigns without moving R13. Round 30 is ready to run: it trains Round 29's
-coherent 7,296-wide structured subnet using exact-code forward KL, KL plus hard
-labels, late-layer geometry/eRank guarding, continuous JSD followed by W4
-repacking, and progressive 8,064→7,680→7,296 recovery. Its teacher cache and
-long training jobs are resumable, and proxy/code-motion gates precede repeated
-R13 and unrecovered-width controls. See
-`experiments/rounds/r30_structured_recovery/ROUND.md`.
+Rounds 28–30 close exact-grid QAD, changed-representation breadth, and the one
+earned structured-recovery depth test without moving R13. Round 30's
+continuous-JSD arm moves 3.40% of physical codes and improves its held-out
+teacher proxy 37.3%, but repeated n=560 accuracy is `.8268`, below unrecovered
+width7296 `.8366` and R13 `.8616`. Exact-code and progressive variants do not
+recover the loss. The important result is proxy misalignment after successful
+physical optimization, not another code-threshold failure. See
+`experiments/rounds/r30_structured_recovery/ROUND.md` and
+`docs/checkpoints/CHECKPOINT-12.md`.
 
 ## Pre-Round-27 reset cleanup
 

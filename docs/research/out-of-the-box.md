@@ -201,9 +201,9 @@ Sources: [TensorGPT](https://arxiv.org/abs/2307.00526), [Model fusion via optima
 |   `-- [x] Low-entropy and student-prefix reasoning repair  [bucket B]
 |             why: Weight confident symbolic decisions and train on prefixes visited by the quantized student after ordinary QAD proves healthy.
 |             gate: PRECONDITION FAILED: ordinary and confidence-weighted Round-28 QAD both retain step zero, so this dependent refinement is not earned.
-|-- [+] Hybrid-aware structured prune → KD → W4  [bucket B]
-|         why: Round 30 now trains the coherent width-7296 subnet through five physical recovery mechanisms, including exact-code, geometry-guarded, continuous-repack and progressive paths.
-|         gate: BUILT: require held-out teacher improvement, physical code motion, repeated recovery over the unrecovered width control, and a repeated R13 frontier win.
+|-- [x] Hybrid-aware structured prune → KD → W4  [bucket B]
+|         why: Round 30 trains the coherent width-7296 subnet through exact-code, geometry-guarded, continuous-repack and progressive paths.
+|         gate: FAILED: continuous JSD improves the offline proxy 37.3% and moves 3.40% of codes, yet scores 926/1120 versus unrecovered width 937 and R13 965. Reopen only with student-visited long-horizon supervision.
 |-- [x] LiftQuant dimensional lifting  [bucket B]
 |         why: Lift short vectors into larger binary sign vectors and decode through a shared projection. Distinct from NanoQuant low-rank binary bases; official Qwen3.5 and BitBLAS paths exist.
 |         gate: FAILED BOUNDED PORT: Round 28 NMSE .09027 and MSE 83.23% worse than its matched control; no whole-model artifact earned.

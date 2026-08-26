@@ -136,17 +136,6 @@ def test_cross_domain_tree_preserves_post_reset_frontier_leaves() -> None:
         visit(field["root"])
     assert set(statuses) <= {"BUILT", "OPEN", "DEAD"}
     assert "CKA-QAD plus GDN state-trajectory alignment" in open_nodes
-    built_nodes = []
-
-    def collect_built(node: dict) -> None:
-        if node["status"] == "BUILT":
-            built_nodes.append(node["label"])
-        for child in node.get("children", []):
-            collect_built(child)
-
-    for field in namespace["FIELDS"]:
-        collect_built(field["root"])
-    assert "Hybrid-aware structured prune → KD → W4" in built_nodes
     dead_nodes = []
 
     def collect_dead(node: dict) -> None:
@@ -166,6 +155,7 @@ def test_cross_domain_tree_preserves_post_reset_frontier_leaves() -> None:
         "SLiM joint 2:4 W4 plus analytic low-rank correction",
         "Tile-parallel rANS decoded into GEMM shared memory",
         "PATCH adaptive dense/2:4 tile allocation",
+        "Hybrid-aware structured prune → KD → W4",
     } <= set(dead_nodes)
 
 

@@ -446,10 +446,10 @@ FIELDS: list[dict] = [
                 },
                 {
                     "label": "Hybrid-aware structured prune → KD → W4",
-                    "status": "BUILT",
+                    "status": "DEAD",
                     "bucket": "B",
-                    "note": "Round 30 now trains the coherent width-7296 subnet through five physical recovery mechanisms, including exact-code, geometry-guarded, continuous-repack and progressive paths.",
-                    "gate": "BUILT: require held-out teacher improvement, physical code motion, repeated recovery over the unrecovered width control, and a repeated R13 frontier win.",
+                    "note": "Round 30 trains the coherent width-7296 subnet through exact-code, geometry-guarded, continuous-repack and progressive paths.",
+                    "gate": "FAILED: continuous JSD improves the offline proxy 37.3% and moves 3.40% of codes, yet scores 926/1120 versus unrecovered width 937 and R13 965. Reopen only with student-visited long-horizon supervision.",
                 },
                 {
                     "label": "LiftQuant dimensional lifting",

@@ -3,7 +3,7 @@
 Working document. Every claim should be traceable to `RESULTS.md`,
 `EXPERIMENTS.md`, or a cited paper. Updated as results land.
 
-**Round-29 physical frontier complete:** R18 grouped-JSD B and R18 answer-tail C were published for
+**Round-30 structured recovery complete:** R18 grouped-JSD B and R18 answer-tail C were published for
 both tracks. Rounds 25–26 have now completed the predeclared known-tree closure.
 Round 26 physically promoted the final butterfly and sparse-residual premises;
 all four rows and their scalar control scored 0/12 with zero parse and full
@@ -30,13 +30,14 @@ order-0 tile-rANS is exact but 1.025 MB larger than zlib. Exact evidence is
 frozen in `../checkpoints/CHECKPOINT-11.md`. The only justified continuation
 is trained behavioral recovery of the coherent 7296-wide subnet; ASTC budget,
 sparse rank, and lossless tile-size sweeps are not reopened.
-Round 30 is now built around exactly that changed premise. Five physical arms
-compare tau-1 top-256 forward KL, KL plus hard labels, late-layer geometry/eRank
-guarding, continuous JSD followed by W4 repacking, and progressive
-8064→7680→7296 recovery. A held-out improvement and physical code-motion gate
-precedes repeated n=100/n=560 controls against both R13 and the unrecovered
-subnet. Its resumable implementation and research caveats are frozen in
-`../../experiments/rounds/r30_structured_recovery/ROUND.md`.
+Round 30 resolves exactly that changed premise. Its 2.08M-position top-256
+teacher retains 99.9753% probability mass. Exact-code KL, mixed-label and
+geometry arms all select step zero. Continuous JSD moves 3.40% of codes and
+improves the held-out proxy 37.3%, yet repeated n=560 is 926/1120 (`.8268`),
+below the unrecovered width control 937/1120 (`.8366`) and R13 965/1120
+(`.8616`). Progressive KL is lower still at 908/1120. The bounded
+prune→distill→W4 family is closed, and offline KL/JSD is demoted from selector
+to falsifier. Exact evidence is frozen in `../checkpoints/CHECKPOINT-12.md`.
 
 ---
 
@@ -138,6 +139,14 @@ coupled width removal remains coherent but loses 4.46 points at width 7296;
 and exact tile-rANS loses to zlib. Width pruning alone is closed, but the
 healthy 7296 subnet and its 88.7 MB margin earn the omitted
 prune→distill→quantize depth test.
+
+Round 30 performs that depth test and rejects it. The strongest local result is
+also the decisive counterexample: continuous JSD lowers held-out KL to `.0500`
+and clears its physical-motion gate, but it loses generation accuracy to the
+untrained subnet. The failure is no longer explained by an inability to move
+quantized codes. New work must change the behavioral data/signal and evaluate
+student-visited long-horizon trajectories; another nearby width, KL mixture,
+rank, or seed is local optimization around a closed premise.
 
 The denominator audit resolves the upstream byte counts without choosing the
 grader's rule: HF weight files are 9,319,828,096 bytes and all files are
@@ -884,3 +893,5 @@ artifact itself belongs in the prescribed Hugging Face repository.
 | Aug 25 | **Retain R13 after the Round-29 physical frontier** | pooled R13 968/1120 beats ASTC-20 966/1120 and width-7296 918/1120; candidate-only selection is not a frontier claim |
 | Aug 25 | **Close post-hoc 2:4 recovery and order-0 tile-rANS** | SLiM/PATCH rank-8/rank-32 variants fail coherence; exact 1 MiB tile-rANS is 1,025,138 bytes larger than zlib |
 | Aug 25 | **Deepen only the coherent structured subnet** | width 7296 frees 88.7 MB and remains functional; the missing changed premise is behavioral distillation/recovery, not another width sweep |
+| Aug 26 | **Close bounded structured-subnet recovery** | continuous JSD moves 3.40% of physical codes and improves its proxy 37.3%, yet loses to unrecovered width7296 926/1120 to 937/1120; exact-code and progressive arms also fail |
+| Aug 26 | **Demote offline KL/JSD from selector to falsifier** | top-256 retains 99.9753% teacher mass, but strong held-out improvement does not transfer to repeated long-form generation; future training must include student-visited trajectory behavior |

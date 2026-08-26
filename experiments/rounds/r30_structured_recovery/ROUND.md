@@ -1,6 +1,6 @@
 # Round 30 — structured-subnet behavioral recovery
 
-Status: **READY — five physical recovery arms, 63 resumable stages**
+Status: **COMPLETE — 63/63 stages in 15h33m; no frontier moved**
 
 Round 29 found the first representation below R13 that remains behaviorally
 coherent: one coupled 7,296-channel SwiGLU subnet per layer. It frees 88.7 MB
@@ -101,3 +101,31 @@ geometry loss, eRank ratio, selected step, physical code motion, exact disk
 bytes, all generation metrics, frozen selections, and diagnostics. This makes
 three distinct negative conclusions possible: insufficient teacher support,
 optimizer/grid failure, or a real capacity limit of the 7,296-wide subnet.
+
+## Result
+
+All five artifacts fit the conservative Bucket-B ceiling. The three direct
+exact-code arms select step zero and move no deployed code. Progressive KL
+moves 3.008% cumulatively but produces no held-out improvement. Continuous JSD
+is the sole strong proxy success: it moves 3.403% of codes, selects step 233,
+and improves the held-out objective by 37.312% while lowering KL to `.050011`.
+
+That proxy success does not transfer to generation. Repeated n=560 pooled
+results are R13 965/1120 (`.8616`), unrecovered width7296 937/1120 (`.8366`),
+continuous JSD 926/1120 (`.8268`), and progressive KL 908/1120 (`.8107`). The
+continuous arm slightly improves termination over width7296 but damages
+finished answers; progressive recovery damages both termination and accuracy.
+The selected continuous arm also scores only `.250` on the independent 65k
+hard diagnostic.
+
+Top-256 retained 99.9753% of teacher probability mass over 2,082,640 supervised
+positions, so truncated teacher support is not a persuasive explanation. The
+round instead isolates exact-grid optimization failure from offline-objective
+misalignment: continuous optimization clears the grid and proxy gates, then
+still loses on long-form behavior. Close this bounded structured-recovery
+family and require student-visited, long-horizon trajectory evidence before a
+future behavioral-training method is promoted.
+
+Detailed interpretation is frozen in
+`../../../docs/checkpoints/CHECKPOINT-12.md`; machine-readable evidence is in
+`archived-summary.json`.

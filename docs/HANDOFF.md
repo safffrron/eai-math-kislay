@@ -1,19 +1,20 @@
-# Handoff — Round 30 structured recovery ready
+# Handoff — Round 30 structured recovery complete
 
-A factual briefing for someone picking this up cold. Checkpoints 7–11 cover
-Rounds 19–29. Round 27's immutable reset and Rounds 28–29's repeated evidence
-are in their respective `archived-summary.json` files. Round 29 completed all
-78 stages and moved no frontier. Earlier checkpoint documents remain frozen
-historical snapshots.
+A factual briefing for someone picking this up cold. Checkpoints 7–12 cover
+Rounds 19–30. Round 27's immutable reset and Rounds 28–30's repeated evidence
+are in their respective `archived-summary.json` files. Earlier checkpoint
+documents remain frozen historical snapshots.
 
-Round 30 is implemented but has no evidence yet. It is the earned depth test
-for Round 29's coherent width-7296 model: five physically charged recovery
-mechanisms, a long-trace tau-1 top-256 teacher cache, held-out proxy/code-motion
-falsifiers, repeated R13 and unrecovered-width controls, and a 65k termination
-diagnostic. The 63-stage runner is resumable, checkpoints long training every
-10 optimizer steps, uses all supplied GPUs for independent arms, and reports
-progress every 30 minutes. Design and primary-source rationale are in
-`../experiments/rounds/r30_structured_recovery/ROUND.md`.
+Round 30 completed all 63 stages in 15h33m with no diagnostics and moved no
+frontier. Its exact-code KL, mixed and geometry arms select step zero. The
+continuous-JSD arm moves 3.40% of stored codes and improves held-out teacher
+loss 37.3%, but pooled n=560 accuracy is only 926/1120 (`.8268`), below the
+unrecovered width control's 937/1120 (`.8366`) and R13's 965/1120 (`.8616`).
+The experiment therefore closes the bounded structured-subnet recovery family
+and establishes that the current offline teacher proxy is not sufficient for
+model selection. Exact evidence and interpretation are in
+`checkpoints/CHECKPOINT-12.md` and
+`../experiments/rounds/r30_structured_recovery/archived-summary.json`.
 
 Submission links, hashes and decisions are frozen in
 [WEEKLY-CHECKPOINT-1.md](weekly/WEEKLY-CHECKPOINT-1.md) and
@@ -67,6 +68,15 @@ only earned precursor: it stays coherent and frees 88.7 MB, so a later return
 must add behavioral distillation rather than tune widths. Exact decisions are
 frozen in `checkpoints/CHECKPOINT-11.md` and evidence is archived beside the
 round design.
+
+Round 30 tests the only earned depth continuation. All five recovered width
+artifacts fit. Three exact-code arms make no selected physical move;
+progressive recovery moves codes without improving its held-out objective;
+continuous JSD decisively improves the proxy but loses 11 answers to the
+unrecovered width model and 39 to R13 over 1,120 repeated rows. R13 remains the
+robust B control. A future behavioral-training return must change the signal to
+student-visited long-horizon trajectories rather than retune this offline
+KL/JSD formulation.
 
 ---
 

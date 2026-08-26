@@ -1,6 +1,6 @@
 # Week 3 plan — close the known space, then cross the frontier
 
-Status: **ROUND 29 COMPLETE; NO NEW FRONTIER; STRUCTURED-DISTILLATION PRECURSOR RETAINED**
+Status: **ROUND 30 COMPLETE; NO NEW FRONTIER; BOUNDED STRUCTURED RECOVERY CLOSED**
 
 Implementation update: **ROUND 28 COMPLETE / CHECKPOINT 10 FROZEN.** The
 92-stage runner built eight charged R13-grid challengers and completed repeated
@@ -21,6 +21,15 @@ right is the step Round 28 originally specified but Round 29 did not execute:
 behavioral distillation/recovery of the coherent structured subnet before W4.
 See `experiments/rounds/r29_physical_frontier/ROUND.md` and
 `docs/checkpoints/CHECKPOINT-11.md`.
+
+Round 30 completes the earned recovery test. Exact-code KL, mixed and geometry
+arms remain at step zero. Continuous JSD crosses the grid threshold and
+improves held-out teacher loss 37.3%, but repeated generation is `.8268`, below
+unrecovered width7296 `.8366` and R13 `.8616`; progressive KL is `.8107`.
+The result closes this bounded prune→distill→W4 transfer and proves that the
+current offline proxy cannot select a recovered reasoner. See
+`experiments/rounds/r30_structured_recovery/ROUND.md` and
+`docs/checkpoints/CHECKPOINT-12.md`.
 
 Round 27 completed 34/34 stages in 18h 02m. Frozen n=560 scores are BF16
 `.943`, R13 B `.880`, R18 B `.852`, and R18 C `.916`. C replay is exact. B
@@ -309,3 +318,24 @@ generation. The 63-stage runner uses all supplied GPUs for independent training
 arms, remains resumable, reports every 30 minutes, and culminates in repeated
 n=100/n=560 comparisons plus one 65k termination diagnostic. See
 `../../experiments/rounds/r30_structured_recovery/ROUND.md`.
+
+## Round 30 result
+
+The suite completed 63/63 stages in 15h33m with no diagnostics. The teacher
+cache covers 2,082,640 supervised positions and retains `.999753` mean mass at
+top-256, ruling out gross teacher-support truncation. All artifacts fit with
+88.4–89.0 MB margin.
+
+The three one-shot exact-code variants select the initial state and change no
+code. Progressive training changes 3.01% cumulatively but retains the final
+stage's step zero and does not improve the held-out objective. Continuous JSD
+changes 3.40%, selects step 233, and improves the proxy 37.31%, establishing
+that the discrete threshold can be crossed. It nevertheless loses repeated
+n=560 accuracy to both matched controls: R13 965/1120, width7296 937/1120,
+continuous 926/1120, progressive 908/1120.
+
+This changes the global plan. The project is not waiting for a better local
+optimizer on the same teacher cache; it needs a behavioral objective whose
+training distribution includes student-visited prefixes and whose validation
+measures long-horizon GDN/termination drift. Offline teacher KL/JSD remains a
+cheap rejection signal, never a promotion signal by itself.

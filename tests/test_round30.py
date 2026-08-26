@@ -77,3 +77,21 @@ def test_round30_manifest_and_runner_contract() -> None:
         "code_kl", "code_mixed", "code_geometry", "continuous_jsd", "progressive_kl"
     ):
         assert candidate in runner
+
+
+def test_round30_frozen_archive_and_checkpoint() -> None:
+    archive = json.loads(
+        (ROOT / "experiments/rounds/r30_structured_recovery/archived-summary.json").read_text()
+    )
+    assert archive["status"] == "complete"
+    assert archive["completed_stages"] == archive["total_stages"] == 63
+    assert archive["diagnostics"] == []
+    assert archive["physical_recovery"]["continuous_jsd"]["changed_code_fraction"] > 0.03
+    assert archive["physical_recovery"]["continuous_jsd"]["proxy_improvement_fraction"] > 0.37
+    generation = archive["generation"]
+    assert generation["r13"]["pooled_correct"] > generation["width7296"]["pooled_correct"]
+    assert generation["width7296"]["pooled_correct"] > generation["continuous_jsd"]["pooled_correct"]
+    assert generation["continuous_jsd"]["pooled_correct"] > generation["progressive_kl"]["pooled_correct"]
+    checkpoint = (ROOT / "docs/checkpoints/CHECKPOINT-12.md").read_text()
+    assert "965/1120" in checkpoint
+    assert "proxy is useful as a falsifier but not sufficient as a selector" in checkpoint
