@@ -69,6 +69,36 @@
     "rep_vs_r13_term65": {"shared": 60, "r13_only": 5, "rep_only": 6, "net": 1, "mcnemar_exact_p": 1.0},
     "rep_vs_r31_term65": {"shared": 60, "r31_only": 8, "rep_only": 7, "net": -1, "mcnemar_exact_p": 1.0}
   },
+  "raw_failure_analysis": {
+    "checkpoint_pooled": {
+      "r13": {"failures": 154, "finished_wrong": 95, "truncated_unparsed": 46, "truncated_parsed_wrong": 9, "finished_unparsed": 4, "high_tail_repetition": 32},
+      "r31_identity": {"failures": 148, "finished_wrong": 76, "truncated_unparsed": 58, "truncated_parsed_wrong": 10, "finished_unparsed": 4, "high_tail_repetition": 37},
+      "rep_identity_384": {"failures": 148, "finished_wrong": 83, "truncated_unparsed": 54, "truncated_parsed_wrong": 10, "finished_unparsed": 1, "high_tail_repetition": 30},
+      "scale_identity_685": {"failures": 150, "finished_wrong": 78, "truncated_unparsed": 59, "truncated_parsed_wrong": 8, "finished_unparsed": 5, "high_tail_repetition": 29}
+    },
+    "replicate_instability": {
+      "r13": {"shared": 560, "correctness_flips": 58, "left_only": 29, "right_only": 29, "mean_absolute_token_delta": 3108.13, "response_changed": 560},
+      "r31_identity": {"shared": 560, "correctness_flips": 54, "left_only": 27, "right_only": 27, "mean_absolute_token_delta": 3071.45, "response_changed": 560},
+      "rep_identity_384": {"shared": 560, "correctness_flips": 62, "left_only": 25, "right_only": 37, "mean_absolute_token_delta": 3131.16, "response_changed": 560},
+      "scale_identity_685": {"shared": 560, "correctness_flips": 54, "left_only": 28, "right_only": 26, "mean_absolute_token_delta": 2738.71, "response_changed": 559}
+    },
+    "stable_checkpoint_failures": 23,
+    "stable_termination_failures": 21,
+    "termination": {
+      "r13": {"failures": 33, "finished_wrong": 19, "truncated": 14, "high_tail_repetition": 13},
+      "r31_identity": {"failures": 31, "finished_wrong": 19, "truncated": 12, "high_tail_repetition": 12},
+      "rep_identity_384": {"failures": 32, "finished_wrong": 22, "truncated": 10, "high_tail_repetition": 10}
+    },
+    "example_findings": [
+      "aime25:10 reverses which model is correct between matched invocations, directly demonstrating trajectory instability rather than a stable knowledge transfer",
+      "aime25:8 is truncated by all eight checkpoint invocations through unproductive algebraic search",
+      "aime25:13 is truncated by every 32k invocation but becomes a confidently wrong heuristic answer at 65k, so a larger cap changes failure type without solving the problem",
+      "math500:154 and hmmt_feb25:23 finish under every checkpoint invocation but use consistently invalid surface-unfolding or symmetry assumptions",
+      "hmmt_feb25:14 and hmmt_feb25:16 enter near-perfect repetition under every 65k model",
+      "paired gains and losses both include loop transitions: replication sometimes escapes an R13 loop and sometimes turns an R13 solution into repetition, numeric enumeration or off-topic HTML"
+    ],
+    "interpretation": "The ceiling is a mixture of termination attractors and confident reasoning errors. Parsing is negligible. High-tail-repetition counts are conservative because the original detector undercounted operator-adjacent numeric loops; the inspector is now corrected. The adapter does not selectively transfer correct reasoning; it perturbs long trajectories across a large unstable boundary. Temperature-zero runs using seeds 3201 and 3202 have 54-62 correctness flips per 560 examples, so robust claims require repeated matched runs and a determinism audit that isolates seed, shard order, batching and kernels."
+  },
   "decision": {
     "matched_checkpoint_frontier_moved": false,
     "absolute_robust_frontier_confirmed": false,

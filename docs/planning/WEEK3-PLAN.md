@@ -1,6 +1,6 @@
 # Week 3 plan — close the known space, then cross the frontier
 
-Status: **ROUND 32 COMPLETE; NO FRONTIER MOVE; FAILURE INSPECTION REQUIRED**
+Status: **ROUND 32 COMPLETE; RAW FAILURE MODES IDENTIFIED**
 
 Implementation update: **ROUND 28 COMPLETE / CHECKPOINT 10 FROZEN.** The
 92-stage runner built eight charged R13-grid challengers and completed repeated
@@ -71,9 +71,12 @@ IW, late-prefix, FiRe, coarse rescue and refresh do not improve the frontier.
 The round exposes a more consequential premise error: “on-policy” rollouts use
 temperature 1, no repetition penalty and 8k, while deployed evaluation uses
 greedy+rp1.20 at 32k/65k. Training then truncates those rollouts to 3,072
-response tokens. The next work is not another adapter sweep. It is raw failure
-inspection followed, only if supported, by deployment-matched trajectory data
-and answer/termination-region or full-outcome credit.
+response tokens. Raw inspection confirms near-perfect repetition loops and a
+separate class of finished invalid reasoning. Parsing is negligible. It also
+finds 54–62 correctness flips per 560 examples between nominally greedy
+invocations. The next work is therefore a determinism audit followed by
+deployment-matched sparse loop/divergence/answer windows or full-outcome
+preference credit—not another adapter or prefix-weight sweep.
 
 Round 27 completed 34/34 stages in 18h 02m. Frozen n=560 scores are BF16
 `.943`, R13 B `.880`, R18 B `.852`, and R18 C `.916`. C replay is exact. B

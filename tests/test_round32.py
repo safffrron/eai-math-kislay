@@ -156,6 +156,7 @@ def test_round32_failure_inspector_taxonomy_and_instability(tmp_path) -> None:
     assert paired["both_wrong_ids"] == ["wrong"]
     chosen = inspector.representative_failures(["trunc", "wrong"], {"a": rows_a}, 2)
     assert set(chosen) == {"trunc", "wrong"}
+    assert inspector.tail_repeat_ratio("+10" * 100) > 0.9
 
 
 def test_round32_frozen_evidence_closes_prefix_reliability_without_frontier() -> None:
@@ -172,6 +173,10 @@ def test_round32_frozen_evidence_closes_prefix_reliability_without_frontier() ->
     assert paired["rep_vs_r13_n560"]["mcnemar_exact_p"] == 0.6368
     assert paired["rep_vs_r31_n560"]["r31_only"] == paired["rep_vs_r31_n560"]["rep_only"] == 53
     assert archive["decision"]["matched_checkpoint_frontier_moved"] is False
+    failures = archive["raw_failure_analysis"]
+    assert failures["stable_checkpoint_failures"] == 23
+    assert failures["stable_termination_failures"] == 21
+    assert failures["replicate_instability"]["rep_identity_384"]["correctness_flips"] == 62
     checkpoint = (ROOT / "docs/checkpoints/CHECKPOINT-14.md").read_text()
     assert "3,072" in checkpoint
     assert "temperature 1" in checkpoint

@@ -1,4 +1,4 @@
-# Handoff — Round 32 complete; raw failure inspection next
+# Handoff — Round 32 complete; failure modes identified
 
 A factual briefing for someone picking this up cold. Checkpoints 7–14 cover
 Rounds 19–32. Round 27's immutable reset and Rounds 28–32's repeated evidence
@@ -99,13 +99,15 @@ move the frontier. Checkpoint 14 freezes the result.
 
 The main technical finding is a policy/horizon mismatch. Training sees at most
 the first 3,072 response tokens from temperature-one 8k rollouts; deployment is
-greedy plus rp1.20 at 32k–65k. Raw response strings were not present in the
-pasted terminal evidence, so `scripts/126_inspect_round32_failures.py` is the
-required next action before designing Round 33. Full contracts and evidence are
-in `../experiments/rounds/r32_reliability_opd/ROUND.md` and
+greedy plus rp1.20 at 32k–65k. Raw inspection now confirms both near-perfect
+repetition loops and stable confidently wrong reasoning. It also exposes 54–62
+correctness flips per 560 examples between nominally greedy invocations. Round
+33 must audit this invocation instability before testing deployment-matched
+late-window or outcome-preference training. Full evidence is in
+`../experiments/rounds/r32_reliability_opd/ROUND.md` and
 `checkpoints/CHECKPOINT-14.md`.
 
-Current server command:
+The raw report can be regenerated on the server with:
 
 ```bash
 cd ~/projects/eai-math-kislay
@@ -115,8 +117,8 @@ unset CUDA_VISIBLE_DEVICES
 python scripts/126_inspect_round32_failures.py --print-markdown
 ```
 
-Paste `experiments/rounds/r32_reliability_opd/failure-analysis.md`; it contains
-bounded raw excerpts and aggregate failure taxonomy without moving model files.
+The report has been analyzed and distilled into Checkpoint 14. Do not design a
+new prefix-weight sweep from it.
 
 ---
 

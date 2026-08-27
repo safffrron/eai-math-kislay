@@ -26,7 +26,10 @@ TERM_RUNS = {
     "r13": "b_r13_term65", "r31": "b_r31_identity_term65",
     "rep": "b_rep_identity_384_term65",
 }
-WORD = re.compile(r"[A-Za-z0-9_+*/=.-]+")
+# Keep operators separate from adjacent numbers.  The first version treated a
+# tail such as ``+10+10+10...`` as one enormous token and therefore assigned it
+# zero repetition even though it is an obvious decoding attractor.
+WORD = re.compile(r"[A-Za-z_]+|\d+(?:\.\d+)?|[+*/=.-]")
 
 
 def arguments() -> argparse.Namespace:

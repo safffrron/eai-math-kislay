@@ -107,29 +107,80 @@ failures while losing 33 student successes. Uniform reverse KL trains on both.
 Mean teacher confidence is not an outcome verifier, and a confident teacher can
 still be wrong. More prefix records cannot fix these three mismatches.
 
-## Raw failure examples
+## Raw failure analysis
 
-The pasted terminal log contains summaries but not the gitignored response
-strings, so no example-level semantic claim is frozen yet. Script
-`scripts/126_inspect_round32_failures.py` now extracts:
+The server-side `failure-analysis.md` report has now been inspected. It reveals
+two substantive ceilings and one measurement problem.
 
-- truncated/unparsed versus finished/wrong failures;
-- high tail repetition;
-- same-model A/B instability;
-- R13-only and replication-only paired examples;
-- failures shared by every checkpoint or every 65k model;
-- bounded prompt and response-tail excerpts.
+| model, pooled checkpoint invocations | failures | finished wrong | truncated | finished unparsed | high-repeat failures |
+|---|---:|---:|---:|---:|---:|
+| R13 | 154 | 95 | 55 | 4 | 32 |
+| frozen R31 | 148 | 76 | 68 | 4 | 37 |
+| identity replication | 148 | 83 | 64 | 1 | 30 |
+| all-685 identity | 150 | 78 | 67 | 5 | 29 |
 
-Run on Pandu:
+Answer formatting is not the bottleneck: only 1–5 finished responses per model
+are unparsed. Roughly two fifths of failures truncate, often after entering an
+obvious repetitive attractor. The remaining majority finish with a parsed but
+wrong answer and frequently justify it with an invented symmetry, an unchecked
+counting formula, an incomplete surface unfolding, or an explicit guess about
+the problem's “intended” form. The reported high-repeat counts are conservative
+lower bounds: the first detector undercounted operator-adjacent numeric loops
+such as `+10+10+10`; the inspector has been corrected for future regeneration.
 
-```bash
-python scripts/126_inspect_round32_failures.py --print-markdown
-```
+The identity adapters do not reliably fix termination. R13 has 55 pooled
+truncations; frozen R31, replication and scale have 68, 64 and 67. The 65k
+diagnostic makes the trade clearer: replication reduces truncation from 14 to
+10 versus R13, but finished-wrong failures rise from 19 to 22 and accuracy gains
+only one answer. Extra tokens often convert a loop into a confident wrong
+answer rather than a solution.
 
-Paste `experiments/rounds/r32_reliability_opd/failure-analysis.md`. Until that
-report is inspected, looping versus late arithmetic versus answer-format
-failure remains an open empirical question—not something inferred from aggregate
-truncation alone.
+### Representative evidence
+
+- `aime25:8` is truncated by every one of the eight 32k invocations. Runs cycle
+  through guessed roots, numerical trials and repeated algebra without finding
+  the rotated-parabola derivation.
+- `aime25:13` is also truncated by all eight 32k invocations. At 65k all three
+  models finally answer, but all are wrong: they choose an unsupported vertex
+  or heuristic geometric-median expression. This directly confirms that token
+  budget alone changes failure type, not reasoning quality.
+- `math500:154` finishes in every invocation, but every model unfolds the room
+  incorrectly and produces different radicals. `hmmt_feb25:23` similarly
+  invents midpoint symmetry or a convenient intermediate radius. These are
+  stable reasoning failures, not termination or parser failures.
+- `hmmt_feb25:14` and `hmmt_feb25:16` reach 65,536 tokens in every model with
+  tail repetition around `.99–1.00`. These are genuine decoder attractors.
+- Paired flips go in both directions. Replication escapes R13 loops on
+  `aime25:9`, `aime25:24` and `hmmt_feb25:2`, but turns R13 solutions such as
+  `hmmt_feb25:1`, `hmmt_feb25:15` and `aime25:26` into truncation, numeric
+  enumeration or even off-topic HTML. It is perturbing trajectories rather
+  than selectively transferring correct reasoning.
+- `aime25:10` is especially diagnostic: R13 is wrong and replication correct
+  in invocation A, then R13 is correct and replication wrong in invocation B.
+  The knowledge ordering itself reverses under the nominally matched run.
+
+There are 23 problems failed by all eight checkpoint invocations and 21/60
+failed by all three 65k models. These stable sets are the correct targets for a
+changed-premise bridge; the large paired-flip set is primarily a robustness
+problem.
+
+### Greedy evaluation is empirically unstable
+
+Repeated n=560 invocations flip correctness on 58 R13, 54 frozen-R31, 62
+replication and 54 scale examples. Almost every response changes, with mean
+absolute length differences of 2,739–3,131 tokens. These are seed 3201 versus
+3202 runs, not byte-identical replay; however, the runner passes temperature
+zero, where the seed should nominally be irrelevant. The long-horizon vLLM
+contract is therefore empirically invocation-sensitive across seed and dynamic
+batching. A six-answer frontier claim is far below that observed sensitivity.
+
+The next suite must first isolate seed, shard/batch-order and kernel effects on
+one frozen model. All candidate comparisons must remain paired and repeated.
+Training should then use deployment-matched rollouts and sparse windows at loop
+onset, teacher/student divergence, `</think>`, and the final answer. Verified
+correct/incorrect trajectory pairs should supply sequence-level preference or
+outcome credit; repeating n-grams and known failed continuations should be
+explicit negatives. This is a different objective, not another prefix weight.
 
 ## Frozen decision
 
@@ -138,10 +189,12 @@ truncation alone.
 - Close more examples, IW/PW prefix weighting, FiRe prefix filtering, coarse
   rescue, and refresh under this exact 3k-prefix/rank8/sampled-policy contract.
 - Do not respond with another rank, seed, learning-rate, or early-prefix sweep.
-- Inspect raw failures before Round 33.
-- If the examples support it, the next changed premise must align rollouts with
-  deployed decoding and train on the actual late answer/termination region or
-  use trajectory-level outcome credit. It must route away teacher-wrong paths.
+- Treat nominally greedy invocation instability as a first-class measurement
+  problem; never promote from one n=560 invocation.
+- The next changed premise must align rollouts with deployed decoding and train
+  sparse windows at loop onset, correct divergence, answer and termination, or
+  use trajectory-level preference/outcome credit. It must route away
+  teacher-wrong paths and protect already-correct student trajectories.
 
 Machine-readable evidence:
 `../../experiments/rounds/r32_reliability_opd/archived-summary.json`.

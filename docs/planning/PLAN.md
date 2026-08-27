@@ -3,7 +3,7 @@
 Working document. Every claim should be traceable to `RESULTS.md`,
 `EXPERIMENTS.md`, or a cited paper. Updated as results land.
 
-**Round 32 complete; failure inspection next:** R18 grouped-JSD B and R18 answer-tail C were published for
+**Round 32 complete; failure modes identified:** R18 grouped-JSD B and R18 answer-tail C were published for
 both tracks. Rounds 25–26 have now completed the predeclared known-tree closure.
 Round 26 physically promoted the final butterfly and sparse-residual premises;
 all four rows and their scalar control scored 0/12 with zero parse and full
@@ -57,11 +57,12 @@ not another seven-arm sweep. See `../checkpoints/CHECKPOINT-13.md`.
 Round 32 completes that matrix without moving the frontier. Replication and
 frozen R31 both score 972/1120 versus R13 966; paired replication/R13 flips are
 59/53 (`p=.6368`). Scaling to 685 records scores 970. Prefix weighting,
-confidence filtering, coarse verified rescue, and refresh do not survive. The
-next action is raw failure inspection, because training saw only a 3k prefix
-under a different sampling policy than 32k/65k deployment. No new round should
-be built until looping, late reasoning, parsing, and stable unsolved examples
-are separated.
+confidence filtering, coarse verified rescue, and refresh do not survive. Raw
+inspection separates two ceilings: repetitive truncation attractors and
+finished, confidently wrong reasoning. Parsing is negligible. It also finds
+54–62 correctness flips per 560 examples between nominally greedy invocations.
+The next suite must audit that instability, retain paired repeats, and only then
+test deployment-matched late-window or outcome-preference learning.
 
 ---
 
@@ -925,3 +926,6 @@ artifact itself belongs in the prescribed Hugging Face repository.
 | Aug 27 | **Do not promote Round-32 identity replication** | replication and frozen R31 both score 972/1120 versus R13 966; 59/53 paired flips give p=.6368 and the previous +24 gain contracts to +6 |
 | Aug 27 | **Close the tested prefix-reliability contract** | 685-example scaling, IW/PW, FiRe, coarse rescue and refresh do not move the frontier when every objective sees only the first 3072 response tokens |
 | Aug 27 | **Inspect raw failures before Round 33** | deployment uses greedy+rp1.20 at 32k/65k while training samples temperature-one 8k responses and supervises 3k prefixes; identify loop, late-reasoning, parse and stable-hard failure classes before choosing a new objective |
+| Aug 27 | **Treat Round-32 failures as two ceilings** | stable examples separate 32k/65k repetition attractors from finished invalid reasoning; only 1–5 finished failures per model are unparsed, so answer formatting is not the bottleneck |
+| Aug 27 | **Audit nominally greedy invocation instability** | repeated frozen-model runs flip 54–62/560 correctness labels and change almost every response; a +6 answer difference cannot be distinguished from this boundary without matched repeats |
+| Aug 27 | **Open sparse late-window/outcome preference, not prefix weights** | target loop onset, correct teacher/student divergence, answer and termination windows; protect student-correct/teacher-wrong paths and use failed continuations as explicit negatives |

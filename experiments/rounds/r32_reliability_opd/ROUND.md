@@ -134,3 +134,12 @@ penalty 1.20 at 32,768–65,536 tokens. Thus “late” weighting is not late in
 deployed trajectory, and verified rescue often does not supervise the answer or
 termination region. Exact evidence and decisions are frozen in
 `../../../docs/checkpoints/CHECKPOINT-14.md` and `archived-summary.json`.
+
+Raw examples subsequently confirm two distinct ceilings. Identity candidates
+have 64–68 pooled checkpoint truncations versus R13's 55, while 76–83 failures
+finish with parsed wrong answers. Stable cases show near-perfect 32k/65k loops
+and separately show confident invalid symmetry, counting and geometry
+arguments. Repeated nominally greedy invocations also flip 54–62 of 560
+correctness labels per model. Round 33 must therefore begin with a determinism
+audit and use repeated paired evaluation; any learning premise must target
+deployment-matched late trajectory regions or outcome preferences.
