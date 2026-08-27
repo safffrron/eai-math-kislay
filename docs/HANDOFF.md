@@ -1,7 +1,7 @@
-# Handoff — Round 32 reliability-aware OPD built
+# Handoff — Round 32 complete; raw failure inspection next
 
-A factual briefing for someone picking this up cold. Checkpoints 7–13 cover
-Rounds 19–31. Round 27's immutable reset and Rounds 28–31's repeated evidence
+A factual briefing for someone picking this up cold. Checkpoints 7–14 cover
+Rounds 19–32. Round 27's immutable reset and Rounds 28–32's repeated evidence
 are in their respective `archived-summary.json` files. Earlier checkpoint
 documents remain frozen historical snapshots.
 
@@ -90,16 +90,20 @@ response-hidden alignment, and refresh also failed promotion. Exact decisions
 are frozen in `checkpoints/CHECKPOINT-13.md` and
 `../experiments/rounds/r31_onpolicy_frontier/archived-summary.json`.
 
-Round 32 is the sole earned continuation. It does not reopen concise prompts,
-nearby learning rates, local quantizer proxies, or an unconstrained adapter
-sweep. Seven physically charged R13-plus-rank8 candidates test independent
-identity replication, 685-example scaling, IW-style early-prefix weighting,
-matched late-position weighting, FiRe-style reliability, verifier-routed
-teacher rescue, and a second identity-policy iteration. The exact replication
-is forced through repeated n=560, while R13 and frozen Round-31 identity are
-rerun as controls at every promoted tier. Full contracts and sources are in
-`../experiments/rounds/r32_reliability_opd/ROUND.md` and
-`research/OPD-RELIABILITY-SURVEY-2026-08-27.md`.
+Round 32 completed 91/91 stages in 11h13m. The exact replication and frozen
+Round-31 identity adapter both score 972/1120 (`.8679`), versus R13 at 966/1120
+(`.8625`). Replication's 59 candidate-only versus 53 control-only answers are
+not significant (`p=.6368`), and it has exactly 53/53 flips against frozen R31.
+All-685 scaling scores 970/1120; IW, late-prefix, FiRe, rescue and refresh do not
+move the frontier. Checkpoint 14 freezes the result.
+
+The main technical finding is a policy/horizon mismatch. Training sees at most
+the first 3,072 response tokens from temperature-one 8k rollouts; deployment is
+greedy plus rp1.20 at 32k–65k. Raw response strings were not present in the
+pasted terminal evidence, so `scripts/126_inspect_round32_failures.py` is the
+required next action before designing Round 33. Full contracts and evidence are
+in `../experiments/rounds/r32_reliability_opd/ROUND.md` and
+`checkpoints/CHECKPOINT-14.md`.
 
 Current server command:
 
@@ -108,12 +112,11 @@ cd ~/projects/eai-math-kislay
 git pull
 conda activate eai
 unset CUDA_VISIBLE_DEVICES
-./scripts/setup_round32.sh
-./scripts/run_round32.sh 2,3 data/traces.jsonl
+python scripts/126_inspect_round32_failures.py --print-markdown
 ```
 
-The runner is resumable and intentionally retains the adapters, physical
-package reports, selections, generations, and evidence needed for analysis.
+Paste `experiments/rounds/r32_reliability_opd/failure-analysis.md`; it contains
+bounded raw excerpts and aggregate failure taxonomy without moving model files.
 
 ---
 

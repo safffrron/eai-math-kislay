@@ -3,7 +3,7 @@
 Working document. Every claim should be traceable to `RESULTS.md`,
 `EXPERIMENTS.md`, or a cited paper. Updated as results land.
 
-**Round 32 reliability suite built:** R18 grouped-JSD B and R18 answer-tail C were published for
+**Round 32 complete; failure inspection next:** R18 grouped-JSD B and R18 answer-tail C were published for
 both tracks. Rounds 25–26 have now completed the predeclared known-tree closure.
 Round 26 physically promoted the final butterfly and sparse-residual premises;
 all four rows and their scalar control scored 0/12 with zero parse and full
@@ -54,14 +54,14 @@ refresh are closed at the tested rank/budget. The next depth right is an
 independent identity-GKD replication with a new rollout selection and seed,
 not another seven-arm sweep. See `../checkpoints/CHECKPOINT-13.md`.
 
-Round 32 implements that replication inside a controlled seven-candidate
-matrix. Replication is mandatory through n=560; the other arms change one
-high-level premise each: data scale, early-prefix reliability, late-position
-reliability, confidence filtering, verified teacher rescue, or a second policy
-iteration. Fresh R13 and frozen Round-31 controls make this a matched method
-test rather than a comparison to historical maxima. The suite is built but has
-no result yet; no Round-32 candidate is a frontier until repeated generation
-says so.
+Round 32 completes that matrix without moving the frontier. Replication and
+frozen R31 both score 972/1120 versus R13 966; paired replication/R13 flips are
+59/53 (`p=.6368`). Scaling to 685 records scores 970. Prefix weighting,
+confidence filtering, coarse verified rescue, and refresh do not survive. The
+next action is raw failure inspection, because training saw only a 3k prefix
+under a different sampling policy than 32k/65k deployment. No new round should
+be built until looping, late reasoning, parsing, and stable unsolved examples
+are separated.
 
 ---
 
@@ -922,3 +922,6 @@ artifact itself belongs in the prescribed Hugging Face repository.
 | Aug 27 | **Spend Round 31's depth right on reliability, not local tuning** | current OPD work identifies trajectory reliability and teacher/student thinking compatibility as changed premises; ranks, nearby learning rates, concise prompts and local quantizer proxies stay closed |
 | Aug 27 | **Force exact identity replication through n=560** | the 24/1120 Round-31 gain is encouraging but could still reflect rollout luck or invocation drift; no small-tier selector may remove the independent replication |
 | Aug 27 | **Build Round 32 as a matched seven-candidate causal matrix** | scale, early/late weighting, FiRe filtering, verifier-routed rescue and true policy refresh run beside replication, fresh R13 and frozen Round-31 controls; generation alone promotes arms |
+| Aug 27 | **Do not promote Round-32 identity replication** | replication and frozen R31 both score 972/1120 versus R13 966; 59/53 paired flips give p=.6368 and the previous +24 gain contracts to +6 |
+| Aug 27 | **Close the tested prefix-reliability contract** | 685-example scaling, IW/PW, FiRe, coarse rescue and refresh do not move the frontier when every objective sees only the first 3072 response tokens |
+| Aug 27 | **Inspect raw failures before Round 33** | deployment uses greedy+rp1.20 at 32k/65k while training samples temperature-one 8k responses and supervises 3k prefixes; identify loop, late-reasoning, parse and stable-hard failure classes before choosing a new objective |

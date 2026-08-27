@@ -1,0 +1,97 @@
+{
+  "format": "eaimath-round32-archive-v1",
+  "status": "complete",
+  "completed_stages": 91,
+  "total_stages": 91,
+  "elapsed_seconds": 40380,
+  "diagnostics": [],
+  "rollouts": {
+    "r13_student": {"n": 685, "correct": 439, "accuracy": 0.641, "parse": 0.761, "truncation": 0.369, "mean_tokens": 5549},
+    "r31_identity_student": {"n": 685, "accuracy": 0.536, "parse": 0.629, "truncation": 0.476, "mean_tokens": 5905},
+    "bf16_teacher": {"n": 685, "correct": 462, "accuracy": 0.674, "parse": 0.742, "truncation": 0.339, "mean_tokens": 5122},
+    "teacher_caches": {
+      "base": {"records": 685, "positions": 700135, "top256_mass": 0.999573, "finished": 0.631},
+      "refresh": {"records": 685, "positions": 699411, "top256_mass": 0.999675, "finished": 0.524},
+      "rescue": {"records": 685, "positions": 699988, "top256_mass": 0.999586, "finished": 0.701}
+    },
+    "rescue": {"records": 685, "student_correct": 439, "teacher_correct": 462, "teacher_rescues": 56, "unresolved": 190, "oracle_mixture_correct": 495}
+  },
+  "physical_adapters": {
+    "rep_identity_384": {"bytes": 1657234829, "margin_bytes": 25165171, "records": 384, "weighting": "uniform", "selected_step": 22, "validation": 0.039120},
+    "scale_identity_685": {"bytes": 1657244569, "margin_bytes": 25155431, "records": 685, "weighting": "uniform", "selected_step": 36, "validation": 0.037052},
+    "iw_identity_685": {"bytes": 1657245876, "margin_bytes": 25154124, "records": 685, "weighting": "iw_prefix", "selected_step": 32, "validation": 0.046742},
+    "late_identity_685": {"bytes": 1657244630, "margin_bytes": 25155370, "records": 685, "weighting": "late_position", "selected_step": 36, "validation": 0.046061},
+    "fire_identity_685": {"bytes": 1657240344, "margin_bytes": 25159656, "records": 514, "weighting": "fire_entropy", "selected_step": 29, "validation": 0.037246},
+    "rescue_identity_685": {"bytes": 1657244578, "margin_bytes": 25155422, "records": 685, "weighting": "uniform", "selected_step": 32, "validation": 0.037499},
+    "refresh_identity_685": {"bytes": 1657244643, "margin_bytes": 25155357, "records": 685, "weighting": "uniform", "selected_step": 39, "validation": 0.037931}
+  },
+  "generation": {
+    "n30": {
+      "r13": 0.867, "r31_identity": 0.867, "rep_identity_384": 0.933,
+      "scale_identity_685": 0.933, "iw_identity_685": 0.900,
+      "late_identity_685": 0.833, "fire_identity_685": 0.933,
+      "rescue_identity_685": 0.900, "refresh_identity_685": 0.833
+    },
+    "n100": {
+      "r13": {"replicates": [0.850, 0.870], "pooled_correct": 172, "pooled_n": 200, "pooled_accuracy": 0.860},
+      "r31_identity": {"replicates": [0.820, 0.830], "pooled_correct": 165, "pooled_n": 200, "pooled_accuracy": 0.825},
+      "rep_identity_384": {"replicates": [0.870, 0.860], "pooled_correct": 173, "pooled_n": 200, "pooled_accuracy": 0.865},
+      "scale_identity_685": {"replicates": [0.910, 0.850], "pooled_correct": 176, "pooled_n": 200, "pooled_accuracy": 0.880},
+      "iw_identity_685": {"replicates": [0.850, 0.870], "pooled_correct": 172, "pooled_n": 200, "pooled_accuracy": 0.860},
+      "fire_identity_685": {"replicates": [0.840, 0.880], "pooled_correct": 172, "pooled_n": 200, "pooled_accuracy": 0.860}
+    },
+    "n560": {
+      "r13": {"replicates": [0.8625, 0.8625], "pooled_correct": 966, "pooled_n": 1120, "pooled_accuracy": 0.8625, "parse": 0.9553571428571429, "truncation": 0.05089285714285714, "mean_tokens": 7802.059821428571},
+      "r31_identity": {"replicates": [0.8678571428571429, 0.8678571428571429], "pooled_correct": 972, "pooled_n": 1120, "pooled_accuracy": 0.8678571428571429, "parse": 0.9446428571428571, "truncation": 0.06160714285714286, "mean_tokens": 8088.841964285714},
+      "rep_identity_384": {"replicates": [0.8571428571428571, 0.8785714285714286], "pooled_correct": 972, "pooled_n": 1120, "pooled_accuracy": 0.8678571428571429, "parse": 0.9508928571428571, "truncation": 0.05892857142857143, "mean_tokens": 7946.574107142857},
+      "scale_identity_685": {"replicates": [0.8678571428571429, 0.8642857142857143], "pooled_correct": 970, "pooled_n": 1120, "pooled_accuracy": 0.8660714285714286, "parse": 0.9428571428571428, "truncation": 0.059821428571428574, "mean_tokens": 7999.084821428572}
+    },
+    "n560_pooled_by_dataset": {
+      "r13": {"aime25": 30, "hmmt_feb25": 23, "math500": 913},
+      "r31_identity": {"aime25": 31, "hmmt_feb25": 24, "math500": 917},
+      "rep_identity_384": {"aime25": 35, "hmmt_feb25": 25, "math500": 912},
+      "scale_identity_685": {"aime25": 33, "hmmt_feb25": 26, "math500": 911}
+    },
+    "term65": {
+      "r13": {"n": 60, "correct": 27, "accuracy": 0.450, "parse": 0.767, "truncation": 0.233, "mean_tokens": 28689, "accuracy_finished": 0.587},
+      "r31_identity": {"n": 60, "correct": 29, "accuracy": 0.483, "parse": 0.800, "truncation": 0.200, "mean_tokens": 29804, "accuracy_finished": 0.604},
+      "rep_identity_384": {"n": 60, "correct": 28, "accuracy": 0.467, "parse": 0.850, "truncation": 0.167, "mean_tokens": 26936, "accuracy_finished": 0.560}
+    }
+  },
+  "frozen_selection": {
+    "n30": ["scale_identity_685", "rep_identity_384", "fire_identity_685", "iw_identity_685"],
+    "n100": ["scale_identity_685", "rep_identity_384"],
+    "n560": ["rep_identity_384"]
+  },
+  "paired_evidence": {
+    "rep_vs_r13_n560": {"shared": 1120, "r13_only": 53, "rep_only": 59, "net": 6, "mcnemar_exact_p": 0.6368, "replicates": {"a": {"r13_only": 27, "rep_only": 24}, "b": {"r13_only": 26, "rep_only": 35}}},
+    "rep_vs_r31_n560": {"shared": 1120, "r31_only": 53, "rep_only": 53, "net": 0, "mcnemar_exact_p": 1.0, "replicates": {"a": {"r31_only": 30, "rep_only": 24}, "b": {"r31_only": 23, "rep_only": 29}}},
+    "rep_vs_r13_term65": {"shared": 60, "r13_only": 5, "rep_only": 6, "net": 1, "mcnemar_exact_p": 1.0},
+    "rep_vs_r31_term65": {"shared": 60, "r31_only": 8, "rep_only": 7, "net": -1, "mcnemar_exact_p": 1.0}
+  },
+  "decision": {
+    "matched_checkpoint_frontier_moved": false,
+    "absolute_robust_frontier_confirmed": false,
+    "retained_research_control": "r13_short_b_m3l4a8e8_body_token_zlib.ptz",
+    "replicated_method": "identity-teacher prefix on-policy reverse-KL remains coherent but its independent net gain is only 6/1120 and is not significant",
+    "main_finding": "Round 31's apparent +24/1120 identity-GKD gain contracts to +6/1120 under independent replication. The new adapter exactly ties the frozen Round-31 adapter at 972/1120 with 53 flips each way. Scaling, reliability weighting, filtering, rescue and refresh do not move the frontier. Training covers only the first 3072 response tokens under temperature-one 8192-token rollouts, while deployment is greedy plus repetition penalty over 32768 to 65536 tokens; this horizon and policy mismatch is the leading technical explanation.",
+    "working": [
+      "identity-teacher prefix OPD remains coherent and slightly favors AIME rows",
+      "the BF16 teacher has complementary verified trajectories: 56 student failures are rescued",
+      "all seven charged adapter representations fit Bucket B and restore cleanly"
+    ],
+    "close": [
+      "more examples under the same prefix-only rank-8 identity objective",
+      "IW early-prefix and tested late-within-prefix weighting",
+      "FiRe-style mean-confidence filtering at the tested prefix horizon",
+      "whole-trajectory rescue when only its first 3072 tokens are supervised",
+      "second identity-policy iteration under temperature-one 8192-token rollout mismatch"
+    ],
+    "promote": [
+      "raw failure inspection before designing another training round",
+      "deployment-policy-matched rollouts and validation",
+      "answer/termination-region or full-trajectory credit rather than another early-prefix weight",
+      "outcome-aware teacher routing that excludes confidently wrong teacher trajectories"
+    ]
+  }
+}

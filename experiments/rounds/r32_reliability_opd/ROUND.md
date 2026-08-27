@@ -1,6 +1,6 @@
 # Round 32 — reliability-aware on-policy distillation
 
-Status: **BUILT — 91-stage replication and changed-signal suite ready**
+Status: **COMPLETE — 91/91 stages in 11h13m; no frontier movement**
 
 Round 31 produced the first matched improvement after the measurement reset:
 identity-teacher on-policy reverse-KL gained 24/1120 answers over same-run R13
@@ -117,3 +117,20 @@ unset CUDA_VISIBLE_DEVICES
 
 If interrupted, rerun the same command. Completed stages are discovered from
 their physical outputs and the persisted progress state.
+
+## Result
+
+The exact replication and frozen Round-31 identity adapter both score 972/1120
+(`.8679`), versus R13 at 966/1120 (`.8625`). Replication has 59 candidate-only
+and 53 R13-only answers (`p=.6368`), and exactly 53/53 flips against frozen
+Round 31. The earlier +24-answer result contracts to a non-significant +6.
+Scaling to all 685 traces scores 970/1120; no reliability, rescue, or refresh
+arm moves the frontier.
+
+The leading diagnosis is a training/deployment mismatch. All arms supervise at
+most the first 3,072 response tokens inside 4,096-token sequences, from
+temperature-one 8,192-token rollouts. Deployment is greedy plus repetition
+penalty 1.20 at 32,768–65,536 tokens. Thus “late” weighting is not late in the
+deployed trajectory, and verified rescue often does not supervise the answer or
+termination region. Exact evidence and decisions are frozen in
+`../../../docs/checkpoints/CHECKPOINT-14.md` and `archived-summary.json`.

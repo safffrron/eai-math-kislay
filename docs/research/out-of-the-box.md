@@ -204,15 +204,18 @@ Sources: [TensorGPT](https://arxiv.org/abs/2307.00526), [Model fusion via optima
 |-- [x] Hybrid-aware structured prune → KD → W4  [bucket B]
 |         why: Round 30 trains the coherent width-7296 subnet through exact-code, geometry-guarded, continuous-repack and progressive paths.
 |         gate: FAILED: continuous JSD improves the offline proxy 37.3% and moves 3.40% of codes, yet scores 926/1120 versus unrecovered width 937 and R13 965. Reopen only with student-visited long-horizon supervision.
-|-- [ ] Reliability-aware on-policy distillation  [bucket B]
-|   |     why: Round 32 transfers trajectory reliability rather than another quantizer-local proxy: independent replication, prefix/late weighting, confidence filtering, verifier-routed rescue and a second identity-policy iteration.
-|   |     gate: BUILT: exact replication is mandatory through repeated n=560; a new frontier must beat fresh R13 and frozen Round-31 controls and avoid a clear 65k hard-tail reversal.
-|   |-- [ ] IW/PW competing position priors  [bucket B]
-|   |         why: Test early reliable prefixes and late informative positions under the same reverse-KL support and multiplier.
-|   |         gate: Generation-only promotion; offline validation selects checkpoints within arms but cannot select the method.
-|   `-- [ ] FiRe confidence and outcome-routed rescue  [bucket B]
-|             why: Filter unreliable teacher trajectories and separately test whether verifier-correct teacher traces can rescue failed student paths.
-|             gate: The coarse rescue is explicitly not token-level Relay-OPD; only a positive bridge earns that implementation.
+|-- [x] Reliability-aware on-policy distillation  [bucket B]
+|   |     why: Round 32 completes replication, prefix/late weighting, confidence filtering, verifier-routed rescue and a second identity-policy iteration under one matched 3k-prefix contract.
+|   |     gate: FAILED AS A FRONTIER: replication and frozen R31 tie at 972/1120 versus R13 966 (p=.637); the training contract is mismatched to deployed policy and horizon.
+|   |-- [x] IW/PW competing position priors  [bucket B]
+|   |         why: IW pools .860 at n=100; late-within-prefix scores .833 at n=30 with .133 truncation.
+|   |         gate: CLOSED for the first-3072-token horizon. This did not test the actual 20k–65k answer/termination region.
+|   |-- [x] FiRe confidence and outcome-routed rescue  [bucket B]
+|   |         why: Teacher provides 56 verified rescues, but FiRe pools .860 at n=100 and coarse rescue stops after .900 n=30.
+|   |         gate: CLOSED under early-prefix supervision; a future return must apply outcome credit at the divergence/answer region and exclude teacher-wrong paths.
+|   `-- [ ] Deployment-matched late-trajectory credit  [bucket B]
+|             why: Generate under greedy plus rp1.20 and train on answer, termination, loop onset, or full-trajectory outcome rather than temperature-one 8k prefixes.
+|             gate: Raw Round-32 failure inspection must first identify whether stable losses are loops, late arithmetic, answer extraction, or unsolved reasoning.
 |-- [x] LiftQuant dimensional lifting  [bucket B]
 |         why: Lift short vectors into larger binary sign vectors and decode through a shared projection. Distinct from NanoQuant low-rank binary bases; official Qwen3.5 and BitBLAS paths exist.
 |         gate: FAILED BOUNDED PORT: Round 28 NMSE .09027 and MSE 83.23% worse than its matched control; no whole-model artifact earned.

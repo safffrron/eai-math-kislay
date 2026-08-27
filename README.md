@@ -16,7 +16,7 @@ Project documentation is organized under **[docs/](docs/README.md)**:
 | Workspace operations | [docs/operations/NAMING-CONVENTIONS.md](docs/operations/NAMING-CONVENTIONS.md) |
 | Current handoff | [docs/HANDOFF.md](docs/HANDOFF.md) |
 | Round 27 reset | [experiments/rounds/r27_measurement_reset/ROUND.md](experiments/rounds/r27_measurement_reset/ROUND.md) |
-| Current built round | [experiments/rounds/r32_reliability_opd/ROUND.md](experiments/rounds/r32_reliability_opd/ROUND.md) |
+| Current completed round | [experiments/rounds/r32_reliability_opd/ROUND.md](experiments/rounds/r32_reliability_opd/ROUND.md) |
 
 `docs/generated/RESULTS.md` and `docs/generated/EXPERIMENTS.md` are ignored,
 reproducible views. Build them with `python scripts/results.py` and
@@ -36,6 +36,10 @@ Checkpoint 13 freezes Round 31: identity-teacher on-policy GKD establishes a
 provisional matched Bucket-B frontier at 984/1120 (`.8786`) versus the same-run
 R13 control's 960/1120 (`.8571`), while a matched 65k diagnostic does not
 corroborate the gain.
+Checkpoint 14 freezes Round 32: independent replication contracts that gain to
+972/1120 versus R13's 966/1120 (`p=.6368`) and exactly ties the frozen Round-31
+adapter. Scaling, prefix reliability, filtering, rescue and refresh do not move
+the frontier.
 The Week-1 Track-1_40 finalization was implemented by
 `scripts/run_weekly_checkpoint1.sh`: it writes the real adaptive artifact,
 restores it through the submission path, verifies gate/checkpoint quality, runs
@@ -163,16 +167,14 @@ tested response-hidden bridge, and refresh did not survive the funnel. See
 `experiments/rounds/r31_onpolicy_frontier/ROUND.md` and
 `docs/checkpoints/CHECKPOINT-13.md`.
 
-Round 32 is built as the earned reliability test, not another local sweep. Its
-seven physical Bucket-B candidates separate new-seed exact replication,
-all-data scaling, early-prefix versus late-position weighting, FiRe-style
-confidence filtering, verifier-routed teacher rescue, and a true second
-identity-policy iteration. Exact replication is forced through repeated n=560;
-fresh R13 and frozen Round-31 controls run at every promoted tier. The
-91-stage resumable runner uses all supplied GPUs at `.92` vLLM utilization and
-ends with matched 65k diagnostics. See
+Round 32 completed all 91 stages in 11h13m. Exact replication and frozen
+Round-31 identity tie at 972/1120 (`.8679`), only six answers above R13 at
+966/1120 (`.8625`); 59/53 paired flips give `p=.6368`. All-685 scaling reaches
+970/1120, while prefix reliability, FiRe filtering, rescue and refresh stop
+earlier. The leading diagnosis is that 3,072-token temperature-one training
+prefixes do not match greedy+rp1.20 deployment at 32k–65k. See
 `experiments/rounds/r32_reliability_opd/ROUND.md` and
-`docs/research/OPD-RELIABILITY-SURVEY-2026-08-27.md`.
+`docs/checkpoints/CHECKPOINT-14.md`.
 
 ## Pre-Round-27 reset cleanup
 

@@ -130,3 +130,49 @@ def test_round32_research_contract_names_primary_changed_premises() -> None:
         assert paper in design
     assert "does **not** claim to reproduce either system" in design
     assert "exact replication is forced forward" in design
+
+
+def test_round32_failure_inspector_taxonomy_and_instability(tmp_path) -> None:
+    inspector = load_script("126_inspect_round32_failures.py")
+    rows_a = {
+        "ok": {"correct": True, "finished": True, "predicted": "1", "response": "done", "num_generated_tokens": 2},
+        "trunc": {"correct": False, "finished": False, "predicted": None, "response": "loop " * 50, "num_generated_tokens": 100},
+        "wrong": {"correct": False, "finished": True, "predicted": "2", "response": "answer 2", "num_generated_tokens": 4},
+    }
+    rows_b = {
+        "ok": dict(rows_a["ok"]),
+        "trunc": {"correct": True, "finished": True, "predicted": "3", "response": "fixed", "num_generated_tokens": 3},
+        "wrong": dict(rows_a["wrong"]),
+    }
+    summary = inspector.summarize(rows_a)
+    assert summary["categories"] == {
+        "correct": 1, "truncated_unparsed": 1, "finished_wrong": 1,
+    }
+    unstable = inspector.instability(rows_a, rows_b)
+    assert unstable["correctness_flips"] == 1
+    assert unstable["right_only"] == 1
+    paired = inspector.paired(rows_a, rows_b)
+    assert paired["right_only_ids"] == ["trunc"]
+    assert paired["both_wrong_ids"] == ["wrong"]
+    chosen = inspector.representative_failures(["trunc", "wrong"], {"a": rows_a}, 2)
+    assert set(chosen) == {"trunc", "wrong"}
+
+
+def test_round32_frozen_evidence_closes_prefix_reliability_without_frontier() -> None:
+    archive = json.loads(
+        (ROOT / "experiments/rounds/r32_reliability_opd/archived-summary.json").read_text()
+    )
+    assert archive["completed_stages"] == archive["total_stages"] == 91
+    rows = archive["generation"]["n560"]
+    assert rows["r13"]["pooled_correct"] == 966
+    assert rows["r31_identity"]["pooled_correct"] == 972
+    assert rows["rep_identity_384"]["pooled_correct"] == 972
+    assert rows["scale_identity_685"]["pooled_correct"] == 970
+    paired = archive["paired_evidence"]
+    assert paired["rep_vs_r13_n560"]["mcnemar_exact_p"] == 0.6368
+    assert paired["rep_vs_r31_n560"]["r31_only"] == paired["rep_vs_r31_n560"]["rep_only"] == 53
+    assert archive["decision"]["matched_checkpoint_frontier_moved"] is False
+    checkpoint = (ROOT / "docs/checkpoints/CHECKPOINT-14.md").read_text()
+    assert "3,072" in checkpoint
+    assert "temperature 1" in checkpoint
+    assert "failure-analysis.md" in checkpoint

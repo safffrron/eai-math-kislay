@@ -1,6 +1,6 @@
 # Week 3 plan — close the known space, then cross the frontier
 
-Status: **ROUND 31 COMPLETE; ROUND 32 RELIABILITY SUITE BUILT**
+Status: **ROUND 32 COMPLETE; NO FRONTIER MOVE; FAILURE INSPECTION REQUIRED**
 
 Implementation update: **ROUND 28 COMPLETE / CHECKPOINT 10 FROZEN.** The
 92-stage runner built eight charged R13-grid challengers and completed repeated
@@ -60,6 +60,20 @@ promoted tier. The funnel is n=30, repeated n=100, repeated n=560, then matched
 rank arms. The 91-stage runner uses all supplied GPUs and is resumable. See
 `../../experiments/rounds/r32_reliability_opd/ROUND.md` and
 `../research/OPD-RELIABILITY-SURVEY-2026-08-27.md`.
+
+## Round 32 result
+
+Replication and frozen Round-31 identity both score 972/1120, versus R13 at
+966/1120. The replication/R13 contrast is 59/53 paired flips (`p=.6368`), and
+replication/frozen-R31 is exactly 53/53. Scaling to 685 records scores 970;
+IW, late-prefix, FiRe, coarse rescue and refresh do not improve the frontier.
+
+The round exposes a more consequential premise error: “on-policy” rollouts use
+temperature 1, no repetition penalty and 8k, while deployed evaluation uses
+greedy+rp1.20 at 32k/65k. Training then truncates those rollouts to 3,072
+response tokens. The next work is not another adapter sweep. It is raw failure
+inspection followed, only if supported, by deployment-matched trajectory data
+and answer/termination-region or full-outcome credit.
 
 Round 27 completed 34/34 stages in 18h 02m. Frozen n=560 scores are BF16
 `.943`, R13 B `.880`, R18 B `.852`, and R18 C `.916`. C replay is exact. B
