@@ -213,12 +213,12 @@ Sources: [TensorGPT](https://arxiv.org/abs/2307.00526), [Model fusion via optima
 |   |-- [x] FiRe confidence and outcome-routed rescue  [bucket B]
 |   |         why: Teacher provides 56 verified rescues, but FiRe pools .860 at n=100 and coarse rescue stops after .900 n=30.
 |   |         gate: CLOSED under early-prefix supervision; a future return must apply outcome credit at the divergence/answer region and exclude teacher-wrong paths.
-|   |-- [ ] Deterministic long-horizon measurement  [bucket B]
+|   |-- [+] Deterministic long-horizon measurement  [bucket B]
 |   |         why: Nominally greedy repeated runs flip 54–62 of 560 correctness outcomes and change almost every response.
-|   |         gate: Hold model, seed, shard order and batch schedule fixed; isolate eager/kernel effects before accepting any single-digit gain.
-|   `-- [ ] Deployment-matched late-trajectory credit  [bucket B]
+|   |         gate: ROUND 33 BUILT: same-seed default/single-process/eager/serialized comparisons plus a seed-only control freeze exact response and correctness drift.
+|   `-- [+] Deployment-matched late-trajectory credit  [bucket B]
 |             why: Generate under greedy plus rp1.20 and train sparse windows at answer, termination, correct divergence and loop onset, or use full-trajectory preferences.
-|             gate: Raw inspection passed: stable losses include both near-perfect repetition and finished invalid reasoning; parsing is not the bottleneck.
+|             gate: ROUND 33 BUILT: two greedy+rp1.20 32k R13 populations feed a causal gold-SFT/SimPO/boundary/anchor/unlikelihood matrix.
 |-- [x] LiftQuant dimensional lifting  [bucket B]
 |         why: Lift short vectors into larger binary sign vectors and decode through a shared projection. Distinct from NanoQuant low-rank binary bases; official Qwen3.5 and BitBLAS paths exist.
 |         gate: FAILED BOUNDED PORT: Round 28 NMSE .09027 and MSE 83.23% worse than its matched control; no whole-model artifact earned.

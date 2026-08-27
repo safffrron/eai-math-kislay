@@ -15,6 +15,10 @@ risk without improving experimental evidence.
   comparisons, and collection.
 - `99_workspace_audit.py`: current read-only repository/server audit; add
   `--apply` only after reviewing its exact safe-clutter list.
+- `100_`–`126_`: Rounds 28–32 global-frontier, structural-recovery,
+  on-policy-distillation, reliability, and failure-inspection pipelines.
+- `127_`–`131_`: Round-33 verifier-grounded preferences, training, replay
+  comparison, promotion, and evidence collection.
 - `setup_roundNN.sh`, `run_roundNN.sh`: resumable per-round server entry points.
 - `render_*.py`, `results.py`: documentation views derived from tracked sources.
 - Unnumbered compatibility tools (`run_sharded.sh`, `fix_g64_dirs.py`, and

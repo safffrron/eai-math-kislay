@@ -17,6 +17,7 @@ Project documentation is organized under **[docs/](docs/README.md)**:
 | Current handoff | [docs/HANDOFF.md](docs/HANDOFF.md) |
 | Round 27 reset | [experiments/rounds/r27_measurement_reset/ROUND.md](experiments/rounds/r27_measurement_reset/ROUND.md) |
 | Current completed round | [experiments/rounds/r32_reliability_opd/ROUND.md](experiments/rounds/r32_reliability_opd/ROUND.md) |
+| Current built round | [experiments/rounds/r33_outcome_preference/ROUND.md](experiments/rounds/r33_outcome_preference/ROUND.md) |
 
 `docs/generated/RESULTS.md` and `docs/generated/EXPERIMENTS.md` are ignored,
 reproducible views. Build them with `python scripts/results.py` and
@@ -40,6 +41,9 @@ Checkpoint 14 freezes Round 32: independent replication contracts that gain to
 972/1120 versus R13's 966/1120 (`p=.6368`) and exactly ties the frozen Round-31
 adapter. Scaling, prefix reliability, filtering, rescue and refresh do not move
 the frontier.
+Round 33 is built as an evidence-earned reset of the learning target: it first
+audits same-seed vLLM replay, then compares six physically charged
+verified-outcome preference arms under repeated generation.
 The Week-1 Track-1_40 finalization was implemented by
 `scripts/run_weekly_checkpoint1.sh`: it writes the real adaptive artifact,
 restores it through the submission path, verifies gate/checkpoint quality, runs

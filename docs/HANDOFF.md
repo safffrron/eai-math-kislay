@@ -1,4 +1,4 @@
-# Handoff — Round 32 complete; failure modes identified
+# Handoff — Round 32 complete; Round 33 built
 
 A factual briefing for someone picking this up cold. Checkpoints 7–14 cover
 Rounds 19–32. Round 27's immutable reset and Rounds 28–32's repeated evidence
@@ -106,6 +106,17 @@ correctness flips per 560 examples between nominally greedy invocations. Round
 late-window or outcome-preference training. Full evidence is in
 `../experiments/rounds/r32_reliability_opd/ROUND.md` and
 `checkpoints/CHECKPOINT-14.md`.
+
+Round 33 is now fully built in
+`../experiments/rounds/r33_outcome_preference/ROUND.md`. It has 89 resumable
+stages. Phase 1 measures default, documented single-process, eager, serialized,
+and seed-only vLLM replay. It then generates two 685-problem R13 populations at
+the actual greedy + rp1.20 + 32,768-token deployment policy and pairs incorrect
+outputs with verifier-correct training traces. Six rank-8 arms causally separate
+gold SFT, full SimPO, boundary SimPO, chosen anchoring, loop unlikelihood, and
+failure-routed composition. All six run twice at n=100 before top-three n=560
+promotion. This is a changed objective and measurement contract, not another
+prefix-weight or quantization sweep.
 
 The raw report can be regenerated on the server with:
 

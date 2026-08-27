@@ -146,6 +146,8 @@ def run_eval_vllm(
     allowed_token_ids: Sequence[int] | None = None,
     stop_token_ids: Sequence[int] | None = None,
     seed: int = 0,
+    enforce_eager: bool = False,
+    max_num_seqs: int | None = None,
     llm=None,
 ) -> tuple[list[MathPrediction], object]:
     """Same scoring, vLLM engine. Returns the engine so it can be reused."""
@@ -166,6 +168,8 @@ def run_eval_vllm(
         allowed_token_ids=allowed_token_ids,
         stop_token_ids=stop_token_ids,
         seed=seed,
+        enforce_eager=enforce_eager,
+        max_num_seqs=max_num_seqs,
         llm=llm,
     )
     return [score_generation(ex, out) for ex, out in zip(examples, outputs)], llm

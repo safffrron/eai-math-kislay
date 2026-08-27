@@ -125,6 +125,8 @@ def generate_vllm(
     seed: int = 0,
     allowed_token_ids: Sequence[int] | None = None,
     stop_token_ids: Sequence[int] | None = None,
+    enforce_eager: bool = False,
+    max_num_seqs: int | None = None,
     llm=None,
 ) -> tuple[list[GenerationOutput], object]:
     """Generate with vLLM, returning the same records as the HF backend.
@@ -141,7 +143,7 @@ def generate_vllm(
         if max_model_len is None:
             # Headroom over the longest prompt so no request is rejected outright.
             max_model_len = max_new_tokens + longest_prompt + 256
-        llm = LLM(
+        engine_kwargs = dict(
             model=model_path,
             # vLLM 0.19 GPTQ kernels support FP16 activations. The dense base
             # model and our RTN-value checkpoints remain on their proven BF16 path.
@@ -151,6 +153,11 @@ def generate_vllm(
             trust_remote_code=True,
             seed=seed,
         )
+        if enforce_eager:
+            engine_kwargs["enforce_eager"] = True
+        if max_num_seqs is not None:
+            engine_kwargs["max_num_seqs"] = int(max_num_seqs)
+        llm = LLM(**engine_kwargs)
 
     sampling = build_sampling_params(
         max_new_tokens=max_new_tokens,

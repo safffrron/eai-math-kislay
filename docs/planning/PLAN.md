@@ -3,7 +3,7 @@
 Working document. Every claim should be traceable to `RESULTS.md`,
 `EXPERIMENTS.md`, or a cited paper. Updated as results land.
 
-**Round 32 complete; failure modes identified:** R18 grouped-JSD B and R18 answer-tail C were published for
+**Round 32 complete; Round 33 built:** R18 grouped-JSD B and R18 answer-tail C were published for
 both tracks. Rounds 25–26 have now completed the predeclared known-tree closure.
 Round 26 physically promoted the final butterfly and sparse-residual premises;
 all four rows and their scalar control scored 0/12 with zero parse and full
@@ -63,6 +63,14 @@ finished, confidently wrong reasoning. Parsing is negligible. It also finds
 54–62 correctness flips per 560 examples between nominally greedy invocations.
 The next suite must audit that instability, retain paired repeats, and only then
 test deployment-matched late-window or outcome-preference learning.
+
+Round 33 implements exactly that changed premise. Its replay audit holds seed
+constant while isolating default vLLM, documented single-process execution,
+eager execution and request serialization. Two deployment-matched 32k R13
+populations supply verifier-grounded rejected trajectories. Gold SFT, full and
+boundary SimPO, chosen anchoring, loop unlikelihood and a routed composition are
+separate charged arms; all six receive repeated n=100 generation before
+promotion. Training proxies do not select across arms.
 
 ---
 

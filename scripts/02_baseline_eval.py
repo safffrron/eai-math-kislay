@@ -94,6 +94,14 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--top-k", type=int, default=20)
     parser.add_argument("--seed", type=int, default=0, help="Generation seed")
     parser.add_argument(
+        "--vllm-enforce-eager", action="store_true",
+        help="Disable CUDA-graph compilation in vLLM for a controlled determinism audit.",
+    )
+    parser.add_argument(
+        "--vllm-max-num-seqs", type=int, default=None,
+        help="Cap concurrently scheduled vLLM requests; 1 isolates batch-schedule effects.",
+    )
+    parser.add_argument(
         "--stop-token-id",
         type=int,
         action="append",
@@ -262,6 +270,8 @@ def main() -> None:
     args = parse_args()
     if args.stop_token_id and args.backend != "vllm":
         raise SystemExit("--stop-token-id currently requires --backend vllm")
+    if args.vllm_max_num_seqs is not None and args.vllm_max_num_seqs < 1:
+        raise SystemExit("--vllm-max-num-seqs must be positive")
     limit_tag = f"_n{args.limit}" if args.limit else ""
     run_name = args.run_name or (
         f"baseline_bf16_{'-'.join(args.datasets)}{limit_tag}_t{args.max_new_tokens}"
@@ -385,6 +395,8 @@ def main() -> None:
             allowed_token_ids=allowed_token_ids,
             stop_token_ids=args.stop_token_id,
             seed=args.seed,
+            enforce_eager=args.vllm_enforce_eager,
+            max_num_seqs=args.vllm_max_num_seqs,
         )
     else:
         predictions = run_eval(
@@ -411,6 +423,8 @@ def main() -> None:
         "top_p": args.top_p,
         "top_k": args.top_k,
         "seed": args.seed,
+        "vllm_enforce_eager": args.vllm_enforce_eager,
+        "vllm_max_num_seqs": args.vllm_max_num_seqs,
         "stop_token_ids": sorted(set(args.stop_token_id or [])) or None,
         "presence_penalty": args.presence_penalty,
         "repetition_penalty": args.repetition_penalty,
