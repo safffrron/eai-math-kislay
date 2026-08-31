@@ -36,6 +36,7 @@ from eaimath.model import AUXILIARY_FILES, DEFAULT_MODEL, load_tokenizer
 
 CONFIG_RE = re.compile(r"^m(\d+)l(\d+)a(\d+)e(\d+)$")
 COMPONENTS = ("mlp", "linear_attn", "full_attn")
+SUPPORTED_GPTQ_BITS = frozenset((2, 3, 4, 8))
 
 
 def parse_config(name: str) -> dict[str, int]:
@@ -70,6 +71,17 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--cache-dir", default=None)
     parser.add_argument(
+        "--module-bit-plan",
+        type=Path,
+        help="Optional JSON plan containing exact Linear-module names mapped to "
+        "GPTQ bit widths. The file may be a raw mapping, contain `module_bits`, "
+        "or be a selector bundle containing named `plans`.",
+    )
+    parser.add_argument(
+        "--module-bit-plan-name",
+        help="Plan key to select when --module-bit-plan contains multiple named plans.",
+    )
+    parser.add_argument(
         "--activation-order",
         choices=("gar", "desc_act"),
         default="gar",
@@ -77,6 +89,169 @@ def parse_args() -> argparse.Namespace:
         "GPTQ activation-ordering control for the following round if needed.",
     )
     return parser.parse_args()
+
+
+def _module_component(name: str) -> str | None:
+    if ".mlp." in name:
+        return "mlp"
+    if ".linear_attn." in name:
+        return "linear_attn"
+    if ".self_attn." in name:
+        return "full_attn"
+    return None
+
+
+def _extract_module_bits(payload: Any, plan_name: str | None) -> tuple[dict[str, Any], str | None]:
+    """Extract an exact module->bits mapping from supported JSON envelopes."""
+    if not isinstance(payload, dict):
+        raise ValueError("module-bit plan must be a JSON object")
+
+    selected_name: str | None = None
+    if "plans" in payload:
+        plans = payload["plans"]
+        if not isinstance(plans, dict) or not plans:
+            raise ValueError("module-bit plan `plans` must be a non-empty object")
+        if plan_name is None:
+            if len(plans) != 1:
+                raise ValueError(
+                    "module-bit plan contains multiple named plans; pass "
+                    "--module-bit-plan-name (available: " + ", ".join(sorted(plans)) + ")"
+                )
+            selected_name = next(iter(plans))
+        else:
+            selected_name = plan_name
+        if selected_name not in plans:
+            raise ValueError(
+                f"module-bit plan has no plan {selected_name!r}; available: "
+                f"{', '.join(sorted(plans))}"
+            )
+        selected = plans[selected_name]
+        if not isinstance(selected, dict):
+            raise ValueError(f"named plan {selected_name!r} must be an object")
+        payload = selected
+    elif plan_name is not None:
+        raise ValueError("--module-bit-plan-name was provided but the JSON has no `plans` object")
+
+    mapping = payload.get("module_bits", payload)
+    if not isinstance(mapping, dict) or not mapping:
+        raise ValueError("selected module-bit plan must contain a non-empty module_bits mapping")
+    return mapping, selected_name
+
+
+def load_module_bit_plan(
+    path: Path,
+    *,
+    plan_name: str | None,
+    gptq_components: set[str],
+) -> dict[str, Any]:
+    """Load and validate exact per-module GPTQ overrides without regex expansion."""
+    if not path.is_file():
+        raise ValueError(f"module-bit plan does not exist: {path}")
+    try:
+        raw = path.read_bytes()
+        payload = json.loads(raw)
+    except (OSError, json.JSONDecodeError) as exc:
+        raise ValueError(f"could not read module-bit plan {path}: {exc}") from exc
+
+    mapping, selected_name = _extract_module_bits(payload, plan_name)
+    overrides: dict[str, int] = {}
+    components: dict[str, int] = {}
+    for raw_name, raw_bits in mapping.items():
+        if not isinstance(raw_name, str) or not raw_name.strip():
+            raise ValueError("module-bit plan names must be non-empty strings")
+        name = raw_name.strip()
+        if name != raw_name:
+            raise ValueError(f"module name has leading or trailing whitespace: {raw_name!r}")
+        if name.endswith(".weight"):
+            raise ValueError(
+                f"plan key {name!r} names a parameter; use the exact Linear-module name "
+                f"{name.removesuffix('.weight')!r}"
+            )
+        if isinstance(raw_bits, bool) or not isinstance(raw_bits, int):
+            raise ValueError(f"bit width for {name!r} must be an integer")
+        if raw_bits not in SUPPORTED_GPTQ_BITS:
+            raise ValueError(
+                f"unsupported GPTQ bit width {raw_bits} for {name!r}; supported widths "
+                f"are {sorted(SUPPORTED_GPTQ_BITS)}"
+            )
+        component = _module_component(name)
+        if component is None:
+            raise ValueError(
+                f"cannot classify module {name!r}; expected an MLP, linear-attention, "
+                "or full-attention Linear-module name"
+            )
+        if component not in gptq_components:
+            raise ValueError(
+                f"module {name!r} belongs to {component}, which is not listed in "
+                "--gptq-components"
+            )
+        overrides[name] = raw_bits
+        components[component] = components.get(component, 0) + 1
+
+    # Canonical order makes the generated GPTQ dynamic mapping and audit record
+    # independent of JSON object insertion order.
+    overrides = dict(sorted(overrides.items()))
+    return {
+        "path": str(path),
+        "sha256": hashlib.sha256(raw).hexdigest(),
+        "selected_plan": selected_name,
+        "module_bits": overrides,
+        "override_count": len(overrides),
+        "component_counts": dict(sorted(components.items())),
+    }
+
+
+def build_dynamic_rules(
+    *,
+    bits: dict[str, int],
+    gptq_components: set[str],
+    group_size: int,
+    use_gar: bool,
+    module_bit_plan: dict[str, Any] | None = None,
+) -> dict[str, dict[str, Any]]:
+    """Build GPTQModel rules, placing escaped exact overrides first."""
+    override = {
+        "group_size": group_size,
+        "sym": True,
+        "desc_act": not use_gar,
+    }
+    dynamic: dict[str, dict[str, Any]] = {}
+    if module_bit_plan:
+        for name, module_bits in module_bit_plan["module_bits"].items():
+            # GPTQModel consumes regex patterns. Anchoring an escaped user name
+            # guarantees that a plan entry cannot match siblings or descendants.
+            dynamic[f"+:^{re.escape(name)}$"] = {**override, "bits": module_bits}
+
+    module_patterns = {
+        "linear_attn": r".*\.linear_attn\..*",
+        "full_attn": r".*\.self_attn\..*",
+    }
+    for component, pattern in module_patterns.items():
+        if component in gptq_components:
+            dynamic[f"+:{pattern}"] = {**override, "bits": bits[component]}
+        else:
+            dynamic[f"-:{pattern}"] = {}
+    return dynamic
+
+
+def validate_loaded_module_plan(model: Any, quant_config: Any, plan: dict[str, Any]) -> None:
+    """Fail before calibration if a pinned GPTQ runtime would ignore any exact rule."""
+    import torch
+
+    underlying = getattr(model, "model", model)
+    named = dict(underlying.named_modules())
+    for name, expected_bits in plan["module_bits"].items():
+        module = named.get(name)
+        if module is None:
+            raise ValueError(f"module-bit plan names a module absent from the loaded model: {name}")
+        if not isinstance(module, torch.nn.Linear):
+            raise ValueError(f"module-bit plan target is not a Linear module: {name}")
+        effective = quant_config.dynamic_get(name, "bits", quant_config.bits)
+        if effective != expected_bits:
+            raise ValueError(
+                f"GPTQ runtime resolves {name} to {effective} bits, expected {expected_bits}"
+            )
+    plan["matched_loaded_modules"] = len(plan["module_bits"])
 
 
 def _read_trace_rows(paths: list[Path]) -> tuple[list[dict[str, str]], dict[str, int]]:
@@ -257,6 +432,8 @@ def main() -> None:
     args = parse_args()
     bits = args.config
     gptq_components = set(args.gptq_components)
+    if args.module_bit_plan_name and not args.module_bit_plan:
+        raise SystemExit("--module-bit-plan-name requires --module-bit-plan")
     if "mlp" not in gptq_components:
         raise SystemExit("Round 8 GPTQ configs must include `mlp` as the base component")
     for component in gptq_components:
@@ -266,6 +443,16 @@ def main() -> None:
                 f"{bits[component]} bits (BF16). Remove it from --gptq-components."
             )
     _validate_source_recipe(args.model, bits, gptq_components)
+    module_bit_plan: dict[str, Any] | None = None
+    if args.module_bit_plan:
+        try:
+            module_bit_plan = load_module_bit_plan(
+                args.module_bit_plan,
+                plan_name=args.module_bit_plan_name,
+                gptq_components=gptq_components,
+            )
+        except ValueError as exc:
+            raise SystemExit(f"Invalid --module-bit-plan: {exc}") from exc
     if args.out.exists() and (not args.out.is_dir() or any(args.out.iterdir())):
         raise SystemExit(
             f"Refusing to overwrite non-empty checkpoint directory: {args.out}\n"
@@ -302,21 +489,13 @@ def main() -> None:
     # dynamics, conv1d, in_proj_a and in_proj_b. Dynamic rules then select the
     # requested projection families and give each its own target precision.
     use_gar = args.activation_order == "gar"
-    override = {
-        "group_size": args.group_size,
-        "sym": True,
-        "desc_act": not use_gar,
-    }
-    dynamic: dict[str, dict[str, Any]] = {}
-    module_patterns = {
-        "linear_attn": r".*\.linear_attn\..*",
-        "full_attn": r".*\.self_attn\..*",
-    }
-    for component, pattern in module_patterns.items():
-        if component in gptq_components:
-            dynamic[f"+:{pattern}"] = {**override, "bits": bits[component]}
-        else:
-            dynamic[f"-:{pattern}"] = {}
+    dynamic = build_dynamic_rules(
+        bits=bits,
+        gptq_components=gptq_components,
+        group_size=args.group_size,
+        use_gar=use_gar,
+        module_bit_plan=module_bit_plan,
+    )
 
     quant_config = GPTQConfig(
         bits=bits["mlp"],
@@ -334,6 +513,12 @@ def main() -> None:
         f"activation_order={args.activation_order})"
     )
     model = GPTQModel.load(args.model, quant_config)
+    if module_bit_plan is not None:
+        try:
+            validate_loaded_module_plan(model, quant_config, module_bit_plan)
+        except ValueError as exc:
+            raise SystemExit(f"Invalid loaded module-bit plan: {exc}") from exc
+        print(f"      matched {module_bit_plan['matched_loaded_modules']} exact module-bit rules")
 
     print(f"[3/5] calibrating and quantizing on {args.device}")
     started = time.time()
@@ -364,6 +549,8 @@ def main() -> None:
             "restore the same quantized values into the required full BF16 checkpoint."
         ),
     }
+    if module_bit_plan is not None:
+        experiment["module_bit_plan"] = module_bit_plan
     (args.out / "experiment_config.json").write_text(json.dumps(experiment, indent=2))
 
     print(f"[5/5] done in {elapsed / 60:.1f} min")

@@ -42,6 +42,15 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--device", default="cuda:0")
     parser.add_argument("--cache-dir", default=None)
     parser.add_argument(
+        "--vocab-keep-file",
+        type=Path,
+        default=None,
+        help=(
+            "JSON list of retained output-token IDs. Restrict the loss softmax to these "
+            "IDs and skip dropped targets; input token IDs remain unchanged."
+        ),
+    )
+    parser.add_argument(
         "--loss-region",
         choices=("completion", "tail", "eos"),
         default="completion",
@@ -75,6 +84,42 @@ def mask_loss_region(
     return labels
 
 
+def load_loss_vocabulary(
+    path: Path, *, vocab_size: int, device: str | torch.device
+) -> tuple[torch.Tensor, torch.Tensor, str]:
+    """Validate retained IDs and build a full-ID to retained-column lookup.
+
+    Keep-file order defines the selected logit columns. This is deliberately
+    independent of artifact/evaluator imports and never changes input IDs.
+    """
+    raw = path.read_bytes()
+    keep_ids = json.loads(raw)
+    if not isinstance(keep_ids, list) or not keep_ids:
+        raise ValueError("vocabulary keep file must contain a nonempty JSON list")
+    if any(type(token_id) is not int for token_id in keep_ids):
+        raise ValueError("vocabulary keep IDs must be integers")
+    if len(set(keep_ids)) != len(keep_ids):
+        raise ValueError("vocabulary keep IDs must be unique")
+    if any(token_id < 0 or token_id >= vocab_size for token_id in keep_ids):
+        raise ValueError(f"vocabulary keep IDs must be within [0, {vocab_size})")
+    indices = torch.tensor(keep_ids, dtype=torch.long, device=device)
+    lookup = torch.full((vocab_size,), -100, dtype=torch.long, device=device)
+    lookup[indices] = torch.arange(len(keep_ids), device=device)
+    return indices, lookup, hashlib.sha256(raw).hexdigest()
+
+
+def remap_loss_labels(labels: torch.Tensor, lookup: torch.Tensor) -> tuple[torch.Tensor, int]:
+    """Copy labels into retained-vocabulary coordinates; dropped targets are ignored."""
+    supervised = labels.ne(-100)
+    targets = labels[supervised]
+    if bool(((targets < 0) | (targets >= lookup.numel())).any()):
+        raise ValueError("supervised target token is outside the full output vocabulary")
+    remapped = torch.full_like(labels, -100)
+    remapped[supervised] = lookup[targets]
+    skipped = int((supervised & remapped.eq(-100)).sum())
+    return remapped, skipped
+
+
 def main() -> None:
     args = parse_args()
     if args.out.exists():
@@ -93,9 +138,7 @@ def main() -> None:
     random.Random(args.seed).shuffle(records)
     records = records[: args.num_samples]
     if len(records) < args.num_samples:
-        raise SystemExit(
-            f"requested {args.num_samples} usable traces, found {len(records)}"
-        )
+        raise SystemExit(f"requested {args.num_samples} usable traces, found {len(records)}")
 
     tokenizer = load_tokenizer(args.model, cache_dir=args.cache_dir)
     model = load_model(
@@ -105,6 +148,18 @@ def main() -> None:
         cache_dir=args.cache_dir,
         multimodal=True,
     )
+    keep_indices = None
+    label_lookup = None
+    keep_sha256 = None
+    if args.vocab_keep_file is not None:
+        try:
+            keep_indices, label_lookup, keep_sha256 = load_loss_vocabulary(
+                args.vocab_keep_file,
+                vocab_size=int(model.get_output_embeddings().weight.shape[0]),
+                device=args.device,
+            )
+        except (OSError, ValueError) as exc:
+            raise SystemExit(f"invalid --vocab-keep-file: {exc}") from exc
     model.eval()
     if hasattr(model, "config"):
         model.config.use_cache = False
@@ -159,6 +214,9 @@ def main() -> None:
     started = time.time()
     token_count = 0
     supervised_tokens = 0
+    supervised_tokens_before_vocab = 0
+    skipped_target_tokens = 0
+    skipped_all_targets_traces = 0
     losses = []
     for index, record in enumerate(records, 1):
         prompt = tokenizer.apply_chat_template(
@@ -187,12 +245,24 @@ def main() -> None:
         )
         encoded = {key: value.to(args.device) for key, value in encoded.items()}
         labels = labels.to(args.device)
+        shifted = labels[:, 1:]
+        supervised_tokens_before_vocab += int(shifted.ne(-100).sum())
+        if label_lookup is not None:
+            shifted, skipped = remap_loss_labels(shifted, label_lookup)
+            skipped_target_tokens += skipped
+            if not bool(shifted.ne(-100).any()):
+                skipped_all_targets_traces += 1
+                del shifted, labels, encoded
+                continue
         outputs = model(**encoded, use_cache=False)
         logits = outputs.logits[:, :-1, :]
-        shifted = labels[:, 1:]
+        if keep_indices is not None:
+            if logits.shape[-1] != label_lookup.numel():
+                raise SystemExit("model logits do not match the validated output vocabulary")
+            logits = logits.index_select(-1, keep_indices)
         valid = int(shifted.ne(-100).sum())
         if valid == 0:
-            del outputs, logits, labels, encoded
+            del outputs, logits, shifted, labels, encoded
             continue
         loss = F.cross_entropy(
             logits.reshape(-1, logits.shape[-1]),
@@ -223,12 +293,10 @@ def main() -> None:
             f"captured gradients for only {len(common)} Linear modules; backward graph incomplete"
         )
     second_moments = {
-        name: input_sums[name].div(max(input_counts[name], 1)).to(torch.float32)
-        for name in common
+        name: input_sums[name].div(max(input_counts[name], 1)).to(torch.float32) for name in common
     }
     output_grad_second_moments = {
-        name: grad_sums[name].div(max(grad_counts[name], 1)).to(torch.float32)
-        for name in common
+        name: grad_sums[name].div(max(grad_counts[name], 1)).to(torch.float32) for name in common
     }
     selection_hash = hashlib.sha256(
         "\n".join(
@@ -249,6 +317,12 @@ def main() -> None:
         "tail_tokens": args.tail_tokens if args.loss_region == "tail" else None,
         "tokens": token_count,
         "supervised_tokens": supervised_tokens,
+        "supervised_tokens_before_vocab": supervised_tokens_before_vocab,
+        "vocab_keep_file": str(args.vocab_keep_file) if args.vocab_keep_file else None,
+        "vocab_keep_file_sha256": keep_sha256,
+        "vocab_keep_count": int(keep_indices.numel()) if keep_indices is not None else None,
+        "skipped_target_tokens": skipped_target_tokens,
+        "skipped_all_targets_traces": skipped_all_targets_traces,
         "mean_completion_loss": sum(losses) / max(len(losses), 1),
         "selection_sha256": selection_hash,
         "second_moments": second_moments,
@@ -276,9 +350,7 @@ def main() -> None:
             "elapsed_seconds": round(time.time() - started, 1),
         }
     )
-    args.out.with_suffix(args.out.suffix + ".json").write_text(
-        json.dumps(report, indent=2) + "\n"
-    )
+    args.out.with_suffix(args.out.suffix + ".json").write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps(report, indent=2))
 
 

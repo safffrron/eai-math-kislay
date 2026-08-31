@@ -51,7 +51,14 @@ FIELDS: list[dict] = [
                             "status": "BUILT",
                             "bucket": "A/B",
                             "note": "Upgrade only groups with the largest activation-weighted distortion per added byte.",
-                            "gate": "Round 13 passed: 164.46 MB funded W3/W4/W8 and B=.879. Round 14 then closed extra rows/W9+: best .868.",
+                            "gate": "Round 13 passed: 164.46 MB funded W3/W4/W8 and B=.879. R14 extra rows/W9 lose under its ceiling; R34 separately reopens previously size-rejected W10/W11 under explicit HF-weight accounting.",
+                        },
+                        {
+                            "label": "Explicit checkpoint budget reinvestment",
+                            "status": "BUILT",
+                            "bucket": "B",
+                            "note": "Round 34 uses 9,319,828,096 official BF16 weight-file bytes and floor(20%)=1,863,965,619 bytes, adding 181,565,619 over historical B. This is an accounting correction, not a new codec.",
+                            "gate": "Record both denominators and exact disk bytes; eight physical arms must beat deterministic R13 at n=560 and avoid a 65k reversal. Historical ceilings stay frozen.",
                         },
                     ],
                 },
@@ -135,7 +142,7 @@ FIELDS: list[dict] = [
         "root": {
             "label": "Treat quantization as a rate–distortion problem",
             "status": "BUILT",
-            "note": "All distinct adaptive-allocation and transform leaves now have measured evidence or a Round-25 frozen gate.",
+            "note": "Historical transform leaves have measured gates. Round 34 reopens precision placement only under a newly explicit physical checkpoint budget.",
             "children": [
                 {
                     "label": "Per-group rate–distortion water-filling",
@@ -157,6 +164,13 @@ FIELDS: list[dict] = [
                             "bucket": "C",
                             "note": "Round 18 reaches .946, but Round 19's independent tail, geometric consensus and EOS rankings reach only .914/.923/.927; exact-map tail-plus is .923.",
                             "gate": "FAILED REPLICATION. Do not reuse answer-tail Fisher as a general allocator; retain the anomalous Round-18 artifact only as best observed evidence.",
+                        },
+                        {
+                            "label": "Nested module-moment W3/W4 allocation",
+                            "status": "BUILT",
+                            "bucket": "B",
+                            "note": "Round 34 ranks MLP module upgrades by activation or Fisher moments: mix64_activation, mix64_fisher, mix72_fisher and mix64_fisher_a9, beside attn10/attn11/embed16/mlp4_v24k controls.",
+                            "gate": "ScaleBITS-inspired only, not its bidirectional reordering algorithm. Exact physical size first; four gate survivors reach n=560, then one 65k challenger versus R13. No new training/data in this round.",
                         },
                         {
                             "label": "Log-scale DPCM",
@@ -215,6 +229,7 @@ FIELDS: list[dict] = [
             ("Sigma–delta noise shaping", "https://arxiv.org/abs/2106.02614"),
             ("Graph-signal recovery", "https://arxiv.org/abs/1503.05432"),
             ("ButterflyQuant", "https://arxiv.org/abs/2509.09679"),
+            ("ScaleBITS mixed-precision allocation", "https://arxiv.org/abs/2602.17698"),
         ],
     },
     {
@@ -419,7 +434,7 @@ FIELDS: list[dict] = [
         "root": {
             "label": "Exploit exact invariances before low-dimensional approximation",
             "status": "BUILT",
-            "note": "Round 28 closes its full-grid QAD parameterization at step zero and promotes only ASTC, structured pruning, SLiM and tile entropy to physical tests.",
+            "note": "Round 30 closes its offline structured recovery and Round 32 its prefix OPD contract. Round 33 fixes greedy replay but does not validly test preference learning; the corrected large-population lane remains open.",
             "children": [
                 {
                     "label": "Full-weight fixed-grid quantization-aware distillation",
@@ -476,15 +491,22 @@ FIELDS: list[dict] = [
                             "label": "Deterministic long-horizon measurement",
                             "status": "BUILT",
                             "bucket": "B",
-                            "note": "Nominally greedy repeated runs flip 54–62 of 560 correctness outcomes and change almost every response.",
-                            "gate": "ROUND 33 BUILT: same-seed default/single-process/eager/serialized comparisons plus a seed-only control freeze exact response and correctness drift.",
+                            "note": "Round 33 default same-seed replay has 0/100 exact responses and 18 flips. Single-process non-eager vLLM matches 100/100, including a changed seed at temperature zero.",
+                            "gate": "ADOPTED. Eager remains only 15/30 exact; serialization is exact but slow. One deterministic generation per example plus paired statistics, not seed pseudoreplication.",
                         },
                         {
                             "label": "Deployment-matched late-trajectory credit",
-                            "status": "BUILT",
+                            "status": "OPEN",
                             "bucket": "B",
-                            "note": "Generate under greedy plus rp1.20 and train sparse windows at answer, termination, correct divergence and loop onset, or use full-trajectory preferences.",
-                            "gate": "ROUND 33 BUILT: two greedy+rp1.20 32k R13 populations feed a causal gold-SFT/SimPO/boundary/anchor/unlikelihood matrix.",
+                            "note": "Round 33 collected only 33 unique failures; its validation split left one training pair per pure preference arm. Prefix cropping then omitted true 32k loop tails.",
+                            "gate": "NOT FALSIFIED: exact artifacts lose to R13, but SimPO/anchoring/unlikelihood need a shared <=20% split, enough distinct negatives and actual failure-tail supervision before method closure.",
+                        },
+                        {
+                            "label": "Large disjoint edge pool with correct-base trust region",
+                            "status": "OPEN",
+                            "bucket": "B",
+                            "note": "After Round 34 capacity evidence, collect stochastic verifier-scored training rollouts and compare random RFT, Recover-LoRA selective KD, OXA confidence-selected MLE, corrected DPO and TrajFusion.",
+                            "gate": "No new data/training is hidden in R34. Freeze common examples/split, preserve corrective suffixes, audit loss-active rows and require deterministic generation gains over the retained physical base.",
                         },
                     ],
                 },
@@ -622,6 +644,11 @@ FIELDS: list[dict] = [
             ("Minitron-SSM", "https://arxiv.org/abs/2504.11409"),
             ("LiftQuant", "https://arxiv.org/abs/2606.04050"),
             ("SchurQuant", "https://arxiv.org/abs/2608.15567"),
+            ("SimPO", "https://arxiv.org/abs/2405.14734"),
+            ("Unlikelihood training", "https://arxiv.org/abs/1908.04319"),
+            ("Recover-LoRA", "https://arxiv.org/abs/2606.04238"),
+            ("OXA", "https://arxiv.org/abs/2603.16206"),
+            ("TrajFusion", "https://arxiv.org/abs/2602.04391"),
         ],
     },
     {

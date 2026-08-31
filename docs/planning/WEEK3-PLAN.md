@@ -1,6 +1,27 @@
 # Week 3 plan — close the known space, then cross the frontier
 
-Status: **ROUND 32 COMPLETE; RAW FAILURE MODES IDENTIFIED**
+Status: **HISTORICAL CAMPAIGN — ROUND 33 COMPLETE; WEEK 3 SUBMISSION SKIPPED**
+
+The user skipped Week 3 because no new robust model was available. Current work
+is Round 34 for Week 4; see [`PLAN.md`](PLAN.md) and the
+[Week-4 frontier survey](../research/WEEK4-FRONTIER-SURVEY-2026-08-31.md).
+The chronology below preserves what the Week-3 campaign tested, not a claim
+that every canonical method or large-data learning recipe is exhausted.
+
+Round 33 closes the measurement question: single-process non-eager vLLM
+replays all 100 greedy responses exactly, while default same-seed runs flip 18
+answers. R13 remains best at 493/560, ahead of frozen R31's 484 and the selected
+new candidate's 485. Its preference-learning negative is not valid at method
+level: 33 unique negative pairs were reduced to one training pair by the
+validation split, and 8k prefix cropping missed true failure tails. Checkpoint
+15 records that limitation. Corrected larger-population learning stays open.
+
+Round 34 first changes the physical budget premise. It uses the explicit
+9,319,828,096-byte official BF16 weight-file denominator and a 1,863,965,619-byte
+B ceiling, leaving all historical ceilings unchanged. Eight precision arms
+test full-attention/embedding controls and nested module-moment W3/W4 MLP
+allocation. Four gate survivors receive n=560; the top candidate and R13
+receive 65k. No new learning/data lane is mixed into that comparison.
 
 Implementation update: **ROUND 28 COMPLETE / CHECKPOINT 10 FROZEN.** The
 92-stage runner built eight charged R13-grid challengers and completed repeated

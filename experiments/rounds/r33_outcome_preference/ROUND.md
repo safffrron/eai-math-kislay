@@ -1,6 +1,6 @@
 # Round 33 — deterministic outcome-preference trajectory repair
 
-Status: **BUILT — awaiting Pandu execution**
+Status: **COMPLETE — measurement frontier moved; model frontier unchanged**
 
 Round 32 closed the broad reliability-weighting branch without moving the
 matched frontier. More importantly, its raw generations exposed two different
@@ -117,3 +117,29 @@ unset CUDA_VISIBLE_DEVICES
 ./scripts/setup_round33.sh
 ./scripts/run_round33.sh 2,3 data/traces.jsonl
 ```
+
+## Final result and post-run audit
+
+Round 33 completed 89/89 stages in 14h06m with no diagnostics. Default vLLM
+same-seed replay matched 0/100 responses and flipped 18 correctness outcomes.
+Disabling V1 multiprocessing produced 100/100 exact replay; changing the seed
+at temperature zero was also exactly identical. All later rounds therefore use
+single-process, non-eager vLLM for greedy comparisons and do not pool duplicate
+seed runs as independent evidence.
+
+R13 remains the deterministic Bucket-B frontier at 493/560 (`.8804`). Frozen
+R31 scores 484/560, and promoted full/unlikelihood/routed candidates score
+474/485/481. At 65k the selected unlikelihood arm loses 25/60 to R13's 29/60
+and worsens length, truncation, parsing, and accuracy conditional on finishing.
+
+The intended preference test was not valid at scale. Deterministic rollouts
+left only 33 unique negatives. Asking for 48 validation examples held out 32
+problem IDs, so the four pure preference arms trained on one pair and selected
+step 1. The routed arm was one pair plus 653 light SFT anchors. Different arm
+seeds selected different sole training pairs, and 8,192-token prefix truncation
+usually hid the actual 32k loop tail. The exact gold-SFT recipe is negative,
+but SimPO, DPO, boundary credit, and loop unlikelihood remain open.
+
+Exact evidence and the corrected interpretation are frozen in
+[`archived-summary.json`](archived-summary.json) and
+[`docs/checkpoints/CHECKPOINT-15.md`](../../../docs/checkpoints/CHECKPOINT-15.md).

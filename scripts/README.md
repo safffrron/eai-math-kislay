@@ -18,7 +18,10 @@ risk without improving experimental evidence.
 - `100_`–`126_`: Rounds 28–32 global-frontier, structural-recovery,
   on-policy-distillation, reliability, and failure-inspection pipelines.
 - `127_`–`131_`: Round-33 verifier-grounded preferences, training, replay
-  comparison, promotion, and evidence collection.
+  comparison, promotion, and evidence collection. Checkpoint 15 documents its
+  one-pair training-split failure; these are not validated preference recipes.
+- `132_`–`135_`: Round-34 module-precision plans, explicit resolved-HF-weight
+  denominator audit, deterministic promotion, and paired evidence collection.
 - `setup_roundNN.sh`, `run_roundNN.sh`: resumable per-round server entry points.
 - `render_*.py`, `results.py`: documentation views derived from tracked sources.
 - Unnumbered compatibility tools (`run_sharded.sh`, `fix_g64_dirs.py`, and

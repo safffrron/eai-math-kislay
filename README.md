@@ -16,8 +16,8 @@ Project documentation is organized under **[docs/](docs/README.md)**:
 | Workspace operations | [docs/operations/NAMING-CONVENTIONS.md](docs/operations/NAMING-CONVENTIONS.md) |
 | Current handoff | [docs/HANDOFF.md](docs/HANDOFF.md) |
 | Round 27 reset | [experiments/rounds/r27_measurement_reset/ROUND.md](experiments/rounds/r27_measurement_reset/ROUND.md) |
-| Current completed round | [experiments/rounds/r32_reliability_opd/ROUND.md](experiments/rounds/r32_reliability_opd/ROUND.md) |
-| Current built round | [experiments/rounds/r33_outcome_preference/ROUND.md](experiments/rounds/r33_outcome_preference/ROUND.md) |
+| Current completed round | [experiments/rounds/r33_outcome_preference/ROUND.md](experiments/rounds/r33_outcome_preference/ROUND.md) |
+| Current built round | [experiments/rounds/r34_resolved_precision/ROUND.md](experiments/rounds/r34_resolved_precision/ROUND.md) |
 
 `docs/generated/RESULTS.md` and `docs/generated/EXPERIMENTS.md` are ignored,
 reproducible views. Build them with `python scripts/results.py` and
@@ -41,9 +41,13 @@ Checkpoint 14 freezes Round 32: independent replication contracts that gain to
 972/1120 versus R13's 966/1120 (`p=.6368`) and exactly ties the frozen Round-31
 adapter. Scaling, prefix reliability, filtering, rescue and refresh do not move
 the frontier.
-Round 33 is built as an evidence-earned reset of the learning target: it first
-audits same-seed vLLM replay, then compares six physically charged
-verified-outcome preference arms under repeated generation.
+Checkpoint 15 freezes Round 33: single-process vLLM makes greedy replay exact,
+but no adapter beats R13's 493/560 (`.8804`). A post-run audit finds that four
+preference arms trained on only one pair after an oversized validation split;
+their negative results do not close preference learning. Round 34 is the
+Week-4 precision-reinvestment suite, using an explicit resolved-HF-weight
+denominator and eight physically charged Bucket-B candidates. Week 3 was
+skipped because no new robust submission was available.
 The Week-1 Track-1_40 finalization was implemented by
 `scripts/run_weekly_checkpoint1.sh`: it writes the real adaptive artifact,
 restores it through the submission path, verifies gate/checkpoint quality, runs
@@ -72,18 +76,21 @@ for Track 2 when its representation has a credible CUDA execution path; the
 CUDA kernel itself is not required. Week 1 therefore submits the B model at 20%
 and the C model at 40% to both tracks, using one form response per target.
 
-| Bucket | Band | Size | bits/weight | Status |
+| Bucket | Target | Historical working ceiling | Resolved-weight interpretation | Status |
 |---|---|---|---|---|
-| **A** | ≤10% | ≤0.84 GB historical / ≤0.93 GB full-HF hypothesis | ≤1.60 | **No viable candidate under the historical ceiling** |
-| **B** | 10–20% | ≤1.68 GB historical / ≤1.86 GB full-HF hypothesis | 1.60–3.20 | **1.657 GB R18 grouped-JSD; Week-2 submitted** |
-| **C** | 20–40% | ≤3.36 GB historical / ≤3.73 GB full-HF hypothesis | 3.20–6.40 | **3.359 GB R18 tail refinement; Week-2 submitted** |
+| **A** | 10% | about 0.84 GB | 931,982,809 bytes | **No viable candidate; paused** |
+| **B** | 20% | 1,682,400,000 bytes | 1,863,965,619 bytes | **R13 `.8804` deterministic research control; R34 built** |
+| **C** | 40% | about 3.36 GB | 3,727,931,238 bytes | **R18 tail refinement; Week-2 submitted** |
 
 The scoring inverts the usual objective: **there is no reward for being smaller
 than your bucket allows**, so every submission should sit just under its ceiling.
-The historical denominator is 8.412 GB of text-only weights. The submission
-wording may instead imply the full 9.31–9.34 GB Hugging Face checkpoint. Round
-27 records both hypotheses and adopts neither until the TA/evaluator resolves
-the definition.
+Historical rounds retain their 8,412,000,000-byte text-only denominator and
+original artifact decisions. Round 34 explicitly adopts the stricter HF
+checkpoint reading: the two official BF16 weight files total **9,319,828,096
+bytes**, excluding non-weight repository files. Its 20% ceiling is
+**1,863,965,619 bytes**, reopening 181,565,619 bytes versus the historical B
+ceiling. This accounting interpretation is recorded beside every candidate;
+it is not a retrospective change to prior results or a claim of TA acceptance.
 
 ## Where things stand
 
@@ -179,6 +186,30 @@ earlier. The leading diagnosis is that 3,072-token temperature-one training
 prefixes do not match greedy+rp1.20 deployment at 32k–65k. See
 `experiments/rounds/r32_reliability_opd/ROUND.md` and
 `docs/checkpoints/CHECKPOINT-14.md`.
+
+Round 33 completed 89/89 stages in 14h06m. Default same-seed vLLM replay changed
+all 100 responses and flipped 18 answers; disabling V1 multiprocessing gave
+100/100 exact replay, including a seed change at temperature zero. The
+authoritative effective n=560 scores are R13 493/560, frozen R31 484/560, and
+the best new candidate 485/560. At 65k the new candidate loses 25/60 to R13's
+29/60. Replaying deterministic greedy runs does not double sample size.
+
+The preference population contained only 33 unique failures. Holding out 32
+left one training pair in each pure preference arm; the routed arm was mostly
+gold anchoring. Training also saw only the first 8k response tokens, not the
+actual 32k failure tails. The measured artifacts are rejected, but SimPO,
+unlikelihood and true late-trajectory learning remain open. See
+`docs/checkpoints/CHECKPOINT-15.md`.
+
+Round 34 spends the newly explicit physical budget before adding more learning
+confounds. Four component controls (`attn10`, `attn11`, `embed16`,
+`mlp4_v24k`) and four nested W3/W4 MLP allocations (`mix64_activation`,
+`mix64_fisher`, `mix72_fisher`, `mix64_fisher_a9`) run against R13. The
+module-moment ranking is ScaleBITS-inspired, not a faithful implementation.
+All size-valid arms receive the gate; four survivors receive n=560, then the
+top candidate and R13 receive matched 65k evaluation. No new training or data
+collection is included. The future larger-population learning lane is described
+in [the Week-4 survey](docs/research/WEEK4-FRONTIER-SURVEY-2026-08-31.md).
 
 ## Pre-Round-27 reset cleanup
 

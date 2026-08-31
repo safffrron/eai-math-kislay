@@ -17,6 +17,11 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--keep-ids", type=Path, required=True)
     parser.add_argument("--expected-vocab-size", type=int, default=30_000)
     parser.add_argument("--expected-recipe", default="m3l3a8e8")
+    parser.add_argument(
+        "--ceiling-bytes",
+        type=int,
+        help="Explicit physical ceiling; omission preserves the historical Bucket-B ceiling.",
+    )
     return parser.parse_args()
 
 
@@ -24,7 +29,13 @@ def main() -> None:
     args = parse_args()
     payload = load_artifact(args.artifact)
     disk_bytes = args.artifact.stat().st_size
-    ceiling = int(BY_NAME["B"].high_gb * 1e9)
+    ceiling = (
+        int(args.ceiling_bytes)
+        if args.ceiling_bytes is not None
+        else int(BY_NAME["B"].high_gb * 1e9)
+    )
+    if ceiling <= 0:
+        raise SystemExit("--ceiling-bytes must be positive")
     keep = [int(value) for value in payload["keep_ids"].tolist()]
     problems = []
     if payload.get("format") != FORMAT or payload.get("recipe") != args.expected_recipe:

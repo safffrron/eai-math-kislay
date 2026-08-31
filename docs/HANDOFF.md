@@ -1,7 +1,7 @@
-# Handoff — Round 32 complete; Round 33 built
+# Handoff — Round 33 complete; Round 34 built for Week 4
 
-A factual briefing for someone picking this up cold. Checkpoints 7–14 cover
-Rounds 19–32. Round 27's immutable reset and Rounds 28–32's repeated evidence
+A factual briefing for someone picking this up cold. Checkpoints 7–15 cover
+Rounds 19–33. Round 27's immutable reset and Rounds 28–33's evidence
 are in their respective `archived-summary.json` files. Earlier checkpoint
 documents remain frozen historical snapshots.
 
@@ -27,11 +27,11 @@ Submission links, hashes and decisions are frozen in
 Compress `Qwen/Qwen3.5-4B` for a hidden math benchmark. Accuracy is ranked
 independently inside three size bands, with no reward for being below a ceiling:
 
-| Bucket | size ceiling | current state |
+| Bucket | Round-34 resolved-weight ceiling | current state |
 |---|--:|---|
-| A | 0.84 GB historical | no viable candidate; bounded local/PTQ tree closed |
-| B | 1.68 GB historical | R13 robust control `.880` frozen R27; R31 identity GKD **provisional matched `.8786`** |
-| C | 3.36 GB historical | R18 tail artifact **.916 frozen R27** (`.946` historical) |
+| A | 931,982,809 bytes | no viable candidate; paused after bounded local/PTQ failures |
+| B | 1,863,965,619 bytes | R13 **493/560 = `.8804` deterministic R33**; eight precision challengers built |
+| C | 3,727,931,238 bytes | R18 tail artifact **.916 frozen R27** (`.946` historical); Week-2 submitted |
 
 The final TA clarification allowed any or all targets, with one Track 1 and one
 Track 2 model of the same target per form response. Week 1 submitted physical
@@ -41,9 +41,12 @@ accuracy. A is paused because every candidate remains at zero accuracy.
 
 Retraining and custom compression/decompression are allowed. Research runs use
 a 32,768-token cap; the submitted evaluator defaults to 65,536 while remaining
-configurable. Round 27 resolves the byte hypotheses: text-only is 8.412 GB, HF
-BF16 weight files are 9.319828096 GB, and the full repository is 9.342907469
-GB. Which one the grader adopts remains unresolved.
+configurable. Round 27 resolved the byte counts: text-only is 8,412,000,000
+bytes, HF BF16 weight files are 9,319,828,096 bytes, and all repository files
+total 9,342,907,469 bytes. Round 34 explicitly uses the stricter HF weight-file
+reading of “original checkpoint”: floor(20% × 9,319,828,096) = 1,863,965,619
+bytes. This is a documented accounting interpretation, not a claim of official
+acceptance. Historical ceilings and submission freezes are unchanged.
 
 Hardware is `pandu` with 4 × RTX 6000 Ada 48 GB, normally using physical GPUs
 2 and 3 for data-parallel evaluation. A100-80GB is reserved for work that truly
@@ -81,9 +84,10 @@ KL/JSD formulation.
 Round 31 implements that return without discarding the robust base and
 completed 83/83 stages in 7h23m. Identity-teacher on-policy GKD scored 984/1120
 (`.8786`) against the same-run R13 control's 960/1120 (`.8571`), with positive
-movement in both 560-problem replicates. It is the first durable generation
-gain from the changed-signal program. The result is a provisional matched
-frontier, not yet a robust replacement: R13 retains the historical `.880`
+movement in both 560-problem replicates. It was the first provisional generation
+signal from the changed-signal program, subsequently weakened by Rounds 32–33.
+It was a provisional matched
+frontier, not a robust replacement: R13 retains the historical `.880`
 control, and the 65k diagnostic favored R13 25/60 to 23/60. Difficulty-adaptive
 selection won n=30 but regressed to 950/1120; concise conditioning, JSD,
 response-hidden alignment, and refresh also failed promotion. Exact decisions
@@ -102,34 +106,57 @@ the first 3,072 response tokens from temperature-one 8k rollouts; deployment is
 greedy plus rp1.20 at 32k–65k. Raw inspection now confirms both near-perfect
 repetition loops and stable confidently wrong reasoning. It also exposes 54–62
 correctness flips per 560 examples between nominally greedy invocations. Round
-33 must audit this invocation instability before testing deployment-matched
-late-window or outcome-preference training. Full evidence is in
+33 audited this invocation instability before testing deployment-matched
+outcome-preference training. Full evidence is in
 `../experiments/rounds/r32_reliability_opd/ROUND.md` and
 `checkpoints/CHECKPOINT-14.md`.
 
-Round 33 is now fully built in
-`../experiments/rounds/r33_outcome_preference/ROUND.md`. It has 89 resumable
-stages. Phase 1 measures default, documented single-process, eager, serialized,
-and seed-only vLLM replay. It then generates two 685-problem R13 populations at
-the actual greedy + rp1.20 + 32,768-token deployment policy and pairs incorrect
-outputs with verifier-correct training traces. Six rank-8 arms causally separate
-gold SFT, full SimPO, boundary SimPO, chosen anchoring, loop unlikelihood, and
-failure-routed composition. All six run twice at n=100 before top-three n=560
-promotion. This is a changed objective and measurement contract, not another
-prefix-weight or quantization sweep.
+Round 33 completed 89/89 stages in 14h06m with no diagnostics. Default
+same-seed replay matched 0/100 responses and flipped 18 answers. Disabling V1
+multiprocessing matched 100/100 exactly, including a changed seed at
+temperature zero. Eager remained non-exact; serialization was exact but slow.
+The future protocol is single-process, non-eager greedy evaluation, with one
+generation per example and paired comparisons rather than seed
+pseudoreplication.
 
-The raw report can be regenerated on the server with:
+R13 scored 493/560, frozen R31 484/560, and the selected unlikelihood artifact
+485/560. The selected artifact also lost the 65k hard set 25/60 to R13's
+29/60. R13 remains the incumbent, and R31's provisional improvement is not
+robust. More importantly, only 33 unique failed trajectories were collected;
+the 48-example validation request held out 32, leaving one training pair in
+each pure preference arm. Different seeds changed that sole pair, and the
+8k prefix crop missed true 32k loop tails. This invalidates a broad negative
+conclusion about SimPO, anchoring or unlikelihood. The exact artifacts are
+rejected; the larger-population, true-tail learning lane stays open. See
+`checkpoints/CHECKPOINT-15.md` and
+`../experiments/rounds/r33_outcome_preference/archived-summary.json`.
+
+Week 3 was skipped because there was no new robust submission. Round 34 is the
+Week-4 opportunity: it explicitly reinvests 181,565,619 bytes newly available
+under the resolved-weight interpretation. The eight candidates are `attn10`,
+`attn11`, `embed16`, `mlp4_v24k`, `mix64_activation`, `mix64_fisher`,
+`mix72_fisher`, and `mix64_fisher_a9`. The last four select nested W3→W4 MLP
+upgrades by module moments; they are ScaleBITS-inspired, not a faithful
+implementation. No new training or data collection is mixed into this round.
+All size-valid candidates receive the gate, four receive n=560, and the top
+candidate receives 65k beside R13. Exact bytes and deterministic generation
+decide; proxy rankings do not establish a frontier. See
+`../experiments/rounds/r34_resolved_precision/ROUND.md` and
+`research/WEEK4-FRONTIER-SURVEY-2026-08-31.md`.
+
+The Round-33 raw report can be regenerated on the server with:
 
 ```bash
 cd ~/projects/eai-math-kislay
 git pull
 conda activate eai
 unset CUDA_VISIBLE_DEVICES
-python scripts/126_inspect_round32_failures.py --print-markdown
+python scripts/131_collect_round33.py
 ```
 
-The report has been analyzed and distilled into Checkpoint 14. Do not design a
-new prefix-weight sweep from it.
+The report is distilled into Checkpoint 15. Do not mistake its one-pair arms
+for a powered test of preference learning or its repeated greedy rows for
+independent samples.
 
 ---
 
@@ -169,8 +196,10 @@ August 14. Official acceptance/accuracy is pending. Exact URLs, artifact hashes,
 and the clean-room C40 restore record are in `weekly/WEEKLY-CHECKPOINT-1.md`.
 
 Track accuracy, parse rate, truncation, generated tokens, and accuracy when
-finished. Gate noise is roughly ±5 points; n=560 or paired flips decide small
-differences.
+finished. Round 33 fixes invocation drift with
+`VLLM_ENABLE_V1_MULTIPROCESSING=0`; temperature-zero seed changes are not
+independent replications. The n=100 gate still has subset-selection uncertainty,
+so n=560 and paired flips decide small differences.
 
 The BF16 reference is 0.940 at repetition penalty 1.20. rp=1.20 is also final
 for physical Bucket B. Increasing to 1.25 can lower truncation while sharply
@@ -187,7 +216,9 @@ QAD artifacts produce different outputs and lower repeated means. Round 29
 adds another: R13 scores `.863/.866` and defeats ASTC-20 `.857/.868` in pooled
 accuracy, parse, and termination. Small B improvements cannot be selected from
 one n=30/n=100 maximum. R13 is the robust B control and R18 C the stable C
-control. The detailed
+control. Round 33 confirms R13 at 493/560 under exact replay and rejects every
+new adapter; Round 34 changes the explicit physical budget, not those retained
+weights. The detailed
 Round-13–18 narrative below is preserved as mechanism and submission history;
 its provisional-frontier language is superseded by the reset and replication.
 

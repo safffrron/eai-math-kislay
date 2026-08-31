@@ -30,9 +30,12 @@ input/output vocabulary storage.
 |   |-- [x] Tile-parallel rANS decoded into GEMM shared memory  [bucket B]
 |   |         why: Round 28's independent-tile audit passes exact decodability while leaving reconstruction unchanged; it is a storage premise, not an accuracy candidate.
 |   |         gate: ROUND 29 PHYSICAL CLOSE: byte-identical 1 MiB order-0 tiles are 1,025,138 bytes larger than zlib. Reopen only with semantic contexts, not a tile-size sweep.
-|   `-- [+] Reinvest entropy savings  [bucket A/B]
-|             why: Upgrade only groups with the largest activation-weighted distortion per added byte.
-|             gate: Round 13 passed: 164.46 MB funded W3/W4/W8 and B=.879. Round 14 then closed extra rows/W9+: best .868.
+|   |-- [+] Reinvest entropy savings  [bucket A/B]
+|   |         why: Upgrade only groups with the largest activation-weighted distortion per added byte.
+|   |         gate: Round 13 passed: 164.46 MB funded W3/W4/W8 and B=.879. R14 extra rows/W9 lose under its ceiling; R34 separately reopens previously size-rejected W10/W11 under explicit HF-weight accounting.
+|   `-- [+] Explicit checkpoint budget reinvestment  [bucket B]
+|             why: Round 34 uses 9,319,828,096 official BF16 weight-file bytes and floor(20%)=1,863,965,619 bytes, adding 181,565,619 over historical B. This is an accounting correction, not a new codec.
+|             gate: Record both denominators and exact disk bytes; eight physical arms must beat deterministic R13 at n=560 and avoid a 65k reversal. Historical ceilings stay frozen.
 |-- [+] Progressive A→B→C correction stream  [bucket A/B/C]
 |         why: JPEG2000-style frozen base plus enhancement passes is physically valid, but the tested answer-tail distortion field does not generalize: Round 19's independent/consensus/EOS/tail-plus rows score .914/.923/.927/.923.
 |         gate: MECHANISM FAILED REPLICATION. Keep the Round-18 .946 bitstream as an empirical artifact, but require a new ranking signal before any more C enhancement.
@@ -67,7 +70,7 @@ Sources: [Asymmetric numeral systems](https://arxiv.org/abs/1311.2540), [Success
 
 ```text
 [+] Treat quantization as a rate–distortion problem
-|     why: All distinct adaptive-allocation and transform leaves now have measured evidence or a Round-25 frozen gate.
+|     why: Historical transform leaves have measured gates. Round 34 reopens precision placement only under a newly explicit physical checkpoint budget.
 |-- [+] Per-group rate–distortion water-filling  [bucket A/B/C]
 |   |     why: Measure activation-weighted distortion for binary/ternary/2/3/4/6/8-bit choices and solve the exact byte knapsack.
 |   |     gate: Round 14 row-block 64 passed at C=.929; block16=.925 and block4=.921 show sensitivity noise below the useful scale.
@@ -77,6 +80,9 @@ Sources: [Asymmetric numeral systems](https://arxiv.org/abs/1311.2540), [Success
 |   |-- [+] Answer-tail Fisher successive refinement  [bucket C]
 |   |         why: Round 18 reaches .946, but Round 19's independent tail, geometric consensus and EOS rankings reach only .914/.923/.927; exact-map tail-plus is .923.
 |   |         gate: FAILED REPLICATION. Do not reuse answer-tail Fisher as a general allocator; retain the anomalous Round-18 artifact only as best observed evidence.
+|   |-- [+] Nested module-moment W3/W4 allocation  [bucket B]
+|   |         why: Round 34 ranks MLP module upgrades by activation or Fisher moments: mix64_activation, mix64_fisher, mix72_fisher and mix64_fisher_a9, beside attn10/attn11/embed16/mlp4_v24k controls.
+|   |         gate: ScaleBITS-inspired only, not its bidirectional reordering algorithm. Exact physical size first; four gate survivors reach n=560, then one 65k challenger versus R13. No new training/data in this round.
 |   |-- [x] Log-scale DPCM  [bucket A]
 |   |         why: Round 25's physical six-bit scale reconstruction improved MSE by only .185% and produced output cosine .975975.
 |   |         gate: FAILED: it misses the frozen .999 cosine gate and supplies no meaningful quality-rate lever.
@@ -99,7 +105,7 @@ Sources: [Asymmetric numeral systems](https://arxiv.org/abs/1311.2540), [Success
           why: Weight coordinates have no demonstrated spatial smoothness; only symmetry-aligned depth transforms reopen this premise.
 ```
 
-Sources: [Transform quantization](https://arxiv.org/abs/2009.01174), [Rate–distortion bit allocation](https://arxiv.org/abs/2506.05664), [Sigma–delta noise shaping](https://arxiv.org/abs/2106.02614), [Graph-signal recovery](https://arxiv.org/abs/1503.05432), [ButterflyQuant](https://arxiv.org/abs/2509.09679).
+Sources: [Transform quantization](https://arxiv.org/abs/2009.01174), [Rate–distortion bit allocation](https://arxiv.org/abs/2506.05664), [Sigma–delta noise shaping](https://arxiv.org/abs/2106.02614), [Graph-signal recovery](https://arxiv.org/abs/1503.05432), [ButterflyQuant](https://arxiv.org/abs/2509.09679), [ScaleBITS mixed-precision allocation](https://arxiv.org/abs/2602.17698).
 
 ## Control theory and dynamical systems
 
@@ -191,7 +197,7 @@ Sources: [TensorGPT](https://arxiv.org/abs/2307.00526), [Model fusion via optima
 
 ```text
 [+] Exploit exact invariances before low-dimensional approximation
-|     why: Round 28 closes its full-grid QAD parameterization at step zero and promotes only ASTC, structured pruning, SLiM and tile entropy to physical tests.
+|     why: Round 30 closes its offline structured recovery and Round 32 its prefix OPD contract. Round 33 fixes greedy replay but does not validly test preference learning; the corrected large-population lane remains open.
 |-- [x] Full-weight fixed-grid quantization-aware distillation  [bucket B]
 |   |     why: Round 28 trains the exact R13 mixed-bit grid with matrix-local and sequence-global objectives, then packs only realized codes/scales.
 |   |     gate: FAILED: every global arm selects step zero, changes no deployed code and leaves held-out JSD unchanged; repeated n=560 remains below R13.
@@ -214,11 +220,14 @@ Sources: [TensorGPT](https://arxiv.org/abs/2307.00526), [Model fusion via optima
 |   |         why: Teacher provides 56 verified rescues, but FiRe pools .860 at n=100 and coarse rescue stops after .900 n=30.
 |   |         gate: CLOSED under early-prefix supervision; a future return must apply outcome credit at the divergence/answer region and exclude teacher-wrong paths.
 |   |-- [+] Deterministic long-horizon measurement  [bucket B]
-|   |         why: Nominally greedy repeated runs flip 54–62 of 560 correctness outcomes and change almost every response.
-|   |         gate: ROUND 33 BUILT: same-seed default/single-process/eager/serialized comparisons plus a seed-only control freeze exact response and correctness drift.
-|   `-- [+] Deployment-matched late-trajectory credit  [bucket B]
-|             why: Generate under greedy plus rp1.20 and train sparse windows at answer, termination, correct divergence and loop onset, or use full-trajectory preferences.
-|             gate: ROUND 33 BUILT: two greedy+rp1.20 32k R13 populations feed a causal gold-SFT/SimPO/boundary/anchor/unlikelihood matrix.
+|   |         why: Round 33 default same-seed replay has 0/100 exact responses and 18 flips. Single-process non-eager vLLM matches 100/100, including a changed seed at temperature zero.
+|   |         gate: ADOPTED. Eager remains only 15/30 exact; serialization is exact but slow. One deterministic generation per example plus paired statistics, not seed pseudoreplication.
+|   |-- [ ] Deployment-matched late-trajectory credit  [bucket B]
+|   |         why: Round 33 collected only 33 unique failures; its validation split left one training pair per pure preference arm. Prefix cropping then omitted true 32k loop tails.
+|   |         gate: NOT FALSIFIED: exact artifacts lose to R13, but SimPO/anchoring/unlikelihood need a shared <=20% split, enough distinct negatives and actual failure-tail supervision before method closure.
+|   `-- [ ] Large disjoint edge pool with correct-base trust region  [bucket B]
+|             why: After Round 34 capacity evidence, collect stochastic verifier-scored training rollouts and compare random RFT, Recover-LoRA selective KD, OXA confidence-selected MLE, corrected DPO and TrajFusion.
+|             gate: No new data/training is hidden in R34. Freeze common examples/split, preserve corrective suffixes, audit loss-active rows and require deterministic generation gains over the retained physical base.
 |-- [x] LiftQuant dimensional lifting  [bucket B]
 |         why: Lift short vectors into larger binary sign vectors and decode through a shared projection. Distinct from NanoQuant low-rank binary bases; official Qwen3.5 and BitBLAS paths exist.
 |         gate: FAILED BOUNDED PORT: Round 28 NMSE .09027 and MSE 83.23% worse than its matched control; no whole-model artifact earned.
@@ -270,7 +279,7 @@ Sources: [TensorGPT](https://arxiv.org/abs/2307.00526), [Model fusion via optima
           why: Dense learned weights lack the required known sparse basis; direct sparse residuals are cheaper and testable.
 ```
 
-Sources: [Optimal-transport model fusion](https://proceedings.neurips.cc/paper/2020/hash/fb2697869f56484404c8ceee2985b01d-Abstract.html), [Cross-layer equalization](https://arxiv.org/abs/2008.05767), [Structured residual reconstruction](https://arxiv.org/abs/2602.02001), [Reasoning-QAT](https://arxiv.org/abs/2601.14888), [KronQ](https://arxiv.org/abs/2607.07964), [TWLA](https://arxiv.org/abs/2606.13054), [NanoQuant](https://arxiv.org/abs/2602.06694), [LittleBit](https://arxiv.org/abs/2506.13771), [ExTernD](https://arxiv.org/abs/2607.13511), [Qwen3.5-4B fixed-grid QAD](https://arxiv.org/abs/2607.04244), [StableQAT](https://arxiv.org/abs/2601.19320), [Minitron-SSM](https://arxiv.org/abs/2504.11409), [LiftQuant](https://arxiv.org/abs/2606.04050), [SchurQuant](https://arxiv.org/abs/2608.15567).
+Sources: [Optimal-transport model fusion](https://proceedings.neurips.cc/paper/2020/hash/fb2697869f56484404c8ceee2985b01d-Abstract.html), [Cross-layer equalization](https://arxiv.org/abs/2008.05767), [Structured residual reconstruction](https://arxiv.org/abs/2602.02001), [Reasoning-QAT](https://arxiv.org/abs/2601.14888), [KronQ](https://arxiv.org/abs/2607.07964), [TWLA](https://arxiv.org/abs/2606.13054), [NanoQuant](https://arxiv.org/abs/2602.06694), [LittleBit](https://arxiv.org/abs/2506.13771), [ExTernD](https://arxiv.org/abs/2607.13511), [Qwen3.5-4B fixed-grid QAD](https://arxiv.org/abs/2607.04244), [StableQAT](https://arxiv.org/abs/2601.19320), [Minitron-SSM](https://arxiv.org/abs/2504.11409), [LiftQuant](https://arxiv.org/abs/2606.04050), [SchurQuant](https://arxiv.org/abs/2608.15567), [SimPO](https://arxiv.org/abs/2405.14734), [Unlikelihood training](https://arxiv.org/abs/1908.04319), [Recover-LoRA](https://arxiv.org/abs/2606.04238), [OXA](https://arxiv.org/abs/2603.16206), [TrajFusion](https://arxiv.org/abs/2602.04391).
 
 ## Neuroscience and biology
 

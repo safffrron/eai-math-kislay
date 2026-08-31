@@ -1,6 +1,6 @@
-# Technical retrospective after the Round 29 physical frontier
+# Technical retrospective after Round 33
 
-This is the mechanism-level view of rounds 1–29 and the Week-2 submission.
+This is the mechanism-level view of rounds 1–33 and the Week-2 submission.
 Chronological details remain in each round document. Here, a technique
 counts as a model improvement only when a physically valid artifact improves
 generation—not when a proxy loss, nominal bit count, or uncharged model moves.
@@ -10,8 +10,35 @@ generation—not when a proxy loss, nominal bit count, or uncharged model moves.
 | bucket | best observed | robust reference | confidence and action |
 |---|---:|---:|---|
 | A / 10% | no correct candidate | none | pause; every training-free and local-learning path scored zero |
-| B / 20% | R18 `.896` historical; **R13 `.880` frozen reset** | R18 `.852` frozen reset | historical JSD gain did not replicate; use R13 as the research control |
+| B / 20% | R18 `.896` historical | **R13 493/560 = `.8804` deterministic R33** | R18/R31 gains did not robustly replicate; R34 spends explicitly resolved HF-weight capacity |
 | C / 40% | R18 `.946` historical; **`.916` frozen reset** | exact gate replay; Round-23 `.918` | stable retained C control |
+
+Round 33 is measurement progress, not a model improvement. Disabling V1
+multiprocessing produces 100/100 exact greedy replay; default same-seed runs
+change every response and flip 18 answers. Temperature-zero seed changes are
+now demonstrably inert, so duplicate runs are not independent `n=1120`
+evidence. Under the deterministic contract R13 scores 493/560, frozen R31
+484/560, and the best Round-33 artifact 485/560. The new artifact also loses
+the 65k hard comparison 25/60 to 29/60.
+
+The preference-learning branch is not exhausted. Two identical greedy
+populations leave 33 unique negatives, and the trainer's 48-example validation
+request holds out 32 of them. Four intended preference arms therefore train on
+one pair each, with different seeds changing that pair. The routed arm is
+mostly 653 gold anchors. Moreover, the “tail” objective sees the end of an 8k
+prefix, not the actual 32k loop tail. Reject these exact artifacts without
+claiming SimPO, DPO, unlikelihood or outcome routing failed as methods.
+
+Week 3 was skipped. Round 34 pursues the immediate Week-4 omission before
+another learning round: the resolved official BF16 weight files total
+9,319,828,096 bytes. Explicitly using that checkpoint denominator makes B
+1,863,965,619 bytes, reopening 181,565,619 bytes versus the historical ceiling.
+Eight component/nested-W3/W4 arms test that changed premise, with deterministic
+generation, four gate survivors at n=560, and one 65k challenger beside R13.
+The module-moment ranking is ScaleBITS-inspired, not a faithful implementation.
+Historical byte rules and submitted artifacts remain frozen. The subsequent
+learning lane needs genuinely larger disjoint failure populations, a common
+bounded validation split, and true final-window supervision.
 
 Round 28 moves no frontier and closes the tested all-body exact-grid QAD
 parameterization. All four global arms retain step zero, so their n=30/n=100
@@ -69,13 +96,14 @@ confounded. The stable fact is termination capacity: on the hard 60-example
 development set, 65k raises B `.350→.450` and C `.583→.650`; every truncated
 generation is wrong.
 
-The reset also resolves the arithmetic. Upstream BF16 weight files total
+The reset also resolved the arithmetic. Upstream BF16 weight files total
 9,319,828,096 bytes, not the conservative 8,412,000,000-byte text-only working
 denominator. R18 B/C occupy 17.782%/36.046% of resolved weights. If that is the
-grader's rule, the search has been locally optimizing under ceilings that are
-181.6 MB and 367.9 MB too low. The opportunity is real but remains conditional
-on evaluator accounting; the project records both denominators and silently
-adopts neither.
+grader's rule, the search had been locally optimizing under ceilings that are
+181.6 MB and 367.9 MB too low. Round 34 now adopts that stricter HF-weight-file
+reading explicitly and reports the assumption beside every candidate. It does
+not use the larger all-repository total, change historical decisions, or claim
+official acceptance before evaluation.
 
 ## Round 28 makes the variance causal
 
@@ -158,10 +186,12 @@ from their source repositories:
 | learned correction | hard CE, KL, mixed, grouped JSD, rank/scope/timing | teacher-distribution matching works best; local adapter extensions are saturated |
 | representation | sharing, sparse/VQ, Hadamard, sigma-delta, GSQ, adaptive codebooks | every tested A representation fails; AAAC lowers local error but hurts generation |
 | discrete recovery | deterministic and stochastic projection into frozen codes | nearest rounding erases updates; stochastic maps are seed-sensitive and not reliably selectable |
-| validation | n=12/30/100/560 funnel, paired flips, exact no-change controls | generation variance is material; one historical point estimate is not a causal effect |
+| validation | n=12/30/100/560 funnel, paired flips, exact no-change controls, R33 replay audit | single-process non-eager greedy is exact; seed repeats are not independent samples |
 | changed representation | TWLA, NanoQuant, KronQ, trellis/E8, ExTernD, recurrence-aware ternary, predictive residuals | even 39–75% local proxy gains can become zero whole-model accuracy |
 | final cross-domain audit | hyperprior/DPCM, butterfly/KLT, GDN balance, sparse/OPQ, TT/Haar/MPO, LittleBit, THC/dictionaries, learned 2-bit | 12/14 gates close; butterfly and sparse residual remain promotion-only |
 | direct realized-code training | all/attention/GDN scopes, rank2/4/8, radius1/2, uniform/tail objectives | physical path works; GDN `.910` gate becomes `.861` checkpoint vs R18 `.889` |
+| on-policy distillation | identity/concise teachers, reverse-KL/JSD, reliability, rescue, refresh | R31's provisional gain shrinks in R32 and reverses under deterministic R33; prefix contract closed |
+| outcome preference | gold SFT, full/boundary SimPO, anchoring, unlikelihood, routing | exact SFT recipe loses; one-pair train split and prefix cropping invalidate broad preference closure |
 
 The search is globally constrained now, not exhausted in principle. New work
 must change a failed premise—such as training the realized discrete codes
@@ -186,7 +216,8 @@ different local quantizer—the next justified experiment.
 | activation-aware precision allocation | R13 C `.923` vs weight-MSE `.914` | useful within the same representation family |
 | block-64 physical allocation | R14/R15 `.929/.930/.927`; R16 **`.932` physical** | robust C reference |
 | teacher-distribution correction | hard `.850`, KL `.879`, mixed `.887`, JSD `.896` historically; R18 `.852` vs R13 `.880` at reset | useful training signal, but adapter frontier claim demoted |
-| strict generation funnel | repeatedly rejects attractive proxy winners; Round 27 reveals non-exact B replay | mandatory, with repeats/multi-seed ranges |
+| strict generation funnel | repeatedly rejects attractive proxy winners; R33 makes same-seed drift causal | deterministic greedy plus paired evidence; sampled policies require genuinely independent draws |
+| single-process non-eager vLLM | R33 exact 100/100 response replay versus default 0/100 and 18 correctness flips | adopted greedy measurement contract |
 | direct physical code serialization | four trained code maps restore exactly and remain at 1.6265 GB | infrastructure validated; tested optimizer rejected |
 
 The common feature is alignment with an observed failure mode. GPTQ preserves
@@ -218,7 +249,7 @@ activations make errors consequential.
 | sparse residual and VQ PTQ | 11 | all A rows 0/12, including finished VQ | closed as training-free A |
 | post-projection MLP LoRA | 12 | every A recovery row 0/12 | local recovery is insufficient |
 | fixed Hadamard/gauge/sigma-delta | 12–13 | no matched improvement; A remains zero | closed in tested form |
-| more B rows or attention bits | 14 | best `.868` vs R13 `.879`; larger rows reject on size | capacity-only B search closed |
+| more B rows or attention bits under historical ceiling | 14 | best `.868` vs R13 `.879`; W10/W11 reject before generation | historical test closed; R34 reopens only under the explicit larger weight-file budget |
 | local GSQ binary/ternary | 14 | in-band rows 0/12 | close local layer-MSE training for A |
 | hard-target adapt then re-GPTQ | 15–16 | `.879` pre-GPTQ to `.841` physical, p=.011 | do not merge and requantize |
 | power-of-two scales | 16 | `.923` vs raw `.932` | closed |
@@ -232,6 +263,10 @@ activations make errors consequential.
 | low-rank direct GPTQ code QAT | 25 | selected GDN `.910` gate, `.861` checkpoint vs R18 `.889` | close rank/radius/scope tuning of this proposal |
 | final bounded tree screens | 25 | 12/14 fail; several large relative gains retain `.077–1.206` absolute NMSE | close failed premises; promote butterfly/sparse once |
 | final physical A promotions | 26 | five legal 807–824 MB artifacts all 0/12, zero parse, full truncation | known local/PTQ tree exhausted; require a new global behavioral premise |
+| bounded structured-subnet recovery | 30 | continuous JSD moves 3.40% of codes and improves proxy 37.3%, but loses to unrecovered width and R13 | close this offline-recovery recipe, not global distillation |
+| identity OPD and prefix reliability | 31–33 | initial +24/1120 contracts to +6 with p=.637, then frozen R31 loses 484/560 to R13 493 | no robust adapter replacement; 3k-prefix contract closed |
+| one-epoch full gold-SFT adapter | 33 | n=100 `.860` vs R13 `.900`, with longer responses and more truncation | exact recipe rejected |
+| one-pair preference arms | 33 | 33 negatives minus 32 held-out IDs leaves one train pair; best `.8661` vs R13 `.8804` | invalid method-level negative; correct data/split/horizon before returning |
 
 “Closed” is premise-specific. Direct discrete QAT is not the same experiment
 as projecting a continuous LoRA update. Global sequence distillation is not

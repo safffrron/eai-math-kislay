@@ -8,13 +8,17 @@ source of truth.
 ## Navigation
 
 - [`HANDOFF.md`](HANDOFF.md): current factual handoff and retained frontier.
-- [`checkpoints/`](checkpoints/): frozen research checkpoints 1–14.
+- [`checkpoints/`](checkpoints/): frozen research checkpoints 1–15.
 - [`weekly/`](weekly/): immutable Week-1 and Week-2 submission records.
-- [`planning/`](planning/): the experiment plan, decision log, and Week-3 plan.
+- [`planning/`](planning/): the current experiment plan and decision log, plus
+  the historical Week-3 closure campaign (Week 3 had no submission).
 - [`research/`](research/): technique retrospective, cross-domain tree, and the
   [2026-08-23 frontier survey](research/FRONTIER-SURVEY-2026-08-23.md) plus the
   [Round-32 OPD reliability survey](research/OPD-RELIABILITY-SURVEY-2026-08-27.md)
   and [Round-33 outcome-preference survey](research/OUTCOME-PREFERENCE-SURVEY-2026-08-27.md).
+  The [Week-4 frontier survey](research/WEEK4-FRONTIER-SURVEY-2026-08-31.md)
+  explains Round 34's explicit HF-weight denominator and precision reinvestment,
+  while keeping corrected large-population learning open.
 - [`operations/`](operations/): naming, retention, and workspace conventions.
 - `generated/`: ignored reproducible views produced from tracked records and
   topology (`RESULTS.md` and `EXPERIMENTS.md`).
@@ -38,6 +42,12 @@ python scripts/experiment_lookup.py "name or mechanism"
 The command covers exact records, method-tree decisions, round archives, round
 briefs, and checkpoints. Closed matches require an explicit changed premise;
 exact configurations must not be repeated accidentally.
+
+Current durable state: [Checkpoint 15](checkpoints/CHECKPOINT-15.md) records
+Round 33's deterministic replay success and invalid one-pair preference test.
+[Round 34](../experiments/rounds/r34_resolved_precision/ROUND.md) is the
+eight-arm physical Bucket-B suite; no Week-4 winner is claimed before its
+generation evidence arrives.
 
 The first two outputs are intentionally ignored because GPU and local machines
 can regenerate them independently. The cross-domain tree is tracked because it

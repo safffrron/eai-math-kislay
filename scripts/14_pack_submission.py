@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import time
@@ -31,6 +32,10 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--vocab-corpus", type=Path, nargs="+", required=True)
     parser.add_argument("--vocab-size", type=int, default=30_000)
     parser.add_argument(
+        "--vocab-keep-file", type=Path,
+        help="Reuse exact retained IDs rather than rerank them; isolates precision changes.",
+    )
+    parser.add_argument(
         "--input-vocab-size",
         type=int,
         help="Store a larger input vocabulary while keeping --vocab-size as the output set.",
@@ -56,6 +61,15 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--predictor-device", default="cpu")
     parser.add_argument("--lossless-codec", choices=("none", "zlib"), default="none")
     parser.add_argument("--zlib-level", type=int, choices=range(1, 10), default=6)
+    parser.add_argument(
+        "--ceiling-bytes",
+        type=int,
+        help=(
+            "Physical artifact ceiling. Omit to preserve the historical Bucket-B "
+            "denominator used by Rounds 9-33; later denominator-reset rounds must "
+            "pass their audited byte ceiling explicitly."
+        ),
+    )
     return parser.parse_args()
 
 
@@ -83,6 +97,30 @@ def validate_source(path: Path) -> tuple[dict, dict[str, int], str]:
     return config, {name: int(value) for name, value in bits.items()}, recipe
 
 
+def frozen_keep_set(path: Path, counts, tokenizer, target: int) -> dict:
+    raw = path.read_bytes()
+    ids = json.loads(raw)
+    if not isinstance(ids, list) or len(ids) != target:
+        raise ValueError(f"frozen keep set must contain exactly {target} IDs")
+    vocab = tokenizer.get_vocab()
+    known = set(vocab.values())
+    if any(type(value) is not int or value not in known for value in ids):
+        raise ValueError("frozen keep set contains invalid token IDs")
+    if len(set(ids)) != len(ids):
+        raise ValueError("frozen keep set contains duplicate IDs")
+    required = set(getattr(tokenizer, "all_special_ids", []) or [])
+    if not required.issubset(ids):
+        raise ValueError("frozen keep set omits tokenizer special tokens")
+    total = sum(counts.values())
+    coverage = sum(counts[key] for key in ids) / total if total else 1.0
+    return {
+        "keep_ids": ids, "kept": len(ids), "original_vocab": len(vocab),
+        "target_size": target, "observed_distinct": len(counts),
+        "token_coverage": coverage, "dropped_token_mass": 1.0 - coverage,
+        "frozen_keep_file": str(path), "frozen_keep_sha256": hashlib.sha256(raw).hexdigest(),
+    }
+
+
 def main() -> None:
     args = parse_args()
     if args.vocab_size < 1_000:
@@ -90,19 +128,28 @@ def main() -> None:
     if args.out.exists():
         raise SystemExit(f"refusing to overwrite existing artifact: {args.out}")
     source_config, recipe_bits, recipe = validate_source(args.gptq_model)
-    ceiling = int(BY_NAME["B"].high_gb * 1e9)
+    ceiling = (
+        int(args.ceiling_bytes)
+        if args.ceiling_bytes is not None
+        else int(BY_NAME["B"].high_gb * 1e9)
+    )
+    if ceiling <= 0:
+        raise SystemExit("--ceiling-bytes must be positive")
 
     print("[1/5] building a train-only vocabulary keep-set")
     problems, completions, corpus_stats = read_trace_corpus(args.vocab_corpus)
     tokenizer = load_tokenizer(str(args.gptq_model), cache_dir=args.cache_dir)
     counts = token_frequencies(problems + completions, tokenizer)
     priority = token_frequencies(problems, tokenizer) if args.vocab_strategy == "problem-first" else None
-    keep = build_keep_set(
-        counts,
-        tokenizer,
-        args.vocab_size,
-        priority_counts=priority,
-    )
+    if args.vocab_keep_file is not None:
+        try:
+            keep = frozen_keep_set(args.vocab_keep_file, counts, tokenizer, args.vocab_size)
+        except (OSError, ValueError) as exc:
+            raise SystemExit(f"invalid frozen vocabulary: {exc}") from exc
+    else:
+        keep = build_keep_set(
+            counts, tokenizer, args.vocab_size, priority_counts=priority,
+        )
     input_keep = keep
     if args.input_vocab_size is not None:
         if args.input_vocab_size <= args.vocab_size:
@@ -226,7 +273,7 @@ def main() -> None:
         f"      Bucket B ceiling={ceiling:,}; margin={ceiling - final['disk_bytes']:,} bytes"
     )
     if final["disk_bytes"] >= ceiling:
-        raise SystemExit("ABORT: real artifact is outside the conservative Bucket B ceiling")
+        raise SystemExit("ABORT: real artifact is outside the requested Bucket B ceiling")
 
     print("[5/5] validating repack error")
     print(

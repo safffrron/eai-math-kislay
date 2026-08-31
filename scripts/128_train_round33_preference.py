@@ -47,6 +47,10 @@ def arguments() -> argparse.Namespace:
     parser.add_argument("--epochs", type=int, default=1)
     parser.add_argument("--grad-accum", type=int, default=8)
     parser.add_argument("--validation-examples", type=int, default=48)
+    parser.add_argument(
+        "--allow-historical-small-population", action="store_true",
+        help="Explicitly reproduce the invalid small-data R33 split; never use for new research.",
+    )
     parser.add_argument("--validation-every", type=int, default=8)
     parser.add_argument("--lora-rank", type=int, default=8)
     parser.add_argument("--lora-alpha", type=int, default=16)
@@ -63,6 +67,25 @@ def split_example_ids(rows: list[dict], count: int, seed: int) -> set[str]:
     ids = sorted({str(row["example_id"]) for row in rows})
     random.Random(seed).shuffle(ids)
     return set(ids[: min(count, len(ids) - 1)])
+
+
+def audit_population(rows: list[dict], held_ids: set[str], *, allow_historical: bool = False) -> dict:
+    ids = {str(row["example_id"]) for row in rows}
+    held = ids & held_ids
+    train = ids - held
+    report = {
+        "unique_examples": len(ids), "training_examples": len(train),
+        "validation_examples": len(held), "validation_fraction": len(held) / max(1, len(ids)),
+        "historical_small_population_override": allow_historical,
+    }
+    if not allow_historical and (len(train) < 32 or not held or report["validation_fraction"] > .20):
+        raise ValueError(
+            f"unsafe training population: {len(train)} train / {len(held)} validation examples. "
+            "Require >=32 unique training examples and 0<validation<=20%. Collect more data "
+            "and choose a shared split. --allow-historical-small-population is only for "
+            "explicit reproduction of the flawed R33 experiment."
+        )
+    return report
 
 
 def repeated_positions(tokens: list[int], width: int = 6) -> set[int]:
@@ -205,6 +228,13 @@ def main() -> None:
     pairs = load_jsonl(args.pairs); anchors = load_jsonl(args.anchors)
     base_rows = anchors if args.objective == "sft" else pairs
     held_ids = split_example_ids(base_rows, args.validation_examples, args.seed + 99)
+    try:
+        population_audit = audit_population(
+            base_rows, held_ids, allow_historical=args.allow_historical_small_population,
+        )
+    except ValueError as exc:
+        raise SystemExit(str(exc)) from exc
+    print("training population audit: " + json.dumps(population_audit), flush=True)
     train = [dict(row) for row in base_rows if row["example_id"] not in held_ids]
     held = [dict(row) for row in base_rows if row["example_id"] in held_ids]
     if args.objective != "sft" and args.global_anchor_weight > 0:
@@ -274,6 +304,7 @@ def main() -> None:
         "objective": args.objective, "score_profile": args.score_profile,
         "pairs": str(args.pairs), "anchors": str(args.anchors),
         "training_records": len(train), "validation_records": len(held),
+        "population_audit": population_audit,
         "max_length": args.max_length, "beta": args.beta, "margin": args.margin,
         "anchor_weight": args.anchor_weight, "unlikelihood_weight": args.unlikelihood_weight,
         "global_anchor_weight": args.global_anchor_weight, "learning_rate": args.lr,

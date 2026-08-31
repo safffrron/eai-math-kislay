@@ -3,7 +3,7 @@
 Working document. Every claim should be traceable to `RESULTS.md`,
 `EXPERIMENTS.md`, or a cited paper. Updated as results land.
 
-**Round 32 complete; Round 33 built:** R18 grouped-JSD B and R18 answer-tail C were published for
+**Round 33 complete; Round 34 built for Week 4:** R18 grouped-JSD B and R18 answer-tail C were published for
 both tracks. Rounds 25–26 have now completed the predeclared known-tree closure.
 Round 26 physically promoted the final butterfly and sparse-residual premises;
 all four rows and their scalar control scored 0/12 with zero parse and full
@@ -61,16 +61,34 @@ confidence filtering, coarse verified rescue, and refresh do not survive. Raw
 inspection separates two ceilings: repetitive truncation attractors and
 finished, confidently wrong reasoning. Parsing is negligible. It also finds
 54–62 correctness flips per 560 examples between nominally greedy invocations.
-The next suite must audit that instability, retain paired repeats, and only then
-test deployment-matched late-window or outcome-preference learning.
+Round 33 therefore audited invocation drift before changing the learning
+target. It completed 89/89 stages in 14h06m. Default same-seed replay changed
+every response and flipped 18/100 answers; single-process non-eager vLLM gave
+100/100 exact replay, including a seed change at temperature zero. Future
+greedy runs use this mode, one generation per example, and paired statistics;
+seed pseudoreplication is closed.
 
-Round 33 implements exactly that changed premise. Its replay audit holds seed
-constant while isolating default vLLM, documented single-process execution,
-eager execution and request serialization. Two deployment-matched 32k R13
-populations supply verifier-grounded rejected trajectories. Gold SFT, full and
-boundary SimPO, chosen anchoring, loop unlikelihood and a routed composition are
-separate charged arms; all six receive repeated n=100 generation before
-promotion. Training proxies do not select across arms.
+No model frontier moved. R13 scored 493/560 (`.8804`), frozen R31 484/560, and
+the selected unlikelihood candidate 485/560; at 65k the candidate lost 25/60 to
+R13's 29/60. The post-run audit also invalidates a broad preference-learning
+conclusion: 33 unique negative pairs met a 48-example validation request,
+leaving one training pair per pure preference arm. Different seeds changed the
+sole pair, and an 8k prefix crop still missed true 32k loop tails. The exact
+artifacts and naive gold-SFT recipe are rejected; SimPO, DPO, unlikelihood and
+true late-trajectory credit remain open. See `../checkpoints/CHECKPOINT-15.md`.
+
+Week 3 had no submission. Round 34 is a deliberate Week-4 capacity test before
+another learning campaign: use the explicitly resolved HF weight-file
+denominator, restore the exact R13 source, and spend the newly available bytes
+through eight physical precision candidates. `attn10`, `attn11`, `embed16`,
+and `mlp4_v24k` are component controls. `mix64_activation`, `mix64_fisher`,
+`mix72_fisher`, and `mix64_fisher_a9` test nested W3→W4 MLP allocation using
+module moments. This is ScaleBITS-inspired ranking, not a faithful algorithm
+implementation. No training or new data collection is included. Four gate
+survivors receive n=560; the top candidate and R13 receive the matched 65k
+hard set. The build contract is
+`../../experiments/rounds/r34_resolved_precision/ROUND.md` and the global
+research review is `../research/WEEK4-FRONTIER-SURVEY-2026-08-31.md`.
 
 ---
 
@@ -82,11 +100,11 @@ therefore submitted physical B/20% and C/40% artifacts to both tracks. Lower
 targets earn more points, but the target bonus remains undisclosed; official
 evaluation will reveal how to trade B's size advantage against C's accuracy.
 
-| Bucket | Band | Size | bits/weight | Aim for |
-|---|---|---|---|---|
-| **A** | ≤10% | 841.2 MB historical / 932.0 MB resolved-weight hypothesis | ≤1.60 | grader rule pending |
-| **B** | 10–20% | 1682.4 MB historical / 1864.0 MB resolved-weight hypothesis | 1.60–3.20 | grader rule pending |
-| **C** | 20–40% | 3364.8 MB historical / 3727.9 MB resolved-weight hypothesis | 3.20–6.40 | grader rule pending |
+| Bucket | Target | Historical denominator ceiling | Round-34 resolved-weight interpretation |
+|---|---|---|---|
+| **A** | 10% | 841,200,000 bytes (earlier runners sometimes used 840 MB) | 931,982,809 bytes; paused |
+| **B** | 20% | 1,682,400,000 bytes | **1,863,965,619 bytes; active R34** |
+| **C** | 40% | 3,364,800,000 bytes (earlier runners used 3.36 GB) | 3,727,931,238 bytes; retained control |
 
 **No reward for coming in under the ceiling.** Every submission sits just below
 its limit and spends the bits.
@@ -103,7 +121,7 @@ CP1 is 30% of the course grade; its leaderboard component ~18%.
 | Bucket | Ours | Best published | Verdict |
 |---|---|---|---|
 | **C** | **3.359426 GB / .916 frozen R27** (`.946` historical) | Red Hat W4A16, 5.2 GB | **stable exact replay; retained C control** |
-| **B** | R13 base **.880 frozen R27**; R18 JSD `.852` (`.896` historical) | unsloth UD-IQ2_XXS, 1.52 GB, usable | **R13 is the robust research control; R18 gain did not replicate** |
+| **B** | R13 base **493/560 = .8804 deterministic R33**; frozen R31 `.8643` | unsloth UD-IQ2_XXS, 1.52 GB, usable | **R13 retained; R34 reinvests resolved-weight capacity** |
 | **A** | nothing; final known-tree promotions all 0/12 | nothing published | **known local/PTQ tree exhausted; global new-method problem** |
 
 Round 8 removed the central uncertainty below 3.2 bpw: exact recipe
@@ -181,12 +199,14 @@ quantized codes. New work must change the behavioral data/signal and evaluate
 student-visited long-horizon trajectories; another nearby width, KL mixture,
 rank, or seed is local optimization around a closed premise.
 
-The denominator audit resolves the upstream byte counts without choosing the
-grader's rule: HF weight files are 9,319,828,096 bytes and all files are
-9,342,907,469 bytes. Existing conservative B/C ceilings are therefore 181.6 MB
-and 367.9 MB below 20%/40% of resolved weights. Do not spend that capacity until
-the evaluator's denominator is confirmed, but do not continue optimizing under
-the 8.412 GB restriction as though it were settled either.
+Round 27 resolved the upstream byte counts: HF BF16 weight files total
+9,319,828,096 bytes and all repository files total 9,342,907,469 bytes. Round
+34 explicitly adopts the stricter weight-file reading of the TA's “original
+checkpoint” wording, rather than the larger all-file total. B is therefore
+floor(20% × 9,319,828,096) = **1,863,965,619 bytes**, or **181,565,619 bytes**
+above the historical ceiling. Every candidate reports both percentages and
+the upstream revision. This is an explicit Week-4 accounting interpretation,
+not a rewrite of historical evidence or a claim of official acceptance.
 
 ---
 
@@ -937,3 +957,9 @@ artifact itself belongs in the prescribed Hugging Face repository.
 | Aug 27 | **Treat Round-32 failures as two ceilings** | stable examples separate 32k/65k repetition attractors from finished invalid reasoning; only 1–5 finished failures per model are unparsed, so answer formatting is not the bottleneck |
 | Aug 27 | **Audit nominally greedy invocation instability** | repeated frozen-model runs flip 54–62/560 correctness labels and change almost every response; a +6 answer difference cannot be distinguished from this boundary without matched repeats |
 | Aug 27 | **Open sparse late-window/outcome preference, not prefix weights** | target loop onset, correct teacher/student divergence, answer and termination windows; protect student-correct/teacher-wrong paths and use failed continuations as explicit negatives |
+| Aug 31 | **Freeze Round 33 as measurement progress, not a model win** | 89/89 stages complete; deterministic R13 493/560 beats frozen R31 484 and selected unlikelihood 485; the latter also loses 25/60 to 29/60 at 65k |
+| Aug 31 | **Adopt single-process non-eager greedy evaluation** | default same-seed replay has 0/100 exact matches and 18 flips; V1 multiprocessing disabled gives 100/100 exact responses and seed changes do nothing; repeated seeds do not double n |
+| Aug 31 | **Do not close outcome preference from an invalid one-pair test** | only 33 unique negatives remained, the 48-example validation request held out 32, and distinct seeds changed each sole training pair; an 8k prefix crop still missed actual long-loop tails |
+| Aug 31 | **Make the resolved checkpoint denominator explicit for Round 34** | original HF BF16 weight files total 9,319,828,096 bytes; the stated 20% interpretation yields 1,863,965,619 bytes, 181,565,619 above historical B; old ceilings/results remain unchanged |
+| Aug 31 | **Reopen precision reinvestment only under the changed byte premise** | R14 W10/W11 artifacts were never generated because of historical size rejection; R34 adds four component controls and four nested module-moment W3/W4 allocations, all physically charged |
+| Aug 31 | **Keep capacity and learning separable for Week 4** | eight R34 arms use no new training/data; four gate survivors reach n=560 and one candidate reaches 65k beside R13; larger stochastic edge pools, shared <=20% splits and true-tail objectives remain the next learning lane |

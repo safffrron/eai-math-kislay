@@ -26,7 +26,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 # metrics come from the ledger loader so the two formats stay in sync
 OUTPUT = Path("docs/generated/EXPERIMENTS.md")
 
-# status: ADOPTED (on the path forward) / DEAD (measured, rejected) / OPEN (queued)
+# status: ADOPTED (on the path forward) / BUILT (implemented, not run) / DEAD / OPEN
 TREE: dict = {
     "key": "bf16_rp120",
     "label": "Qwen3.5-4B bf16",
@@ -429,8 +429,8 @@ BUCKET_TREES: dict[str, dict] = {
         ],
     },
     "B": {
-        "label": "BUCKET B — 10–20% — HISTORICAL .896; FROZEN RESET CONTROL R13 .880",
-        "note": "Round 27 reverses the R18/R13 ordering (.852/.880) and finds non-exact B replay; R13 is the robust research control until variance is isolated",
+        "label": "BUCKET B — 20% — R13 .8804 DETERMINISTIC; ROUND 34 RESOLVED-WEIGHT BUDGET",
+        "note": "Round 33 isolates replay drift and retains R13 at 493/560. Round 34 explicitly uses floor(20% x 9,319,828,096)=1,863,965,619 bytes; historical ceilings remain unchanged",
         "status": "ADOPTED",
         "children": [
             {"key": "all3", "label": "all3 (RTN 3-bit)", "note": "0.000 at every penalty from 1.10 to 1.50 — decoding is exhausted here", "status": "DEAD"},
@@ -465,7 +465,7 @@ BUCKET_TREES: dict[str, dict] = {
                     {"key": "r12_short2500_b_token_checkpoint", "label": "Round 12: short2500 + tokenizer-predictive fill <- NEW B FRONTIER", "note": "0.834 on n=560 vs zero fill 0.814; 701,760-byte predictor earns its storage", "status": "ADOPTED"},
                     {"label": "Round 12: exact entropy audit", "note": "about 101.18 MB exact zlib saving and 114.25 MB zero-order headroom; physical reinvestment earned", "status": "ADOPTED"},
                     {"key": "r13_b_m3l4a8_body_checkpoint", "label": "Round 13: physical W3/W4/W8 zlib reinvestment", "note": "1.626 GB / .879; frozen base and former physical B frontier", "status": "ADOPTED"},
-                    {"label": "Round 14: more rows / W9+ attention", "note": "best .868 and larger arms exceed the ceiling; capacity-only path closed", "status": "DEAD"},
+                    {"label": "Round 14: more rows / W9+ attention", "note": "best .868 under the historical ceiling; W10/W11 were size-rejected before generation. Round 34 reopens only those newly legal capacity premises", "status": "DEAD"},
                     {
                         "key": "r15_b_qadapt_uniform_checkpoint",
                         "label": "Round 15: hard-target quantized-source recovery",
@@ -608,15 +608,15 @@ BUCKET_TREES: dict[str, dict] = {
                     {"label": "late-layer geometry/eRank guard", "note": "RED-inspired guard does not unblock the grid: step zero and zero code motion", "status": "DEAD"},
                     {"label": "continuous JSD then W4 repack", "note": "Moves 3.40% of codes and improves proxy 37.3%, then scores 926/1120 versus unrecovered width 937; proves proxy misalignment", "status": "DEAD"},
                     {"label": "progressive 8064→7680→7296 KL", "note": "Moves 3.01% cumulatively but no proxy gain; 908/1120 and worst termination", "status": "DEAD"},
-                    {"label": "student-visited long-horizon behavioral training", "note": "ROUND 31 SUCCESS: identity-teacher on-policy RKL gains 24/1120 matched checkpoint answers; concise variants and refresh fail", "status": "ADOPTED"},
+                    {"label": "student-visited long-horizon behavioral training", "note": "R31's provisional +24/1120 contracts in R32 and reverses in deterministic R33. Corrected larger-population true-tail learning remains distinct and open", "status": "OPEN"},
                 ],
             },
             {
                 "label": "Round 31: on-policy concise self-distillation",
-                "note": "COMPLETE 83/83 in 7h23m. Identity GKD 984/1120 beats matched R13 960, but loses 23/60 to 25/60 on matched 65k hard evidence",
-                "status": "ADOPTED",
+                "note": "Historical provisional gain: identity GKD 984/1120 vs R13 960. R32 shrinks the gain and deterministic R33 reverses it, 484/560 vs 493; no robust replacement",
+                "status": "DEAD",
                 "children": [
-                    {"label": "identity-teacher GKD", "note": "PROVISIONAL MATCHED FRONTIER: .8786 versus R13 .8571; wins both repeats, but not the 65k hard diagnostic", "status": "ADOPTED"},
+                    {"label": "identity-teacher GKD", "note": "PROVISIONAL CLAIM RETRACTED: R32 +6/1120 is not significant; R33 deterministic 484/560 and 27/60 trail R13 493/560 and 29/60", "status": "DEAD"},
                     {"label": "CRISP concise reverse-KL", "note": "1e-6 reaches .845 at n=100; 5e-6 stops at n=30. Concise conditioning does not transfer", "status": "DEAD"},
                     {"label": "adaptive concision and JSD controls", "note": "adaptive wins n=30 at .967 then falls to .8482 at n=560; JSD stops at .800 n=30", "status": "DEAD"},
                     {"label": "response-aligned hidden trajectory", "note": "tested hidden-horizon bridge scores .833 at n=30; direct recurrent GDN-state supervision remains distinct and open", "status": "DEAD"},
@@ -628,24 +628,38 @@ BUCKET_TREES: dict[str, dict] = {
                 "note": "COMPLETE 91/91 in 11h13m. Replication and frozen R31 both 972/1120 versus R13 966; 59/53 paired flips, p=.637, so no frontier moves",
                 "status": "DEAD",
                 "children": [
-                    {"label": "independent identity-GKD replication", "note": "Weak direction reproduced, frontier not reproduced: 972/1120 ties frozen R31 and gains only 6 over R13; 112 discordant rows and p=.637", "status": "ADOPTED"},
+                    {"label": "independent identity-GKD replication", "note": "Frontier not reproduced: 972/1120 ties frozen R31 and gains only 6 over R13; p=.637. Deterministic R33 then reverses frozen R31/R13", "status": "DEAD"},
                     {"label": "all-data identity scaling", "note": "685 records lower held-out KL but score 970/1120, below both 384-record and frozen-R31 identity", "status": "DEAD"},
                     {"label": "IW early-prefix versus late-position weighting", "note": "IW ties R13 at pooled n=100; late-within-prefix raises n=30 truncation to .133. Both are closed under the 3k-prefix horizon", "status": "DEAD"},
                     {"label": "FiRe-style confidence filtering", "note": "n=30 .933 shrinks to pooled n=100 .860, exactly R13; mean confidence on early prefixes does not select long-horizon success", "status": "DEAD"},
                     {"label": "outcome-routed teacher rescue", "note": "56 verifier-correct teacher rescues exist, but supervising only their first 3072 tokens yields .900 at n=30 and no promotion", "status": "DEAD"},
                     {"label": "second identity-policy iteration", "note": "R31 sampled rollouts regress .641→.536 accuracy and .369→.476 truncation; refresh compounds rollout/deployment mismatch", "status": "DEAD"},
                     {"label": "greedy invocation determinism audit", "note": "PROMOTED INTO ROUND 33: same-seed default, single-process, eager and serialized runs isolate seed/schedule/kernel drift", "status": "ADOPTED"},
-                    {"label": "deployment-matched late-trajectory outcome credit", "note": "PROMOTED INTO ROUND 33: two deployed-policy 32k populations feed verifier-grounded gold-SFT and preference arms", "status": "ADOPTED"},
+                    {"label": "deployment-matched late-trajectory outcome credit", "note": "OPEN AFTER R33 AUDIT: one-pair train splits and 8k prefix cropping did not test actual long-tail preference learning", "status": "OPEN"},
                 ],
             },
             {
                 "label": "Round 33: deterministic outcome-preference repair",
-                "note": "BUILT: five-way vLLM replay audit plus six charged gold-SFT/SimPO/boundary/anchor/unlikelihood/routed arms; all candidates receive repeated n=100",
+                "note": "COMPLETE 89/89 in 14h06m. Measurement improves; model frontier does not. R13 493/560 beats selected unlikelihood 485, and 29/60 beats 25 at 65k",
                 "status": "ADOPTED",
                 "children": [
-                    {"label": "same-seed vLLM replay isolation", "note": "Default, documented single-process, eager and max-num-seqs=1 runs isolate invocation drift before interpreting small gains", "status": "ADOPTED"},
-                    {"label": "verified chosen/rejected trajectory population", "note": "Two deployed-policy R13 32k populations are paired only when incorrect against verifier-correct training traces; no evaluation leakage", "status": "ADOPTED"},
-                    {"label": "reference-free SimPO causal chain", "note": "Gold SFT, full/boundary SimPO, chosen anchoring and loop unlikelihood are separate arms before routed composition", "status": "ADOPTED"},
+                    {"label": "same-seed vLLM replay isolation", "note": "ADOPT MP-OFF NON-EAGER: 100/100 exact versus default 0/100 with 18 flips. Eager only 15/30 exact; serial exact but slow. Greedy seed repeats are not independent", "status": "ADOPTED"},
+                    {"label": "verified chosen/rejected trajectory population", "note": "652/685 correct leaves 33 negatives; second deterministic rollout duplicates every response. Fifteen loops, fifteen finished wrong, three searches; no negative diversity", "status": "DEAD"},
+                    {"label": "one-epoch gold SFT", "note": "637 train / 48 validation anchors, 80 steps; n100 .860 vs R13 .900 with longer responses. Exact recipe rejected", "status": "DEAD"},
+                    {"label": "reference-free SimPO causal chain", "note": "INVALID METHOD-LEVEL NEGATIVE: 48-ID validation request holds out 32/33 pairs, leaving one training pair per arm; distinct seeds confound objectives. True loop tails are cropped away", "status": "OPEN"},
+                    {"label": "corrected preference / OXA / Recover-LoRA / TrajFusion lane", "note": "QUEUED AFTER CAPACITY: larger disjoint stochastic edge pool, shared <=20% held-out IDs, correct-base trust region, actual final-window supervision; no new training/data in R34", "status": "OPEN"},
+                ],
+            },
+            {
+                "label": "Round 34: resolved-checkpoint precision reinvestment",
+                "note": "BUILT: explicit 9,319,828,096-byte weight-file denominator adds 181,565,619 B bytes. Eight physical arms, deterministic gate, top four n560, top one 65k beside R13; no frontier claimed",
+                "status": "BUILT",
+                "children": [
+                    {"label": "attn10 / attn11", "note": "Reopen R14's previously size-rejected W10/W11 full-attention controls under the explicit new ceiling; retain W3 MLP/W4 GDN/30k rows", "status": "BUILT"},
+                    {"label": "embed16", "note": "Spend bytes on retained BF16 embedding rows while preserving the R13 body; separates embedding precision from body allocation", "status": "BUILT"},
+                    {"label": "mlp4_v24k", "note": "Uniform W4 MLP endpoint trades retained vocabulary rows for reasoning-body capacity; charged physical comparison, not a proxy win", "status": "BUILT"},
+                    {"label": "mix64_activation / mix64_fisher", "note": "Matched 64-module W3-to-W4 promotion using activation or Fisher module moments. ScaleBITS-inspired ranking only, not faithful bidirectional reordering", "status": "BUILT"},
+                    {"label": "mix72_fisher / mix64_fisher_a9", "note": "Nested depth: spend extra bytes on eight more W4 MLP modules or W9 full attention while retaining the 64-module Fisher premise", "status": "BUILT"},
                 ],
             },
         ],
@@ -725,13 +739,15 @@ SHARED = {
         {"label": "the winning configs emit FEWER tokens than bf16", "note": "10336 / 10838 vs 11128. Light quantization + rp=1.20 tightens termination rather than breaking it", "status": "ADOPTED"},
         {"label": "group_size 64", "note": "no gain on any config, +0.06 GB — rejected", "status": "DEAD"},
         {"label": "3-bit cliffs were RTN artifacts", "note": "ROUND 8 exact control: m3l3a8e8 0.000 RTN → 0.860 GPTQ", "status": "ADOPTED"},
-        {"label": "±5 points on n=100 is noise", "note": "two runs of the SAME config gave 0.680 and 0.620. Rank by KLD, gate the top 3", "status": "ADOPTED"},
+        {"label": "small gates do not establish a frontier", "note": "Historical invocation drift was large; R33 fixes replay but n100 subset uncertainty remains. Proxy loss is a falsifier, not an across-method selector; use n560 and paired flips", "status": "ADOPTED"},
         {"label": "local proxy improvement is not whole-model evidence", "note": "Rounds 24–26 repeatedly improved activation error, recurrence drift, or cosine and then collapsed in generation; every new representation gets a physical whole-model funnel", "status": "ADOPTED"},
-        {"label": "Round-27 B replay is nondeterministic", "note": "all repeated responses changed and gate accuracy moved three points; serious B claims require matched repeated controls or pooled paired significance", "status": "ADOPTED"},
+        {"label": "Round-27 default B replay is nondeterministic", "note": "R33 resolves it: VLLM_ENABLE_V1_MULTIPROCESSING=0, non-eager greedy gives exact replay. Do not count seed-only duplicates as extra examples", "status": "ADOPTED"},
+        {"label": "Round-34 denominator is explicit, historical accounting is frozen", "note": "HF BF16 weight files=9,319,828,096 bytes; B=floor(20%)=1,863,965,619. Exclude non-weight repo files, report the assumption, and retain prior 1,682,400,000-byte decisions", "status": "ADOPTED"},
+        {"label": "method closure requires a meaningful treatment", "note": "R33's four one-pair preference arms and cropped-away loop tails cannot falsify SimPO or unlikelihood; audit train/validation counts and scored regions before launching", "status": "ADOPTED"},
     ],
 }
 
-MARK = {"ADOPTED": "[+]", "DEAD": "[x]", "OPEN": "[ ]"}
+MARK = {"ADOPTED": "[+]", "BUILT": "[~]", "DEAD": "[x]", "OPEN": "[ ]"}
 
 
 def load_metrics() -> dict[str, dict]:
@@ -783,24 +799,23 @@ def main() -> None:
         "Auto-generated by `scripts/render_tree.py` — topology is declared there,\n"
         "numbers come from the per-checkpoint records in `experiments/records/`.\n\n"
         "`[+]` on the path forward &nbsp; `[x]` measured and rejected &nbsp; "
-        "`[ ]` queued\n\n"
+        "`[~]` built, not run &nbsp; `[ ]` queued\n\n"
         "Nodes marked RETRACTED are conclusions a later round overturned. They stay\n"
         "in the tree on purpose — three of our four rounds corrected an earlier one.\n\n"
         + body + "\n\n"
-        "## Open questions for the instructor\n\n"
-        "1. **What sampling settings does the eval use?** Plain greedy vs\n"
-        "   greedy+penalty is a 33-point swing — larger than any compression effect\n"
-        "   we have measured.\n"
-        "2. **Is size measured on disk or analytically?** If on-disk, entropy coding\n"
-        "   is ~30% free on bf16 tensors.\n"
-        "3. **Is the denominator 8.41 GB (text-only) or 9.31 GB (full repo)?**\n"
-        "   Every band ceiling moves ~11%.\n"
-        "4. **May a different base checkpoint be submitted?** A trimmed 4-bit\n"
-        "   Qwen3-1.7B-thinking is 733 MB and already scores AIME24 44.2 /\n"
-        "   MATH-500 92.1. If disallowed, that is still the bar bucket A must clear.\n"
-        "5. **Is the 32k token cap per-generation or pooled across the benchmark?**\n"
-        "   Decides whether cross-problem budget reallocation exists. Our data says\n"
-        "   per-generation.\n"
+        "## Current evaluation and accounting contract\n\n"
+        "- Research uses single-process non-eager vLLM, greedy plus rp1.20,\n"
+        "  and 32,768 output tokens; the hard diagnostic uses 65,536.\n"
+        "  Temperature-zero seed repeats are not independent samples.\n"
+        "- Round 34 explicitly uses the 9,319,828,096-byte official BF16\n"
+        "  weight-file denominator, not the 9,342,907,469-byte all-file total.\n"
+        "  Its 20% ceiling is 1,863,965,619 bytes; historical ceilings are frozen.\n"
+        "  This is the documented checkpoint interpretation, not a claim of\n"
+        "  official acceptance before evaluation.\n"
+        "- The base remains strictly Qwen3.5-4B. A different smaller model is\n"
+        "  not an authorized substitute. Output budgets are per generation.\n"
+        "- TA runtime and decoding overrides remain external uncertainties;\n"
+        "  every submission must expose its defaults and exact artifact bytes.\n"
     )
     print(f"wrote {OUTPUT}")
     print(body)
