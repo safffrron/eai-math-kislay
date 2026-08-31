@@ -429,8 +429,8 @@ BUCKET_TREES: dict[str, dict] = {
         ],
     },
     "B": {
-        "label": "BUCKET B — 20% — R13 .8804 DETERMINISTIC; ROUND 34 RESOLVED-WEIGHT BUDGET",
-        "note": "Round 33 isolates replay drift and retains R13 at 493/560. Round 34 explicitly uses floor(20% x 9,319,828,096)=1,863,965,619 bytes; historical ceilings remain unchanged",
+        "label": "BUCKET B — 20% — R34 .9054 PROVISIONAL; R13 .8804 SMALLER FALLBACK",
+        "note": "Round 34 mlp4_v24k reaches 507/560 vs deterministic R13 493/560, under explicit floor(20% x 9,319,828,096)=1,863,965,619 bytes. Provisional expanded-budget candidate; historical ceiling and R13 fallback remain unchanged",
         "status": "ADOPTED",
         "children": [
             {"key": "all3", "label": "all3 (RTN 3-bit)", "note": "0.000 at every penalty from 1.10 to 1.50 — decoding is exhausted here", "status": "DEAD"},
@@ -652,14 +652,15 @@ BUCKET_TREES: dict[str, dict] = {
             },
             {
                 "label": "Round 34: resolved-checkpoint precision reinvestment",
-                "note": "BUILT: explicit 9,319,828,096-byte weight-file denominator adds 181,565,619 B bytes. Eight physical arms, deterministic gate, top four n560, top one 65k beside R13; no frontier claimed",
-                "status": "BUILT",
+                "note": "GPU WORK COMPLETE; CPU FINALIZATION PENDING: all eight fit. mlp4_v24k 507/560 vs R13 493/560; hard65 34/60 vs 29/60. Expanded-budget candidate, paired p=.0649/.2668, no independent confirmation or submission freeze",
+                "status": "ADOPTED",
                 "children": [
-                    {"label": "attn10 / attn11", "note": "Reopen R14's previously size-rejected W10/W11 full-attention controls under the explicit new ceiling; retain W3 MLP/W4 GDN/30k rows", "status": "BUILT"},
-                    {"label": "embed16", "note": "Spend bytes on retained BF16 embedding rows while preserving the R13 body; separates embedding precision from body allocation", "status": "BUILT"},
-                    {"label": "mlp4_v24k", "note": "Uniform W4 MLP endpoint trades retained vocabulary rows for reasoning-body capacity; charged physical comparison, not a proxy win", "status": "BUILT"},
-                    {"label": "mix64_activation / mix64_fisher", "note": "Matched 64-module W3-to-W4 promotion using activation or Fisher module moments. ScaleBITS-inspired ranking only, not faithful bidirectional reordering", "status": "BUILT"},
-                    {"label": "mix72_fisher / mix64_fisher_a9", "note": "Nested depth: spend extra bytes on eight more W4 MLP modules or W9 full attention while retaining the 64-module Fisher premise", "status": "BUILT"},
+                    {"label": "attn10 / attn11", "note": "Exact recipes rejected: physically fit at 1.716/1.754 GB but gate 87/86 vs R13 90; no n560 promotion. Previously untested R14 size-rejection premise now has generation evidence", "status": "DEAD"},
+                    {"label": "embed16", "note": "1,674,624,761 bytes fits even historical B; gate 88/100 vs R13 90. Exact BF16 retained-row upgrade rejected, not all embedding-precision ideas", "status": "DEAD"},
+                    {"label": "mlp4_v24k", "note": "CANDIDATE: 1,776,135,539 bytes; 507/560, +14 answers; 34/60 hard, +5; trunc29->16, tokens -13.61%. Changes MLP/embedding/vocab jointly; exceeds old ceiling by93.74MB. Confirm independently before adoption as submission", "status": "ADOPTED"},
+                    {"label": "mix64_activation / mix64_fisher", "note": "501/560 and 500/560 vs R13 493, but lose to uniform-MLP4 candidate507. Moment-Fisher not superior; reject exact maps as winners, not faithful ScaleBITS. No identical selector sweep", "status": "DEAD"},
+                    {"label": "mix72_fisher / mix64_fisher_a9", "note": "More W4:493/560 ties R13, finished-wrong50 vs38 despite fewer loops; adding W9:gate89/100, not promoted. Exact depth recipes rejected", "status": "DEAD"},
+                    {"label": "fixed MLP4 vocabulary / embedding attribution", "note": "OPEN CHANGED PREMISE: 24k/30k vocabulary x W4/W8 embedding physical 2x2, freeze all else; winner has87.83MB headroom but not all combinations guaranteed to fit. Confirm frozen winner independently first; no next round built", "status": "OPEN"},
                 ],
             },
         ],

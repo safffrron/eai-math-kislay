@@ -1,6 +1,150 @@
 # Round 34 — resolved physical capacity and mixed precision
 
-Status: **BUILT, NOT RUN**. Week-4 candidate discovery; no submission is changed.
+Status: **GPU EXPERIMENTS COMPLETE; FINALIZATION PENDING**. Reviewed 2026-08-31.
+The supplied log reaches 58/60 stages in **6h31m**: all builds and generation
+evaluations finished, then the failure-excerpt collector crashed. No Week-4
+submission has been changed. [Archived evidence](archived-summary.json) preserves
+all eight physical candidates, 24 evaluation summaries, selections, paired
+statistics and source-level failure counts. The original design follows below.
+
+## Observed result and decision
+
+**`mlp4_v24k` is the new best observed B candidate under the explicit resolved-HF
+weight budget: 507/560 (90.54%) versus R13's 493/560 (88.04%).** It also wins the
+matched 65k hard diagnostic 34/60 versus 29/60. This is a useful Week-4 candidate,
+not yet a confirmed generalization gain or a frozen submission.
+
+| Candidate | Physical bytes | Gate correct /100 | Checkpoint correct /560 | Decision |
+|---|---:|---:|---:|---|
+| R13 control | 1,626,481,790 | 90 | 493 | retain historical-budget fallback |
+| attn10 | 1,716,179,007 | 87 | not promoted | reject exact arm |
+| attn11 | 1,753,648,335 | 86 | not promoted | reject exact arm |
+| embed16 | 1,674,624,761 | 88 | not promoted | reject exact arm |
+| **mlp4_v24k** | **1,776,135,539** | **93** | **507** | **freeze candidate for confirmation** |
+| mix64_activation | 1,757,599,890 | 89 | 501 | positive secondary candidate |
+| mix64_fisher | 1,757,037,292 | 91 | 500 | no advantage over activation ranking |
+| mix72_fisher | 1,773,400,503 | 90 | 493 | ties control; no benefit from extra upgrades |
+| mix64_fisher_a9 | 1,810,896,345 | 89 | not promoted | reject exact arm |
+
+All eight passed actual packed-layout checks: 96 MLP and 72 GDN GPTQ tensors;
+all GDN projections are W4, and MLP W3/W4 counts match each requested plan.
+This is physical generation evidence, not a proxy-only screen. There is no
+observed GPU evaluation failure in the pasted log.
+
+### What improved, and what did not
+
+| Matched n=560 metric | R13 | mlp4_v24k |
+|---|---:|---:|
+| Accuracy | 88.04% | **90.54%** |
+| Mean output tokens | 7,939.47 | **6,858.91** |
+| Truncated responses | 29 | **16** |
+| Finished but wrong | 38 | 37 |
+| High-tail-repetition failures | 17 | **9** |
+| Accuracy among finished responses | 92.84% | 93.20% |
+| AIME25 correct | 16/30 | **19/30** |
+| HMMT Feb25 correct | 12/30 | **13/30** |
+| MATH500 correct | 465/500 | **475/500** |
+
+The candidate generates **13.61% fewer tokens** and reduces truncation by
+44.8% relative. Most aggregate improvement is associated with completion:
+there are 13 fewer truncations but only one fewer finished-wrong response.
+MATH500 supplies ten of the fourteen net additional answers and eleven of the
+thirteen fewer truncations. Conditional MATH accuracy is almost unchanged
+(96.27%→96.15%). AIME is different: seven truncations remain, but three more
+finished answers are correct. Thus “only termination improved” would also be
+too strong. Aggregate counts cannot identify the mechanism of each paired flip;
+the corrected collector supplies bounded actual gain/regression excerpts.
+
+At 65k, the candidate gains **five hard answers**, with AIME 15→18 and HMMT
+14→16. Truncations fall 7→5, finished accuracy rises 54.7%→61.8%, and mean
+tokens fall approximately 24,463→20,730 (15.3%). The gain therefore does not
+reverse when more decoding budget is available. These 60 problems overlap the
+checkpoint; this is a useful horizon diagnostic, **not independent holdout**.
+
+The paired n=560 comparison is 32 candidate-only versus 18 R13-only answers
+(50 discordant; exact two-sided McNemar **p=.0649**). The hard diagnostic is
+9 versus 4 (**p=.2668**). Neither crosses .05 even before accounting for
+candidate selection and repeated benchmark use. Positive point estimates and
+three positive source deltas warrant confirmation, not a statistical victory
+claim. R13's n100, n560 and hard-tail aggregate results match R33; we have not
+received full cross-round response hashes to assert bytewise identity here.
+
+### What this says about the search
+
+1. **Physical capacity is useful, but the winning ablation is confounded.**
+   `mlp4_v24k` changes MLP W3→W4, embedding W8→W4, and output vocabulary
+   30k→24k together. We cannot attribute all improvement to MLP precision or
+   claim a smaller vocabulary is beneficial. It uses 149,653,749 more bytes
+   than R13 (9.20% more), so this is not a same-budget compression-efficiency win.
+2. **The previously size-rejected attention premise received its real test.**
+   W10/W11 now fit but lose the gate (87/86 vs 90); BF16 retained embeddings
+   also lose (88). This rejects those exact recipes, not all attention or
+   embedding protection. No checkpoint score is fabricated for non-promoted arms.
+3. **Fisher module ranking is not validated as the superior allocator.**
+   Activation top64 scores 501, Fisher top64 500. Fisher top72 reduces loops
+   further but increases finished-wrong answers to 50 and scores only 493.
+   More W4 modules and better termination are not monotonically better accuracy.
+   The tested moment heuristic is not the full ScaleBITS algorithm.
+4. **The n=30 screen would have picked badly.** The eventual winner was just
+   26/30, while embed16 and mix72 were 28/30. Giving every size-valid candidate
+   n=100 preserved the winner. Do not restore a hard n=30 elimination gate here.
+5. **This is not a newly invented algorithm.** It is an experimentally useful
+   calibrated-precision/vocabulary trade-off using our existing GPTQ, predictor
+   and zlib representation. Earlier novelty claims remain separate.
+
+### Budget, retention, and next decision
+
+The winner is **19.057600% of 9,319,828,096 bytes**, leaving **87,830,080
+bytes** below R34's 1,863,965,619-byte ceiling. It exceeds the historical
+1,682,400,000-byte ceiling by **93,735,539 bytes**. Do not silently classify it
+as eligible under both denominators. Official acceptance of the resolved-weight
+interpretation remains external; R13 stays the smaller fallback. C was not
+retested, and Week-1/2 submissions are unchanged.
+
+First preserve and independently confirm this exact candidate before using new
+data to tune it. If another capacity experiment is authorized, the most
+informative depth test is fixed MLP4 with **vocabulary 24k/30k × embedding W4/W8**,
+measuring physical bytes before generation. The 87.83 MB headroom motivates
+this controlled test; it does not guarantee all four combinations fit. Do not
+rerun the same Fisher top-k or W10/W11 arms without a changed premise.
+Corrected larger-population true-tail learning remains an independent open
+lane; R34 performed no SFT or adapter training. A faithful canonical AutoRound
+comparison on the chosen layout also remains untested; the homegrown moment
+rankings do not close learned rounding. No Round-35 suite is built by this
+analysis/logging update.
+
+### Collector failure and CPU-only completion
+
+`paired()` returns `shared: 560` as well as three ID lists. The collector
+passed that integer to its excerpt selector, causing `TypeError: 'int' object
+is not iterable`. The fix explicitly selects the three ID-list groups, saves
+the live archive atomically, and labels old log errors as historical matches.
+Tests exercise the real collector, not only a mocked runner.
+
+**No GPU restart or rerun is needed.** From the repository root on Pandu:
+
+```bash
+git pull --ff-only
+conda activate eai
+./scripts/run_round34.sh --finalize-only
+```
+
+This verifies saved snapshot hashes, candidate artifact hashes/sizes/layouts,
+all 24 required evaluation populations and accuracies, frozen selections, and
+the progress manifest. Only after successful collection does it remove the
+allow-listed R34 `sources/`, `gptq/`, and expanded BF16 `restores/`, then mark
+60/60. Physical `.ptz` artifacts, vocabulary exports, plans and raw generations
+remain intact. The removed intermediates are reproducible from retained inputs;
+the operation is not a backup of them. Missing or changed evidence fails closed.
+It never runs GPU preflight, builds, training, or generation. Repeat safely if
+interrupted; old runner.log tracebacks remain historical evidence.
+
+The supplied log did not include candidate SHA256 values, the Fisher capture
+report, or raw failure excerpts; the archive marks these missing rather than
+inventing them. The finalization command will report them from the server.
+Status remains finalization-pending until that success is observed. The actual
+6h31m runtime to reporting was substantially below the original 18–36h planning
+range; use observed phase timings for future estimates, not that old envelope.
 
 ## Why this round
 

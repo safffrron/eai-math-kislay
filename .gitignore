@@ -29,6 +29,8 @@ experiments/rounds/**/*_build.json
 experiments/rounds/**/*_vocab_coverage.json
 experiments/rounds/**/vocab_coverage.json
 experiments/rounds/**/final-evidence.txt
+experiments/rounds/**/final-evidence.txt.tmp
+experiments/rounds/**/live-archive.json.tmp
 experiments/rounds/**/failure-analysis.json
 experiments/rounds/**/failure-analysis.md
 # Round-34 machine evidence; only manually reviewed archived evidence is tracked.

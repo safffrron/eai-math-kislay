@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 # Round 34: exact physical-capacity reset, not another tiny-data recovery sweep.
 set -euo pipefail
+if [[ "${1:-}" == --finalize-only ]]; then
+  [[ $# == 1 ]] || { echo "usage: run_round34.sh --finalize-only" >&2; exit 2; }
+  exec "${ROUND34_PYTHON:-python}" scripts/138_finalize_round34.py
+fi
 GPU_IDS="${1:?usage: run_round34.sh <physical-gpu-ids, e.g. 2,3> [traces.jsonl]}"
 TRACES="${2:-data/traces.jsonl}"
 [[ "$GPU_IDS" =~ ^[0-9]+(,[0-9]+)*$ ]] || { echo "GPU IDs must be comma-separated integers" >&2; exit 2; }

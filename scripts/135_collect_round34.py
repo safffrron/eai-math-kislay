@@ -104,9 +104,13 @@ def main() -> None:
             f"{name:<24} bytes={artifact['disk_bytes']:,}; "
             f"margin={artifact['margin_bytes']:,}; pct={artifact['percent_of_resolved_weights']:.6f}"
         )
+        print(f"  sha256: {artifact.get('sha256', 'not recorded')}")
         if layout:
             print(f"  exact GPTQ widths: {layout['bit_counts']}; valid={layout['valid']}")
 
+    fisher_capture = load(ROOT / "fisher-capture.json")
+    print("\nFISHER CAPTURE")
+    print("missing" if fisher_capture is None else json.dumps(fisher_capture, indent=2))
     runs = {}
     print("\nGENERATION FUNNEL")
     print(f"{'run':<40}{'n':>5}{'acc':>8}{'parse':>8}{'trunc':>8}{'mean tok':>11}")
@@ -160,7 +164,12 @@ def main() -> None:
     if winner:
         left, right = generations("r13", "n560"), generations(winner, "n560")
         if left is not None and right is not None:
-            for group, ids in inspector.paired(left, right).items():
+            groups = inspector.paired(left, right)
+            # `shared` is a scalar count, not an iterable of example IDs.
+            for group in ("left_only_ids", "right_only_ids", "both_wrong_ids"):
+                ids = groups[group]
+                if not isinstance(ids, list):
+                    raise ValueError(f"failure inspector returned non-list {group}")
                 chosen = inspector.representative_failures(ids, {"r13": left, winner: right}, 2)
                 excerpts[group] = [{
                     "example_id": key, "r13": inspector.excerpt(left[key], 500),
@@ -176,6 +185,8 @@ def main() -> None:
             if any(token in folded for token in ("traceback", "abort", "failed", " error")):
                 diagnostics.append(f"{path.name}:{number}: {line}")
     print("\nDIAGNOSTICS")
+    if diagnostics:
+        print("Historical log matches (including earlier invocations); not a fresh failure verdict.")
     print("none" if not diagnostics else "\n".join(diagnostics[-100:]))
     archive = {
         "format": "eaimath-round34-live-report-v1",
@@ -184,12 +195,14 @@ def main() -> None:
         "runs": runs,
         "selections": selections,
         "paired": paired_rows,
-        "fisher_capture": load(ROOT / "fisher-capture.json"),
+        "fisher_capture": fisher_capture,
         "failure_reports": failure_reports,
         "failure_excerpts": excerpts,
         "diagnostics": diagnostics,
     }
-    (ROOT / "live-archive.json").write_text(json.dumps(archive, indent=2) + "\n")
+    temporary = ROOT / "live-archive.json.tmp"
+    temporary.write_text(json.dumps(archive, indent=2) + "\n")
+    temporary.replace(ROOT / "live-archive.json")
     print("ROUND 34 EVIDENCE CAPTURED (runner reports completion after retention cleanup)")
 
 

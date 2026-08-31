@@ -1,7 +1,22 @@
-# Handoff — Round 33 complete; Round 34 built for Week 4
+# Handoff — Round 34 GPU work complete; promising Week-4 candidate
+
+Round 34 is analyzed in its `ROUND.md` and `archived-summary.json`: all eight
+physical candidates and 24 evaluation runs finished. The collector then failed
+at 58/60 stages after 6h31m. The repaired CPU-only
+`./scripts/run_round34.sh --finalize-only` validates saved evidence, completes
+the report, and cleans only R34 reproducible intermediates. Do not rerun GPU
+work. Completion remains unobserved until the server finalizes.
+
+**Best observed: `mlp4_v24k`, 507/560 vs R13 493/560; hard 65k 34/60 vs 29/60.**
+The artifact is 1,776,135,539 bytes, under the explicit resolved-weight B ceiling
+but 93,735,539 over the historical one. It is a candidate, not an independently
+confirmed generalization gain (paired p=.0649; hard p=.2668) or submission freeze.
+R13 and the existing C artifact remain retained controls. The supplied evidence
+does not include candidate SHA values or raw paired excerpts; obtain these from
+the corrected collector before submission packaging. No Round 35 is built.
 
 A factual briefing for someone picking this up cold. Checkpoints 7–15 cover
-Rounds 19–33. Round 27's immutable reset and Rounds 28–33's evidence
+Rounds 19–33. Round 27's immutable reset and Rounds 28–34's evidence
 are in their respective `archived-summary.json` files. Earlier checkpoint
 documents remain frozen historical snapshots.
 
@@ -30,7 +45,7 @@ independently inside three size bands, with no reward for being below a ceiling:
 | Bucket | Round-34 resolved-weight ceiling | current state |
 |---|--:|---|
 | A | 931,982,809 bytes | no viable candidate; paused after bounded local/PTQ failures |
-| B | 1,863,965,619 bytes | R13 **493/560 = `.8804` deterministic R33**; eight precision challengers built |
+| B | 1,863,965,619 bytes | **R34 mlp4_v24k 507/560 = `.9054` provisional**; R13 493/560 smaller fallback |
 | C | 3,727,931,238 bytes | R18 tail artifact **.916 frozen R27** (`.946` historical); Week-2 submitted |
 
 The final TA clarification allowed any or all targets, with one Track 1 and one
@@ -131,16 +146,22 @@ rejected; the larger-population, true-tail learning lane stays open. See
 `checkpoints/CHECKPOINT-15.md` and
 `../experiments/rounds/r33_outcome_preference/archived-summary.json`.
 
-Week 3 was skipped because there was no new robust submission. Round 34 is the
-Week-4 opportunity: it explicitly reinvests 181,565,619 bytes newly available
-under the resolved-weight interpretation. The eight candidates are `attn10`,
-`attn11`, `embed16`, `mlp4_v24k`, `mix64_activation`, `mix64_fisher`,
-`mix72_fisher`, and `mix64_fisher_a9`. The last four select nested W3→W4 MLP
-upgrades by module moments; they are ScaleBITS-inspired, not a faithful
-implementation. No new training or data collection is mixed into this round.
-All size-valid candidates receive the gate, four receive n=560, and the top
-candidate receives 65k beside R13. Exact bytes and deterministic generation
-decide; proxy rankings do not establish a frontier. See
+Week 3 was skipped because there was no new robust submission. Round 34
+reinvested capacity under the resolved-weight interpretation. All eight arms
+fit and matched the exact GPTQ layout. Uniform MLP4/embedding4/vocab24k won,
+but those three simultaneous changes confound pure precision attribution.
+Activation top64 scored 501/560, Fisher top64 500/560, Fisher top72 493/560;
+extra attention precision and BF16 embeddings lost the gate. The stronger
+candidate produces 13.61% fewer tokens and reduces truncations 29→16; source
+gains are MATH +10, AIME +3, HMMT +1. Finished-wrong totals barely change
+(38→37). No new SFT or adapter training occurred. The module-moment rankings
+remain ScaleBITS-inspired, not a faithful implementation.
+
+Next: confirm the frozen candidate independently, preserve the smaller fallback,
+and only then test fixed MLP4 with 24k/30k vocabulary × W4/W8 embeddings under
+the physical ceiling. The winner has 87.83 MB headroom; feasibility of each
+combination must be measured. No same-map Fisher top-k sweep is justified.
+The larger-population true-tail learning lane remains open. See
 `../experiments/rounds/r34_resolved_precision/ROUND.md` and
 `research/WEEK4-FRONTIER-SURVEY-2026-08-31.md`.
 

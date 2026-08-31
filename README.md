@@ -16,8 +16,8 @@ Project documentation is organized under **[docs/](docs/README.md)**:
 | Workspace operations | [docs/operations/NAMING-CONVENTIONS.md](docs/operations/NAMING-CONVENTIONS.md) |
 | Current handoff | [docs/HANDOFF.md](docs/HANDOFF.md) |
 | Round 27 reset | [experiments/rounds/r27_measurement_reset/ROUND.md](experiments/rounds/r27_measurement_reset/ROUND.md) |
-| Current completed round | [experiments/rounds/r33_outcome_preference/ROUND.md](experiments/rounds/r33_outcome_preference/ROUND.md) |
-| Current built round | [experiments/rounds/r34_resolved_precision/ROUND.md](experiments/rounds/r34_resolved_precision/ROUND.md) |
+| Latest analysis (GPU work complete; finalization pending) | [Round 34](experiments/rounds/r34_resolved_precision/ROUND.md) |
+| Latest fully finalized research checkpoint | [Round 33 / Checkpoint 15](docs/checkpoints/CHECKPOINT-15.md) |
 
 `docs/generated/RESULTS.md` and `docs/generated/EXPERIMENTS.md` are ignored,
 reproducible views. Build them with `python scripts/results.py` and
@@ -44,10 +44,13 @@ the frontier.
 Checkpoint 15 freezes Round 33: single-process vLLM makes greedy replay exact,
 but no adapter beats R13's 493/560 (`.8804`). A post-run audit finds that four
 preference arms trained on only one pair after an oversized validation split;
-their negative results do not close preference learning. Round 34 is the
-Week-4 precision-reinvestment suite, using an explicit resolved-HF-weight
-denominator and eight physically charged Bucket-B candidates. Week 3 was
-skipped because no new robust submission was available.
+their negative results do not close preference learning. Round 34's eight
+physical candidates are now evaluated. `mlp4_v24k` scores **507/560 (90.54%)**
+versus deterministic R13's **493/560 (88.04%)**, and 34/60 versus 29/60 at 65k.
+It is the best observed candidate under the explicit resolved-weight budget,
+not a confirmed generalization gain (paired p=.0649) or a frozen submission.
+GPU work finished in 6h31m; CPU report/cleanup finalization is pending after a
+collector error. Week 3 was skipped because no new robust submission was available.
 The Week-1 Track-1_40 finalization was implemented by
 `scripts/run_weekly_checkpoint1.sh`: it writes the real adaptive artifact,
 restores it through the submission path, verifies gate/checkpoint quality, runs
@@ -79,7 +82,7 @@ and the C model at 40% to both tracks, using one form response per target.
 | Bucket | Target | Historical working ceiling | Resolved-weight interpretation | Status |
 |---|---|---|---|---|
 | **A** | 10% | about 0.84 GB | 931,982,809 bytes | **No viable candidate; paused** |
-| **B** | 20% | 1,682,400,000 bytes | 1,863,965,619 bytes | **R13 `.8804` deterministic research control; R34 built** |
+| **B** | 20% | 1,682,400,000 bytes | 1,863,965,619 bytes | **R34 mlp4_v24k `.9054` provisional; R13 `.8804` smaller fallback** |
 | **C** | 40% | about 3.36 GB | 3,727,931,238 bytes | **R18 tail refinement; Week-2 submitted** |
 
 The scoring inverts the usual objective: **there is no reward for being smaller
@@ -201,15 +204,18 @@ actual 32k failure tails. The measured artifacts are rejected, but SimPO,
 unlikelihood and true late-trajectory learning remain open. See
 `docs/checkpoints/CHECKPOINT-15.md`.
 
-Round 34 spends the newly explicit physical budget before adding more learning
-confounds. Four component controls (`attn10`, `attn11`, `embed16`,
-`mlp4_v24k`) and four nested W3/W4 MLP allocations (`mix64_activation`,
-`mix64_fisher`, `mix72_fisher`, `mix64_fisher_a9`) run against R13. The
-module-moment ranking is ScaleBITS-inspired, not a faithful implementation.
-All size-valid arms receive the gate; four survivors receive n=560, then the
-top candidate and R13 receive matched 65k evaluation. No new training or data
-collection is included. The future larger-population learning lane is described
-in [the Week-4 survey](docs/research/WEEK4-FRONTIER-SURVEY-2026-08-31.md).
+Round 34 finds a physical capacity/vocabulary trade-off worth confirming:
+`mlp4_v24k` is 1,776,135,539 bytes, adds fourteen checkpoint answers, and uses
+13.61% fewer output tokens. It changes MLP precision, embedding precision and
+vocabulary jointly—not a pure MLP ablation or a new algorithm. It exceeds the
+historical ceiling by 93,735,539 bytes but leaves 87,830,080 bytes under the
+resolved-weight ceiling. W10/W11 attention and BF16 embeddings lose the gate;
+activation/Fisher top64 score 501/500, and Fisher top72 ties R13 at 493.
+See [the full analysis and CPU-only finish command](experiments/rounds/r34_resolved_precision/ROUND.md).
+Future work should confirm the frozen candidate independently and disentangle
+the capacity/vocabulary trade-off. The corrected larger-population learning
+lane in [the Week-4 survey](docs/research/WEEK4-FRONTIER-SURVEY-2026-08-31.md)
+remains open; no next round or submission is built by this logging update.
 
 ## Pre-Round-27 reset cleanup
 

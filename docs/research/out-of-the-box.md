@@ -32,10 +32,10 @@ input/output vocabulary storage.
 |   |         gate: ROUND 29 PHYSICAL CLOSE: byte-identical 1 MiB order-0 tiles are 1,025,138 bytes larger than zlib. Reopen only with semantic contexts, not a tile-size sweep.
 |   |-- [+] Reinvest entropy savings  [bucket A/B]
 |   |         why: Upgrade only groups with the largest activation-weighted distortion per added byte.
-|   |         gate: Round 13 passed: 164.46 MB funded W3/W4/W8 and B=.879. R14 extra rows/W9 lose under its ceiling; R34 separately reopens previously size-rejected W10/W11 under explicit HF-weight accounting.
+|   |         gate: Round13:164.46MB funds W3/W4/W8. R34 expanded-budget W10/W11 now fit but gate87/86 vsR13 90; broad MLP4/vocab24k wins507/560 vs493. Accounting gain is not entropy-codec novelty.
 |   `-- [+] Explicit checkpoint budget reinvestment  [bucket B]
 |             why: Round 34 uses 9,319,828,096 official BF16 weight-file bytes and floor(20%)=1,863,965,619 bytes, adding 181,565,619 over historical B. This is an accounting correction, not a new codec.
-|             gate: Record both denominators and exact disk bytes; eight physical arms must beat deterministic R13 at n=560 and avoid a 65k reversal. Historical ceilings stay frozen.
+|             gate: R34 MEASURED CANDIDATE: mlp4_v24k1,776,135,539B;507/560 vs493,34/60 hard vs29; p=.0649/.2668. 87.83MB headroom; exceeds old ceiling93.74MB. Keep R13 fallback; confirm independently and obtain denominator acceptance. GPU work done, CPU finalization pending.
 |-- [+] Progressive A→B→C correction stream  [bucket A/B/C]
 |         why: JPEG2000-style frozen base plus enhancement passes is physically valid, but the tested answer-tail distortion field does not generalize: Round 19's independent/consensus/EOS/tail-plus rows score .914/.923/.927/.923.
 |         gate: MECHANISM FAILED REPLICATION. Keep the Round-18 .946 bitstream as an empirical artifact, but require a new ranking signal before any more C enhancement.
@@ -81,8 +81,8 @@ Sources: [Asymmetric numeral systems](https://arxiv.org/abs/1311.2540), [Success
 |   |         why: Round 18 reaches .946, but Round 19's independent tail, geometric consensus and EOS rankings reach only .914/.923/.927; exact-map tail-plus is .923.
 |   |         gate: FAILED REPLICATION. Do not reuse answer-tail Fisher as a general allocator; retain the anomalous Round-18 artifact only as best observed evidence.
 |   |-- [+] Nested module-moment W3/W4 allocation  [bucket B]
-|   |         why: Round 34 ranks MLP module upgrades by activation or Fisher moments: mix64_activation, mix64_fisher, mix72_fisher and mix64_fisher_a9, beside attn10/attn11/embed16/mlp4_v24k controls.
-|   |         gate: ScaleBITS-inspired only, not its bidirectional reordering algorithm. Exact physical size first; four gate survivors reach n=560, then one 65k challenger versus R13. No new training/data in this round.
+|   |         why: Round34 activation top64=501/560,Fisher top64=500,top72=493;R13=493,uniformMLP4/vocab24k=507. All packed layouts match. top72 lowers loops but increases finished-wrong to50.
+|   |         gate: EXACT MAPS NOT WINNERS; Fisher not validated as superior. ScaleBITS-inspired moments are not its full bidirectional algorithm. Next causal depth is fixedMLP4/vocab24k-or30k/embedW4-orW8 under measured bytes, not another same-map top-k sweep.
 |   |-- [x] Log-scale DPCM  [bucket A]
 |   |         why: Round 25's physical six-bit scale reconstruction improved MSE by only .185% and produced output cosine .975975.
 |   |         gate: FAILED: it misses the frozen .999 cosine gate and supplies no meaningful quality-rate lever.

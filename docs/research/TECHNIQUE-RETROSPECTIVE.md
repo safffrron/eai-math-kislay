@@ -1,6 +1,6 @@
-# Technical retrospective after Round 33
+# Technical retrospective after Round 34
 
-This is the mechanism-level view of rounds 1–33 and the Week-2 submission.
+This is the mechanism-level view of rounds 1–34 and the Week-2 submission.
 Chronological details remain in each round document. Here, a technique
 counts as a model improvement only when a physically valid artifact improves
 generation—not when a proxy loss, nominal bit count, or uncharged model moves.
@@ -10,7 +10,7 @@ generation—not when a proxy loss, nominal bit count, or uncharged model moves.
 | bucket | best observed | robust reference | confidence and action |
 |---|---:|---:|---|
 | A / 10% | no correct candidate | none | pause; every training-free and local-learning path scored zero |
-| B / 20% | R18 `.896` historical | **R13 493/560 = `.8804` deterministic R33** | R18/R31 gains did not robustly replicate; R34 spends explicitly resolved HF-weight capacity |
+| B / 20% | **R34 mlp4_v24k 507/560 = `.9054`**, expanded budget | **R13 493/560 = `.8804` deterministic R33/R34** | promising capacity/vocabulary trade-off; independent confirmation pending; historical-budget fallback retained |
 | C / 40% | R18 `.946` historical; **`.916` frozen reset** | exact gate replay; Round-23 `.918` | stable retained C control |
 
 Round 33 is measurement progress, not a model improvement. Disabling V1
@@ -29,16 +29,41 @@ mostly 653 gold anchors. Moreover, the “tail” objective sees the end of an 8
 prefix, not the actual 32k loop tail. Reject these exact artifacts without
 claiming SimPO, DPO, unlikelihood or outcome routing failed as methods.
 
-Week 3 was skipped. Round 34 pursues the immediate Week-4 omission before
-another learning round: the resolved official BF16 weight files total
-9,319,828,096 bytes. Explicitly using that checkpoint denominator makes B
-1,863,965,619 bytes, reopening 181,565,619 bytes versus the historical ceiling.
-Eight component/nested-W3/W4 arms test that changed premise, with deterministic
-generation, four gate survivors at n=560, and one 65k challenger beside R13.
-The module-moment ranking is ScaleBITS-inspired, not a faithful implementation.
-Historical byte rules and submitted artifacts remain frozen. The subsequent
-learning lane needs genuinely larger disjoint failure populations, a common
-bounded validation split, and true final-window supervision.
+Week 3 was skipped. Round 34 tests the Week-4 accounting omission: using the
+resolved 9,319,828,096-byte HF weight files makes B 1,863,965,619 bytes.
+All eight physical arms fit and exactly match their requested GPTQ widths.
+The 1,776,135,539-byte all-MLP4/embedding4/vocab24k candidate scores **507/560**,
+up fourteen answers, and **34/60** at 65k, up five. It is 149.65 MB larger than
+R13 and does not fit the historical B ceiling. This is a useful empirical
+capacity trade-off—not proof of a better equal-budget compression algorithm.
+The denominator remains an explicit interpretation, not TA-confirmed acceptance.
+
+Completion is the principal aggregate change: mean tokens fall 13.61%,
+truncations 29→16, high-repetition failures 17→9, and finished-wrong 38→37.
+MATH supplies +10 correct, AIME +3 and HMMT +1; AIME's seven truncations remain,
+so its conditional reasoning improves as well. We cannot attribute the result
+only to MLP W4 because embedding precision and output vocabulary change too.
+The paired test has 32 gains/18 regressions (p=.0649); hard-tail 9/4
+(p=.2668). Candidate selection, reused benchmarks and overlap between hard-tail
+and checkpoint limit inference. Freeze this candidate for independent
+confirmation while retaining R13 and C; do not pool the diagnostic as extra n.
+
+W10/W11 attention and BF16 embeddings lose the gate. Activation top64 scores
+501, Fisher top64 500, and Fisher top72 493. The latter reduces loops but
+increases finished-wrong answers to 50: allocating more precision is not
+monotonically better. The moment heuristic does not establish Fisher superiority
+and is not a faithful ScaleBITS implementation. The best controlled depth
+continuation is fixed MLP4, vocab24k/30k × embedding W4/W8, subject to measured
+physical size. The winner leaves 87.83 MB headroom under the stated ceiling.
+
+This result argues that earlier stagnation involved an unnecessarily tight
+accounting constraint **as well as** replay instability and mismatched training
+signals; it does not retroactively validate failed QAD/OPD objectives. The
+larger-population common-split true-tail learning lane stays open. GPU work
+finished in 6h31m; the 58/60 excerpt-collector error affects final reporting and
+cleanup only. The repaired CPU-only finalizer and real-collector regression tests
+address that orchestration gap. Full analysis is in
+[Round 34](../../experiments/rounds/r34_resolved_precision/ROUND.md).
 
 Round 28 moves no frontier and closes the tested all-body exact-grid QAD
 parameterization. All four global arms retain step zero, so their n=30/n=100

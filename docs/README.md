@@ -45,9 +45,11 @@ exact configurations must not be repeated accidentally.
 
 Current durable state: [Checkpoint 15](checkpoints/CHECKPOINT-15.md) records
 Round 33's deterministic replay success and invalid one-pair preference test.
-[Round 34](../experiments/rounds/r34_resolved_precision/ROUND.md) is the
-eight-arm physical Bucket-B suite; no Week-4 winner is claimed before its
-generation evidence arrives.
+[Round 34](../experiments/rounds/r34_resolved_precision/ROUND.md) records the
+eight-arm physical suite: `mlp4_v24k` reaches 507/560 vs R13's 493/560, and
+34/60 vs 29/60 at 65k. This is a provisional expanded-budget candidate;
+independent confirmation and official denominator acceptance remain open.
+GPU work finished; CPU collection/cleanup is pending and needs no GPU rerun.
 
 The first two outputs are intentionally ignored because GPU and local machines
 can regenerate them independently. The cross-domain tree is tracked because it

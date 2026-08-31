@@ -3,7 +3,15 @@
 Working document. Every claim should be traceable to `RESULTS.md`,
 `EXPERIMENTS.md`, or a cited paper. Updated as results land.
 
-**Round 33 complete; Round 34 built for Week 4:** R18 grouped-JSD B and R18 answer-tail C were published for
+**Round 34 analyzed; CPU finalization pending:** `mlp4_v24k` is the best observed
+expanded-budget candidate at **507/560 vs R13 493/560**, and 34/60 vs 29/60 at
+65k. Its 1,776,135,539 bytes fit only the explicit resolved-weight B ceiling,
+not the historical one. Paired p=.0649 and p=.2668 plus development-set reuse
+mean independent confirmation remains necessary. The failed excerpt collector
+does not invalidate completed GPU results. Use `run_round34.sh --finalize-only`
+after pulling the fix; no new round is built by the logging update.
+
+**Historical context:** R18 grouped-JSD B and R18 answer-tail C were published for
 both tracks. Rounds 25–26 have now completed the predeclared known-tree closure.
 Round 26 physically promoted the final butterfly and sparse-residual premises;
 all four rows and their scalar control scored 0/12 with zero parse and full
@@ -77,16 +85,18 @@ sole pair, and an 8k prefix crop still missed true 32k loop tails. The exact
 artifacts and naive gold-SFT recipe are rejected; SimPO, DPO, unlikelihood and
 true late-trajectory credit remain open. See `../checkpoints/CHECKPOINT-15.md`.
 
-Week 3 had no submission. Round 34 is a deliberate Week-4 capacity test before
-another learning campaign: use the explicitly resolved HF weight-file
-denominator, restore the exact R13 source, and spend the newly available bytes
-through eight physical precision candidates. `attn10`, `attn11`, `embed16`,
-and `mlp4_v24k` are component controls. `mix64_activation`, `mix64_fisher`,
-`mix72_fisher`, and `mix64_fisher_a9` test nested W3→W4 MLP allocation using
-module moments. This is ScaleBITS-inspired ranking, not a faithful algorithm
-implementation. No training or new data collection is included. Four gate
-survivors receive n=560; the top candidate and R13 receive the matched 65k
-hard set. The build contract is
+Week 3 had no submission. Round 34's Week-4 capacity test now supplies a
+positive candidate. All eight physical arms passed layout and size checks.
+Uniform MLP4/embedding4/vocab24k beats the mixed rankings: activation top64
+501/560, Fisher top64 500/560, and Fisher top72 493/560. W10/W11 full attention,
+BF16 embeddings and top64+W9 lose gate promotion. This rejects those exact
+recipes, not their entire method families. No SFT or adapter training occurred.
+Next work should freeze/confirm the exact winner, then disentangle fixed MLP4
+with 24k/30k vocabulary × W4/W8 embeddings where physical bytes allow. Do not
+turn the result into a pure MLP effect: the winning recipe changes three
+variables and is 149.65 MB larger than R13. Corrected larger-population
+true-tail learning remains open after the capacity attribution step.
+The original build contract and observed analysis are in
 `../../experiments/rounds/r34_resolved_precision/ROUND.md` and the global
 research review is `../research/WEEK4-FRONTIER-SURVEY-2026-08-31.md`.
 
@@ -103,7 +113,7 @@ evaluation will reveal how to trade B's size advantage against C's accuracy.
 | Bucket | Target | Historical denominator ceiling | Round-34 resolved-weight interpretation |
 |---|---|---|---|
 | **A** | 10% | 841,200,000 bytes (earlier runners sometimes used 840 MB) | 931,982,809 bytes; paused |
-| **B** | 20% | 1,682,400,000 bytes | **1,863,965,619 bytes; active R34** |
+| **B** | 20% | 1,682,400,000 bytes | **1,863,965,619 bytes; R34 candidate, confirmation pending** |
 | **C** | 40% | 3,364,800,000 bytes (earlier runners used 3.36 GB) | 3,727,931,238 bytes; retained control |
 
 **No reward for coming in under the ceiling.** Every submission sits just below
@@ -121,7 +131,7 @@ CP1 is 30% of the course grade; its leaderboard component ~18%.
 | Bucket | Ours | Best published | Verdict |
 |---|---|---|---|
 | **C** | **3.359426 GB / .916 frozen R27** (`.946` historical) | Red Hat W4A16, 5.2 GB | **stable exact replay; retained C control** |
-| **B** | R13 base **493/560 = .8804 deterministic R33**; frozen R31 `.8643` | unsloth UD-IQ2_XXS, 1.52 GB, usable | **R13 retained; R34 reinvests resolved-weight capacity** |
+| **B** | R34 mlp4_v24k **507/560 = .9054**; R13 **493/560 = .8804** | unsloth UD-IQ2_XXS, 1.52 GB, usable | **provisional expanded-budget winner; retain R13 fallback** |
 | **A** | nothing; final known-tree promotions all 0/12 | nothing published | **known local/PTQ tree exhausted; global new-method problem** |
 
 Round 8 removed the central uncertainty below 3.2 bpw: exact recipe
@@ -963,3 +973,6 @@ artifact itself belongs in the prescribed Hugging Face repository.
 | Aug 31 | **Make the resolved checkpoint denominator explicit for Round 34** | original HF BF16 weight files total 9,319,828,096 bytes; the stated 20% interpretation yields 1,863,965,619 bytes, 181,565,619 above historical B; old ceilings/results remain unchanged |
 | Aug 31 | **Reopen precision reinvestment only under the changed byte premise** | R14 W10/W11 artifacts were never generated because of historical size rejection; R34 adds four component controls and four nested module-moment W3/W4 allocations, all physically charged |
 | Aug 31 | **Keep capacity and learning separable for Week 4** | eight R34 arms use no new training/data; four gate survivors reach n=560 and one candidate reaches 65k beside R13; larger stochastic edge pools, shared <=20% splits and true-tail objectives remain the next learning lane |
+| Aug 31 | **Retain R34 mlp4_v24k as a candidate, not a submission freeze** | 507/560 vs 493/560; 34/60 vs 29/60 hard; 1,776,135,539 bytes; main paired p=.0649; 93,735,539 bytes above historical ceiling; independent confirmation and denominator acceptance remain open |
+| Aug 31 | **Separate completion gains from pure precision attribution** | truncations 29→16 and finished-wrong 38→37; +10 MATH/+3 AIME/+1 HMMT; winner changes MLP precision, embedding precision and vocabulary together; future depth is fixed-MLP4 vocab24/30 × embed4/8, not another same-map Fisher sweep |
+| Aug 31 | **Finish R34 without GPU repetition** | 58/60 stages, 6h31m; collector mistakenly iterated integer shared count. Explicit ID-list selection and tested CPU-only finalization repair report/cleanup while retaining all physical candidates and raw generations |

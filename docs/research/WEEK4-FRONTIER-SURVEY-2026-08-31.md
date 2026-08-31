@@ -5,6 +5,25 @@ lookup, both maintained trees, every round archive, and the frozen reset
 provenance. It separates missed executable work from ideas already represented
 by a local proxy.
 
+## Round-34 evidence addendum (31 August)
+
+The proposed eight-arm capacity suite has now finished its GPU work; only
+report/cleanup finalization remains after the excerpt collector error.
+`mlp4_v24k` reaches 507/560 vs R13's 493/560, and 34/60 vs 29/60 at 65k.
+Its 1,776,135,539 bytes fit the explicit resolved-weight B ceiling but exceed
+the historical one. This is a promising joint MLP/embedding/vocabulary change,
+not a novel algorithm or independently confirmed generalization gain
+(paired p=.0649, hard p=.2668). Full evidence and caveats are in
+[Round 34](../../experiments/rounds/r34_resolved_precision/ROUND.md).
+
+Attention W10/W11 lose the gate; activation top64 scores 501, Fisher top64 500,
+and Fisher top72 493. Do not equate these coarse moment rankings with a faithful
+ScaleBITS test. First freeze and independently confirm the new candidate;
+controlled depth can then test fixed MLP4 with vocab24k/30k × embeddingW4/W8,
+measuring actual size. The original AutoRound and larger-population true-tail
+learning proposals below remain untested, not exhausted by this round.
+The rest of this document preserves the pre-run research rationale.
+
 ## Highest-priority missed lever: the physical denominator
 
 The official [`Qwen/Qwen3.5-4B` frozen repository](https://huggingface.co/Qwen/Qwen3.5-4B/tree/851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a)
