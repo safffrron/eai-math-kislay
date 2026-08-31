@@ -1,4 +1,4 @@
-# Handoff — Round 34 candidate; Round 35 built, unrun
+# Handoff — Round 34 candidate; Round 35 running, trajectory repair
 
 Round 34 is analyzed in its `ROUND.md` and `archived-summary.json`: all eight
 physical candidates and 24 evaluation runs finished. The collector then failed
@@ -15,14 +15,21 @@ R13 and the existing C artifact remain retained controls. The supplied evidence
 does not include candidate SHA values or raw paired excerpts; obtain these from
 the corrected collector before submission packaging.
 
-**Round 35 is built, unrun:** [full contract and commands](../experiments/rounds/r35_paired_state_frontier/ROUND.md).
+**Round 35 is in progress:** [full contract, interruption and resume commands](../experiments/rounds/r35_paired_state_frontier/ROUND.md).
 Nine B challengers cover the exact-body 24k/30k × W4/W8 embedding attribution,
 official AutoRound RTN/200-step comparison, and rank-16 local/paired/true-tail/
 protected-correct-state residual regression. All valid candidates get n=100
 and n=560; then a frozen nominee and both controls get 280 project-disjoint
 MATH problems and the reused 60-problem 65k diagnostic. New model performance
 is unknown. [Research and novelty boundaries](research/PAIRED-STATE-SURVEY-2026-08-31.md).
-Pandu: `setup_round35.sh`, then `run_round35.sh 2,3 data/traces.jsonl`.
+The 2026-08-31 live log completes 5/56 stages: all 384 training rollouts are
+saved (`.977` accuracy; not a held-out result), then trajectory preparation
+fails on `BatchEncoding + list`. Exact token-ID normalization is repaired,
+along with the independent CPU-smoke FLA kernel failure. The runner now repeats
+both behavioral smokes even in its install-free `--check-only` preflight.
+After pulling, resume `run_round35.sh 2,3 data/traces.jsonl`; completed rollouts
+are verified and reused. Keep snapshots, evidence and `.work/r35` unchanged.
+The repaired server resume and downstream candidate performance are not yet observed.
 The runner uses 92% vLLM memory, 30-minute heartbeats, explicit build-error
 reporting, frozen inputs/shard count and bounded dense-restore cleanup.
 

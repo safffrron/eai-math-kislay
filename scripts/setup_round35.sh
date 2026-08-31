@@ -30,12 +30,13 @@ for p in ["checkpoints/r34/artifacts/mlp4_v24k.ptz", "checkpoints/r34/artifacts/
 print("Pinned AutoRound import and real PEFT adapter dispatch: PASS")
 PY
 "$PYTHON" -m py_compile scripts/139_prepare_round35.py scripts/140_build_round35.py scripts/141_capture_round35.py scripts/142_fit_round35.py scripts/143_collect_round35.py scripts/144_run_round35.py scripts/145_smoke_round35.py src/eaimath/frontier35.py
-if [[ "${1:-}" != --check-only ]]; then
-  OMP_NUM_THREADS=4 "$PYTHON" scripts/145_smoke_round35.py --qwen35 --iters 0
-  OMP_NUM_THREADS=4 "$PYTHON" scripts/145_smoke_round35.py --qwen35 --iters 2
-fi
+# --check-only skips installation, NOT behavioral checks. The runner invokes
+# this mode on every start/resume, so a failed standalone setup cannot be
+# bypassed by the next shell command. No weights or experiment settings change.
+OMP_NUM_THREADS=4 "$PYTHON" scripts/145_smoke_round35.py --qwen35 --iters 0 --tokenizer checkpoints/r14_qwen3.5_short2500
+OMP_NUM_THREADS=4 "$PYTHON" scripts/145_smoke_round35.py --qwen35 --iters 2
 bash -n scripts/run_round35.sh
 if "$PYTHON" -c 'import pytest' >/dev/null 2>&1; then
-  "$PYTHON" -m pytest tests/test_round35.py -q
+  "$PYTHON" -m pytest tests/test_round35.py tests/test_round35_runtime.py -q
 fi
 echo "Round 35 setup passed: 9 challengers + 2 controls; no core upgrades; vLLM 92%."

@@ -132,8 +132,7 @@ git pull --ff-only
 conda activate eai
 unset CUDA_VISIBLE_DEVICES
 ./scripts/run_round34.sh --finalize-only
-./scripts/setup_round35.sh
-./scripts/run_round35.sh 2,3 data/traces.jsonl
+./scripts/setup_round35.sh && ./scripts/run_round35.sh 2,3 data/traces.jsonl
 ```
 
 Round-34 finalization is CPU-only and optional if already done; no R34 GPU work
@@ -141,6 +140,9 @@ is rerun. Setup preserves the verified core and installs only the hash-pinned
 AutoRound wheel with `--no-deps`. No separate environment is needed.
 Setup also runs offline tiny-Qwen optimized-RTN and learned-rounding checks,
 native text-view/cache parity, and actual PEFT file/load/merge parity.
+It checks the retained source tokenizer as well. The runner's `--check-only`
+preflight skips package installation but repeats these behavioral checks;
+a failed standalone setup can no longer be bypassed by starting the runner.
 
 Resume after interruption with the **same Round-35 command**. Physical GPU IDs
 may change, but GPU count and frozen inputs/settings may not. A process lock
@@ -148,6 +150,43 @@ prevents simultaneous runners; interruption terminates only this run's process
 groups. Captures checkpoint every 24 trajectories; residual fitting checkpoints
 each matrix. Completed physical builds and complete generation suites are reused.
 An interrupted generation suite is rerun with the same sharding contract.
+
+### Live interruption and repair — 2026-08-31
+
+The supplied Pandu log reached **5/56 completed stages** in 15m17s. Both R34
+rollout shards merged successfully: 384 training examples, `.977` accuracy,
+`1.000` parse, `.008` truncation, and 4,810 mean generated tokens. These are
+**training rollouts, not held-out performance or a new frontier**. No R35
+challenger has been evaluated in this log.
+
+The next stage, `trajectories`, stopped with `BatchEncoding + list`.
+Transformers 5.14 returns a mapping-backed `BatchEncoding` from the tokenized
+chat template; it is not a `dict`, so the old type check missed it. The repair
+extracts and validates exact token IDs from mappings/lists/single-sequence
+tensors. It neither retokenizes differently nor truncates full responses.
+Malformed/multiple sequences fail explicitly; empty responses retain the
+existing exclusion rule. Saved rollouts and frozen snapshots remain reusable.
+
+The earlier setup error was independent: the CPU tiny-model test selected an
+installed GPU-only FLA kernel. The smoke test now scopes native Torch fallback
+selection to its disposable CPU model, including fused norm and convolution.
+Production CUDA capture, AutoRound and vLLM workers retain their normal kernel
+selection. No dependency upgrade, retained-weight change, or experimental
+contract change is required.
+
+Resume this interruption with:
+
+```bash
+cd ~/projects/eai-math-kislay
+conda activate eai
+unset CUDA_VISIBLE_DEVICES
+git pull --ff-only && ./scripts/run_round35.sh 2,3 data/traces.jsonl
+```
+
+The runner rechecks setup and verifies completed evidence, skips the completed
+rollout generation, and retries trajectory preparation before capture/builds.
+Do not delete `data/r35`, the saved rollout files, or `.work/r35`.
+`--retry-failed` is not needed here: this interruption preceded candidate builds.
 
 Build incompatibilities are explicitly logged as `BUILD_ERROR`, independent
 arms continue, and final status becomes `COMPLETE_WITH_BUILD_ERRORS` rather than
@@ -197,3 +236,13 @@ Pre-push validation: the full local suite passed **241 tests** (21 R35 tests),
 plus both real tiny-Qwen AutoRound paths, exact PEFT restore/merge, Python/shell
 syntax and lint checks. The workspace audit found zero broken local Markdown
 links. Setup repeats the tiny-model checks in Pandu's actual environment.
+
+After the live-interruption repair, **270 local tests pass**, including 50 R35
+tests. The 50 R35 tests also pass with the isolated pinned Transformers 5.14.1,
+AutoRound 0.14.2 and PEFT 0.18.0 libraries. Real tiny-Qwen RTN and two-iteration
+rounding both pass with optional GPU-only kernel callables simulated as
+installed; the CPU fallback scope restores those callables afterwards.
+Regression coverage exercises actual `BatchEncoding` inputs, complete 32k
+tails, unchanged trajectory-resume hashes, reuse of completed rollout evidence,
+and failure propagation through the real setup shell's `--check-only` mode.
+These remain CPU tests, not a claim of full-size Pandu CUDA validation.

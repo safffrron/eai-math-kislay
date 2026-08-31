@@ -3,13 +3,42 @@
 import argparse
 import importlib.util
 import tempfile
+from contextlib import contextmanager, nullcontext
 from pathlib import Path
+from unittest.mock import patch
 
 import torch
 from torch.utils.data import DataLoader
 
 from eaimath.frontier35 import (exact_rounding_entry, peft_merged_weight, text_quantization_view,
-                               unpadded_hybrid_quantization_hooks)
+                               single_sequence_ids, unpadded_hybrid_quantization_hooks)
+
+
+@contextmanager
+def cpu_qwen35_kernels():
+    """Use native Torch fallbacks ONLY for this disposable CPU smoke model.
+
+    Qwen independently selects installed FLA/causal-conv kernels, even if its
+    aggregate fast-path warning says "falling back to torch". Those kernels
+    cannot accept CPU tensors. Scope the overrides to model construction and
+    this test; production CUDA workers keep their normal fast kernels.
+    """
+    from transformers.models.qwen3_5 import modeling_qwen3_5 as qwen
+    with patch.multiple(qwen, FusedRMSNormGated=None, causal_conv1d_fn=None,
+                        causal_conv1d_update=None, chunk_gated_delta_rule=None,
+                        fused_recurrent_gated_delta_rule=None, is_fast_path_available=False):
+        yield
+
+
+def check_tokenizer(tokenizer):
+    from eaimath.data import MATH_PROMPT
+    messages = [{"role": "user", "content": MATH_PROMPT.format(problem="What is 1 + 1?")}]
+    encoded = tokenizer.apply_chat_template(messages, tokenize=True, add_generation_prompt=True)
+    prompt = single_sequence_ids(encoded)
+    response = single_sequence_ids(tokenizer("The answer is 2.", add_special_tokens=False))
+    trajectory = torch.tensor(prompt + response, dtype=torch.int32)
+    assert trajectory.ndim == 1 and len(trajectory) == len(prompt) + len(response)
+    print(f"R35 tokenizer -> trajectory: PASS ({type(encoded).__name__}, {len(prompt)} prompt tokens)")
 
 
 def check_peft_merge(model):
@@ -44,7 +73,16 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--qwen35", action="store_true")
     p.add_argument("--iters", type=int, choices=[0, 2], default=2)
+    p.add_argument("--tokenizer", type=Path, help="also check the retained source tokenizer (local files only)")
     a = p.parse_args()
+    if a.tokenizer:
+        from transformers import AutoTokenizer
+        check_tokenizer(AutoTokenizer.from_pretrained(a.tokenizer, local_files_only=True))
+    with cpu_qwen35_kernels() if a.qwen35 else nullcontext():
+        run_smoke(a)
+
+
+def run_smoke(a):
     torch.manual_seed(3501)
     torch.set_float32_matmul_precision("highest")
     from auto_round import AutoRound
@@ -54,6 +92,8 @@ def main():
     tokenizer = PreTrainedTokenizerFast(
         tokenizer_object=Tokenizer(WordLevel({str(i): i for i in range(256)}, unk_token="0")),
         unk_token="0", bos_token="1", eos_token="2", pad_token="0")
+    tokenizer.chat_template = "{% for message in messages %}{{ message['content'] }}{% endfor %}"
+    check_tokenizer(tokenizer)
     if a.qwen35:
         from transformers import Qwen3_5Config, Qwen3_5ForConditionalGeneration
         config = Qwen3_5Config(text_config={

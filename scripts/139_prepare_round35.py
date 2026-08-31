@@ -9,7 +9,8 @@ import json
 import random
 from pathlib import Path
 
-from eaimath.frontier35 import DATA_REVISION, SOURCE, atomic_json, positions, problem_key, sha256
+from eaimath.frontier35 import (DATA_REVISION, SOURCE, atomic_json, positions, problem_key,
+                                sha256, single_sequence_ids)
 
 
 def jsonl(path):
@@ -131,14 +132,12 @@ def trajectories(out: Path, generations: Path):
         raise ValueError("rollout IDs incomplete/duplicate/wrong")
     records, excluded = [], []
     for row in gold:
-        prompt = tokenizer.apply_chat_template(
+        prompt = single_sequence_ids(tokenizer.apply_chat_template(
             [{"role": "user", "content": MATH_PROMPT.format(problem=row["problem"])}],
-            tokenize=True, add_generation_prompt=True)
-        if isinstance(prompt, dict):
-            prompt = prompt["input_ids"]
+            tokenize=True, add_generation_prompt=True))
         result = lookup[row["example_id"]]
         for origin, text in (("gold", row["completion"]), ("student", result.get("response", ""))):
-            completion = tokenizer(text, add_special_tokens=False)["input_ids"]
+            completion = single_sequence_ids(tokenizer(text, add_special_tokens=False), allow_empty=True)
             # Never take an 8k prefix of a 32k failure. If unexpectedly above
             # the frozen 40k context cap, exclude and report the WHOLE record.
             if len(completion) < 3 or len(prompt) + len(completion) > 40000:

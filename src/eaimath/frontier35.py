@@ -9,6 +9,8 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+from collections.abc import Mapping
+from numbers import Integral
 from pathlib import Path
 
 import numpy as np
@@ -29,6 +31,30 @@ ROUNDING_ARMS = ("ar_rtn", "ar_200")
 RESIDUAL_ARMS = ("local_r16", "paired_r16", "tail_r16", "guard_r16")
 CHALLENGERS = VOCAB_ARMS + ROUNDING_ARMS + RESIDUAL_ARMS
 CONTROLS = ("r34", "r13")
+
+
+def single_sequence_ids(encoded, *, allow_empty: bool = False) -> list[int]:
+    """Normalize one tokenizer result without changing any tokens.
+
+    Transformers 5.14 chat templates can return BatchEncoding (a Mapping,
+    NOT a dict), even without return_tensors. Accept the list and singleton
+    batch forms too, but never flatten multiple prompts into one trajectory.
+    """
+    if isinstance(encoded, Mapping):
+        if "input_ids" not in encoded:
+            raise ValueError("tokenizer result has no input_ids")
+        encoded = encoded["input_ids"]
+    if isinstance(encoded, torch.Tensor):
+        encoded = encoded.detach().cpu().tolist()
+    elif isinstance(encoded, np.ndarray):
+        encoded = encoded.tolist()
+    if isinstance(encoded, (list, tuple)) and len(encoded) == 1 and isinstance(encoded[0], (list, tuple)):
+        encoded = encoded[0]
+    if not isinstance(encoded, (list, tuple)) or (not encoded and not allow_empty) or any(
+        not isinstance(token, Integral) or isinstance(token, bool) or token < 0 for token in encoded
+    ):
+        raise ValueError("expected one sequence of nonnegative integer token IDs (nonempty unless allowed)")
+    return [int(token) for token in encoded]
 
 
 def text_quantization_view(conditional):

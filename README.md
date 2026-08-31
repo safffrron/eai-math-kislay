@@ -17,7 +17,7 @@ Project documentation is organized under **[docs/](docs/README.md)**:
 | Current handoff | [docs/HANDOFF.md](docs/HANDOFF.md) |
 | Round 27 reset | [experiments/rounds/r27_measurement_reset/ROUND.md](experiments/rounds/r27_measurement_reset/ROUND.md) |
 | Latest analysis (GPU work complete; finalization pending) | [Round 34](experiments/rounds/r34_resolved_precision/ROUND.md) |
-| Next suite (built, unrun) | [Round 35 — paired-state frontier](experiments/rounds/r35_paired_state_frontier/ROUND.md) |
+| Current suite (rollouts complete; trajectory repair ready) | [Round 35 — paired-state frontier](experiments/rounds/r35_paired_state_frontier/ROUND.md) |
 | Latest fully finalized research checkpoint | [Round 33 / Checkpoint 15](docs/checkpoints/CHECKPOINT-15.md) |
 
 `docs/generated/RESULTS.md` and `docs/generated/EXPERIMENTS.md` are ignored,
@@ -52,12 +52,15 @@ It is the best observed candidate under the explicit resolved-weight budget,
 not a confirmed generalization gain (paired p=.0649) or a frozen submission.
 GPU work finished in 6h31m; CPU report/cleanup finalization is pending after a
 collector error. Week 3 was skipped because no new robust submission was available.
-Round 35 is now built: nine B challengers (three exact-body vocabulary controls,
+Round 35 is in progress: nine B challengers (three exact-body vocabulary controls,
 two official AutoRound arms, four paired-state residual arms), two retained
 controls, and a frozen project-disjoint confirmation set. All valid challengers
 receive n=560. Its protected true-tail correction is a research hypothesis,
 not a proven novel algorithm or measured improvement. See its round document
 for setup, resume and evidence commands.
+Its first 384 training rollouts are saved; trajectory preparation stopped at a
+tokenizer return-type mismatch. The repair preserves those rollouts and the
+frozen contract; no challenger result is available yet.
 The Week-1 Track-1_40 finalization was implemented by
 `scripts/run_weekly_checkpoint1.sh`: it writes the real adaptive artifact,
 restores it through the submission path, verifies gate/checkpoint quality, runs
