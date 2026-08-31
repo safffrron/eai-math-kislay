@@ -3,13 +3,25 @@
 Working document. Every claim should be traceable to `RESULTS.md`,
 `EXPERIMENTS.md`, or a cited paper. Updated as results land.
 
+**Round 35 built, unrun:** nine physical B challengers and two controls.
+Three exact-body vocabulary controls disentangle R34; two official AutoRound
+arms test a canonical quantizer; four rank-16 residuals compare local,
+paired teacher/student, true-tail and protected-correct-state targets. Freeze
+384 training IDs (320/64), replay actual full contexts, and audit physically
+merged corrections. All valid arms get n=560; a fixed nominee plus controls
+then get a new project-disjoint 280-problem MATH confirmation and reused hard65.
+This does not exhaust large-scale preference learning or establish novelty.
+See [ROUND.md](../../experiments/rounds/r35_paired_state_frontier/ROUND.md) and
+the [primary-source review](../research/PAIRED-STATE-SURVEY-2026-08-31.md).
+
 **Round 34 analyzed; CPU finalization pending:** `mlp4_v24k` is the best observed
 expanded-budget candidate at **507/560 vs R13 493/560**, and 34/60 vs 29/60 at
 65k. Its 1,776,135,539 bytes fit only the explicit resolved-weight B ceiling,
 not the historical one. Paired p=.0649 and p=.2668 plus development-set reuse
 mean independent confirmation remains necessary. The failed excerpt collector
 does not invalidate completed GPU results. Use `run_round34.sh --finalize-only`
-after pulling the fix; no new round is built by the logging update.
+after pulling the fix; the later Round-35 build does not claim that server
+finalization has already been observed.
 
 **Historical context:** R18 grouped-JSD B and R18 answer-tail C were published for
 both tracks. Rounds 25–26 have now completed the predeclared known-tree closure.

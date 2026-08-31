@@ -247,6 +247,13 @@ FIELDS: list[dict] = [
                     "gate": "FAILED the frozen .02 coherence limit; do not promote to long-chain generation.",
                 },
                 {
+                    "label": "Paired-trajectory disturbance compensation (R35)",
+                    "status": "BUILT",
+                    "bucket": "B",
+                    "note": "UNRUN: system-identification view of accumulated compression error. Paired teacher/student inputs retain complete recurrent context; rank16 local/paired/tail/guard arms separate upstream error from weight residual.",
+                    "gate": "Exact physical correction charge; parity-test cached context; zero targets on already-correct student trajectories. Require paired generation and project-disjoint confirmation, not only lower regression error.",
+                },
+                {
                     "label": "Round-24 recurrence-aware ternary STE proxy",
                     "status": "DEAD",
                     "bucket": "A",
@@ -286,6 +293,8 @@ FIELDS: list[dict] = [
             ("Ternary Mamba", "https://arxiv.org/abs/2606.18114"),
             ("MambaQuant", "https://arxiv.org/abs/2501.13484"),
             ("CKA-QAD", "https://arxiv.org/abs/2606.05682"),
+            ("EoRA activation-weighted compensation", "https://arxiv.org/abs/2410.21271"),
+            ("ResComp accumulated residual targets", "https://arxiv.org/abs/2604.07955"),
         ],
     },
     {
@@ -507,6 +516,13 @@ FIELDS: list[dict] = [
                             "bucket": "B",
                             "note": "After Round 34 capacity evidence, collect stochastic verifier-scored training rollouts and compare random RFT, Recover-LoRA selective KD, OXA confidence-selected MLE, corrected DPO and TrajFusion.",
                             "gate": "No new data/training is hidden in R34. Freeze common examples/split, preserve corrective suffixes, audit loss-active rows and require deterministic generation gains over the retained physical base.",
+                        },
+                        {
+                            "label": "R35 protected paired-state residual regression",
+                            "status": "BUILT",
+                            "bucket": "B",
+                            "note": "UNRUN system-identification hypothesis: regress teacher-minus-student outputs on compressed inputs at true head/middle/tail positions. Add zero-correction targets for already-correct student trajectories; rank16, local/paired/tail/guard controls.",
+                            "gate": "384 IDs split320/64; native full-context replay parity, actual late coverage, physical BF16 merge, active-module counts, all-valid n560 and sealed280 confirmation. New project combination, NOT an established novel algorithm; large stochastic preference pool remains open.",
                         },
                     ],
                 },

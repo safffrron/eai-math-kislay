@@ -1,4 +1,4 @@
-# Handoff — Round 34 GPU work complete; promising Week-4 candidate
+# Handoff — Round 34 candidate; Round 35 built, unrun
 
 Round 34 is analyzed in its `ROUND.md` and `archived-summary.json`: all eight
 physical candidates and 24 evaluation runs finished. The collector then failed
@@ -13,7 +13,18 @@ but 93,735,539 over the historical one. It is a candidate, not an independently
 confirmed generalization gain (paired p=.0649; hard p=.2668) or submission freeze.
 R13 and the existing C artifact remain retained controls. The supplied evidence
 does not include candidate SHA values or raw paired excerpts; obtain these from
-the corrected collector before submission packaging. No Round 35 is built.
+the corrected collector before submission packaging.
+
+**Round 35 is built, unrun:** [full contract and commands](../experiments/rounds/r35_paired_state_frontier/ROUND.md).
+Nine B challengers cover the exact-body 24k/30k × W4/W8 embedding attribution,
+official AutoRound RTN/200-step comparison, and rank-16 local/paired/true-tail/
+protected-correct-state residual regression. All valid candidates get n=100
+and n=560; then a frozen nominee and both controls get 280 project-disjoint
+MATH problems and the reused 60-problem 65k diagnostic. New model performance
+is unknown. [Research and novelty boundaries](research/PAIRED-STATE-SURVEY-2026-08-31.md).
+Pandu: `setup_round35.sh`, then `run_round35.sh 2,3 data/traces.jsonl`.
+The runner uses 92% vLLM memory, 30-minute heartbeats, explicit build-error
+reporting, frozen inputs/shard count and bounded dense-restore cleanup.
 
 A factual briefing for someone picking this up cold. Checkpoints 7–15 cover
 Rounds 19–33. Round 27's immutable reset and Rounds 28–34's evidence

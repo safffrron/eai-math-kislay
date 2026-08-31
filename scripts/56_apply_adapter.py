@@ -20,11 +20,16 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--device", default="cpu")
     parser.add_argument("--cache-dir", default=None)
+    parser.add_argument("--strict-fp32-merge", action="store_true",
+                        help="disable TF32 for an explicitly validated FP32-factor/BF16-base merge")
     return parser.parse_args()
 
 
 def main() -> None:
     args = parse_args()
+    if args.strict_fp32_merge:
+        import torch
+        torch.set_float32_matmul_precision("highest")
     from peft import PeftModel
 
     if args.out.exists() and (not args.out.is_dir() or any(args.out.iterdir())):
@@ -48,6 +53,7 @@ def main() -> None:
         "adapter": str(args.adapter),
         "keep_ids": str(args.keep_ids),
         "safe_merge": True,
+        "strict_fp32_merge": args.strict_fp32_merge,
     }
     (args.out / "adapter_restore_report.json").write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps(report, indent=2))

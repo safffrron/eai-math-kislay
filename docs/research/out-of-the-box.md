@@ -115,6 +115,9 @@ Sources: [Transform quantization](https://arxiv.org/abs/2009.01174), [Rate–dis
 |-- [x] Empirical balanced GDN head reduction  [bucket A/B]
 |         why: Round 25 measured block NMSE .045136 after admissible coupled-head reduction.
 |         gate: FAILED the frozen .02 coherence limit; do not promote to long-chain generation.
+|-- [+] Paired-trajectory disturbance compensation (R35)  [bucket B]
+|         why: UNRUN: system-identification view of accumulated compression error. Paired teacher/student inputs retain complete recurrent context; rank16 local/paired/tail/guard arms separate upstream error from weight residual.
+|         gate: Exact physical correction charge; parity-test cached context; zero targets on already-correct student trajectories. Require paired generation and project-disjoint confirmation, not only lower regression error.
 |-- [x] Round-24 recurrence-aware ternary STE proxy  [bucket A]
 |         why: Quantize a whole GDN group against teacher trajectories rather than correcting each projection after the fact. Recent ternary SSM work reports that post-hoc Transformer corrections fail because recurrence accumulates error and identifies zero-ratio collapse as a training instability to monitor.
 |         gate: FAILED SIZE GATE: recurrence drift improved 67.72%, but the projected representation is 919.5 MB and cannot enter A.
@@ -130,7 +133,7 @@ Sources: [Transform quantization](https://arxiv.org/abs/2009.01174), [Rate–dis
           why: Qwen's gated delta rule is input-selective and nonlinear, not the diagonal LTI system assumed by the closed form.
 ```
 
-Sources: [Nonlinear balanced reduction](https://arxiv.org/abs/2207.14387), [Balanced truncation for S4](https://arxiv.org/abs/2402.15993), [Qwen3.5 architecture](https://github.com/huggingface/transformers/blob/main/src/transformers/models/qwen3_5/modular_qwen3_5.py), [Ternary Mamba](https://arxiv.org/abs/2606.18114), [MambaQuant](https://arxiv.org/abs/2501.13484), [CKA-QAD](https://arxiv.org/abs/2606.05682).
+Sources: [Nonlinear balanced reduction](https://arxiv.org/abs/2207.14387), [Balanced truncation for S4](https://arxiv.org/abs/2402.15993), [Qwen3.5 architecture](https://github.com/huggingface/transformers/blob/main/src/transformers/models/qwen3_5/modular_qwen3_5.py), [Ternary Mamba](https://arxiv.org/abs/2606.18114), [MambaQuant](https://arxiv.org/abs/2501.13484), [CKA-QAD](https://arxiv.org/abs/2606.05682), [EoRA activation-weighted compensation](https://arxiv.org/abs/2410.21271), [ResComp accumulated residual targets](https://arxiv.org/abs/2604.07955).
 
 ## Computer systems, databases and codecs
 
@@ -225,9 +228,12 @@ Sources: [TensorGPT](https://arxiv.org/abs/2307.00526), [Model fusion via optima
 |   |-- [ ] Deployment-matched late-trajectory credit  [bucket B]
 |   |         why: Round 33 collected only 33 unique failures; its validation split left one training pair per pure preference arm. Prefix cropping then omitted true 32k loop tails.
 |   |         gate: NOT FALSIFIED: exact artifacts lose to R13, but SimPO/anchoring/unlikelihood need a shared <=20% split, enough distinct negatives and actual failure-tail supervision before method closure.
-|   `-- [ ] Large disjoint edge pool with correct-base trust region  [bucket B]
-|             why: After Round 34 capacity evidence, collect stochastic verifier-scored training rollouts and compare random RFT, Recover-LoRA selective KD, OXA confidence-selected MLE, corrected DPO and TrajFusion.
-|             gate: No new data/training is hidden in R34. Freeze common examples/split, preserve corrective suffixes, audit loss-active rows and require deterministic generation gains over the retained physical base.
+|   |-- [ ] Large disjoint edge pool with correct-base trust region  [bucket B]
+|   |         why: After Round 34 capacity evidence, collect stochastic verifier-scored training rollouts and compare random RFT, Recover-LoRA selective KD, OXA confidence-selected MLE, corrected DPO and TrajFusion.
+|   |         gate: No new data/training is hidden in R34. Freeze common examples/split, preserve corrective suffixes, audit loss-active rows and require deterministic generation gains over the retained physical base.
+|   `-- [+] R35 protected paired-state residual regression  [bucket B]
+|             why: UNRUN system-identification hypothesis: regress teacher-minus-student outputs on compressed inputs at true head/middle/tail positions. Add zero-correction targets for already-correct student trajectories; rank16, local/paired/tail/guard controls.
+|             gate: 384 IDs split320/64; native full-context replay parity, actual late coverage, physical BF16 merge, active-module counts, all-valid n560 and sealed280 confirmation. New project combination, NOT an established novel algorithm; large stochastic preference pool remains open.
 |-- [x] LiftQuant dimensional lifting  [bucket B]
 |         why: Lift short vectors into larger binary sign vectors and decode through a shared projection. Distinct from NanoQuant low-rank binary bases; official Qwen3.5 and BitBLAS paths exist.
 |         gate: FAILED BOUNDED PORT: Round 28 NMSE .09027 and MSE 83.23% worse than its matched control; no whole-model artifact earned.

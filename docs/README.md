@@ -19,6 +19,9 @@ source of truth.
   The [Week-4 frontier survey](research/WEEK4-FRONTIER-SURVEY-2026-08-31.md)
   explains Round 34's explicit HF-weight denominator and precision reinvestment,
   while keeping corrected large-population learning open.
+  The [paired-state survey](research/PAIRED-STATE-SURVEY-2026-08-31.md)
+  motivates Round 35 and distinguishes canonical methods, new project
+  hypotheses and genuine algorithmic novelty claims.
 - [`operations/`](operations/): naming, retention, and workspace conventions.
 - `generated/`: ignored reproducible views produced from tracked records and
   topology (`RESULTS.md` and `EXPERIMENTS.md`).
@@ -50,6 +53,9 @@ eight-arm physical suite: `mlp4_v24k` reaches 507/560 vs R13's 493/560, and
 34/60 vs 29/60 at 65k. This is a provisional expanded-budget candidate;
 independent confirmation and official denominator acceptance remain open.
 GPU work finished; CPU collection/cleanup is pending and needs no GPU rerun.
+The next suite, [Round 35](../experiments/rounds/r35_paired_state_frontier/ROUND.md),
+is built but unrun: nine challengers, all-valid n=560 evaluation, and a separate
+project-disjoint confirmation stage. There is no new measured frontier yet.
 
 The first two outputs are intentionally ignored because GPU and local machines
 can regenerate them independently. The cross-domain tree is tracked because it

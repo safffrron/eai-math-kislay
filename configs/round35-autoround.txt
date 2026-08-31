@@ -1,0 +1,2 @@
+# Audited wheel; no dependencies may be upgraded by Round 35 setup.
+auto-round==0.14.2 --hash=sha256:4265c11d33a6f688c211bfed87e4698b685473efe1d6faf95d744a3f7c19ca24
