@@ -16,15 +16,13 @@ from eaimath.artifact import load_artifact, save_artifact, unpack_gptq_entry
 from eaimath.frontier35 import body_names, tree_hash
 from eaimath.frontier36 import (AR200, CEILING, CHALLENGERS, EVIDENCE, FIXED_GRAFTS,
                                 LEARNED_GRAFTS, R34, ROOT, SOURCE, atomic_json,
-                                fixed_choice, layer_index, role, sha256, viterbi_binary)
+                                fixed_choice, layer_index, resolve_safetensor_files,
+                                role, sha256, viterbi_binary)
 from eaimath.pack import state_dict_bytes
 
 
 def source_weight(name: str) -> torch.Tensor:
-    index = SOURCE / "model.safetensors.index.json"
-    files = ([SOURCE / json.loads(index.read_text())["weight_map"][name]]
-             if index.exists() else sorted(SOURCE.glob("*.safetensors")))
-    for file in files:
+    for file in resolve_safetensor_files(SOURCE, name):
         with safe_open(file, framework="pt", device="cpu") as handle:
             if name in handle.keys():
                 return handle.get_tensor(name).to(torch.bfloat16)

@@ -1,6 +1,11 @@
 from __future__ import annotations
 
-from eaimath.frontier36 import fixed_choice, layer_index, role, viterbi_binary
+import json
+
+import pytest
+
+from eaimath.frontier36 import (fixed_choice, layer_index, resolve_safetensor_files,
+                                role, viterbi_binary)
 
 
 def test_qwen_hybrid_role_and_half_classification():
@@ -19,6 +24,24 @@ def test_viterbi_penalty_changes_fragmented_local_choices():
 
 
 def test_viterbi_rejects_invalid_inputs():
-    import pytest
     with pytest.raises(ValueError): viterbi_binary([],1.)
     with pytest.raises(ValueError): viterbi_binary([(0.,1.)],-1.)
+
+
+def test_source_checkpoint_accepts_single_safetensors_file(tmp_path):
+    model = tmp_path / "model.safetensors"
+    model.touch()
+    assert resolve_safetensor_files(tmp_path) == [model]
+    assert resolve_safetensor_files(tmp_path, "any.weight") == [model]
+
+
+def test_source_checkpoint_resolves_and_validates_sharded_index(tmp_path):
+    shard = tmp_path / "model-00001-of-00001.safetensors"
+    shard.touch()
+    index = {"weight_map": {"layer.weight": shard.name}}
+    (tmp_path / "model.safetensors.index.json").write_text(json.dumps(index))
+    assert resolve_safetensor_files(tmp_path) == [shard]
+    assert resolve_safetensor_files(tmp_path, "layer.weight") == [shard]
+    shard.unlink()
+    with pytest.raises(FileNotFoundError, match="references missing files"):
+        resolve_safetensor_files(tmp_path)

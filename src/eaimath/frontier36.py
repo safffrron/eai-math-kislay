@@ -30,6 +30,37 @@ POLICIES = {
 }
 
 
+def resolve_safetensor_files(source: Path, tensor_name: str | None = None) -> list[Path]:
+    """Resolve either a single-file or indexed/sharded safetensors checkpoint."""
+    source = Path(source)
+    index = source / "model.safetensors.index.json"
+    if index.is_file():
+        payload = json.loads(index.read_text())
+        weight_map = payload.get("weight_map")
+        if not isinstance(weight_map, dict) or not weight_map:
+            raise ValueError(f"invalid or empty safetensors index: {index}")
+        if tensor_name is not None:
+            if tensor_name not in weight_map:
+                raise KeyError(f"tensor absent from safetensors index: {tensor_name}")
+            files = [source / weight_map[tensor_name]]
+        else:
+            files = sorted({source / name for name in weight_map.values()})
+    else:
+        files = sorted(source.glob("*.safetensors"))
+    if not files:
+        raise FileNotFoundError(
+            f"no safetensors weights found in {source}; expected a single model file "
+            "or model.safetensors.index.json"
+        )
+    missing = [path for path in files if not path.is_file()]
+    if missing:
+        raise FileNotFoundError(
+            "safetensors checkpoint references missing files:\n  "
+            + "\n  ".join(str(path) for path in missing)
+        )
+    return files
+
+
 def sha256(path: Path) -> str:
     h = hashlib.sha256()
     with path.open("rb") as handle:
