@@ -16,9 +16,9 @@ Project documentation is organized under **[docs/](docs/README.md)**:
 | Workspace operations | [docs/operations/NAMING-CONVENTIONS.md](docs/operations/NAMING-CONVENTIONS.md) |
 | Current handoff | [docs/HANDOFF.md](docs/HANDOFF.md) |
 | Round 27 reset | [experiments/rounds/r27_measurement_reset/ROUND.md](experiments/rounds/r27_measurement_reset/ROUND.md) |
-| Latest analysis (GPU work complete; finalization pending) | [Round 34](experiments/rounds/r34_resolved_precision/ROUND.md) |
-| Current suite (rollouts complete; trajectory repair ready) | [Round 35 — paired-state frontier](experiments/rounds/r35_paired_state_frontier/ROUND.md) |
-| Latest fully finalized research checkpoint | [Round 33 / Checkpoint 15](docs/checkpoints/CHECKPOINT-15.md) |
+| Latest analysis | [Round 35 / Checkpoint 16](docs/checkpoints/CHECKPOINT-16.md) |
+| Current suite | [Round 36 — policy-matched architecture frontier](experiments/rounds/r36_policy_architecture_frontier/ROUND.md) |
+| Latest fully finalized research checkpoint | [Round 35 / Checkpoint 16](docs/checkpoints/CHECKPOINT-16.md) |
 
 `docs/generated/RESULTS.md` and `docs/generated/EXPERIMENTS.md` are ignored,
 reproducible views. Build them with `python scripts/results.py` and
@@ -45,22 +45,16 @@ the frontier.
 Checkpoint 15 freezes Round 33: single-process vLLM makes greedy replay exact,
 but no adapter beats R13's 493/560 (`.8804`). A post-run audit finds that four
 preference arms trained on only one pair after an oversized validation split;
-their negative results do not close preference learning. Round 34's eight
-physical candidates are now evaluated. `mlp4_v24k` scores **507/560 (90.54%)**
+their negative results do not close preference learning. Round 34's
+`mlp4_v24k` scores **507/560 (90.54%)**
 versus deterministic R13's **493/560 (88.04%)**, and 34/60 versus 29/60 at 65k.
-It is the best observed candidate under the explicit resolved-weight budget,
-not a confirmed generalization gain (paired p=.0649) or a frozen submission.
-GPU work finished in 6h31m; CPU report/cleanup finalization is pending after a
-collector error. Week 3 was skipped because no new robust submission was available.
-Round 35 is in progress: nine B challengers (three exact-body vocabulary controls,
-two official AutoRound arms, four paired-state residual arms), two retained
-controls, and a frozen project-disjoint confirmation set. All valid challengers
-receive n=560. Its protected true-tail correction is a research hypothesis,
-not a proven novel algorithm or measured improvement. See its round document
-for setup, resume and evidence commands.
-Its first 384 training rollouts are saved; trajectory preparation stopped at a
-tokenizer return-type mismatch. The repair preserves those rollouts and the
-frozen contract; no challenger result is available yet.
+Checkpoint 16 freezes Round 35: AutoRound-200's +3/560 reused-set
+lead reverses on confirmation and hard65; all paired-state residuals regress.
+R34 remains the retained expanded-budget candidate, corroborated directionally
+against R13 on a separate 280-row confirmation. Round 36 now tests exact architecture/depth grafts under
+the TA-confirmed temperature-one, 32k policy and adds post-nomination AIME26,
+HMMT26 and RIMO-N335 evidence with raw failure taxonomy. Week 3 was skipped
+because no new robust submission was available.
 The Week-1 Track-1_40 finalization was implemented by
 `scripts/run_weekly_checkpoint1.sh`: it writes the real adaptive artifact,
 restores it through the submission path, verifies gate/checkpoint quality, runs

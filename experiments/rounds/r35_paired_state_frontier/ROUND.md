@@ -1,11 +1,21 @@
 # Round 35 — paired-state frontier
 
-Status: **BUILT, UNRUN**. Designed 2026-08-31. No new accuracy claim.
+Status: **COMPLETE — NO FRONTIER**. Designed 2026-08-31; completed 2026-09-01.
 
-The target to beat is the physical Round-34 `mlp4_v24k`: **507/560 (90.54%)**,
+The retained target is the physical Round-34 `mlp4_v24k`: **507/560 (90.54%)**,
 1,776,135,539 artifact bytes. R13's smaller 493/560 model remains a control.
-This round concentrates on B because R34 opened a coherent higher-capacity
-base; it does not restart collapsed A cold starts or claim all C ideas exhausted.
+This round concentrated on B because R34 opened a coherent higher-capacity
+base; it did not restart collapsed A cold starts or claim all C ideas exhausted.
+
+## Outcome
+
+AutoRound-200 led the reused checkpoint at 510/560, but reversed to 260/280
+versus R34's 261/280 on confirmation and 30/60 versus 34/60 on the 65k suite.
+It is not promoted. `v24_e8` tied R34 exactly. All four residual arms regressed;
+paired and tail variants lost 21 and 25 net questions (p=.00646 and .00102).
+Only nine training rollouts failed, so the guard was underpowered, while each
+paired fit changed over 3.14B restored weights. The maintained numerical and
+causal record is [archived-summary.json](archived-summary.json).
 
 ## The hypothesis and the nine challengers
 

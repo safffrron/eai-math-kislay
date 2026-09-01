@@ -35,7 +35,7 @@ input/output vocabulary storage.
 |   |         gate: Round13:164.46MB funds W3/W4/W8. R34 expanded-budget W10/W11 now fit but gate87/86 vsR13 90; broad MLP4/vocab24k wins507/560 vs493. Accounting gain is not entropy-codec novelty.
 |   `-- [+] Explicit checkpoint budget reinvestment  [bucket B]
 |             why: Round 34 uses 9,319,828,096 official BF16 weight-file bytes and floor(20%)=1,863,965,619 bytes, adding 181,565,619 over historical B. This is an accounting correction, not a new codec.
-|             gate: R34 MEASURED CANDIDATE: mlp4_v24k1,776,135,539B;507/560 vs493,34/60 hard vs29; p=.0649/.2668. 87.83MB headroom; exceeds old ceiling93.74MB. Keep R13 fallback; confirm independently and obtain denominator acceptance. GPU work done, CPU finalization pending.
+|             gate: R34 RETAINED: mlp4_v24k 1,776,135,539B; 507/560 vs493, 34/60 hard vs29. R35 exact replay and confirmation add +8/280 vs R13 with truncation9→3. 87.83MB headroom; exceeds old ceiling93.74MB. Official denominator acceptance remains open.
 |-- [+] Progressive A→B→C correction stream  [bucket A/B/C]
 |         why: JPEG2000-style frozen base plus enhancement passes is physically valid, but the tested answer-tail distortion field does not generalize: Round 19's independent/consensus/EOS/tail-plus rows score .914/.923/.927/.923.
 |         gate: MECHANISM FAILED REPLICATION. Keep the Round-18 .946 bitstream as an empirical artifact, but require a new ranking signal before any more C enhancement.
@@ -231,9 +231,12 @@ Sources: [TensorGPT](https://arxiv.org/abs/2307.00526), [Model fusion via optima
 |   |-- [ ] Large disjoint edge pool with correct-base trust region  [bucket B]
 |   |         why: After Round 34 capacity evidence, collect stochastic verifier-scored training rollouts and compare random RFT, Recover-LoRA selective KD, OXA confidence-selected MLE, corrected DPO and TrajFusion.
 |   |         gate: No new data/training is hidden in R34. Freeze common examples/split, preserve corrective suffixes, audit loss-active rows and require deterministic generation gains over the retained physical base.
-|   `-- [+] R35 protected paired-state residual regression  [bucket B]
-|             why: UNRUN system-identification hypothesis: regress teacher-minus-student outputs on compressed inputs at true head/middle/tail positions. Add zero-correction targets for already-correct student trajectories; rank16, local/paired/tail/guard controls.
-|             gate: 384 IDs split320/64; native full-context replay parity, actual late coverage, physical BF16 merge, active-module counts, all-valid n560 and sealed280 confirmation. New project combination, NOT an established novel algorithm; large stochastic preference pool remains open.
+|   |-- [x] R35 protected paired-state residual regression  [bucket B]
+|   |         why: FAILED system-identification hypothesis: regress teacher-minus-student outputs on compressed inputs at true head/middle/tail positions. Paired/tail lose 21/25 net at n560 (p=.00646/.00102); local/guard also regress.
+|   |         gate: Closed for independent linear residual fitting: >3.14B weights move from 1,920 positions and autoregressive behavior degrades. Only 9/384 student rollouts fail, so this does NOT close large failure-conditioned preference learning or native recurrent-state objectives.
+|   `-- [+] R36 quantizer-expert architecture crossover  [bucket B]
+|             why: Borrow mixture-of-experts selection and Viterbi path regularization without adding an inference expert: copy exact R34/AutoRound entries by MLP, GDN, full attention, depth or held-out activation cost.
+|             gate: Zero side information; duplicate paths rejected; TA-proxy T=1 plus deterministic safety and post-nomination AIME26/HMMT26/RIMO-N335. UNRUN; novelty claim limited to this project combination.
 |-- [x] LiftQuant dimensional lifting  [bucket B]
 |         why: Lift short vectors into larger binary sign vectors and decode through a shared projection. Distinct from NanoQuant low-rank binary bases; official Qwen3.5 and BitBLAS paths exist.
 |         gate: FAILED BOUNDED PORT: Round 28 NMSE .09027 and MSE 83.23% worse than its matched control; no whole-model artifact earned.

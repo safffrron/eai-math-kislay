@@ -3,25 +3,30 @@
 Working document. Every claim should be traceable to `RESULTS.md`,
 `EXPERIMENTS.md`, or a cited paper. Updated as results land.
 
-**Round 35 built, unrun:** nine physical B challengers and two controls.
-Three exact-body vocabulary controls disentangle R34; two official AutoRound
-arms test a canonical quantizer; four rank-16 residuals compare local,
-paired teacher/student, true-tail and protected-correct-state targets. Freeze
-384 training IDs (320/64), replay actual full contexts, and audit physically
-merged corrections. All valid arms get n=560; a fixed nominee plus controls
-then get a new project-disjoint 280-problem MATH confirmation and reused hard65.
-This does not exhaust large-scale preference learning or establish novelty.
-See [ROUND.md](../../experiments/rounds/r35_paired_state_frontier/ROUND.md) and
-the [primary-source review](../research/PAIRED-STATE-SURVEY-2026-08-31.md).
+**Round 36 built, unrun:** eight zero-overhead architecture grafts combine exact
+R34 and AutoRound-200 W4 entries by MLP/GDN/full attention, depth, held-out
+activation error, per-layer error and Viterbi-coherent depth path. Every valid
+arm gets n=100 under deterministic, neutral temperature-one and Qwen-card
+policies. Top four plus controls get matched n=560; only after nomination are
+AIME26, HMMT-Feb26 and RIMO-N335 exposed. The TA confirmed thinking mode,
+temperature 1 and 32k, but not the remaining sampling knobs, so the neutral
+policy is an explicit proxy. See the [round contract](../../experiments/rounds/r36_policy_architecture_frontier/ROUND.md)
+and [Qwen architecture delta](../research/QWEN35-ROUND36-ARCHITECTURE-NOTE.md).
 
-**Round 34 analyzed; CPU finalization pending:** `mlp4_v24k` is the best observed
+**Round 35 complete, no frontier:** R34 replayed exactly at 507/560.
+AutoRound-200 reached 510/560 but reversed by -1/280 confirmation and -4/60
+hard65. `v24_e8` tied R34. Every rank-16 residual regressed; paired/tail lost
+21/25 net with p=.00646/.00102. R34 remains the retained candidate. Only nine
+training rollouts failed, so failure-conditioned late preference learning is
+still open even though independent paired-state linear regression is closed.
+See [Checkpoint 16](../checkpoints/CHECKPOINT-16.md).
+
+**Round 34 retained and finalized:** `mlp4_v24k` is the best observed
 expanded-budget candidate at **507/560 vs R13 493/560**, and 34/60 vs 29/60 at
 65k. Its 1,776,135,539 bytes fit only the explicit resolved-weight B ceiling,
-not the historical one. Paired p=.0649 and p=.2668 plus development-set reuse
-mean independent confirmation remains necessary. The failed excerpt collector
-does not invalidate completed GPU results. Use `run_round34.sh --finalize-only`
-after pulling the fix; the later Round-35 build does not claim that server
-finalization has already been observed.
+not the historical one. Round 35 adds exact replay and a 280-row confirmation;
+R34 beats R13 by 8 there while cutting truncations 9→3. Evidence is
+directionally replicated, though no individual paired comparison is decisive.
 
 **Historical context:** R18 grouped-JSD B and R18 answer-tail C were published for
 both tracks. Rounds 25–26 have now completed the predeclared known-tree closure.

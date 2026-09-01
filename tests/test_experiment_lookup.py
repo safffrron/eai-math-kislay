@@ -27,3 +27,11 @@ def test_lookup_keeps_student_visited_research_open_after_round33() -> None:
     entries = LOOKUP.build_entries()
     matches = LOOKUP.search_entries(entries, "student visited long horizon", status="OPEN")
     assert any("behavioral training" in row.label for row in matches)
+
+
+def test_lookup_archives_round35_and_indexes_round36_changed_premise() -> None:
+    entries = LOOKUP.build_entries()
+    failed = LOOKUP.search_entries(entries, "paired state residual regression", status="DEAD")
+    assert any("21/25" in row.detail for row in failed)
+    crossover = LOOKUP.search_entries(entries, "policy matched architecture crossover", status="BUILT")
+    assert any("Round 36" in row.label for row in crossover)

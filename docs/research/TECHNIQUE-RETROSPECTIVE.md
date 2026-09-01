@@ -1,6 +1,6 @@
-# Technical retrospective after Round 34
+# Technical retrospective after Round 35
 
-This is the mechanism-level view of rounds 1–34 and the Week-2 submission.
+This is the mechanism-level view of rounds 1–35 and the Week-2 submission.
 Chronological details remain in each round document. Here, a technique
 counts as a model improvement only when a physically valid artifact improves
 generation—not when a proxy loss, nominal bit count, or uncharged model moves.
@@ -452,3 +452,26 @@ The next useful experiment must optimize global compressed-model trajectories,
 recurrent state, or another genuinely new behavioral object. A new transform,
 exception budget, seed, rank, or decoding setting would be local optimization
 of a failure mode that is now reproduced five ways.
+
+## Round 35: reconstruction is not behavior
+
+Round 35 gives the cleanest negative evidence against another local correction
+sweep. Exact replay removes runtime drift. Learned AutoRound is genuinely
+healthier than its RTN control, yet its +3/560 reused-set lead becomes -1/280
+on confirmation and -4/60 on hard65. Embedding W8 exactly ties R34. The paired
+and tail residuals significantly regress despite using complete contexts and
+moving nearly the whole body. Their target predicts instantaneous linear
+outputs, not the recurrent state/policy distribution produced after thousands
+of autoregressive steps.
+
+The round also exposes a data failure: R34 solves 375 of 384 training rollouts,
+leaving nine negatives. A correct-base guard cannot learn failure repair from
+that population. This does not reopen early-prefix LoRA variants; it says a
+future behavioral learner needs a deliberately hard, disjoint edge pool and
+native final-window/recurrent-state credit.
+
+Finally, the development aggregate is unevenly saturated. MATH-500 is 475/500
+and supplies 89% of rows, while AIME/HMMT is 32/60. Optimizing the aggregate can
+select tiny MATH fluctuations while hiding the actual hard frontier. Round 36
+therefore separates sampling-policy robustness, architecture attribution and
+post-nomination hard evaluation instead of adding another reconstruction loss.

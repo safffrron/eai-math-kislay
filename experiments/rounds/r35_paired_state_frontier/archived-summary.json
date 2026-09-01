@@ -1,0 +1,37 @@
+{
+  "status": "complete_no_frontier",
+  "decision": "Retain R34. AutoRound-200 led the reused checkpoint by 3/560 but reversed on confirmation and 65k hard problems; every paired-state residual arm regressed.",
+  "frontier": {"candidate": "r34", "checkpoint_correct": 507, "checkpoint_n": 560, "accuracy": 0.9053571428571429, "charged_bytes": 1776292555},
+  "r34_vs_r13": {
+    "checkpoint": {"net": 14, "p": 0.06491},
+    "confirmation": {"net": 8, "p": 0.11532},
+    "termination65": {"net": 5, "p": 0.26685},
+    "interpretation": "Directionally consistent across three suites; most checkpoint gain is reduced truncation, not higher accuracy conditional on finishing."
+  },
+  "best_challenger": {
+    "candidate": "ar_200", "checkpoint_correct": 510, "checkpoint_n": 560,
+    "confirmation_correct": 260, "confirmation_n": 280,
+    "termination65_correct": 30, "termination65_n": 60,
+    "paired_vs_r34": {"checkpoint": 3, "confirmation": -1, "termination65": -4},
+    "decision": "not promoted"
+  },
+  "residual_arms": {
+    "local_r16": {"accuracy": 0.8875, "net_vs_r34": -10, "p": 0.17417},
+    "paired_r16": {"accuracy": 0.8678571428571429, "net_vs_r34": -21, "p": 0.00646},
+    "tail_r16": {"accuracy": 0.8607142857142858, "net_vs_r34": -25, "p": 0.00102},
+    "guard_r16": {"accuracy": 0.8857142857142857, "net_vs_r34": -11, "p": 0.11728}
+  },
+  "mechanism_findings": [
+    "v24_e8 exactly tied R34 at 507/560, closing embedding precision as the missing mechanism on this body",
+    "AutoRound learned rounding beat its RTN control by 12/560 but did not generalize beyond the reused selection set",
+    "only nine of 384 R34 training rollouts failed, so correct-state protection and late-failure fitting were underpowered",
+    "complete-sequence capture was required; cached and full Qwen3.5 hybrid states were not within the frozen 2% input threshold",
+    "paired/tail residuals changed over 3.16B weights and caused significant regressions, so local output reconstruction did not preserve autoregressive behavior"
+  ],
+  "benchmark_diagnosis": {
+    "math500": "475/500 (95.0%); dominant and near saturation",
+    "aime25_hmmt25": "32/60 (53.3%); not saturated",
+    "checkpoint_failures": "53 total = 16 truncations + 37 finished wrong",
+    "conclusion": "The aggregate checkpoint is saturated unevenly, not globally. Add balanced contemporary hard evaluation and explicit failure taxonomy."
+  }
+}

@@ -1,40 +1,27 @@
-# Handoff — Round 34 candidate; Round 35 running, trajectory repair
+# Handoff — R34 retained; Round 36 policy/architecture frontier built
 
-Round 34 is analyzed in its `ROUND.md` and `archived-summary.json`: all eight
-physical candidates and 24 evaluation runs finished. The collector then failed
-at 58/60 stages after 6h31m. The repaired CPU-only
-`./scripts/run_round34.sh --finalize-only` validates saved evidence, completes
-the report, and cleans only R34 reproducible intermediates. Do not rerun GPU
-work. Completion remains unobserved until the server finalizes.
+Round 35 completed all 56 stages in 9h45m. R34 replayed exactly at 507/560.
+AutoRound-200 was the reused-set nominee at 510/560, but scored 260/280 versus
+R34's 261/280 on confirmation and 30/60 versus 34/60 on hard65. It is not a
+frontier. All paired-state residuals regress; paired/tail losses are significant.
 
-**Best observed: `mlp4_v24k`, 507/560 vs R13 493/560; hard 65k 34/60 vs 29/60.**
+**Retained best: `mlp4_v24k`, 507/560 vs R13 493/560; hard 65k 34/60 vs 29/60.**
 The artifact is 1,776,135,539 bytes, under the explicit resolved-weight B ceiling
-but 93,735,539 over the historical one. It is a candidate, not an independently
-confirmed generalization gain (paired p=.0649; hard p=.2668) or submission freeze.
-R13 and the existing C artifact remain retained controls. The supplied evidence
-does not include candidate SHA values or raw paired excerpts; obtain these from
-the corrected collector before submission packaging.
+but 93,735,539 over the historical one. R35 adds confirmation: R34 beats R13 by
+8/280 and reduces truncation from 9 to 3, directionally corroborating the main
+and hard65 gains without making any individual paired comparison significant.
+R13 and the existing C artifact remain retained controls.
 
-**Round 35 is in progress:** [full contract, interruption and resume commands](../experiments/rounds/r35_paired_state_frontier/ROUND.md).
-Nine B challengers cover the exact-body 24k/30k × W4/W8 embedding attribution,
-official AutoRound RTN/200-step comparison, and rank-16 local/paired/true-tail/
-protected-correct-state residual regression. All valid candidates get n=100
-and n=560; then a frozen nominee and both controls get 280 project-disjoint
-MATH problems and the reused 60-problem 65k diagnostic. New model performance
-is unknown. [Research and novelty boundaries](research/PAIRED-STATE-SURVEY-2026-08-31.md).
-The 2026-08-31 live log completes 5/56 stages: all 384 training rollouts are
-saved (`.977` accuracy; not a held-out result), then trajectory preparation
-fails on `BatchEncoding + list`. Exact token-ID normalization is repaired,
-along with the independent CPU-smoke FLA kernel failure. The runner now repeats
-both behavioral smokes even in its install-free `--check-only` preflight.
-After pulling, resume `run_round35.sh 2,3 data/traces.jsonl`; completed rollouts
-are verified and reused. Keep snapshots, evidence and `.work/r35` unchanged.
-The repaired server resume and downstream candidate performance are not yet observed.
-The runner uses 92% vLLM memory, 30-minute heartbeats, explicit build-error
-reporting, frozen inputs/shard count and bounded dense-restore cleanup.
+**Round 36 is built:** [contract and commands](../experiments/rounds/r36_policy_architecture_frontier/ROUND.md).
+It tests eight exact R34/AutoRound architecture grafts, three generation
+policies at n=100, and matched deterministic/TA-proxy n=560 evidence. Nomination
+is frozen before AIME26, HMMT-Feb26 and RIMO-N335 are downloaded. The collector
+now preserves categorized raw failures, not only final aggregates. Resume with
+the identical `run_round36.sh 2,3 data/traces.jsonl`; setup performs all local
+smokes first, completed stages are immutable, and vLLM uses 92% per GPU.
 
-A factual briefing for someone picking this up cold. Checkpoints 7–15 cover
-Rounds 19–33. Round 27's immutable reset and Rounds 28–34's evidence
+A factual briefing for someone picking this up cold. Checkpoints 7–16 cover
+Rounds 19–35. Round 27's immutable reset and Rounds 28–35's evidence
 are in their respective `archived-summary.json` files. Earlier checkpoint
 documents remain frozen historical snapshots.
 
@@ -72,9 +59,10 @@ B/20% and C/40% artifacts to both tracks. Lower targets have an undisclosed
 point advantage; official evaluation will determine how it trades against
 accuracy. A is paused because every candidate remains at zero accuracy.
 
-Retraining and custom compression/decompression are allowed. Research runs use
-a 32,768-token cap; the submitted evaluator defaults to 65,536 while remaining
-configurable. Round 27 resolved the byte counts: text-only is 8,412,000,000
+Retraining and custom compression/decompression are allowed. The TA confirmed
+official evaluation uses thinking mode, temperature 1, a 32,768-token cap and
+accuracy. Our submitted script's higher configurable default does not change
+their override. Round 27 resolved the byte counts: text-only is 8,412,000,000
 bytes, HF BF16 weight files are 9,319,828,096 bytes, and all repository files
 total 9,342,907,469 bytes. Round 34 explicitly uses the stricter HF weight-file
 reading of “original checkpoint”: floor(20% × 9,319,828,096) = 1,863,965,619

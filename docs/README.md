@@ -8,7 +8,7 @@ source of truth.
 ## Navigation
 
 - [`HANDOFF.md`](HANDOFF.md): current factual handoff and retained frontier.
-- [`checkpoints/`](checkpoints/): frozen research checkpoints 1–15.
+- [`checkpoints/`](checkpoints/): frozen research checkpoints 1–16.
 - [`weekly/`](weekly/): immutable Week-1 and Week-2 submission records.
 - [`planning/`](planning/): the current experiment plan and decision log, plus
   the historical Week-3 closure campaign (Week 3 had no submission).
@@ -22,6 +22,10 @@ source of truth.
   The [paired-state survey](research/PAIRED-STATE-SURVEY-2026-08-31.md)
   motivates Round 35 and distinguishes canonical methods, new project
   hypotheses and genuine algorithmic novelty claims.
+  The [Qwen3.5 architecture delta](research/QWEN35-ROUND36-ARCHITECTURE-NOTE.md)
+  records the recurrent/full-attention consequence used by Round 36, and the
+  [Round-35 frontier diagnosis](research/ROUND35-FRONTIER-DIAGNOSIS-2026-09-01.md)
+  covers saturation, failures and the changed-premise research queue.
 - [`operations/`](operations/): naming, retention, and workspace conventions.
 - `generated/`: ignored reproducible views produced from tracked records and
   topology (`RESULTS.md` and `EXPERIMENTS.md`).
@@ -46,16 +50,12 @@ The command covers exact records, method-tree decisions, round archives, round
 briefs, and checkpoints. Closed matches require an explicit changed premise;
 exact configurations must not be repeated accidentally.
 
-Current durable state: [Checkpoint 15](checkpoints/CHECKPOINT-15.md) records
-Round 33's deterministic replay success and invalid one-pair preference test.
-[Round 34](../experiments/rounds/r34_resolved_precision/ROUND.md) records the
-eight-arm physical suite: `mlp4_v24k` reaches 507/560 vs R13's 493/560, and
-34/60 vs 29/60 at 65k. This is a provisional expanded-budget candidate;
-independent confirmation and official denominator acceptance remain open.
-GPU work finished; CPU collection/cleanup is pending and needs no GPU rerun.
-The next suite, [Round 35](../experiments/rounds/r35_paired_state_frontier/ROUND.md),
-is built but unrun: nine challengers, all-valid n=560 evaluation, and a separate
-project-disjoint confirmation stage. There is no new measured frontier yet.
+Current durable state: [Checkpoint 16](checkpoints/CHECKPOINT-16.md) records
+Round 35. R34 remains the frontier at 507/560; AutoRound-200's +3 selection
+result reverses on confirmation/hard65 and all paired-state residuals regress.
+The next suite, [Round 36](../experiments/rounds/r36_policy_architecture_frontier/ROUND.md),
+tests zero-overhead architecture grafts under temperature-one evaluation and
+freezes contemporary hard benchmarks only after nomination.
 
 The first two outputs are intentionally ignored because GPU and local machines
 can regenerate them independently. The cross-domain tree is tracked because it
