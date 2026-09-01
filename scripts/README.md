@@ -25,6 +25,10 @@ risk without improving experimental evidence.
   exact packed-layout/runtime checks, and validated CPU-only finalization.
   After the report-stage interruption, use `./scripts/run_round34.sh --finalize-only`
   to finish without GPU initialization or re-evaluation.
+- `139_`–`151_`: Rounds 35–36 paired-state capture, architecture grafting,
+  policy-matched evaluation, and dry-run-first cleanup of the superseded
+  Round 27–33 checkpoint payloads. The cleanup is allow-listed and does not
+  touch any live Round-36 input or output.
 - `setup_roundNN.sh`, `run_roundNN.sh`: resumable per-round server entry points.
 - `render_*.py`, `results.py`: documentation views derived from tracked sources.
 - Unnumbered compatibility tools (`run_sharded.sh`, `fix_g64_dirs.py`, and
