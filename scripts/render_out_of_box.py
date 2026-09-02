@@ -529,7 +529,7 @@ FIELDS: list[dict] = [
                             "status": "BUILT",
                             "bucket": "B",
                             "note": "Borrow mixture-of-experts selection and Viterbi path regularization without adding an inference expert: copy exact R34/AutoRound entries by MLP, GDN, full attention, depth or held-out activation cost.",
-                            "gate": "Zero side information; duplicate paths rejected; TA-proxy T=1 plus deterministic safety and post-nomination AIME26/HMMT26/RIMO-N335. UNRUN; novelty claim limited to this project combination.",
+                            "gate": "Zero side information; duplicate paths rejected; TA-proxy T=1 plus deterministic safety and post-nomination fresh RIMO-N335. AIME26/HMMT26 are historical rechecks; novelty claim is limited to this project combination.",
                         },
                     ],
                 },

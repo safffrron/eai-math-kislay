@@ -7,8 +7,9 @@ Working document. Every claim should be traceable to `RESULTS.md`,
 R34 and AutoRound-200 W4 entries by MLP/GDN/full attention, depth, held-out
 activation error, per-layer error and Viterbi-coherent depth path. Every valid
 arm gets n=100 under deterministic, neutral temperature-one and Qwen-card
-policies. Top four plus controls get matched n=560; only after nomination are
-AIME26, HMMT-Feb26 and RIMO-N335 exposed. The TA confirmed thinking mode,
+policies. Top four plus controls get matched n=560; only after nomination is
+fresh RIMO-N335 exposed. The already-used Week-2 AIME26/HMMT-Feb26 holdout is
+kept only as a labelled historical second-seed recheck. The TA confirmed thinking mode,
 temperature 1 and 32k, but not the remaining sampling knobs, so the neutral
 policy is an explicit proxy. See the [round contract](../../experiments/rounds/r36_policy_architecture_frontier/ROUND.md)
 and [Qwen architecture delta](../research/QWEN35-ROUND36-ARCHITECTURE-NOTE.md).

@@ -57,18 +57,19 @@ object: the deployed recurrent trajectory.
 ## Is a new benchmark needed?
 
 Yes, for diagnosis—not to replace the hidden evaluator or to tune indefinitely.
-The correct response is a frozen, balanced hard audit exposed after candidate
-selection. AIME 2026 has 30 integer-answer problems and HMMT February 2026 has
-33 exact-answer problems
+The correct response is a frozen hard audit exposed after candidate selection.
+AIME 2026 has 30 integer-answer problems and HMMT February 2026 has 33
+exact-answer problems, but both were already used as the Week-2 holdout and
+therefore serve only as historical robustness checks
 ([AIME dataset](https://huggingface.co/datasets/MathArena/aime_2026),
 [HMMT dataset](https://huggingface.co/datasets/MathArena/hmmt_feb_2026)). RIMO-N
 adds 335 redesigned Olympiad problems with single-integer answers precisely
 because older MATH-style suites are saturated and proof grading is unreliable
 ([RIMO paper](https://arxiv.org/abs/2509.07711),
-[dataset](https://huggingface.co/datasets/ziye2chen/RIMO)). These 398 rows are
-large enough to expose whether a candidate repairs hard reasoning or merely
-moves MATH-500 noise. They remain secondary: the TA's hidden accuracy is the
-actual objective.
+[dataset](https://huggingface.co/datasets/ziye2chen/RIMO)). Its 335 rows are the
+genuinely project-disjoint post-nomination evidence for whether a candidate
+repairs hard reasoning or merely moves MATH-500 noise. All remain secondary:
+the TA's hidden accuracy is the actual objective.
 
 ## Changed-premise sequence
 

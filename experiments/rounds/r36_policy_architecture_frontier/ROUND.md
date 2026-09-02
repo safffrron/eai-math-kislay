@@ -21,8 +21,10 @@ Three problems in the previous search are addressed together:
    independently and regressed. Here, exact AutoRound-200 entries are grafted
    into R34 by causal region and depth with zero extra inference state.
 3. The old 560 aggregate is 89% MATH-500 and R34 is already 95% there. After
-   nomination is frozen, the winner and controls are evaluated on 2026 AIME,
-   2026 HMMT and RIMO-N335. Fresh data cannot influence the initial selection.
+   nomination is frozen, the winner and controls are evaluated on genuinely
+   project-disjoint RIMO-N335. AIME 2026 and HMMT-February 2026 were already
+   the Week-2 holdout; they receive a labelled second-seed robustness recheck
+   and are never represented as fresh evidence.
 
 ## Eight challengers
 
@@ -53,10 +55,11 @@ new mathematical primitive.
 - Top four plus both controls: n=560 under deterministic and both temperature-one policies.
 - Nominate by 40% neutral T1 + 40% Qwen T1 + 20% deterministic score, rejecting
   a challenger more than one deterministic point below R34.
-- Only after nomination, freeze 398 new hard problems: AIME 2026 (30), HMMT
-  February 2026 (33), and RIMO-N (335 integer-answer Olympiad problems). Run
-  nominee, R34 and AutoRound-200 once on all 398 and with a second stochastic
-  seed on the 63 contemporary contest problems.
+- Only after nomination, freeze RIMO-N335 as the new hard audit. Run the
+  nominee, R34 and AutoRound-200 on those 335 integer-answer Olympiad problems.
+- Separately rerun the frozen 63-problem Week-2 AIME26/HMMT-Feb26 holdout with
+  a second stochastic seed. This is historical robustness evidence, not a new
+  holdout and not part of candidate nomination.
 
 The final collector reports paired flips plus raw failure records. It separates
 finished wrong answers, parse failures, ordinary truncations and probable
@@ -84,7 +87,7 @@ stage boundaries and one heartbeat per 30 minutes.
 
 There are 94 manifest stages including explicit skips. Expected useful work is
 roughly 8 artifact builds, 30 n=100 policy evaluations, 18 n=560 evaluations
-and 6 fresh evaluations: at most 14,463 problem-generations. Two RTX 6000 Ada
+and 6 post-nomination evaluations: at most 14,274 problem-generations. Two RTX 6000 Ada
 GPUs are used as independent evaluation shards at 92% vLLM memory. Packing and
 proxy selection are CPU/single-GPU phases, so utilization is not continuous.
 Budget **roughly 48–84 hours**, driven by stochastic long generations and the

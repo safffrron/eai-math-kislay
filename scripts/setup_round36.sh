@@ -17,7 +17,8 @@ required=["checkpoints/r34/artifacts/mlp4_v24k.ptz","checkpoints/r35/artifacts/a
           "checkpoints/r35/fields/teacher/complete.json","checkpoints/r35/fields/teacher/metadata.json",
           "checkpoints/r34/artifacts/mlp4_v24k.ptz.keep_ids.json",
           "checkpoints/r35/artifacts/ar_200.ptz.keep_ids.json",
-          "data/r27_reset/gate.jsonl","data/r27_reset/checkpoint.jsonl","data/traces.jsonl"]
+          "data/r27_reset/gate.jsonl","data/r27_reset/checkpoint.jsonl",
+          "data/r27_reset/legacy_holdout_dev.jsonl","data/traces.jsonl"]
 missing=[p for p in required if not Path(p).is_file()]
 if missing: raise SystemExit("Round 36 retained inputs missing:\n  " + "\n  ".join(missing))
 try:

@@ -15,8 +15,9 @@ R13 and the existing C artifact remain retained controls.
 **Round 36 is built:** [contract and commands](../experiments/rounds/r36_policy_architecture_frontier/ROUND.md).
 It tests eight exact R34/AutoRound architecture grafts, three generation
 policies at n=100, and matched deterministic/TA-proxy n=560 evidence. Nomination
-is frozen before AIME26, HMMT-Feb26 and RIMO-N335 are downloaded. The collector
-now preserves categorized raw failures, not only final aggregates. Resume with
+is frozen before genuinely project-disjoint RIMO-N335 is downloaded. The prior
+Week-2 AIME26/HMMT-Feb26 holdout is explicitly only a historical second-seed
+recheck. The collector preserves categorized raw failures, not only final aggregates. Resume with
 the identical `run_round36.sh 2,3 data/traces.jsonl`; setup performs all local
 smokes first, completed stages are immutable, and vLLM uses 92% per GPU.
 

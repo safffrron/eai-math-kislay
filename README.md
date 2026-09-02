@@ -52,8 +52,9 @@ Checkpoint 16 freezes Round 35: AutoRound-200's +3/560 reused-set
 lead reverses on confirmation and hard65; all paired-state residuals regress.
 R34 remains the retained expanded-budget candidate, corroborated directionally
 against R13 on a separate 280-row confirmation. Round 36 now tests exact architecture/depth grafts under
-the TA-confirmed temperature-one, 32k policy and adds post-nomination AIME26,
-HMMT26 and RIMO-N335 evidence with raw failure taxonomy. Week 3 was skipped
+the TA-confirmed temperature-one, 32k policy and adds genuinely fresh
+post-nomination RIMO-N335 evidence plus a labelled recheck of the historical
+AIME26/HMMT26 holdout, with raw failure taxonomy. Week 3 was skipped
 because no new robust submission was available.
 The Week-1 Track-1_40 finalization was implemented by
 `scripts/run_weekly_checkpoint1.sh`: it writes the real adaptive artifact,

@@ -236,7 +236,7 @@ Sources: [TensorGPT](https://arxiv.org/abs/2307.00526), [Model fusion via optima
 |   |         gate: Closed for independent linear residual fitting: >3.14B weights move from 1,920 positions and autoregressive behavior degrades. Only 9/384 student rollouts fail, so this does NOT close large failure-conditioned preference learning or native recurrent-state objectives.
 |   `-- [+] R36 quantizer-expert architecture crossover  [bucket B]
 |             why: Borrow mixture-of-experts selection and Viterbi path regularization without adding an inference expert: copy exact R34/AutoRound entries by MLP, GDN, full attention, depth or held-out activation cost.
-|             gate: Zero side information; duplicate paths rejected; TA-proxy T=1 plus deterministic safety and post-nomination AIME26/HMMT26/RIMO-N335. UNRUN; novelty claim limited to this project combination.
+|             gate: Zero side information; duplicate paths rejected; TA-proxy T=1 plus deterministic safety and post-nomination fresh RIMO-N335. AIME26/HMMT26 are historical rechecks; novelty claim is limited to this project combination.
 |-- [x] LiftQuant dimensional lifting  [bucket B]
 |         why: Lift short vectors into larger binary sign vectors and decode through a shared projection. Distinct from NanoQuant low-rank binary bases; official Qwen3.5 and BitBLAS paths exist.
 |         gate: FAILED BOUNDED PORT: Round 28 NMSE .09027 and MSE 83.23% worse than its matched control; no whole-model artifact earned.

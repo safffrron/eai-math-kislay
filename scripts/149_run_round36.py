@@ -47,7 +47,7 @@ class Runner:
         self.tasks=["preflight"]+[f"build-{n}" for n in CHALLENGERS]+["proxy"]
         self.tasks += [f"gate-{n}-{p}" for n in ALL for p in POLICIES]+["screen"]
         self.tasks += [f"main-{n}-{p}" for n in ALL for p in POLICIES]+["nominate","benchmarks"]
-        self.tasks += [f"fresh-{n}-{s}" for n in ALL for s in ("fresh398_s1","contest63_s2")]+["finalize"]
+        self.tasks += [f"audit-{n}-{s}" for n in ALL for s in ("rimo335_s1","contest63_s2")]+["finalize"]
         self.state=json.loads(self.state_file.read_text()) if self.state_file.exists() else {"complete":{},"started":time.time()}
         self.env=dict(os.environ); self.env.pop("CUDA_VISIBLE_DEVICES",None)
         self.env.update(VLLM_ENABLE_V1_MULTIPROCESSING="0", EAIMATH_LOG_DIR=str(self.logs),
@@ -96,7 +96,7 @@ class Runner:
         atomic_json(marker,contract); return out
 
     def evaluate(self,name,suite,snapshot,count,policy,seed):
-        key=f"{suite}-{name}-{policy}" if suite in {"gate","main"} else f"fresh-{name}-{suite}"
+        key=f"{suite}-{name}-{policy}" if suite in {"gate","main"} else f"audit-{name}-{suite}"
         tag=f"{name}_{suite}_{policy}" if suite in {"gate","main"} else f"{name}_{suite}"
         if (EVIDENCE/tag/"summary.json").exists():
             try: self.collector.verify(EVIDENCE,tag,snapshot,count,policy,seed)
@@ -120,7 +120,14 @@ class Runner:
         contract={"format":"eaimath-r36-contract-v1","files":{str(p):sha256(p) for p in files},
                   "gpus":len(self.gpus),"ceiling":1_863_965_619,"max_tokens":32768,"policies":POLICIES}
         path=STATE/"contract.json"
-        if path.exists() and json.loads(path.read_text()) != contract: raise ValueError("frozen R36 contract changed; GPU IDs may change, GPU count/settings/files may not")
+        if path.exists() and json.loads(path.read_text()) != contract:
+            previous = json.loads(path.read_text())
+            if previous.get("gpus") != contract["gpus"]:
+                raise ValueError(
+                    f"Round 36 was frozen for {previous.get('gpus')} GPUs, but this command supplied "
+                    f"{contract['gpus']}; GPU IDs may change, but resume with the same GPU count"
+                )
+            raise ValueError("frozen R36 inputs/settings changed; completed evidence cannot be mixed")
         atomic_json(path,contract); atomic_json(EVIDENCE/"contract.json",contract)
 
     def execute(self):
@@ -155,9 +162,9 @@ class Runner:
         finals=list(CONTROLS)+nominee
         for name in ALL:
             if name not in finals:
-                for suite in ("fresh398_s1","contest63_s2"): self.mark(f"fresh-{name}-{suite}","not nominee/control")
+                for suite in ("rimo335_s1","contest63_s2"): self.mark(f"audit-{name}-{suite}","not nominee/control")
                 continue
-            self.evaluate(name,"fresh398_s1",Path("data/r36/fresh398.jsonl"),398,"ta",3602)
+            self.evaluate(name,"rimo335_s1",Path("data/r36/rimo335.jsonl"),335,"ta",3602)
             self.evaluate(name,"contest63_s2",Path("data/r36/contest63.jsonl"),63,"ta",3603)
         self.run("finalize",[sys.executable,"scripts/148_collect_round36.py","collect"])
         print((self.logs/"finalize.log").read_text(),flush=True)

@@ -135,9 +135,10 @@ def collect(root=EVIDENCE):
     screen_report, nomination = json.loads((root/"screen.json").read_text()), json.loads((root/"nomination.json").read_text())
     nominee = nomination["selected"][0] if nomination["selected"] else None
     names = list(CONTROLS)+screen_report["selected"]
-    summary = {"format": "eaimath-r36-evidence-v1", "screen": screen_report,
-               "nomination": nomination, "physical": {}, "main": {}, "fresh": {}, "failures": {}}
-    print("ROUND 36 EVIDENCE\ndesign: architecture grafts + TA-matched stochastic policy + fresh hard benchmarks")
+    summary = {"format": "eaimath-r36-evidence-v2", "screen": screen_report,
+               "nomination": nomination, "physical": {}, "main": {},
+               "post_nomination": {}, "failures": {}}
+    print("ROUND 36 EVIDENCE\ndesign: architecture grafts + TA-matched stochastic policy + fresh RIMO audit")
     for name in ALL:
         path = root/"physical"/f"{name}.json"
         if path.exists(): summary["physical"][name] = json.loads(path.read_text())
@@ -148,24 +149,24 @@ def collect(root=EVIDENCE):
             summary["main"][name][policy] = metrics
             print(f"{name:14} main/{policy:3} acc={metrics['accuracy']:.4f} parse={metrics['parse_rate']:.4f} trunc={metrics['truncation_rate']:.4f} tok={metrics['mean_generated_tokens']:.0f}")
     for name in list(CONTROLS)+([nominee] if nominee else []):
-        summary["fresh"][name] = {}
-        for seed, snap, suffix in ((3602, Path("data/r36/fresh398.jsonl"), "fresh398_s1"),
+        summary["post_nomination"][name] = {}
+        for seed, snap, suffix in ((3602, Path("data/r36/rimo335.jsonl"), "rimo335_s1"),
                                   (3603, Path("data/r36/contest63.jsonl"), "contest63_s2")):
-            tag=f"{name}_{suffix}"; metrics=verify(root, tag, snap, 398 if "398" in suffix else 63, "ta", seed)
-            summary["fresh"][name][suffix]=metrics
+            tag=f"{name}_{suffix}"; metrics=verify(root, tag, snap, 335 if "335" in suffix else 63, "ta", seed)
+            summary["post_nomination"][name][suffix]=metrics
             print(f"{name:14} {suffix:12} acc={metrics['accuracy']:.4f} parse={metrics['parse_rate']:.4f} trunc={metrics['truncation_rate']:.4f}")
         for suffix, snap in (("main_ta", Path("data/r27_reset/checkpoint.jsonl")),
-                             ("fresh398_s1", Path("data/r36/fresh398.jsonl"))):
+                             ("rimo335_s1", Path("data/r36/rimo335.jsonl"))):
             summary["failures"][f"{name}/{suffix}"] = audit_failures(root, f"{name}_{suffix}", snap)
             audit = summary["failures"][f"{name}/{suffix}"]
             print(f"FAILURES {name}/{suffix}: {json.dumps(audit['counts'], sort_keys=True)}")
-            if suffix == "fresh398_s1":
+            if suffix == "rimo335_s1":
                 for row in audit["examples"][:8]:
                     problem = " ".join(str(row["problem"]).split())[:150]
                     tail = " ".join(str(row["response_tail"]).split())[-220:]
                     print(f"  {row['id']} [{row['kind']}; {row['problem_type'] or row['source']}] gold={row['gold']} parsed={row['parsed']} tok={row['tokens']} :: {problem} :: tail={tail}")
     if nominee:
-        for suite in ("main_ta", "fresh398_s1", "contest63_s2"):
+        for suite in ("main_ta", "rimo335_s1", "contest63_s2"):
             summary.setdefault("paired", {})[suite] = paired(raw(root, f"r34_{suite}"), raw(root, f"{nominee}_{suite}"))
             row=summary["paired"][suite]; print(f"{nominee} vs R34 {suite}: +{len(row['gained'])}/-{len(row['lost'])}, net={row['net']:+d}, p={row['exact_mcnemar_p']:.5f}")
     summary["status"] = "COMPLETE"

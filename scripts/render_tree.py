@@ -677,11 +677,11 @@ BUCKET_TREES: dict[str, dict] = {
             },
             {
                 "label": "Round 36: policy-matched architecture crossover",
-                "note": "BUILT, UNRUN: exact R34/AutoRound W4 entry grafts by MLP/GDN/full-attention, depth, activation error, layer error and Viterbi-coherent path. Select under disclosed T=1/32k plus deterministic safety; confirm on fresh AIME26/HMMT26/RIMO-N335",
+                "note": "BUILT: exact R34/AutoRound W4 entry grafts by MLP/GDN/full-attention, depth, activation error, layer error and Viterbi-coherent path. Select under disclosed T=1/32k plus deterministic safety; confirm on fresh RIMO-N335 and label AIME26/HMMT26 as a historical recheck",
                 "status": "BUILT",
                 "children": [
                     {"label": "zero-overhead quantizer expert graft", "note": "No adapter or new runtime state: copy exact GPTQ entries between identical-schema parents; nonbody and 24k vocabulary are frozen. Duplicate paths are rejected", "status": "BUILT"},
-                    {"label": "TA-policy and hard-benchmark reset", "note": "T=1/32k is confirmed; undisclosed sampling knobs remain an explicit neutral proxy. Old 560 is 89% MATH500 at 95% accuracy, so fresh398 is exposed only after nomination", "status": "BUILT"},
+                    {"label": "TA-policy and hard-benchmark reset", "note": "T=1/32k is confirmed; undisclosed sampling knobs remain an explicit neutral proxy. Old 560 is 89% MATH500 at 95% accuracy, so fresh RIMO-N335 is exposed only after nomination", "status": "BUILT"},
                 ],
             },
         ],
