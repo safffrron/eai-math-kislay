@@ -1,4 +1,11 @@
-# Handoff — R34 retained after Round 36 fresh-audit rejection
+# Handoff — Round 37 HART-Q checkpoint built on retained R34
+
+Round 37 is built but not yet executed. Its 73 resumable stages use a five-arm
+full-prefix late-trajectory recovery ladder, exact physical Bucket-B charging,
+two disclosed-temperature policies, and post-nomination RIMO/contest audits.
+It also resolves the outstanding `x_gdn` hard comparison. No result or
+Checkpoint 18 exists until the returned evidence is analyzed. See the
+[Round-37 design](../experiments/rounds/r37_hart_checkpoint/ROUND.md).
 
 The 3 September post-R36 audit concludes that the explored local/PTQ basin is
 saturated, not that the global compression problem is solved. Plain ZIP is

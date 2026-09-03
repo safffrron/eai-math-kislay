@@ -263,17 +263,17 @@ FIELDS: list[dict] = [
                 },
                 {
                     "label": "One-layer lookahead plus native GDN transition fidelity",
-                    "status": "OPEN",
+                    "status": "BUILT",
                     "bucket": "B",
-                    "note": "Faithfully reproduce LAQuant's next-teacher-block loss, then separately preserve recurrent erase/write gates and state transitions on detached long-prefix suffixes. Qwen3.5 has 24 GDN and only eight full-attention mixers.",
-                    "gate": "Canonical lookahead must be a matched control. Promote the GDN extension only on exact-TA-policy generation and a frozen hard split, never from state RMSE alone.",
+                    "note": "Round 37 builds a practical fixed-rate LoRA bridge: downstream residual boundaries after every three-GDN/one-attention group are matched on detached full-prefix suffixes, with an isolated GDN-only arm. Qwen3.5 has 24 GDN and only eight full-attention mixers.",
+                    "gate": "AWAITING R37. This is a recovery surrogate, not a faithful LAQuant code-QAT reproduction. Promote only on exact-TA-policy generation and frozen hard paired evidence; faithful direct-code Eq.7 remains open if the bridge works.",
                 },
                 {
                     "label": "HART-Q hazard-aware recurrent trajectory quantization",
-                    "status": "OPEN",
+                    "status": "BUILT",
                     "bucket": "B",
-                    "note": "Jointly optimize one-layer lookahead, native memory-state fidelity, low-entropy symbolic margins, loop/EOS hazard, a correct-path trust region and actual encoded bytes on student-visited 32k trajectories.",
-                    "gate": "Working project hypothesis, not a novelty claim. Require sufficient problem-disjoint failures, exact physical packing, paired accuracy gain and reduced truncation without increasing finished-wrong answers.",
+                    "note": "Round 37 implements v0 as fixed-rate R34+LoRA recovery: low-entropy teacher margins, recurrent-boundary fidelity, loop/tail hazard, repeated-token unlikelihood and a correct-anchor trust region on student-visited 32k trajectories.",
+                    "gate": "AWAITING R37. Working project hypothesis, not a novelty claim. Exact physical fit plus higher two-policy n560 mean and nonnegative paired movement on both hard suites are mandatory.",
                 },
                 {
                     "label": "Round-24 recurrence-aware ternary STE proxy",

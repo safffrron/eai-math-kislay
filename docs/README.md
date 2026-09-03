@@ -53,8 +53,10 @@ The command covers exact records, method-tree decisions, round archives, round
 briefs, and checkpoints. Closed matches require an explicit changed premise;
 exact configurations must not be repeated accidentally.
 
-Current durable state: [Checkpoint 17](checkpoints/CHECKPOINT-17.md) records
-Round 36. R34 remains retained. The nominated early-depth graft scores
+Current frozen state: [Checkpoint 17](checkpoints/CHECKPOINT-17.md) records
+Round 36. [Round 37](../experiments/rounds/r37_hart_checkpoint/ROUND.md) is the
+built checkpoint suite; it does not predeclare a result. R34 remains retained.
+The prior nominated early-depth graft scores
 129/335 versus R34's 149/335 on post-nomination RIMO, losing 20 paired answers
 (`p=.01193`) through substantially worse termination. The full
 [Round-36 analysis](../experiments/rounds/r36_policy_architecture_frontier/ROUND.md)

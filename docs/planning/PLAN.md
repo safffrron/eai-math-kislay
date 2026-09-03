@@ -3,17 +3,19 @@
 Working document. Every claim should be traceable to `RESULTS.md`,
 `EXPERIMENTS.md`, or a cited paper. Updated as results land.
 
-**Post-R36 frontier decision (3 September):** the local/static PTQ basin is
-saturated, but the global method space is not. Do not repeat bit-allocation,
-rank, seed, group-size, local-MSE or outer-archive sweeps. First resolve the
-cheap outstanding `x_gdn` hard audit and a semantic-context lossless codec
-bake-off. The next main causal ladder is (1) faithful reasoning-domain
-one-layer-lookahead QAT, (2) the same objective plus native GDN state-transition
-fidelity, and (3) HART-Q, a hazard-aware recurrent trajectory objective that
-adds low-entropy decision margins, loop/EOS hazard, correct-path protection and
-actual encoded bytes. All use the disclosed TA policy: thinking on,
-temperature 1 and 32,768 output tokens. Full rationale, published comparison,
-codec accounting and gates are in the
+**Round 37 built as the checkpoint round (3 September):** the local/static PTQ
+basin remains closed. The new 73-stage suite resolves `x_gdn`, performs an exact
+zlib/LZMA bake-off, and tests a five-arm full-prefix recovery ladder: matched
+on-policy KD, downstream-boundary lookahead, a GDN-only recurrent-readout proxy, GDN HART,
+and joint MLP/GDN HART. It freezes 384 leakage-filtered problems before two T1
+rollouts, trains on real loop/tail/terminal windows without dropping their
+prefix state, physically charges every adapter, then uses two-policy n=100 and
+n=560 evaluations plus post-nomination RIMO/contest paired audits. HART-Q is a
+project hypothesis; this first implementation uses a fixed-rate LoRA recovery
+stream and a lookahead surrogate, not a claimed faithful LAQuant reproduction.
+The exact design and unattended commands are in
+[Round 37](../../experiments/rounds/r37_hart_checkpoint/ROUND.md); the prior-art
+rationale remains in the
 [post-R36 frontier audit](../research/POST-R36-FRONTIER-AUDIT-2026-09-03.md).
 
 Do not claim that R34 beats every published compression method. It numerically
@@ -1025,3 +1027,5 @@ artifact itself belongs in the prescribed Hugging Face repository.
 | Sep 3 | **Reject a universal published-SOTA claim** | R34 is the course/project frontier and beats the local ParoQuant port, but no publication matches Qwen3.5-4B, exact 20% physical accounting, temperature-one 32k thinking and the same math population |
 | Sep 3 | **Do not double-compress `.ptz` with ZIP** | zlib is already the physical outer codec and order-0 rANS lost by 1.025 MB; reopen only a semantic-context probability model with exact round trip and at least 20 MB incremental saving |
 | Sep 3 | **Make lookahead → GDN state → HART-Q the next causal ladder** | published long-reasoning work identifies cache/state fidelity, trace alignment and loop/termination pathologies; each extension must beat its matched predecessor under the exact TA policy and frozen hard IDs |
+| Sep 3 | **Build Round 37 as a physically charged checkpoint, not another proxy sweep** | five fixed-capacity recovery arms share 384 leakage-filtered IDs and true full-prefix late windows; all eight candidates see both T1 policies, and a frontier requires positive n560 mean plus nonnegative RIMO/contest paired nets |
+| Sep 3 | **Keep the Round-37 novelty claim bounded** | HART-Q is an executable project hypothesis combining recurrent-boundary fidelity, low-entropy emphasis, loop hazard and correct-path trust; the fixed-rank LoRA prototype is not a faithful LAQuant code-QAT reproduction or a proven new algorithm until ablations and gains exist |

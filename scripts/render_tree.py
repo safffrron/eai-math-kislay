@@ -686,6 +686,18 @@ BUCKET_TREES: dict[str, dict] = {
                     {"label": "TA-policy and hard-benchmark reset", "note": "ADOPTED: T=1/32k evaluation and post-nomination RIMO expose a false reused-set winner. Qwen knobs materially halve truncation, so undisclosed top-p/top-k/penalties remain experimental variables", "status": "ADOPTED"},
                 ],
             },
+            {
+                "label": "Round 37: full-prefix HART-Q checkpoint",
+                "note": "BUILT, AWAITING RUN: 5 physically charged recovery arms, 2 T1 policies, n100→n560 funnel and post-nomination RIMO/contest paired audits; no result is predeclared",
+                "status": "BUILT",
+                "children": [
+                    {"label": "exact codec bake-off", "note": "zlib9/LZMA6/LZMA9 must exactly preserve the R34 payload and save >=20MB; only frees adapter budget and cannot change accuracy", "status": "BUILT"},
+                    {"label": "on-policy full-prefix KD control", "note": "384 leakage-filtered IDs, two T1 R34 rollouts and actual 1024-token loop/tail/terminal windows with detached prefix replay", "status": "BUILT"},
+                    {"label": "downstream-boundary and GDN-state ladder", "note": "matched all-module r8 and GDN-only r16 arms isolate downstream residual fidelity; practical recovery surrogate, not claimed faithful LAQuant Eq.7", "status": "BUILT"},
+                    {"label": "HART-Q v0", "note": "adds low-entropy decision weighting, loop/truncation hazard, repeated-token unlikelihood and correct-anchor trust; novelty and efficacy remain unproven until evidence lands", "status": "BUILT"},
+                    {"label": "strict checkpoint promotion", "note": "candidate must beat R34's two-policy n560 mean and have nonnegative paired net on both RIMO335 and contest63", "status": "ADOPTED"},
+                ],
+            },
         ],
     },
     "A": {
