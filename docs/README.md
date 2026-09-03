@@ -26,6 +26,9 @@ source of truth.
   records the recurrent/full-attention consequence used by Round 36, and the
   [Round-35 frontier diagnosis](research/ROUND35-FRONTIER-DIAGNOSIS-2026-09-01.md)
   covers saturation, failures and the changed-premise research queue.
+  The [post-Round-36 frontier audit](research/POST-R36-FRONTIER-AUDIT-2026-09-03.md)
+  distinguishes local saturation from a universal SOTA claim, resolves the
+  outer-ZIP question, and specifies the lookahead/GDN/HART-Q research ladder.
 - [`operations/`](operations/): naming, retention, and workspace conventions.
 - `generated/`: ignored reproducible views produced from tracked records and
   topology (`RESULTS.md` and `EXPERIMENTS.md`).

@@ -20,7 +20,7 @@ input/output vocabulary storage.
 
 ```text
 [+] Spend bytes according to information, not nominal bit width
-|     why: All distinct leaves are implemented, previously measured, or closed as duplicates; every claim still requires a physical stream.
+|     why: Plain zlib/LZMA and order-0 rANS are measured; only a semantic-context probability model remains open, and every claim still requires a physical exact stream.
 |-- [+] Exact integer-stream entropy audit  [bucket B]
 |   |     why: Round 12 measured about 101.18 MB of exact zlib savings, over six times its promotion threshold.
 |   |     gate: PASSED; Round 13 physically zlib-codes the whole artifact and charges actual disk bytes.
@@ -30,6 +30,9 @@ input/output vocabulary storage.
 |   |-- [x] Tile-parallel rANS decoded into GEMM shared memory  [bucket B]
 |   |         why: Round 28's independent-tile audit passes exact decodability while leaving reconstruction unchanged; it is a storage premise, not an accuracy candidate.
 |   |         gate: ROUND 29 PHYSICAL CLOSE: byte-identical 1 MiB order-0 tiles are 1,025,138 bytes larger than zlib. Reopen only with semantic contexts, not a tile-size sweep.
+|   |-- [ ] Semantic-context ANS over exact quantized streams  [bucket B]
+|   |         why: Plain ZIP/zlib and order-0 tile-rANS are measured. The changed premise is a probability model conditioned on tensor role, layer, projection, code bit-plane, group-scale bin and neighboring symbols before ANS coding.
+|   |         gate: CPU-first exact codec bake-off on R34. Charge tables and decoder, verify SHA-256, and require at least 20 MB beyond zlib before any precision reinvestment.
 |   |-- [+] Reinvest entropy savings  [bucket A/B]
 |   |         why: Upgrade only groups with the largest activation-weighted distortion per added byte.
 |   |         gate: Round13:164.46MB funds W3/W4/W8. R34 expanded-budget W10/W11 now fit but gate87/86 vsR13 90; broad MLP4/vocab24k wins507/560 vs493. Accounting gain is not entropy-codec novelty.
@@ -64,7 +67,7 @@ input/output vocabulary storage.
           why: They add redundancy against corruption; storage corruption is not the objective.
 ```
 
-Sources: [Asymmetric numeral systems](https://arxiv.org/abs/1311.2540), [Successive refinement](https://isl.stanford.edu/~cover/papers/paper94.pdf), [EBCOT/JPEG2000](https://pubmed.ncbi.nlm.nih.gov/18262955/), [DeepCABAC](https://arxiv.org/abs/1907.11900), [Neural Weight Compression](https://arxiv.org/abs/2510.11234), [AAAC adaptive codebooks](https://arxiv.org/abs/2605.08692), [Tile-rANS weight compression](https://arxiv.org/abs/2606.15789).
+Sources: [Asymmetric numeral systems](https://arxiv.org/abs/1311.2540), [Successive refinement](https://isl.stanford.edu/~cover/papers/paper94.pdf), [EBCOT/JPEG2000](https://pubmed.ncbi.nlm.nih.gov/18262955/), [DeepCABAC](https://arxiv.org/abs/1907.11900), [Neural Weight Compression](https://arxiv.org/abs/2510.11234), [AAAC adaptive codebooks](https://arxiv.org/abs/2605.08692), [Tile-rANS weight compression](https://arxiv.org/abs/2606.15789), [EntroLLM](https://arxiv.org/abs/2505.02380).
 
 ## Electrical engineering and signal processing
 
@@ -115,9 +118,15 @@ Sources: [Transform quantization](https://arxiv.org/abs/2009.01174), [Rate–dis
 |-- [x] Empirical balanced GDN head reduction  [bucket A/B]
 |         why: Round 25 measured block NMSE .045136 after admissible coupled-head reduction.
 |         gate: FAILED the frozen .02 coherence limit; do not promote to long-chain generation.
-|-- [+] Paired-trajectory disturbance compensation (R35)  [bucket B]
-|         why: UNRUN: system-identification view of accumulated compression error. Paired teacher/student inputs retain complete recurrent context; rank16 local/paired/tail/guard arms separate upstream error from weight residual.
-|         gate: Exact physical correction charge; parity-test cached context; zero targets on already-correct student trajectories. Require paired generation and project-disjoint confirmation, not only lower regression error.
+|-- [x] Paired-trajectory disturbance compensation (R35)  [bucket B]
+|         why: Round 35 used complete paired teacher/student sequences and local/paired/tail/guard rank-16 residuals. The paired and tail arms moved over 3.14B weights but lost 21/25 net checkpoint answers.
+|         gate: FAILED for independent linear residual fitting (p=.00646/.00102). This does not close direct native recurrent-state supervision or failure-conditioned trajectory training.
+|-- [ ] One-layer lookahead plus native GDN transition fidelity  [bucket B]
+|         why: Faithfully reproduce LAQuant's next-teacher-block loss, then separately preserve recurrent erase/write gates and state transitions on detached long-prefix suffixes. Qwen3.5 has 24 GDN and only eight full-attention mixers.
+|         gate: Canonical lookahead must be a matched control. Promote the GDN extension only on exact-TA-policy generation and a frozen hard split, never from state RMSE alone.
+|-- [ ] HART-Q hazard-aware recurrent trajectory quantization  [bucket B]
+|         why: Jointly optimize one-layer lookahead, native memory-state fidelity, low-entropy symbolic margins, loop/EOS hazard, a correct-path trust region and actual encoded bytes on student-visited 32k trajectories.
+|         gate: Working project hypothesis, not a novelty claim. Require sufficient problem-disjoint failures, exact physical packing, paired accuracy gain and reduced truncation without increasing finished-wrong answers.
 |-- [x] Round-24 recurrence-aware ternary STE proxy  [bucket A]
 |         why: Quantize a whole GDN group against teacher trajectories rather than correcting each projection after the fact. Recent ternary SSM work reports that post-hoc Transformer corrections fail because recurrence accumulates error and identifies zero-ratio collapse as a training instability to monitor.
 |         gate: FAILED SIZE GATE: recurrence drift improved 67.72%, but the projected representation is 919.5 MB and cannot enter A.
@@ -133,7 +142,7 @@ Sources: [Transform quantization](https://arxiv.org/abs/2009.01174), [Rate–dis
           why: Qwen's gated delta rule is input-selective and nonlinear, not the diagonal LTI system assumed by the closed form.
 ```
 
-Sources: [Nonlinear balanced reduction](https://arxiv.org/abs/2207.14387), [Balanced truncation for S4](https://arxiv.org/abs/2402.15993), [Qwen3.5 architecture](https://github.com/huggingface/transformers/blob/main/src/transformers/models/qwen3_5/modular_qwen3_5.py), [Ternary Mamba](https://arxiv.org/abs/2606.18114), [MambaQuant](https://arxiv.org/abs/2501.13484), [CKA-QAD](https://arxiv.org/abs/2606.05682), [EoRA activation-weighted compensation](https://arxiv.org/abs/2410.21271), [ResComp accumulated residual targets](https://arxiv.org/abs/2604.07955).
+Sources: [Nonlinear balanced reduction](https://arxiv.org/abs/2207.14387), [Balanced truncation for S4](https://arxiv.org/abs/2402.15993), [Qwen3.5 architecture](https://github.com/huggingface/transformers/blob/main/src/transformers/models/qwen3_5/modular_qwen3_5.py), [Ternary Mamba](https://arxiv.org/abs/2606.18114), [MambaQuant](https://arxiv.org/abs/2501.13484), [CKA-QAD](https://arxiv.org/abs/2606.05682), [EoRA activation-weighted compensation](https://arxiv.org/abs/2410.21271), [ResComp accumulated residual targets](https://arxiv.org/abs/2604.07955), [LAQuant one-layer lookahead](https://arxiv.org/abs/2605.08755), [ReQAT trace alignment](https://arxiv.org/abs/2606.15682), [Extreme low-bit trajectory failures](https://arxiv.org/abs/2606.02011).
 
 ## Computer systems, databases and codecs
 
@@ -213,6 +222,18 @@ Sources: [TensorGPT](https://arxiv.org/abs/2307.00526), [Model fusion via optima
 |-- [x] Hybrid-aware structured prune → KD → W4  [bucket B]
 |         why: Round 30 trains the coherent width-7296 subnet through exact-code, geometry-guarded, continuous-repack and progressive paths.
 |         gate: FAILED: continuous JSD improves the offline proxy 37.3% and moves 3.40% of codes, yet scores 926/1120 versus unrecovered width 937 and R13 965. Reopen only with student-visited long-horizon supervision.
+|-- [ ] Faithful reasoning-domain one-layer-lookahead QAT  [bucket B]
+|         why: LAQuant's layer-wise loss measures a quantized block only after the next teacher block, avoiding end-to-end softmax-Fisher dilution while learning where local error lands. This was not the Round-28 local/global QAD objective.
+|         gate: Implement Eq. 7 faithfully on the deployed W4/mixed grid with student-prefix inputs and reasoning-domain calibration. Require physical generation over matched R34, not just lower lookahead loss.
+|-- [ ] Trace-aligned QAT plus selective entropy minimization  [bucket B]
+|         why: ReQAT reports that repeatedly revisiting aligned traces concentrates gradients on vulnerable low-entropy positions. Round 33 had one pair per pure preference arm and an 8k crop, so it did not test this premise.
+|         gate: Use a pre-frozen problem split, actual late/divergence windows and a viable lookahead-QAT cold start. The extra loss must beat lookahead alone on paired hard generation.
+|-- [ ] Canonical VQRound / ADMM-Q code optimizer controls  [bucket B/A]
+|         why: VQRound learns a compact vectorized rounding codebook across layers; current ADMM-Q adds constraint scheduling, preconditioning, grid refresh and pair-swap search. These are materially different from the project's bounded vector and NanoQuant-inspired screens.
+|         gate: First beat STE on matched lookahead/state objectives, then repack and run generation. Do not infer success from WikiText perplexity or a local matrix alone.
+|-- [ ] ReRound midpoint reconstruction guidance  [bucket B]
+|         why: Use a conditional diffusion reconstruction only to choose ambiguous integer rounding near interval midpoints, followed by singular-spectrum selection. It is creative but less causally matched to the present termination failure than lookahead/HART-Q.
+|         gate: A representative matrix and one complete GDN group must beat VQRound and ordinary lookahead before whole-model diffusion work.
 |-- [x] Reliability-aware on-policy distillation  [bucket B]
 |   |     why: Round 32 completes replication, prefix/late weighting, confidence filtering, verifier-routed rescue and a second identity-policy iteration under one matched 3k-prefix contract.
 |   |     gate: FAILED AS A FRONTIER: replication and frozen R31 tie at 972/1120 versus R13 966 (p=.637); the training contract is mismatched to deployed policy and horizon.
@@ -288,7 +309,7 @@ Sources: [TensorGPT](https://arxiv.org/abs/2307.00526), [Model fusion via optima
           why: Dense learned weights lack the required known sparse basis; direct sparse residuals are cheaper and testable.
 ```
 
-Sources: [Optimal-transport model fusion](https://proceedings.neurips.cc/paper/2020/hash/fb2697869f56484404c8ceee2985b01d-Abstract.html), [Cross-layer equalization](https://arxiv.org/abs/2008.05767), [Structured residual reconstruction](https://arxiv.org/abs/2602.02001), [Reasoning-QAT](https://arxiv.org/abs/2601.14888), [KronQ](https://arxiv.org/abs/2607.07964), [TWLA](https://arxiv.org/abs/2606.13054), [NanoQuant](https://arxiv.org/abs/2602.06694), [LittleBit](https://arxiv.org/abs/2506.13771), [ExTernD](https://arxiv.org/abs/2607.13511), [Qwen3.5-4B fixed-grid QAD](https://arxiv.org/abs/2607.04244), [StableQAT](https://arxiv.org/abs/2601.19320), [Minitron-SSM](https://arxiv.org/abs/2504.11409), [LiftQuant](https://arxiv.org/abs/2606.04050), [SchurQuant](https://arxiv.org/abs/2608.15567), [SimPO](https://arxiv.org/abs/2405.14734), [Unlikelihood training](https://arxiv.org/abs/1908.04319), [Recover-LoRA](https://arxiv.org/abs/2606.04238), [OXA](https://arxiv.org/abs/2603.16206), [TrajFusion](https://arxiv.org/abs/2602.04391).
+Sources: [Optimal-transport model fusion](https://proceedings.neurips.cc/paper/2020/hash/fb2697869f56484404c8ceee2985b01d-Abstract.html), [Cross-layer equalization](https://arxiv.org/abs/2008.05767), [Structured residual reconstruction](https://arxiv.org/abs/2602.02001), [Reasoning-QAT](https://arxiv.org/abs/2601.14888), [KronQ](https://arxiv.org/abs/2607.07964), [TWLA](https://arxiv.org/abs/2606.13054), [NanoQuant](https://arxiv.org/abs/2602.06694), [LittleBit](https://arxiv.org/abs/2506.13771), [ExTernD](https://arxiv.org/abs/2607.13511), [Qwen3.5-4B fixed-grid QAD](https://arxiv.org/abs/2607.04244), [StableQAT](https://arxiv.org/abs/2601.19320), [Minitron-SSM](https://arxiv.org/abs/2504.11409), [LiftQuant](https://arxiv.org/abs/2606.04050), [SchurQuant](https://arxiv.org/abs/2608.15567), [SimPO](https://arxiv.org/abs/2405.14734), [Unlikelihood training](https://arxiv.org/abs/1908.04319), [Recover-LoRA](https://arxiv.org/abs/2606.04238), [OXA](https://arxiv.org/abs/2603.16206), [TrajFusion](https://arxiv.org/abs/2602.04391), [LAQuant](https://arxiv.org/abs/2605.08755), [ReQAT](https://arxiv.org/abs/2606.15682), [VQRound](https://arxiv.org/abs/2602.02151), [ADMM-Q](https://arxiv.org/abs/2605.11222), [ReRound](https://arxiv.org/abs/2608.11045).
 
 ## Neuroscience and biology
 

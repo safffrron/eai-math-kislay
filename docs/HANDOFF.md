@@ -1,5 +1,20 @@
 # Handoff — R34 retained after Round 36 fresh-audit rejection
 
+The 3 September post-R36 audit concludes that the explored local/PTQ basin is
+saturated, not that the global compression problem is solved. Plain ZIP is
+already represented by the zlib-compressed `.ptz` path; Round 29 also showed
+that order-0 tile-rANS is 1.025 MB larger. Only semantic-context entropy coding
+reopens lossless compression. The next main research ladder is canonical
+one-layer-lookahead QAT, native GDN state-transition lookahead, then the HART-Q
+trajectory-hazard hypothesis under the exact TA temperature-one/32k policy.
+The ranked gates and honest published-method comparison are in
+[the frontier audit](research/POST-R36-FRONTIER-AUDIT-2026-09-03.md).
+
+R34 cannot honestly be called better than every published method because no
+matched public Qwen3.5-4B 20%-checkpoint math evaluation was found. It remains
+the project frontier and beats the tested local ParoQuant port; the course
+leaderboard lead is separate external evidence.
+
 Round 36 completed all 94 stages in 48.1 hours. Its composite nominated the
 early-layer R34/AutoRound graft, `x_early`, after a 493/560 versus 491/560
 neutral-T1 result. Fresh RIMO-N335 reversed that result decisively: 129/335

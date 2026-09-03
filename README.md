@@ -19,6 +19,7 @@ Project documentation is organized under **[docs/](docs/README.md)**:
 | Latest analysis | [Round 36 / Checkpoint 17](docs/checkpoints/CHECKPOINT-17.md) |
 | Current suite | [Round 36 — completed policy-matched architecture frontier](experiments/rounds/r36_policy_architecture_frontier/ROUND.md) |
 | Latest fully finalized research checkpoint | [Round 36 / Checkpoint 17](docs/checkpoints/CHECKPOINT-17.md) |
+| Next-frontier research | [Post-R36 audit: lookahead, GDN trajectory and HART-Q](docs/research/POST-R36-FRONTIER-AUDIT-2026-09-03.md) |
 
 `docs/generated/RESULTS.md` and `docs/generated/EXPERIMENTS.md` are ignored,
 reproducible views. Build them with `python scripts/results.py` and

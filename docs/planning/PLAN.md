@@ -3,6 +3,27 @@
 Working document. Every claim should be traceable to `RESULTS.md`,
 `EXPERIMENTS.md`, or a cited paper. Updated as results land.
 
+**Post-R36 frontier decision (3 September):** the local/static PTQ basin is
+saturated, but the global method space is not. Do not repeat bit-allocation,
+rank, seed, group-size, local-MSE or outer-archive sweeps. First resolve the
+cheap outstanding `x_gdn` hard audit and a semantic-context lossless codec
+bake-off. The next main causal ladder is (1) faithful reasoning-domain
+one-layer-lookahead QAT, (2) the same objective plus native GDN state-transition
+fidelity, and (3) HART-Q, a hazard-aware recurrent trajectory objective that
+adds low-entropy decision margins, loop/EOS hazard, correct-path protection and
+actual encoded bytes. All use the disclosed TA policy: thinking on,
+temperature 1 and 32,768 output tokens. Full rationale, published comparison,
+codec accounting and gates are in the
+[post-R36 frontier audit](../research/POST-R36-FRONTIER-AUDIT-2026-09-03.md).
+
+Do not claim that R34 beats every published compression method. It numerically
+exceeds Reasoning-QAT's reported Qwen3-4B W3 MATH-500 result, and our local
+ParoQuant port, but neither is a matched same-checkpoint/same-bytes/same-policy
+comparison. The defensible claim is course/project frontier plus a competitive
+Qwen3.5 math result. Published LAQuant/ReQAT evidence instead shows why the
+untested lookahead/trace-aligned objectives are now higher priority than more
+local quantizer tuning.
+
 **Round 36 complete, no frontier:** the predeclared composite nominated the
 early-layer R34/AutoRound graft after a +2 paired neutral-T1 result on the
 reused 560 rows. Fresh RIMO-N335 rejects it: 129/335 versus R34 149/335,
@@ -1000,3 +1021,7 @@ artifact itself belongs in the prescribed Hugging Face repository.
 | Sep 3 | **Treat termination as the fresh hard-set bottleneck** | `x_early` keeps slightly higher accuracy conditional on finishing but truncates 181/335 versus R34 152; R34/AutoRound/x_early RIMO errors are 81%/87%/88% truncations |
 | Sep 3 | **Do not close the untested GDN-only hard audit** | `x_gdn` is the best neutral-T1 graft at 498/560 with 41 truncations versus R34 491/560 and 54; the predeclared multi-policy composite selected only `x_early` for fresh evaluation |
 | Sep 3 | **Require full sampling-policy provenance** | Qwen-card T1 raises every main-set candidate and roughly halves truncation relative to neutral T1; temperature and token cap alone do not predict the grader distribution |
+| Sep 3 | **Declare only the local/static PTQ basin saturated** | rounds 8–36 exhaust nearby allocation, transform, sparsity, correction and local-loss variants; LAQuant-style lookahead, valid late trace alignment, native GDN state training and semantic entropy contexts remain changed premises |
+| Sep 3 | **Reject a universal published-SOTA claim** | R34 is the course/project frontier and beats the local ParoQuant port, but no publication matches Qwen3.5-4B, exact 20% physical accounting, temperature-one 32k thinking and the same math population |
+| Sep 3 | **Do not double-compress `.ptz` with ZIP** | zlib is already the physical outer codec and order-0 rANS lost by 1.025 MB; reopen only a semantic-context probability model with exact round trip and at least 20 MB incremental saving |
+| Sep 3 | **Make lookahead → GDN state → HART-Q the next causal ladder** | published long-reasoning work identifies cache/state fidelity, trace alignment and loop/termination pathologies; each extension must beat its matched predecessor under the exact TA policy and frozen hard IDs |

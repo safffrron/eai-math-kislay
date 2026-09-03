@@ -23,7 +23,7 @@ FIELDS: list[dict] = [
         "root": {
             "label": "Spend bytes according to information, not nominal bit width",
             "status": "BUILT",
-            "note": "All distinct leaves are implemented, previously measured, or closed as duplicates; every claim still requires a physical stream.",
+            "note": "Plain zlib/LZMA and order-0 rANS are measured; only a semantic-context probability model remains open, and every claim still requires a physical exact stream.",
             "children": [
                 {
                     "label": "Exact integer-stream entropy audit",
@@ -45,6 +45,13 @@ FIELDS: list[dict] = [
                             "bucket": "B",
                             "note": "Round 28's independent-tile audit passes exact decodability while leaving reconstruction unchanged; it is a storage premise, not an accuracy candidate.",
                             "gate": "ROUND 29 PHYSICAL CLOSE: byte-identical 1 MiB order-0 tiles are 1,025,138 bytes larger than zlib. Reopen only with semantic contexts, not a tile-size sweep.",
+                        },
+                        {
+                            "label": "Semantic-context ANS over exact quantized streams",
+                            "status": "OPEN",
+                            "bucket": "B",
+                            "note": "Plain ZIP/zlib and order-0 tile-rANS are measured. The changed premise is a probability model conditioned on tensor role, layer, projection, code bit-plane, group-scale bin and neighboring symbols before ANS coding.",
+                            "gate": "CPU-first exact codec bake-off on R34. Charge tables and decoder, verify SHA-256, and require at least 20 MB beyond zlib before any precision reinvestment.",
                         },
                         {
                             "label": "Reinvest entropy savings",
@@ -135,6 +142,7 @@ FIELDS: list[dict] = [
             ("Neural Weight Compression", "https://arxiv.org/abs/2510.11234"),
             ("AAAC adaptive codebooks", "https://arxiv.org/abs/2605.08692"),
             ("Tile-rANS weight compression", "https://arxiv.org/abs/2606.15789"),
+            ("EntroLLM", "https://arxiv.org/abs/2505.02380"),
         ],
     },
     {
@@ -248,10 +256,24 @@ FIELDS: list[dict] = [
                 },
                 {
                     "label": "Paired-trajectory disturbance compensation (R35)",
-                    "status": "BUILT",
+                    "status": "DEAD",
                     "bucket": "B",
-                    "note": "UNRUN: system-identification view of accumulated compression error. Paired teacher/student inputs retain complete recurrent context; rank16 local/paired/tail/guard arms separate upstream error from weight residual.",
-                    "gate": "Exact physical correction charge; parity-test cached context; zero targets on already-correct student trajectories. Require paired generation and project-disjoint confirmation, not only lower regression error.",
+                    "note": "Round 35 used complete paired teacher/student sequences and local/paired/tail/guard rank-16 residuals. The paired and tail arms moved over 3.14B weights but lost 21/25 net checkpoint answers.",
+                    "gate": "FAILED for independent linear residual fitting (p=.00646/.00102). This does not close direct native recurrent-state supervision or failure-conditioned trajectory training.",
+                },
+                {
+                    "label": "One-layer lookahead plus native GDN transition fidelity",
+                    "status": "OPEN",
+                    "bucket": "B",
+                    "note": "Faithfully reproduce LAQuant's next-teacher-block loss, then separately preserve recurrent erase/write gates and state transitions on detached long-prefix suffixes. Qwen3.5 has 24 GDN and only eight full-attention mixers.",
+                    "gate": "Canonical lookahead must be a matched control. Promote the GDN extension only on exact-TA-policy generation and a frozen hard split, never from state RMSE alone.",
+                },
+                {
+                    "label": "HART-Q hazard-aware recurrent trajectory quantization",
+                    "status": "OPEN",
+                    "bucket": "B",
+                    "note": "Jointly optimize one-layer lookahead, native memory-state fidelity, low-entropy symbolic margins, loop/EOS hazard, a correct-path trust region and actual encoded bytes on student-visited 32k trajectories.",
+                    "gate": "Working project hypothesis, not a novelty claim. Require sufficient problem-disjoint failures, exact physical packing, paired accuracy gain and reduced truncation without increasing finished-wrong answers.",
                 },
                 {
                     "label": "Round-24 recurrence-aware ternary STE proxy",
@@ -295,6 +317,9 @@ FIELDS: list[dict] = [
             ("CKA-QAD", "https://arxiv.org/abs/2606.05682"),
             ("EoRA activation-weighted compensation", "https://arxiv.org/abs/2410.21271"),
             ("ResComp accumulated residual targets", "https://arxiv.org/abs/2604.07955"),
+            ("LAQuant one-layer lookahead", "https://arxiv.org/abs/2605.08755"),
+            ("ReQAT trace alignment", "https://arxiv.org/abs/2606.15682"),
+            ("Extreme low-bit trajectory failures", "https://arxiv.org/abs/2606.02011"),
         ],
     },
     {
@@ -474,6 +499,34 @@ FIELDS: list[dict] = [
                     "bucket": "B",
                     "note": "Round 30 trains the coherent width-7296 subnet through exact-code, geometry-guarded, continuous-repack and progressive paths.",
                     "gate": "FAILED: continuous JSD improves the offline proxy 37.3% and moves 3.40% of codes, yet scores 926/1120 versus unrecovered width 937 and R13 965. Reopen only with student-visited long-horizon supervision.",
+                },
+                {
+                    "label": "Faithful reasoning-domain one-layer-lookahead QAT",
+                    "status": "OPEN",
+                    "bucket": "B",
+                    "note": "LAQuant's layer-wise loss measures a quantized block only after the next teacher block, avoiding end-to-end softmax-Fisher dilution while learning where local error lands. This was not the Round-28 local/global QAD objective.",
+                    "gate": "Implement Eq. 7 faithfully on the deployed W4/mixed grid with student-prefix inputs and reasoning-domain calibration. Require physical generation over matched R34, not just lower lookahead loss.",
+                },
+                {
+                    "label": "Trace-aligned QAT plus selective entropy minimization",
+                    "status": "OPEN",
+                    "bucket": "B",
+                    "note": "ReQAT reports that repeatedly revisiting aligned traces concentrates gradients on vulnerable low-entropy positions. Round 33 had one pair per pure preference arm and an 8k crop, so it did not test this premise.",
+                    "gate": "Use a pre-frozen problem split, actual late/divergence windows and a viable lookahead-QAT cold start. The extra loss must beat lookahead alone on paired hard generation.",
+                },
+                {
+                    "label": "Canonical VQRound / ADMM-Q code optimizer controls",
+                    "status": "OPEN",
+                    "bucket": "B/A",
+                    "note": "VQRound learns a compact vectorized rounding codebook across layers; current ADMM-Q adds constraint scheduling, preconditioning, grid refresh and pair-swap search. These are materially different from the project's bounded vector and NanoQuant-inspired screens.",
+                    "gate": "First beat STE on matched lookahead/state objectives, then repack and run generation. Do not infer success from WikiText perplexity or a local matrix alone.",
+                },
+                {
+                    "label": "ReRound midpoint reconstruction guidance",
+                    "status": "OPEN",
+                    "bucket": "B",
+                    "note": "Use a conditional diffusion reconstruction only to choose ambiguous integer rounding near interval midpoints, followed by singular-spectrum selection. It is creative but less causally matched to the present termination failure than lookahead/HART-Q.",
+                    "gate": "A representative matrix and one complete GDN group must beat VQRound and ordinary lookahead before whole-model diffusion work.",
                 },
                 {
                     "label": "Reliability-aware on-policy distillation",
@@ -672,6 +725,11 @@ FIELDS: list[dict] = [
             ("Recover-LoRA", "https://arxiv.org/abs/2606.04238"),
             ("OXA", "https://arxiv.org/abs/2603.16206"),
             ("TrajFusion", "https://arxiv.org/abs/2602.04391"),
+            ("LAQuant", "https://arxiv.org/abs/2605.08755"),
+            ("ReQAT", "https://arxiv.org/abs/2606.15682"),
+            ("VQRound", "https://arxiv.org/abs/2602.02151"),
+            ("ADMM-Q", "https://arxiv.org/abs/2605.11222"),
+            ("ReRound", "https://arxiv.org/abs/2608.11045"),
         ],
     },
     {
