@@ -526,10 +526,10 @@ FIELDS: list[dict] = [
                         },
                         {
                             "label": "R36 quantizer-expert architecture crossover",
-                            "status": "BUILT",
+                            "status": "DEAD",
                             "bucket": "B",
-                            "note": "Borrow mixture-of-experts selection and Viterbi path regularization without adding an inference expert: copy exact R34/AutoRound entries by MLP, GDN, full attention, depth or held-out activation cost.",
-                            "gate": "Zero side information; duplicate paths rejected; TA-proxy T=1 plus deterministic safety and post-nomination fresh RIMO-N335. AIME26/HMMT26 are historical rechecks; novelty claim is limited to this project combination.",
+                            "note": "Borrowed mixture-of-experts selection and Viterbi path regularization without adding runtime state. The chosen early-depth graft gains two reused-set answers, then loses 20 paired fresh RIMO answers to R34 (p=.01193).",
+                            "gate": "FAILED AS A FRONTIER: early graft truncation rises 152->181/335. Learned activation/layer/Viterbi selectors are physical duplicates. GDN-only remains narrowly open because it led the neutral TA proxy at 498/560 with improved termination but did not receive the frozen fresh audit.",
                         },
                     ],
                 },

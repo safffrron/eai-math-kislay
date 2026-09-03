@@ -3,15 +3,17 @@
 Working document. Every claim should be traceable to `RESULTS.md`,
 `EXPERIMENTS.md`, or a cited paper. Updated as results land.
 
-**Round 36 built, unrun:** eight zero-overhead architecture grafts combine exact
-R34 and AutoRound-200 W4 entries by MLP/GDN/full attention, depth, held-out
-activation error, per-layer error and Viterbi-coherent depth path. Every valid
-arm gets n=100 under deterministic, neutral temperature-one and Qwen-card
-policies. Top four plus controls get matched n=560; only after nomination is
-fresh RIMO-N335 exposed. The already-used Week-2 AIME26/HMMT-Feb26 holdout is
-kept only as a labelled historical second-seed recheck. The TA confirmed thinking mode,
-temperature 1 and 32k, but not the remaining sampling knobs, so the neutral
-policy is an explicit proxy. See the [round contract](../../experiments/rounds/r36_policy_architecture_frontier/ROUND.md)
+**Round 36 complete, no frontier:** the predeclared composite nominated the
+early-layer R34/AutoRound graft after a +2 paired neutral-T1 result on the
+reused 560 rows. Fresh RIMO-N335 rejects it: 129/335 versus R34 149/335,
+19 gains/39 losses, `p=.01193`; the historical 63-row recheck is also -5.
+Truncation rises 152→181 while accuracy conditional on finishing rises, so the
+failure is long-horizon termination rather than formatting or completed-answer
+quality. R34 remains retained. AutoRound-200 scores 146/335. `x_gdn` remains a
+narrow open audit because it led the neutral TA proxy at 498/560 with fewer
+truncations, but equal Qwen-policy weighting selected `x_early`, and only that
+nominee received fresh evaluation. See [Checkpoint 17](../checkpoints/CHECKPOINT-17.md),
+the [round analysis](../../experiments/rounds/r36_policy_architecture_frontier/ROUND.md),
 and [Qwen architecture delta](../research/QWEN35-ROUND36-ARCHITECTURE-NOTE.md).
 
 **Round 35 complete, no frontier:** R34 replayed exactly at 507/560.
@@ -994,3 +996,7 @@ artifact itself belongs in the prescribed Hugging Face repository.
 | Aug 31 | **Retain R34 mlp4_v24k as a candidate, not a submission freeze** | 507/560 vs 493/560; 34/60 vs 29/60 hard; 1,776,135,539 bytes; main paired p=.0649; 93,735,539 bytes above historical ceiling; independent confirmation and denominator acceptance remain open |
 | Aug 31 | **Separate completion gains from pure precision attribution** | truncations 29→16 and finished-wrong 38→37; +10 MATH/+3 AIME/+1 HMMT; winner changes MLP precision, embedding precision and vocabulary together; future depth is fixed-MLP4 vocab24/30 × embed4/8, not another same-map Fisher sweep |
 | Aug 31 | **Finish R34 without GPU repetition** | 58/60 stages, 6h31m; collector mistakenly iterated integer shared count. Explicit ID-list selection and tested CPU-only finalization repair report/cleanup while retaining all physical candidates and raw generations |
+| Sep 3 | **Reject the Round-36 early-depth graft** | neutral-T1 reused evidence is +2 paired answers, but fresh RIMO is 129/335 versus R34 149/335 with 19/39 flips (`p=.01193`); historical contest63 is also -5 |
+| Sep 3 | **Treat termination as the fresh hard-set bottleneck** | `x_early` keeps slightly higher accuracy conditional on finishing but truncates 181/335 versus R34 152; R34/AutoRound/x_early RIMO errors are 81%/87%/88% truncations |
+| Sep 3 | **Do not close the untested GDN-only hard audit** | `x_gdn` is the best neutral-T1 graft at 498/560 with 41 truncations versus R34 491/560 and 54; the predeclared multi-policy composite selected only `x_early` for fresh evaluation |
+| Sep 3 | **Require full sampling-policy provenance** | Qwen-card T1 raises every main-set candidate and roughly halves truncation relative to neutral T1; temperature and token cap alone do not predict the grader distribution |

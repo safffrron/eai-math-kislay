@@ -28,6 +28,22 @@ evaluation, it localizes where learned rounding helps. If none wins, another
 round of independent local reconstruction is not justified; a future learned
 method must optimize the native recurrent decode trajectory itself.
 
+## Result
+
+The early-depth splice won the predeclared reused-set challenger composite but
+failed the post-nomination audit: 129/335 on RIMO versus R34's 149/335, with
+19 gains and 39 losses (`p=.01193`). It truncated 181 responses versus R34's
+152 while remaining slightly more accurate conditional on finishing. This is
+direct evidence that early quantizer choices alter recurrent trajectory
+stability in a way that local activation error and the old MATH-heavy aggregate
+do not predict.
+
+The component conclusion is deliberately bounded. GDN-only was the strongest
+graft under neutral T1 on the reused set (498/560, 41 truncations), but equal
+weight on Qwen-card sampling selected the early-depth splice and only that
+nominee received RIMO. The result closes the exact selected splice and its
+selection rule, not a fresh-data claim against GDN-only grafting.
+
 Primary references:
 
 - [Transformers Qwen3.5 model documentation](https://github.com/huggingface/transformers/blob/main/docs/source/en/model_doc/qwen3_5.md)

@@ -475,3 +475,29 @@ and supplies 89% of rows, while AIME/HMMT is 32/60. Optimizing the aggregate can
 select tiny MATH fluctuations while hiding the actual hard frontier. Round 36
 therefore separates sampling-policy robustness, architecture attribution and
 post-nomination hard evaluation instead of adding another reconstruction loss.
+
+## Round 36: the reused aggregate selects the wrong architecture
+
+Round 36 makes the Round-35 saturation diagnosis empirical. The early-depth
+graft gains two paired answers over R34 on the reused neutral-T1 checkpoint,
+yet loses 20 paired answers on post-nomination RIMO-N335 (`p=.01193`). Its
+fresh truncation rises from 152/335 to 181/335 even though its accuracy among
+finished responses is slightly higher. The relevant compression damage is
+therefore a shift into nonterminating trajectories, not uniformly worse
+mathematical answers.
+
+Local architecture scores also fail as selectors. Activation-best, layer-best
+and Viterbi-coherent paths collapse to existing physical parents, while the
+MLP-only graft is the weakest distinct arm. The GDN-only graft is the one
+unresolved exception: under neutral T1 it reaches 498/560 versus R34's 491 and
+cuts truncations 54→41, but the predeclared composite weights Qwen-card sampling
+equally and nominates `x_early`. Because only that nominee sees RIMO, it would
+be false to close `x_gdn` on fresh data.
+
+The policy comparison itself is large. Qwen-card temperature-one sampling
+raises every reused-set model and roughly halves truncation relative to neutral
+T1. This means “temperature 1” is not a complete deployment contract; top-p,
+top-k and penalties can move more answers than the candidate deltas being
+optimized. Future stochastic comparisons need the best available grader knob
+specification, repeated draws for variance when affordable, and a hard
+development distribution separate from the final post-selection audit.

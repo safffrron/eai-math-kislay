@@ -677,11 +677,13 @@ BUCKET_TREES: dict[str, dict] = {
             },
             {
                 "label": "Round 36: policy-matched architecture crossover",
-                "note": "BUILT: exact R34/AutoRound W4 entry grafts by MLP/GDN/full-attention, depth, activation error, layer error and Viterbi-coherent path. Select under disclosed T=1/32k plus deterministic safety; confirm on fresh RIMO-N335 and label AIME26/HMMT26 as a historical recheck",
-                "status": "BUILT",
+                "note": "COMPLETE, NO FRONTIER: x_early gains 2 paired reused-set answers but loses 20 on fresh RIMO (p=.01193) and 5 on historical contest63. R34 remains retained",
+                "status": "DEAD",
                 "children": [
-                    {"label": "zero-overhead quantizer expert graft", "note": "No adapter or new runtime state: copy exact GPTQ entries between identical-schema parents; nonbody and 24k vocabulary are frozen. Duplicate paths are rejected", "status": "BUILT"},
-                    {"label": "TA-policy and hard-benchmark reset", "note": "T=1/32k is confirmed; undisclosed sampling knobs remain an explicit neutral proxy. Old 560 is 89% MATH500 at 95% accuracy, so fresh RIMO-N335 is exposed only after nomination", "status": "BUILT"},
+                    {"label": "early-depth quantizer expert graft", "note": "REJECTED: 493/560 neutral T1 vs R34 491, then 129/335 fresh RIMO vs 149. Truncation rises 152->181 while accuracy conditional on finishing rises slightly; the failure is trajectory termination", "status": "DEAD"},
+                    {"label": "MLP-only and local-selector grafts", "note": "MLP-only is worst under all reused-set policies. Full-attention, activation-best, layer-best and Viterbi selectors serialize as parent duplicates; local error cannot select a distinct expert path", "status": "DEAD"},
+                    {"label": "GDN-only neutral-T1 graft", "note": "OPEN HARD AUDIT: best neutral-TA-proxy graft at 498/560 with 41 truncations vs R34 491/560 and 54. Equal Qwen weighting selected x_early, so x_gdn never received the post-nomination RIMO test", "status": "OPEN"},
+                    {"label": "TA-policy and hard-benchmark reset", "note": "ADOPTED: T=1/32k evaluation and post-nomination RIMO expose a false reused-set winner. Qwen knobs materially halve truncation, so undisclosed top-p/top-k/penalties remain experimental variables", "status": "ADOPTED"},
                 ],
             },
         ],

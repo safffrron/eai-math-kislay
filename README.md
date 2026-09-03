@@ -16,9 +16,9 @@ Project documentation is organized under **[docs/](docs/README.md)**:
 | Workspace operations | [docs/operations/NAMING-CONVENTIONS.md](docs/operations/NAMING-CONVENTIONS.md) |
 | Current handoff | [docs/HANDOFF.md](docs/HANDOFF.md) |
 | Round 27 reset | [experiments/rounds/r27_measurement_reset/ROUND.md](experiments/rounds/r27_measurement_reset/ROUND.md) |
-| Latest analysis | [Round 35 / Checkpoint 16](docs/checkpoints/CHECKPOINT-16.md) |
-| Current suite | [Round 36 — policy-matched architecture frontier](experiments/rounds/r36_policy_architecture_frontier/ROUND.md) |
-| Latest fully finalized research checkpoint | [Round 35 / Checkpoint 16](docs/checkpoints/CHECKPOINT-16.md) |
+| Latest analysis | [Round 36 / Checkpoint 17](docs/checkpoints/CHECKPOINT-17.md) |
+| Current suite | [Round 36 — completed policy-matched architecture frontier](experiments/rounds/r36_policy_architecture_frontier/ROUND.md) |
+| Latest fully finalized research checkpoint | [Round 36 / Checkpoint 17](docs/checkpoints/CHECKPOINT-17.md) |
 
 `docs/generated/RESULTS.md` and `docs/generated/EXPERIMENTS.md` are ignored,
 reproducible views. Build them with `python scripts/results.py` and
@@ -50,12 +50,13 @@ their negative results do not close preference learning. Round 34's
 versus deterministic R13's **493/560 (88.04%)**, and 34/60 versus 29/60 at 65k.
 Checkpoint 16 freezes Round 35: AutoRound-200's +3/560 reused-set
 lead reverses on confirmation and hard65; all paired-state residuals regress.
-R34 remains the retained expanded-budget candidate, corroborated directionally
-against R13 on a separate 280-row confirmation. Round 36 now tests exact architecture/depth grafts under
-the TA-confirmed temperature-one, 32k policy and adds genuinely fresh
-post-nomination RIMO-N335 evidence plus a labelled recheck of the historical
-AIME26/HMMT26 holdout, with raw failure taxonomy. Week 3 was skipped
-because no new robust submission was available.
+Checkpoint 17 freezes Round 36: the selected early-layer graft gains two
+paired reused-set answers, then loses 20 on fresh RIMO-N335 (`p=.01193`) as
+truncation rises from 152 to 181. R34 remains the retained expanded-budget
+candidate. The round also shows that Qwen-card T1 knobs roughly halve
+truncation relative to a neutral T1 proxy, while leaving `x_gdn` narrowly open
+because it led that neutral proxy but did not receive the frozen fresh audit.
+Week 3 was skipped because no new robust submission was available.
 The Week-1 Track-1_40 finalization was implemented by
 `scripts/run_weekly_checkpoint1.sh`: it writes the real adaptive artifact,
 restores it through the submission path, verifies gate/checkpoint quality, runs

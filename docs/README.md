@@ -8,7 +8,7 @@ source of truth.
 ## Navigation
 
 - [`HANDOFF.md`](HANDOFF.md): current factual handoff and retained frontier.
-- [`checkpoints/`](checkpoints/): frozen research checkpoints 1–16.
+- [`checkpoints/`](checkpoints/): frozen research checkpoints 1–17.
 - [`weekly/`](weekly/): immutable Week-1 and Week-2 submission records.
 - [`planning/`](planning/): the current experiment plan and decision log, plus
   the historical Week-3 closure campaign (Week 3 had no submission).
@@ -50,12 +50,13 @@ The command covers exact records, method-tree decisions, round archives, round
 briefs, and checkpoints. Closed matches require an explicit changed premise;
 exact configurations must not be repeated accidentally.
 
-Current durable state: [Checkpoint 16](checkpoints/CHECKPOINT-16.md) records
-Round 35. R34 remains the frontier at 507/560; AutoRound-200's +3 selection
-result reverses on confirmation/hard65 and all paired-state residuals regress.
-The next suite, [Round 36](../experiments/rounds/r36_policy_architecture_frontier/ROUND.md),
-tests zero-overhead architecture grafts under temperature-one evaluation and
-freezes contemporary hard benchmarks only after nomination.
+Current durable state: [Checkpoint 17](checkpoints/CHECKPOINT-17.md) records
+Round 36. R34 remains retained. The nominated early-depth graft scores
+129/335 versus R34's 149/335 on post-nomination RIMO, losing 20 paired answers
+(`p=.01193`) through substantially worse termination. The full
+[Round-36 analysis](../experiments/rounds/r36_policy_architecture_frontier/ROUND.md)
+also records the three-policy matrix, historical recheck and the untested
+fresh-audit boundary around the neutral-T1 `x_gdn` result.
 
 The first two outputs are intentionally ignored because GPU and local machines
 can regenerate them independently. The cross-domain tree is tracked because it

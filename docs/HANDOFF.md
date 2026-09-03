@@ -1,4 +1,20 @@
-# Handoff — R34 retained; Round 36 policy/architecture frontier built
+# Handoff — R34 retained after Round 36 fresh-audit rejection
+
+Round 36 completed all 94 stages in 48.1 hours. Its composite nominated the
+early-layer R34/AutoRound graft, `x_early`, after a 493/560 versus 491/560
+neutral-T1 result. Fresh RIMO-N335 reversed that result decisively: 129/335
+versus R34's 149/335, with 19 candidate-only and 39 R34-only answers
+(`p=.01193`). Historical contest63 also favored R34 28/63 to 23/63. No
+Round-36 artifact is promoted; [Checkpoint 17](checkpoints/CHECKPOINT-17.md)
+freezes the result.
+
+The failure is chiefly termination. `x_early` truncated 181/335 fresh answers
+versus R34's 152 while remaining slightly better conditional on finishing.
+AutoRound-200 scored 146/335. Qwen-card sampling roughly halved truncation on
+the reused set relative to neutral T1, so undisclosed sampling knobs remain
+material. `x_gdn` remains an honest narrow open question: it was the strongest
+neutral-T1 graft at 498/560 with 41 truncations, but the frozen composite chose
+`x_early`, and only the nominee received the fresh audit.
 
 Round 35 completed all 56 stages in 9h45m. R34 replayed exactly at 507/560.
 AutoRound-200 was the reused-set nominee at 510/560, but scored 260/280 versus
@@ -12,17 +28,13 @@ but 93,735,539 over the historical one. R35 adds confirmation: R34 beats R13 by
 and hard65 gains without making any individual paired comparison significant.
 R13 and the existing C artifact remain retained controls.
 
-**Round 36 is built:** [contract and commands](../experiments/rounds/r36_policy_architecture_frontier/ROUND.md).
-It tests eight exact R34/AutoRound architecture grafts, three generation
-policies at n=100, and matched deterministic/TA-proxy n=560 evidence. Nomination
-is frozen before genuinely project-disjoint RIMO-N335 is downloaded. The prior
-Week-2 AIME26/HMMT-Feb26 holdout is explicitly only a historical second-seed
-recheck. The collector preserves categorized raw failures, not only final aggregates. Resume with
-the identical `run_round36.sh 2,3 data/traces.jsonl`; setup performs all local
-smokes first, completed stages are immutable, and vLLM uses 92% per GPU.
+**Round 36 is complete:** [design and final analysis](../experiments/rounds/r36_policy_architecture_frontier/ROUND.md).
+Its archive preserves all supplied aggregate metrics, failure counts, paired
+statistics and provenance. Raw generations remain on Pandu; the local archive
+does not pretend to contain raw response-level evidence that was not pasted.
 
-A factual briefing for someone picking this up cold. Checkpoints 7–16 cover
-Rounds 19–35. Round 27's immutable reset and Rounds 28–35's evidence
+A factual briefing for someone picking this up cold. Checkpoints 7–17 cover
+Rounds 19–36. Round 27's immutable reset and Rounds 28–36's evidence
 are in their respective `archived-summary.json` files. Earlier checkpoint
 documents remain frozen historical snapshots.
 

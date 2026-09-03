@@ -1,11 +1,95 @@
 # Round 36 — policy-matched architecture frontier
 
-Status: **BUILT, UNRUN**. Designed 2026-09-01 after Round 35.
+Status: **COMPLETE — NO FRONTIER**. Designed 2026-09-01; completed 2026-09-03
+in 48.1 hours (94/94 stages) on two RTX 6000 Ada GPUs.
 
 The retained target is R34: 507/560 deterministic, 261/280 confirmation and
 34/60 at 65k. R35 AutoRound-200 was +3 on the reused checkpoint but -1 on
 confirmation and -4 on the hard termination suite. Round 36 does not call that
 a frontier.
+
+## Final result
+
+The predeclared three-policy composite nominated `x_early`, the exact graft
+that takes AutoRound-200 entries in layers 0–15 and R34 entries in layers
+16–31. It was a false frontier. On the reused 560 rows it gained two paired
+answers over R34 under neutral temperature-one sampling. On genuinely fresh
+RIMO-N335 it gained 19 but lost 39: **129/335 versus R34's 149/335**, net
+`-20`, exact McNemar `p=.01193`. It also lost the historical 63-row recheck
+23/63 to 28/63. No Round-36 candidate is promoted; R34 remains retained.
+
+The physical screen itself was informative. `x_gdn`, `x_late`, `x_early` and
+`x_mlp` were the four distinct survivors. `x_full`, the per-matrix activation
+selector, per-layer selector and Viterbi path all reproduced an existing
+physical parent and were correctly marked `DUPLICATE`. Local reconstruction
+scores therefore failed even to define a distinct expert path for three of the
+learned selectors.
+
+### Main n=560 policy matrix
+
+| candidate | det acc | neutral T1 acc | Qwen T1 acc | neutral trunc | Qwen trunc | composite |
+|---|---:|---:|---:|---:|---:|---:|
+| R34 | .9054 | .8768 | .9071 | .0964 | .0482 | .8946 |
+| AutoRound-200 | **.9107** | .8875 | **.9196** | .0946 | .0464 | **.9050** |
+| `x_gdn` | .8964 | **.8893** | .9071 | **.0732** | **.0357** | .8979 |
+| `x_late` | .8964 | .8768 | **.9196** | .1036 | .0500 | .8979 |
+| `x_early` | .9000 | .8804 | .9161 | .1000 | .0589 | **.8986** among grafts |
+| `x_mlp` | .8875 | .8446 | .9036 | .1357 | .0732 | .8768 |
+
+AutoRound-200 led all models on the reused composite, but it was a control, not
+a new graft. `x_early` narrowly led the challengers because Qwen and neutral
+temperature-one policies were weighted equally. This distinction matters:
+`x_gdn` was actually the strongest graft under the neutral TA proxy alone at
+498/560 and truncated only 41 times, versus `x_early` at 493/560 and 56
+truncations. Only the frozen nominee received the fresh audit, so Round 36
+rejects `x_early` and the composite selection outcome; it does **not** claim
+fresh evidence against `x_gdn`.
+
+### Post-nomination hard audit
+
+| model | RIMO correct | RIMO parse | RIMO trunc | contest correct | contest trunc |
+|---|---:|---:|---:|---:|---:|
+| R34 | **149/335 (.4448)** | **.5881** | **152/335 (.4537)** | **28/63 (.4444)** | **32/63 (.5079)** |
+| AutoRound-200 | 146/335 (.4358) | .5493 | 165/335 (.4925) | 26/63 (.4127) | 34/63 (.5397) |
+| `x_early` | 129/335 (.3851) | .5134 | 181/335 (.5403) | 23/63 (.3651) | 38/63 (.6032) |
+
+The R34/AutoRound point difference is only three fresh answers and no paired
+test for that comparison was present in the pasted evidence, so it is not
+called significant. The `x_early` loss is much clearer and has the same sign
+on the historical recheck. Pooling RIMO and the historical rows would be
+misleading because the latter are not fresh.
+
+### Failure mechanism
+
+The new hard set is primarily a termination benchmark at the official 32k cap.
+For R34, 150 of 186 incorrect RIMO responses were ordinary or heuristic-loop
+truncations; 36 finished wrong. For AutoRound the split was 165/189 truncation
+versus 24 finished wrong. For `x_early`, 181/206 failures truncated, 23
+finished wrong and two finished without a parse.
+
+`x_early` was actually slightly more accurate conditional on finishing than
+R34 on both hard suites (`.838` versus `.803` on RIMO; `.920` versus `.903` on
+contest63). It lost because 29 additional RIMO responses and six additional
+contest responses failed to finish. The causal lesson is therefore not simply
+"early layers know less math": replacing their quantizers destabilizes
+long-horizon reasoning/termination even when completed solutions remain
+strong. Geometry and combinatorics visibly dominate the bounded failure
+examples, but the pasted excerpt is not a complete type table, so no
+type-specific rate is inferred.
+
+On the reused main set, Qwen-card sampling raised accuracy relative to neutral
+T1 for every model and roughly halved truncation. For R34 it moved `.8768` to
+`.9071` while truncation fell `.0964` to `.0482`; for `x_mlp` it moved `.8446`
+to `.9036`. Thus the TA's still-undisclosed top-p, top-k and penalty settings
+are not nuisance details. The `ta` row remains a transparent neutral proxy,
+not a claim to reproduce every grader knob.
+
+Finally, the exact McNemar value treats questions as paired observations but
+each temperature-one response is only one stochastic draw. The fresh result is
+strong enough to reject this artifact for promotion; repeated draws would be
+needed to estimate the method-level loss magnitude independently of sampling.
+The complete machine-readable interpretation is
+[archived-summary.json](archived-summary.json).
 
 ## Why this round changes the search
 
