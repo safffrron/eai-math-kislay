@@ -65,6 +65,8 @@ def run_smoke():
     record = cache_module.teacher_record(teacher, raw, keep, keep, "cpu", 16, (3, 4), (2,))
     assert len(record["positions"]) <= 96
     results = {}
+    full_parity = audit_prefix_replay(teacher, ids, "cpu", (2,), chunk=-1)
+    full_record = cache_module.teacher_record(teacher, raw, keep, keep, "cpu", -1, (3, 4), (2,))
     for name, arm in ARMS.items():
         base = copy.deepcopy(teacher)
         prepare_dense_lora_dispatch(base)
@@ -95,6 +97,14 @@ def run_smoke():
             _, nonloop = trainer.record_loss(model, {**record, "region": "finished_wrong_tail"}, keep, arm, "cpu")
         assert anchor["loop"] == 0., "correct mathematical repetition must not be penalized"
         assert nonloop["loop"] == 0., "non-loop mathematical repetition must not be penalized"
+        model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
+        optimizer.zero_grad(set_to_none=True)
+        full_loss, _ = trainer.record_loss(model, full_record, keep, arm, "cpu")
+        full_loss.backward()
+        grads = [p.grad for p in model.parameters() if p.requires_grad]
+        assert grads and all(g is not None and torch.isfinite(g).all() for g in grads), name
+        assert any(g.abs().max() > 0 for g in grads), name
+        model.gradient_checkpointing_disable()
         if arm["anchor_ce_weight"]:
             assert anchor["anchor_ce"] > 0
         changes = trainer.merge_for_validation(model)
@@ -106,12 +116,22 @@ def run_smoke():
     bf16 = tiny_qwen().to(torch.bfloat16)
     bf16_parity = audit_prefix_replay(bf16, ids, "cpu", (2,), chunk=16)
     bf_record = cache_module.teacher_record(bf16, raw, keep, keep, "cpu", 16, (3, 4), (2,))
+    bf_full_record = cache_module.teacher_record(bf16, raw, keep, keep, "cpu", -1, (3, 4), (2,))
     prepare_dense_lora_dispatch(bf16)
     bf16 = get_peft_model(bf16, LoraConfig(r=8, lora_alpha=8, task_type="CAUSAL_LM",
                                         target_modules=target_modules("all")))
     loss, _ = trainer.record_loss(bf16, bf_record, keep, ARMS["hart_joint_r8"], "cpu")
     loss.backward()
     assert all(torch.isfinite(p.grad).all() for p in bf16.parameters() if p.grad is not None)
+    bf16.zero_grad(set_to_none=True)
+    bf16.train()
+    bf16.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
+    full_loss, _ = trainer.record_loss(bf16, bf_full_record, keep, ARMS["hart_joint_r8"], "cpu")
+    full_loss.backward()
+    assert torch.isfinite(full_loss)
+    assert all(p.grad is not None and torch.isfinite(p.grad).all()
+               for p in bf16.parameters() if p.requires_grad)
+    bf16.gradient_checkpointing_disable()
     # Zero LoRA is an exact identity after the BF16 deployment merge.
     assert trainer.merge_for_validation(bf16)["changed_parameters"] == 0
     # File -> PEFT reload -> actual submission-style merge must match the
@@ -137,7 +157,8 @@ def run_smoke():
     modules = dict(merged.named_modules())
     assert expected and all(torch.equal(modules[name].weight, value) for name, value in expected.items())
     print(json.dumps({"status": "PASS", "architecture": "3 GDN + 1 full attention, tiny random Qwen3.5",
-                      "serialized_bf16_merge": "EXACT", "fp32_parity": parity,
+                      "serialized_bf16_merge": "EXACT", "full_sequence_checkpoint_backward": "PASS (all six arms)",
+                      "full_sequence_parity": full_parity, "fp32_parity": parity,
                       "bf16_parity": bf16_parity, "arms": results}, indent=2))
 
 

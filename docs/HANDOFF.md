@@ -1,7 +1,10 @@
 # Handoff — Round 37 revision 2, retained R34 frontier
 
-Round 37 revision 2 is built and locally tested; no Pandu result has been
-received. Its 109 resumable stages use six full-prefix late-trajectory recovery
+Round 37 revision 2 reached 3/109 stages on Pandu, then rejected a long-context
+cached-replay mismatch before rollouts. A full-sequence replay fallback now
+avoids that cache split without relaxing the parity threshold; training uses
+gradient checkpointing and full-prefix gradients in this explicitly reported
+mode. No experiment result has arrived. Its 109 resumable stages use six full-prefix late-trajectory recovery
 arms, exact physical Bucket-B charging, two T1 policies, hard-dev selection and
 two-seed post-nomination RIMO/contest audits. `x_gdn` is eligible for nomination.
 The [construction audit](research/ROUND37-CONSTRUCTION-AUDIT-2026-09-07.md)
@@ -10,7 +13,8 @@ rollout/stopping IDs, repaired data/control confounds, and added step-zero plus
 BF16-merge validation. Original R37 outputs remain untouched; revised machine
 outputs live under `revision2` subdirectories. Previously exposed hard IDs are
 not called fresh holdouts. No result or
-Checkpoint 18 exists until the returned evidence is analyzed. See the
+Checkpoint 18 exists; per the latest user instruction, the next narrative
+checkpoint waits for a new frontier, not merely a completed round. See the
 [Round-37 design](../experiments/rounds/r37_hart_checkpoint/ROUND.md).
 
 The 3 September post-R36 audit concludes that the explored local/PTQ basin is

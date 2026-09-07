@@ -18,6 +18,28 @@ from eaimath.frontier37 import (
 from eaimath.recurrent37 import differentiable_cache
 
 
+def test_failed_cached_parity_uses_full_sequence_without_relaxing_tolerance():
+    from eaimath.recurrent37 import audit_prefix_replay
+
+    class Model:
+        def named_modules(self):
+            return []
+
+        def __call__(self, input_ids, past_key_values, logits_to_keep, **kwargs):
+            n = 1 if isinstance(logits_to_keep, int) else len(logits_to_keep)
+            return SimpleNamespace(
+                logits=torch.full((1, n, 4), 1.1 if past_key_values is not None else 1.),
+                past_key_values=object(),
+            )
+
+    report = audit_prefix_replay(Model(), torch.arange(160), "cpu", (), chunk=16)
+    assert report["selected_chunk"] == -1 and report["cache_rejected"]
+    assert all(r["logit_relative_error"] > .02 for r in report["attempts"][:-1])
+    assert report["attempts"][-1]["logit_relative_error"] == 0
+    sticky = audit_prefix_replay(Model(), torch.arange(160), "cpu", (), chunk=-1)
+    assert sticky["selected_chunk"] == -1 and len(sticky["attempts"]) == 1
+
+
 def test_evenly_spaced_is_bounded_unique_and_deterministic() -> None:
     assert evenly_spaced(1, 1) == [0]
     assert evenly_spaced(9, 1) == [8]

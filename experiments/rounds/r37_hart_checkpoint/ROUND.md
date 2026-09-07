@@ -2,6 +2,22 @@
 
 Status: **built and locally tested; awaiting Pandu evidence**
 
+7 September runtime update: Pandu stopped at the pre-rollout long-prefix audit,
+not during an experiment. BF16 cached replay differed from full replay by up
+to 3.54% in GDN readouts at 15,631 tokens. The fallback now rejects that cache
+path and uses complete-sequence replay (`prefix_chunk=-1`), keeping the 2%
+check unchanged. Full replay repeats must themselves pass reproducibility.
+Teacher targets use absolute suffix positions; student full replay uses
+non-reentrant gradient checkpointing, including readout hooks on recomputation.
+This fallback changes the gradient horizon: gradients traverse the full prefix,
+with losses still restricted to selected suffix positions. It is slower than
+cached truncated backpropagation; the earlier runtime estimate is not validated
+for this mode. No data or completed experiment needs discarding at this stop.
+
+**Checkpoint policy:** per the user's latest instruction, no automatic narrative
+checkpoint after R37. Keep recording all outcomes, but write the next checkpoint
+only after establishing a new frontier. A completed run is not a breakthrough.
+
 Revised: 7 September 2026
 
 Band: **Bucket B / 20% resolved-weight ceiling**
@@ -35,7 +51,8 @@ No prior experimental result is retroactively invalidated by that finding.
   **before rollout**. Teacher caching and each training worker recheck the
   actual longest visited path. Chunked replay must agree with full replay
   within 2% relative logits/readout error; a single-prefill fallback is tried
-  before failing. Prefixes are never silently cropped to make the test pass.
+  before selecting complete-sequence replay if both cached routes fail. Prefixes
+  are never silently cropped to make the test pass.
 - Exact vLLM token IDs are stored, including stopping tokens. Decoded text
   is not stripped and re-tokenized for training.
 - Independent train/validation window quotas prevent validation failures
@@ -63,9 +80,11 @@ up to **256 training / 64 validation windows**, prioritizing distinct failed
 problems and reserving a quarter for correct anchors when available.
 
 Each window has at most 1,024 tokens. Its entire preceding token sequence is
-replayed without gradients, and gradients pass through the suffix. This is
+replayed without gradients when cached parity passes, and gradients pass through the suffix. This is
 truncated backpropagation through the real prefix state, **not** end-to-end
-backpropagation across 32k tokens. Up to 96 positions per window retain
+backpropagation across 32k tokens. When the cache is rejected, the explicitly
+reported full-sequence fallback instead backpropagates through the full context.
+Up to 96 positions per window retain
 teacher top-128 distributions plus a residual probability category, downstream
 hidden states and GDN readouts. Memory does not grow to 1,023 teacher positions
 merely because a window loops.
@@ -197,6 +216,6 @@ cat experiments/rounds/r37_hart_checkpoint/revision2/final-evidence.txt
 ```
 
 The collector also writes a machine-local archive, raw failure examples and a
-checkpoint receipt. After reviewing real Pandu evidence, Checkpoint 18 will
-freeze the result. Reviewed tracked archives must use a different path from
+run receipt. The next narrative checkpoint is deferred until a new frontier is
+established, not scheduled merely because R37 ends. Reviewed tracked archives must use a different path from
 these runtime files to avoid the old `git pull` collisions.

@@ -46,12 +46,16 @@ def grouped_forward_kl(logits, top_local, top_probs, other_prob):
 
 
 def record_loss(model, record: dict, keep: torch.Tensor, arm: dict, device: str):
+    from contextlib import contextmanager, nullcontext
     prefix = record["prefix_ids"]
     window = record["window_ids"]
     positions = record["positions"].long().to(device)
-    cache = prefix_cache(model, prefix, device, record["prefix_chunk"])
+    full_replay = record["prefix_chunk"] == -1
+    positions = positions + (len(prefix) if full_replay else 0)
+    cache = None if full_replay else prefix_cache(model, prefix, device, record["prefix_chunk"])
     gdn_readouts = {}
     handles = []
+    hook_specs = []
     if float(arm["state_weight"]) > 0:
         wanted = tuple(int(layer) for layer in record["gdn_readout_layers"])
         for layer, module in gdn_readout_modules(model, wanted):
@@ -59,12 +63,27 @@ def record_loss(model, record: dict, keep: torch.Tensor, arm: dict, device: str)
                 gdn_readouts[layer_index] = inputs[0][0].index_select(0, positions)
 
             handles.append(module.register_forward_pre_hook(capture))
+            hook_specs.append((module, capture))
+    if full_replay and model.training and getattr(model, "is_gradient_checkpointing", False):
+        @contextmanager
+        def recompute_hooks():
+            # Non-reentrant checkpointing must replay the same indexed readout
+            # operations even though normal forward hooks have been removed.
+            active = [module.register_forward_pre_hook(hook) for module, hook in hook_specs]
+            try:
+                yield
+            finally:
+                for handle in active:
+                    handle.remove()
+        model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={
+            "use_reentrant": False, "context_fn": lambda: (nullcontext(), recompute_hooks()),
+        })
     try:
         with differentiable_cache(cache):
             outputs = model(
-                input_ids=window.long().to(device)[None],
+                input_ids=(torch.cat((prefix, window)) if full_replay else window).long().to(device)[None],
                 attention_mask=torch.ones(1, len(prefix) + len(window), dtype=torch.long, device=device),
-                position_ids=torch.arange(len(prefix), len(prefix) + len(window), device=device)[None],
+                position_ids=torch.arange(0 if full_replay else len(prefix), len(prefix) + len(window), device=device)[None],
                 past_key_values=cache,
                 use_cache=False,
                 output_hidden_states=arm["hidden_weight"] > 0,
@@ -279,6 +298,11 @@ def main() -> None:
             exclude_modules=r".*(visual|mtp).*",
         ),
     )
+    if chunk == -1:
+        model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
+        model.config.use_cache = False
+        print("[R37 replay] full sequence, no prefix cache; non-reentrant gradient checkpointing; "
+              "loss only on selected suffix positions, gradients through full prefix", flush=True)
     named = {name: value for name, value in model.named_parameters() if value.requires_grad}
     parameters = list(named.values())
     if not parameters:

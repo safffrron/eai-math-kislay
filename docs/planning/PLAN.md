@@ -3,7 +3,55 @@
 Working document. Every claim should be traceable to `RESULTS.md`,
 `EXPERIMENTS.md`, or a cited paper. Updated as results land.
 
-**Round 37 revision 2 built as the checkpoint round (7 September):** the
+**Research priority reset (7 September, latest user instruction):** no narrative
+checkpoint until a new frontier is established. Continue logging failures.
+R37's current runtime fix adds complete-sequence replay when BF16 cached
+prefixes fail parity; it does not create a new compression algorithm.
+
+The scientific bottleneck is not insufficient numbers of arms. We repeatedly
+spent small recovery budgets on an already fixed representation, selected by
+local teacher losses, then discovered that free-running hard math did not
+improve. R30's continuous-JSD recovery reduced teacher loss 37.3% yet worsened
+generation; R36's +2/560 nominee lost 20/335 hard questions. Thus loss reduction
+and easy-suite wins cannot be the primary definition of progress. This does
+not prove the entire PTQ/QAT literature exhausted, nor a global optimum.
+
+R37 is one bounded test of a changed **training distribution and horizon**:
+compressed-model late trajectories and termination behavior. Its six arms are
+ablations in that family, not six independent research directions. Do not
+automatically follow a negative result with another rank/weight/seed sweep.
+If the failure population is too small, the conclusion is underpowered training,
+not exhaustion of the idea. If teacher loss improves without hard generation,
+change representation or supervision, not just run more local reconstruction.
+
+Next research allocation should favor two substantive hypotheses, not a larger
+generic harness (these are proposals, not implemented methods or novelty claims):
+
+1. **Capacity-preserving compression for A:** jointly train an actual packed
+   multi-codebook/residual representation while gradually lowering its physical
+   rate, with native recurrent-dynamics parameters protected. Calibrate or learn
+   the compressed network along the path, rather than collapsing a finished
+   BF16 network directly to binary/ternary and expecting a tiny adapter to
+   restore it. Start with a viable intermediate-rate model and test whether
+   coherent free-running reasoning survives each reduction. Charge codebooks,
+   scales, protected weights and corrections. Two-bit success alone is not
+   A legality. Prior cold-start failures do not test this training path.
+2. **Trajectory repair rather than unconditional imitation for B:** branch
+   from verified compressed-model failure prefixes, obtain teacher continuations
+   that actually finish with a correct answer, and learn those successful repairs
+   versus the original loop/wrong branch. Reject failed teacher repairs. Test
+   against the current on-policy-KD control with comparable token/compute budgets.
+   This asks whether the missing ingredient is a good continuation target, not
+   merely greater fidelity to teacher probabilities on a failing trajectory.
+
+Before expensive promotion: one physical-rate measurement and a small paired
+hard-generation comparison. Expand promising candidates, not every proxy win.
+No finite experiment plan can guarantee discovery or novelty. A novelty claim
+requires a specific algorithmic difference and matched prior-art baselines.
+The 80% research / 20% implementation emphasis requested by the user is a
+priority allocation, not a measured historical token statistic.
+
+**Round 37 revision 2 built (7 September):** the
 local/static PTQ basin remains closed. The revised 109-stage suite resolves
 `x_gdn`, performs an exact zlib/LZMA bake-off, and tests six full-prefix recovery
 arms: matched MLP/GDN KD, pure hidden lookahead, matched GDN-only KD, GDN-readout

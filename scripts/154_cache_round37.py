@@ -64,7 +64,8 @@ def teacher_record(model, record: dict, keep: torch.Tensor, mapping: torch.Tenso
     window = full[start:stop]
     if len(window) < 4:
         raise ValueError("critical teacher window is too short")
-    cache = prefill(model, full[:start], device, prefix_chunk)
+    full_replay = prefix_chunk == -1
+    cache = None if full_replay else prefill(model, full[:start], device, prefix_chunk)
     # Bound the cache even on a fully looping window: half uniform coverage,
     # half repeated continuations, rather than accidentally caching 1,023 logits.
     repeated = [offset - 1 for offset in record["repeat_offsets"] if 1 <= offset < len(window)]
@@ -80,7 +81,7 @@ def teacher_record(model, record: dict, keep: torch.Tensor, mapping: torch.Tenso
         raise ValueError("critical window has fewer than 16 retained-vocabulary targets")
     gdn_readouts = {}
     handles = []
-    position_device = positions.to(device)
+    position_device = positions.to(device) + (start if full_replay else 0)
     for layer, module in gdn_readout_modules(model, readout_layers):
         def capture(_module, inputs, layer_index=layer):
             gdn_readouts[layer_index] = (
@@ -95,9 +96,9 @@ def teacher_record(model, record: dict, keep: torch.Tensor, mapping: torch.Tenso
     try:
         with torch.inference_mode():
             outputs = model(
-                input_ids=window.to(device)[None],
+                input_ids=(full[:stop] if full_replay else window).to(device)[None],
                 attention_mask=torch.ones(1, start + len(window), dtype=torch.long, device=device),
-                position_ids=torch.arange(start, start + len(window), device=device)[None],
+                position_ids=torch.arange(0 if full_replay else start, stop, device=device)[None],
                 past_key_values=cache,
                 use_cache=False,
                 output_hidden_states=True,
@@ -116,7 +117,7 @@ def teacher_record(model, record: dict, keep: torch.Tensor, mapping: torch.Tenso
         top_probs, top_local = probabilities.topk(min(128, probabilities.shape[-1]), dim=-1)
         other_prob = (1.0 - top_probs.sum(-1)).clamp_min(0)
         entropy = -(probabilities * probabilities.clamp_min(1e-12).log()).sum(-1)
-        hidden = [outputs.hidden_states[layer][0, positions.to(device)].cpu().to(torch.bfloat16)
+        hidden = [outputs.hidden_states[layer][0, position_device].cpu().to(torch.bfloat16)
                   for layer in hidden_layers]
     repeat_labels = set(int(offset) for offset in record["repeat_offsets"])
     loop_mask = torch.tensor([int(position) + 1 in repeat_labels for position in positions], dtype=torch.bool)

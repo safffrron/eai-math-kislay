@@ -44,6 +44,8 @@ def differentiable_cache(cache):
 
 
 def prefill(model, ids, device, chunk=2048):
+    if chunk < 0:
+        raise ValueError("full replay (-1) must not call cached prefill")
     cache = None
     # no_grad creates ordinary tensors that can subsequently be used in a
     # differentiable suffix. inference_mode tensors cannot be saved for backward.
@@ -67,8 +69,8 @@ def prefill(model, ids, device, chunk=2048):
 def audit_prefix_replay(model, ids, device, readout_layers=(), chunk=2048):
     """Compare actual suffix logits and recurrent readouts with complete replay.
 
-    Try a single prefill if chunked replay disagrees. An architecture/kernel
-    mismatch must fail before hours of cache production or adapter training.
+    Try a single prefill if chunked replay disagrees, then reject caching in
+    favor of repeatable full replay (-1). Nonrepeatable full replay still fails.
     """
     from .frontier37 import gdn_readout_modules
 
@@ -100,7 +102,7 @@ def audit_prefix_replay(model, ids, device, readout_layers=(), chunk=2048):
         return logits, readouts
     full, reference = capture(False, 0)
     reports = []
-    for step in dict.fromkeys((chunk, 0)):
+    for step in (() if chunk == -1 else dict.fromkeys((chunk, 0))):
         logits, fields = capture(True, step)
         relative = float((logits - full).norm() / full.norm().clamp_min(1e-8))
         errors = {str(k): float((fields[k] - v).norm() / v.norm().clamp_min(1e-8))
@@ -110,4 +112,17 @@ def audit_prefix_replay(model, ids, device, readout_layers=(), chunk=2048):
         reports.append(row)
         if relative <= .02 and row["max_readout_relative_error"] <= .02:
             return {"status": "PASS", "selected_chunk": step, "attempts": reports}
-    raise RuntimeError(f"Qwen prefix replay failed the 2% parity contract: {reports}")
+    # Never bless a mismatched cache or shorten the context. Repeat the actual
+    # full-sequence path to check reproducibility, then use that path everywhere.
+    logits, fields = capture(False, 0)
+    relative = float((logits - full).norm() / full.norm().clamp_min(1e-8))
+    errors = {str(k): float((fields[k] - v).norm() / v.norm().clamp_min(1e-8))
+              for k, v in reference.items()}
+    row = {"tokens": len(ids), "chunk": -1, "mode": "full_sequence",
+           "logit_relative_error": relative, "readout_relative_errors": errors,
+           "max_readout_relative_error": max(errors.values(), default=0)}
+    reports.append(row)
+    if relative <= .02 and row["max_readout_relative_error"] <= .02:
+        return {"status": "PASS", "selected_chunk": -1, "mode": "full_sequence",
+                "cache_rejected": chunk != -1, "attempts": reports}
+    raise RuntimeError(f"Qwen full replay failed the 2% reproducibility contract: {reports}")
