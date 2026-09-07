@@ -21,6 +21,8 @@ class GenerationOutput:
     num_prompt_tokens: int
     num_generated_tokens: int
     finished: bool  # True = emitted EOS; False = hit max_new_tokens
+    prompt_token_ids: list[int] | None = None
+    generated_token_ids: list[int] | None = None
 
 
 def build_chat_prompts(tokenizer, prompts: Sequence[str], enable_thinking: bool | None = None):

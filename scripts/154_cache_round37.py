@@ -10,6 +10,7 @@ from pathlib import Path
 import torch
 
 from eaimath.frontier37 import (
+    DATA,
     GDN_READOUT_LAYERS,
     HIDDEN_LAYERS,
     ROOT,
@@ -20,36 +21,56 @@ from eaimath.frontier37 import (
     sha256,
 )
 from eaimath.model import load_model
+from eaimath.frontier35 import single_sequence_ids
+from eaimath.recurrent37 import audit_prefix_replay, prefill
 
 
-def prefill(model, ids: torch.Tensor, device: str, chunk: int = 2048):
-    cache = None
-    with torch.inference_mode():
-        for start in range(0, len(ids), chunk):
-            stop = min(len(ids), start + chunk)
-            kwargs = {
-                "input_ids": ids[start:stop].long().to(device)[None],
-                "attention_mask": torch.ones(1, stop, dtype=torch.long, device=device),
-                "past_key_values": cache,
-                "use_cache": True,
-                "logits_to_keep": 1,
-            }
-            outputs = model(**kwargs)
-            cache = outputs.past_key_values
-            if cache is None:
-                raise RuntimeError("Qwen3.5 did not return its recurrent/KV cache")
-    return cache
+def audit_production_models(gold_path: Path, models: list[str], out: Path, device: str):
+    """Fail on real 4B replay incompatibility before expensive rollout generation."""
+    import gc
+    from eaimath.model import load_tokenizer
+    from eaimath.data import MATH_PROMPT
+
+    rows = [json.loads(line) for line in gold_path.read_text().splitlines() if line.strip()]
+    row = max(rows, key=lambda r: len(r["completion"]))
+    tokenizer = load_tokenizer(str(SOURCE))
+    prompt = single_sequence_ids(tokenizer.apply_chat_template(
+        [{"role": "user", "content": MATH_PROMPT.format(problem=row["problem"])}],
+        tokenize=True, add_generation_prompt=True, enable_thinking=True))
+    completion = single_sequence_ids(tokenizer(row["completion"], add_special_tokens=False))
+    ids = torch.tensor((prompt + completion)[:32768], dtype=torch.long)
+    reports = {}
+    for path in models:
+        model = load_model(path, dtype="bfloat16", device=device, multimodal=True).eval()
+        model.config.use_cache = True
+        reports[path] = []
+        for n in sorted({min(len(ids), 4096), len(ids)}):
+            result = audit_prefix_replay(model, ids[:n], device, GDN_READOUT_LAYERS)
+            reports[path].append(result)
+            print(f"[R37 real-model preflight] {path}: {n} tokens, chunk={result['selected_chunk']}: PASS", flush=True)
+        del model
+        gc.collect()
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
+    atomic_json(out, {"status": "PASS", "gold_sha256": sha256(gold_path), "models": reports,
+                      "note": "long gold-path inference audit; on-policy paths and student gradients are audited again later"})
 
 
-def teacher_record(model, record: dict, keep: torch.Tensor, mapping: torch.Tensor, device: str) -> dict:
+def teacher_record(model, record: dict, keep: torch.Tensor, mapping: torch.Tensor,
+                   device: str, prefix_chunk: int = 2048,
+                   hidden_layers=HIDDEN_LAYERS, readout_layers=GDN_READOUT_LAYERS) -> dict:
     full = record["full_ids"].long()
     start, stop = int(record["window_start"]), int(record["window_stop"])
     window = full[start:stop]
     if len(window) < 4:
         raise ValueError("critical teacher window is too short")
-    cache = prefill(model, full[:start], device)
-    candidate = set(evenly_spaced(len(window) - 1, 96))
-    candidate.update(offset - 1 for offset in record["repeat_offsets"] if 1 <= offset < len(window))
+    cache = prefill(model, full[:start], device, prefix_chunk)
+    # Bound the cache even on a fully looping window: half uniform coverage,
+    # half repeated continuations, rather than accidentally caching 1,023 logits.
+    repeated = [offset - 1 for offset in record["repeat_offsets"] if 1 <= offset < len(window)]
+    candidate = set(evenly_spaced(len(window) - 1, 48 if repeated else 96))
+    if repeated:
+        candidate.update(repeated[i] for i in evenly_spaced(len(repeated), 48))
     positions = torch.tensor(sorted(index for index in candidate if 0 <= index < len(window) - 1), dtype=torch.long)
     labels_global = window[positions + 1]
     labels_local = mapping.index_select(0, labels_global)
@@ -60,7 +81,7 @@ def teacher_record(model, record: dict, keep: torch.Tensor, mapping: torch.Tenso
     gdn_readouts = {}
     handles = []
     position_device = positions.to(device)
-    for layer, module in gdn_readout_modules(model):
+    for layer, module in gdn_readout_modules(model, readout_layers):
         def capture(_module, inputs, layer_index=layer):
             gdn_readouts[layer_index] = (
                 inputs[0][0]
@@ -76,6 +97,7 @@ def teacher_record(model, record: dict, keep: torch.Tensor, mapping: torch.Tenso
             outputs = model(
                 input_ids=window.to(device)[None],
                 attention_mask=torch.ones(1, start + len(window), dtype=torch.long, device=device),
+                position_ids=torch.arange(start, start + len(window), device=device)[None],
                 past_key_values=cache,
                 use_cache=False,
                 output_hidden_states=True,
@@ -84,7 +106,7 @@ def teacher_record(model, record: dict, keep: torch.Tensor, mapping: torch.Tenso
     finally:
         for handle in handles:
             handle.remove()
-    if set(gdn_readouts) != set(GDN_READOUT_LAYERS):
+    if set(gdn_readouts) != set(readout_layers):
         raise RuntimeError("not every Qwen3.5 GDN readout hook fired")
     with torch.inference_mode():
         if outputs.logits.shape[1] != len(positions):
@@ -95,7 +117,7 @@ def teacher_record(model, record: dict, keep: torch.Tensor, mapping: torch.Tenso
         other_prob = (1.0 - top_probs.sum(-1)).clamp_min(0)
         entropy = -(probabilities * probabilities.clamp_min(1e-12).log()).sum(-1)
         hidden = [outputs.hidden_states[layer][0, positions.to(device)].cpu().to(torch.bfloat16)
-                  for layer in HIDDEN_LAYERS]
+                  for layer in hidden_layers]
     repeat_labels = set(int(offset) for offset in record["repeat_offsets"])
     loop_mask = torch.tensor([int(position) + 1 in repeat_labels for position in positions], dtype=torch.bool)
     progress = (positions.float() + 1) / max(len(window) - 1, 1)
@@ -104,12 +126,15 @@ def teacher_record(model, record: dict, keep: torch.Tensor, mapping: torch.Tenso
         response_window_start = start - int(record["response_start"])
         local_onset = max(0, int(onset) - response_window_start) if onset is not None else len(window) // 2
         hazard = positions >= max(0, local_onset - 64)
+        loop_mask &= positions + 1 >= local_onset
     elif record["region"] == "truncated_tail":
         hazard = progress >= 0.5
     elif record["region"] == "finished_wrong_tail":
         hazard = progress >= 0.75
     else:
         hazard = torch.zeros_like(positions, dtype=torch.bool)
+    if record["region"] != "loop":
+        loop_mask.zero_()
     return {
         "format": "eaimath-r37-teacher-record-v1",
         "record_id": record["record_id"],
@@ -127,10 +152,11 @@ def teacher_record(model, record: dict, keep: torch.Tensor, mapping: torch.Tenso
         "top_probs": top_probs.cpu().to(torch.float16),
         "other_prob": other_prob.cpu().to(torch.float16),
         "teacher_entropy": entropy.cpu().to(torch.float16),
-        "hidden_layers": list(HIDDEN_LAYERS),
+        "hidden_layers": list(hidden_layers),
         "teacher_hidden": hidden,
-        "gdn_readout_layers": list(GDN_READOUT_LAYERS),
-        "teacher_gdn_readouts": [gdn_readouts[layer] for layer in GDN_READOUT_LAYERS],
+        "gdn_readout_layers": list(readout_layers),
+        "teacher_gdn_readouts": [gdn_readouts[layer] for layer in readout_layers],
+        "prefix_chunk": prefix_chunk,
         "loop_mask": loop_mask,
         "hazard_mask": hazard.cpu(),
     }
@@ -138,20 +164,28 @@ def teacher_record(model, record: dict, keep: torch.Tensor, mapping: torch.Tenso
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--windows", type=Path, default=Path("data/r37/windows.pt"))
+    parser.add_argument("--windows", type=Path, default=DATA / "windows.pt")
     parser.add_argument("--keep-ids", type=Path, default=Path(str(Path("checkpoints/r34/artifacts/mlp4_v24k.ptz")) + ".keep_ids.json"))
     parser.add_argument("--out", type=Path, default=ROOT / "teacher-cache")
     parser.add_argument("--device", default="cuda:0")
+    parser.add_argument("--audit-gold", type=Path)
+    parser.add_argument("--audit-models", nargs="+", default=[])
+    parser.add_argument("--audit-out", type=Path)
     args = parser.parse_args()
+    if args.audit_gold:
+        if not args.audit_models or args.audit_out is None:
+            parser.error("--audit-gold requires --audit-models and --audit-out")
+        audit_production_models(args.audit_gold, args.audit_models, args.audit_out, args.device)
+        return
     contract = {
-        "format": "eaimath-r37-teacher-contract-v1",
+        "format": "eaimath-r37-teacher-contract-v2",
         "source": str(SOURCE),
         "windows_sha256": sha256(args.windows),
         "keep_ids_sha256": sha256(args.keep_ids),
         "hidden_layers": list(HIDDEN_LAYERS),
         "gdn_readout_layers": list(GDN_READOUT_LAYERS),
         "top_k": 128,
-        "prefix_mode": "native-cache-detached-2048",
+        "prefix_mode": "parity-audited-native-cache-explicit-positions",
     }
     args.out.mkdir(parents=True, exist_ok=True)
     contract_path = args.out / "contract.json"
@@ -159,12 +193,21 @@ def main() -> None:
         raise ValueError("Round-37 teacher-cache contract changed")
     atomic_json(contract_path, contract)
     payload = torch.load(args.windows, map_location="cpu", weights_only=False)
-    if payload.get("format") != "eaimath-r37-windows-v1":
+    if payload.get("format") != "eaimath-r37-windows-v2":
         raise ValueError("unsupported Round-37 windows")
     keep_ids = json.loads(args.keep_ids.read_text())
     model = load_model(str(SOURCE), dtype="bfloat16", device=args.device, multimodal=True)
     model.eval()
     model.config.use_cache = True
+    longest = max(payload["records"], key=lambda r: r["window_stop"])
+    audit_ids = longest["full_ids"][:longest["window_stop"]]
+    audits, prefix_chunk = [], 2048
+    for count in sorted({min(len(audit_ids), 4096), len(audit_ids)}):
+        audit = audit_prefix_replay(model, audit_ids[:count], args.device,
+                                    GDN_READOUT_LAYERS, chunk=prefix_chunk)
+        audits.append(audit)
+        prefix_chunk = audit["selected_chunk"]
+        print(f"[R37 teacher prefix parity] tokens={count}; chunk={prefix_chunk}; PASS", flush=True)
     text_config = getattr(model.config, "text_config", model.config)
     mapping = torch.full((int(text_config.vocab_size),), -1, dtype=torch.long)
     mapping[torch.tensor(keep_ids, dtype=torch.long)] = torch.arange(len(keep_ids), dtype=torch.long)
@@ -175,10 +218,10 @@ def main() -> None:
         path = args.out / f"record-{index:04d}.pt"
         if path.exists():
             value = torch.load(path, map_location="cpu", weights_only=False)
-            if value.get("record_id") != record["record_id"]:
+            if value.get("record_id") != record["record_id"] or value.get("prefix_chunk") != prefix_chunk:
                 raise ValueError(f"teacher-cache resume mismatch: {path}")
         else:
-            value = teacher_record(model, record, keep, mapping, args.device)
+            value = teacher_record(model, record, keep, mapping, args.device, prefix_chunk)
             temporary = path.with_suffix(".partial")
             torch.save(value, temporary)
             temporary.replace(path)
@@ -190,6 +233,8 @@ def main() -> None:
             torch.cuda.empty_cache()
     report = {
         **contract,
+        "prefix_audits": audits,
+        "prefix_chunk": prefix_chunk,
         "records": len(metadata),
         "positions": sum(row["positions"] for row in metadata),
         "train_records": sum(row["split"] == "train" for row in metadata),

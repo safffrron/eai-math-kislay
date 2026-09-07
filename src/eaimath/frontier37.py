@@ -11,10 +11,15 @@ import hashlib
 import json
 import math
 import re
+from collections import deque
 from pathlib import Path
 
-ROUND = "r37_hart_checkpoint"
-ROOT = Path("checkpoints/r37")
+# Revision 1 may already be running on Pandu. Separate every changed result,
+# rollout, adapter and progress marker rather than silently mixing protocols.
+REVISION = 2
+ROUND = "r37_hart_checkpoint/revision2"
+ROOT = Path("checkpoints/r37/revision2")
+DATA = Path("data/r37/revision2")
 EVIDENCE = Path("experiments/rounds") / ROUND
 SOURCE = Path("checkpoints/r14_qwen3.5_short2500")
 R34 = Path("checkpoints/r34/artifacts/mlp4_v24k.ptz")
@@ -24,6 +29,12 @@ R18_ADAPTER = Path("checkpoints/r18/adapters/b_postq_jsd_r8")
 CEILING = 1_863_965_619
 MAX_NEW_TOKENS = 32_768
 STOP_TOKEN_IDS = (248044, 248046)
+AUDITS = (
+    ("rimo235", DATA / "hard_audit235.jsonl", 235, 3706),
+    ("rimo235_repeat", DATA / "hard_audit235.jsonl", 235, 3716),
+    ("contest63", Path("data/r36/contest63.jsonl"), 63, 3707),
+    ("contest63_repeat", Path("data/r36/contest63.jsonl"), 63, 3717),
+)
 # Each pair is the state after the third GDN block and after the following
 # full-attention block.  This is the smallest cache that distinguishes native
 # recurrent-boundary fidelity from generic four-layer hidden matching.
@@ -70,17 +81,22 @@ ARMS = {
         "rank": 8,
         "hidden_weight": 0.05,
         "state_weight": 0.0,
-        "entropy_gamma": 1.0,
+        "entropy_gamma": 0.0,
         "hazard_gamma": 0.0,
         "loop_weight": 0.0,
+        "anchor_gamma": 0.0,
+    },
+    "gdn_kd_r16": {
+        "scope": "gdn", "rank": 16, "hidden_weight": 0.0, "state_weight": 0.0,
+        "entropy_gamma": 0.0, "hazard_gamma": 0.0, "loop_weight": 0.0,
         "anchor_gamma": 0.0,
     },
     "gdn_state_r16": {
         "scope": "gdn",
         "rank": 16,
-        "hidden_weight": 0.10,
+        "hidden_weight": 0.0,
         "state_weight": 0.10,
-        "entropy_gamma": 1.0,
+        "entropy_gamma": 0.0,
         "hazard_gamma": 0.0,
         "loop_weight": 0.0,
         "anchor_gamma": 0.0,
@@ -88,7 +104,7 @@ ARMS = {
     "hart_gdn_r16": {
         "scope": "gdn",
         "rank": 16,
-        "hidden_weight": 0.10,
+        "hidden_weight": 0.0,
         "state_weight": 0.10,
         "entropy_gamma": 2.0,
         "hazard_gamma": 3.0,
@@ -106,6 +122,11 @@ ARMS = {
         "anchor_gamma": 1.0,
     },
 }
+# Correct-path cross entropy includes the actual stopping token. This is an
+# explicit behavioral anchor, not merely increased teacher-KL weight described
+# as a "trust region". It is part of the HART bundle, not an isolated ablation.
+for _arm in ARMS.values():
+    _arm["anchor_ce_weight"] = .05 if _arm["anchor_gamma"] else 0.
 TRAINED = tuple(ARMS)
 CONTROLS = ("r34", "x_gdn", "week2_b")
 ALL = CONTROLS + TRAINED
@@ -157,14 +178,26 @@ def critical_window(
     """
     if len(response_tokens) < 4:
         raise ValueError("response is too short for a critical window")
-    repeats = repeated_token_positions(response_tokens)
+    # A verified successful path is an anchor even if its mathematical notation
+    # repeats. Never use a correct path as an unlikelihood negative.
+    repeats = [] if correct and finished else repeated_token_positions(response_tokens)
     dense_onset = None
+    recent: deque[int] = deque()
+    consecutive = 0
+    previous = -2
     for index in repeats:
-        nearby = sum(index - 256 <= other <= index for other in repeats)
-        if nearby >= 4:
-            dense_onset = index
+        recent.append(index)
+        while recent[0] < index - 63:
+            recent.popleft()
+        consecutive = consecutive + 1 if index == previous + 1 else 1
+        previous = index
+        if len(recent) >= 32 and consecutive >= 12:
+            dense_onset = max(0, index - consecutive + 1)
             break
-    if dense_onset is not None:
+    if correct and finished:
+        start = max(0, len(response_tokens) - max_window)
+        region = "correct_anchor"
+    elif dense_onset is not None:
         start = max(0, dense_onset - max_window // 4)
         region = "loop"
     elif not finished:
@@ -186,6 +219,32 @@ def critical_window(
         "loop_onset": dense_onset,
         "repeat_offsets": sorted(index - start for index in repeat_set if start <= index < stop),
     }
+
+
+def select_windows(candidates: list[dict], train_limit: int = 256, validation_limit: int = 64):
+    """Independent split quotas and one problem per first pass protect power.
+
+    Reserve at least a quarter of each split for correct anchors when available;
+    prioritize failures inside each split, never validation ahead of training.
+    """
+    selected = []
+    for split, limit in (("train", train_limit), ("validation", validation_limit)):
+        population = [r for r in candidates if r["split"] == split]
+        failures = [r for r in population if not (r["correct"] and r["finished"])]
+        anchors = [r for r in population if r["correct"] and r["finished"]]
+        def diverse(rows):
+            rows = sorted(rows, key=lambda r: (r["region"] != "loop", -r["response_tokens"], r["record_id"]))
+            seen, first, rest = set(), [], []
+            for row in rows:
+                (rest if row["example_id"] in seen else first).append(row)
+                seen.add(row["example_id"])
+            return first + rest
+        failures, anchors = diverse(failures), diverse(anchors)
+        take_fail = min(len(failures), limit - min(len(anchors), limit // 4))
+        chosen = failures[:take_fail] + anchors[:limit - take_fail]
+        chosen += failures[take_fail:take_fail + limit - len(chosen)]
+        selected.extend(chosen)
+    return selected
 
 
 def evenly_spaced(length: int, count: int) -> list[int]:
@@ -218,6 +277,33 @@ def exact_mcnemar(left: dict[str, dict], right: dict[str, dict]) -> dict:
         "discordant": discordant,
         "exact_mcnemar_p": p,
     }
+
+
+def paired_seed_statistics(left_runs: list[dict], right_runs: list[dict], draws: int = 5000) -> dict:
+    """Bootstrap problems, not repeated generations as independent questions.
+
+    Both sampling draws for each question move together in each resample.
+    Intervals are conditional on the two fixed seeds and an exposed benchmark;
+    they do not quantify all serving variance or erase adaptive reuse.
+    """
+    import numpy as np
+
+    if not left_runs or len(left_runs) != len(right_runs):
+        raise ValueError("paired seed counts differ or are empty")
+    keys = sorted(left_runs[0])
+    if not keys or any(set(run) != set(keys) for run in [*left_runs, *right_runs]):
+        raise ValueError("paired seed populations differ or are empty")
+    differences = np.array([[int(right[k]["correct"]) - int(left[k]["correct"]) for k in keys]
+                            for left, right in zip(left_runs, right_runs)], dtype=float)
+    means = differences.mean(0)
+    rng = np.random.default_rng(3738)
+    distribution = means[rng.integers(0, len(keys), size=(draws, len(keys)))].mean(1)
+    interval = np.quantile(distribution, [.025, .975]).tolist()
+    return {"unique_questions": len(keys), "seeds": len(left_runs),
+            "per_seed_net": differences.sum(1).astype(int).tolist(),
+            "mean_accuracy_delta": float(means.mean()), "clustered_95pct_interval": interval,
+            "supported_positive_at_95pct": interval[0] > 0.,
+            "caveat": "question-clustered, conditional on fixed seeds; previously exposed IDs, not unseen generalization"}
 
 
 def target_modules(scope: str) -> list[str]:

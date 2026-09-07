@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import math
 import os
 import random
 import time
@@ -25,24 +24,11 @@ from eaimath.frontier37 import (
 )
 from eaimath.model import load_model
 from eaimath.peft_compat import prepare_dense_lora_dispatch
+from eaimath.recurrent37 import audit_prefix_replay, differentiable_cache, prefill
 
 
 def prefix_cache(model, ids: torch.Tensor, device: str, chunk: int = 2048):
-    cache = None
-    with torch.no_grad():
-        for start in range(0, len(ids), chunk):
-            stop = min(len(ids), start + chunk)
-            output = model(
-                input_ids=ids[start:stop].long().to(device)[None],
-                attention_mask=torch.ones(1, stop, dtype=torch.long, device=device),
-                past_key_values=cache,
-                use_cache=True,
-                logits_to_keep=1,
-            )
-            cache = output.past_key_values
-            if cache is None:
-                raise RuntimeError("student did not return recurrent/KV cache")
-    return cache
+    return prefill(model, ids, device, chunk)
 
 
 def grouped_forward_kl(logits, top_local, top_probs, other_prob):
@@ -63,7 +49,7 @@ def record_loss(model, record: dict, keep: torch.Tensor, arm: dict, device: str)
     prefix = record["prefix_ids"]
     window = record["window_ids"]
     positions = record["positions"].long().to(device)
-    cache = prefix_cache(model, prefix, device)
+    cache = prefix_cache(model, prefix, device, record["prefix_chunk"])
     gdn_readouts = {}
     handles = []
     if float(arm["state_weight"]) > 0:
@@ -74,14 +60,16 @@ def record_loss(model, record: dict, keep: torch.Tensor, arm: dict, device: str)
 
             handles.append(module.register_forward_pre_hook(capture))
     try:
-        outputs = model(
-            input_ids=window.long().to(device)[None],
-            attention_mask=torch.ones(1, len(prefix) + len(window), dtype=torch.long, device=device),
-            past_key_values=cache,
-            use_cache=False,
-            output_hidden_states=arm["hidden_weight"] > 0,
-            logits_to_keep=positions,
-        )
+        with differentiable_cache(cache):
+            outputs = model(
+                input_ids=window.long().to(device)[None],
+                attention_mask=torch.ones(1, len(prefix) + len(window), dtype=torch.long, device=device),
+                position_ids=torch.arange(len(prefix), len(prefix) + len(window), device=device)[None],
+                past_key_values=cache,
+                use_cache=False,
+                output_hidden_states=arm["hidden_weight"] > 0,
+                logits_to_keep=positions,
+            )
     finally:
         for handle in handles:
             handle.remove()
@@ -124,7 +112,8 @@ def record_loss(model, record: dict, keep: torch.Tensor, arm: dict, device: str)
         state = torch.stack(pieces).mean()
     loop = kd.new_zeros(())
     loop_mask = record["loop_mask"].to(device)
-    if float(arm["loop_weight"]) and bool(loop_mask.any()):
+    if (float(arm["loop_weight"]) and record["region"] == "loop"
+            and not record["correct"] and bool(loop_mask.any())):
         labels = record["labels_local"].long().to(device)
         probability = student_log.exp().gather(-1, labels[:, None]).squeeze(-1)[loop_mask]
         loop = -torch.log1p(-probability.clamp(max=1 - 1e-6)).mean()
@@ -133,18 +122,23 @@ def record_loss(model, record: dict, keep: torch.Tensor, arm: dict, device: str)
         if record["correct"] and record["finished"]
         else 1.0
     )
+    anchor_ce = kd.new_zeros(())
+    if record["correct"] and record["finished"] and arm.get("anchor_ce_weight", 0):
+        labels = record["labels_local"].long().to(device)
+        anchor_ce = -student_log.gather(-1, labels[:, None]).mean()
     total = anchor * (
         kd
         + float(arm["hidden_weight"]) * hidden
         + float(arm["state_weight"]) * state
         + float(arm["loop_weight"]) * loop
-    )
+    ) + float(arm.get("anchor_ce_weight", 0)) * anchor_ce
     return total, {
         "kd": float(kd.detach()),
         "hidden": float(hidden.detach()),
         "state": float(state.detach()),
         "loop": float(loop.detach()),
         "anchor_multiplier": anchor,
+        "anchor_ce": float(anchor_ce.detach()),
         "weight_max": float(weights.max().detach()),
         "prefix_tokens": len(prefix),
         "window_tokens": len(window),
@@ -165,7 +159,37 @@ def validate(model, records: list[dict], keep: torch.Tensor, arm: dict, device: 
         "hidden": sum(detail["hidden"] for _, detail in values) / max(len(values), 1),
         "state": sum(detail["state"] for _, detail in values) / max(len(values), 1),
         "loop": sum(detail["loop"] for _, detail in values) / max(len(values), 1),
+        "anchor_ce": sum(detail["anchor_ce"] for _, detail in values) / max(len(values), 1),
     }
+
+
+@torch.no_grad()
+def merge_for_validation(model):
+    """Observe deployment rounding, rather than only the live LoRA branches.
+
+    Save BF16 factors before calling this. The submission loader upcasts those
+    factors to FP32, merges into the BF16 base and drops the branches.
+    """
+    from peft.tuners.lora.layer import LoraLayer
+    previous_precision = torch.get_float32_matmul_precision()
+    counts = {"target_parameters": 0, "changed_parameters": 0, "modules": 0}
+    try:
+        torch.set_float32_matmul_precision("highest")
+        for layer in model.modules():
+            if not isinstance(layer, LoraLayer):
+                continue
+            original = layer.get_base_layer().weight.detach().clone()
+            for factor in (layer.lora_A, layer.lora_B):
+                for linear in factor.values():
+                    linear.float()
+            layer.merge(safe_merge=True)
+            counts["modules"] += 1
+            counts["target_parameters"] += original.numel()
+            counts["changed_parameters"] += int((original != layer.get_base_layer().weight).sum())
+    finally:
+        torch.set_float32_matmul_precision(previous_precision)
+    counts["changed_fraction"] = counts["changed_parameters"] / max(1, counts["target_parameters"])
+    return counts
 
 
 def load_records(cache: Path) -> tuple[list[dict], dict]:
@@ -189,16 +213,13 @@ def main() -> None:
     parser.add_argument("--device", default="cuda:0")
     parser.add_argument("--lr", type=float, default=5e-6)
     parser.add_argument("--grad-accum", type=int, default=8)
-    parser.add_argument("--max-train-records", type=int, default=224)
-    parser.add_argument("--max-validation-records", type=int, default=24)
+    parser.add_argument("--max-train-records", type=int, default=256)
+    parser.add_argument("--max-validation-records", type=int, default=64)
     parser.add_argument("--validation-every", type=int, default=7)
     parser.add_argument("--seed", type=int, default=3703)
     args = parser.parse_args()
     arm = ARMS[args.arm]
     output = args.out or ROOT / "adapters" / args.arm
-    if (output / "training_report.json").exists() and (output / "adapter_model.safetensors").exists():
-        print((output / "training_report.json").read_text())
-        return
     records, cache_report = load_records(args.cache)
     train = [row for row in records if row["split"] == "train"]
     held = [row for row in records if row["split"] == "validation"]
@@ -208,6 +229,24 @@ def main() -> None:
     train, held = train[: args.max_train_records], held[: args.max_validation_records]
     if len(train) < 96 or len(held) < 8:
         raise SystemExit(f"unsafe HART population: {len(train)} train / {len(held)} validation records")
+    contract = {
+        "format": "eaimath-r37-training-contract-v2",
+        "arm": args.arm, "arm_config": arm, "model": args.model,
+        "cache_sha256": sha256(args.cache / "complete.json"),
+        "keep_sha256": sha256(args.keep_ids),
+        "train_ids": [row["record_id"] for row in train],
+        "validation_ids": [row["record_id"] for row in held],
+        "lr": args.lr, "grad_accum": args.grad_accum, "seed": args.seed,
+        "validation_every": args.validation_every,
+        "trainer_sha256": sha256(Path(__file__)),
+        "replay_sha256": sha256(Path("src/eaimath/recurrent37.py")),
+    }
+    if (output / "training_report.json").exists() and (output / "adapter_model.safetensors").exists():
+        report = json.loads((output / "training_report.json").read_text())
+        if report.get("contract") != contract:
+            raise ValueError("completed Round-37 adapter does not match the requested training contract")
+        print(json.dumps({k: v for k, v in report.items() if k != "metrics"}, indent=2))
+        return
     random.seed(args.seed)
     torch.manual_seed(args.seed)
     if torch.cuda.is_available():
@@ -216,6 +255,17 @@ def main() -> None:
 
     model = load_model(args.model, dtype="bfloat16", device=args.device, multimodal=True)
     model.config.use_cache = True
+    longest = max(records, key=lambda r: len(r["prefix_ids"]) + len(r["window_ids"]))
+    parity_ids = torch.cat((longest["prefix_ids"], longest["window_ids"]))
+    prefix_audits, chunk = [], int(cache_report["prefix_chunk"])
+    for count in sorted({min(4096, len(parity_ids)), len(parity_ids)}):
+        audit = audit_prefix_replay(model, parity_ids[:count], args.device,
+                                    tuple(longest["gdn_readout_layers"]), chunk=chunk)
+        prefix_audits.append(audit)
+        chunk = audit["selected_chunk"]
+        print(f"[R37 student prefix parity] tokens={count}; chunk={chunk}; PASS", flush=True)
+    for record in records:
+        record["prefix_chunk"] = chunk
     prepare_dense_lora_dispatch(model)
     model = get_peft_model(
         model,
@@ -240,28 +290,17 @@ def main() -> None:
     state_root = ROOT / "train-state" / args.arm
     state_root.mkdir(parents=True, exist_ok=True)
     state_path = state_root / "resume.pt"
-    contract = {
-        "format": "eaimath-r37-training-contract-v1",
-        "arm": args.arm,
-        "arm_config": arm,
-        "model": args.model,
-        "cache_sha256": sha256(args.cache / "complete.json"),
-        "keep_sha256": sha256(args.keep_ids),
-        "train_ids": [row["record_id"] for row in train],
-        "validation_ids": [row["record_id"] for row in held],
-        "lr": args.lr,
-        "grad_accum": args.grad_accum,
-        "seed": args.seed,
-    }
     contract_path = state_root / "contract.json"
     if contract_path.exists() and json.loads(contract_path.read_text()) != contract:
         raise ValueError("Round-37 training contract changed")
     atomic_json(contract_path, contract)
     start_group = 0
     metrics = []
-    best = math.inf
+    baseline = validate(model, held, keep, arm, args.device)
+    print(f"[R37 {args.arm}] step 0/{len(groups)}; val={baseline['total']:.6f}", flush=True)
+    best = baseline["total"]
     best_step = 0
-    best_state = None
+    best_state = {name: value.detach().cpu().clone() for name, value in named.items()}
     if state_path.exists():
         saved = torch.load(state_path, map_location="cpu", weights_only=False)
         if saved["contract"] != contract:
@@ -293,6 +332,8 @@ def main() -> None:
             (loss / len(groups[group_index])).backward()
             details.append({"loss": float(loss.detach()), **detail})
         gradient = float(torch.nn.utils.clip_grad_norm_(parameters, 1.0))
+        if not torch.isfinite(torch.tensor(gradient)):
+            raise RuntimeError("non-finite Round-37 adapter gradient; optimizer step not applied")
         optimizer.step()
         scheduler.step()
         step = group_index + 1
@@ -301,6 +342,8 @@ def main() -> None:
             "lr": scheduler.get_last_lr()[0],
             "gradient_norm": gradient,
             "train_total": sum(item["loss"] for item in details) / len(details),
+            "train_terms": {key: sum(d[key] for d in details) / len(details)
+                            for key in ("kd", "hidden", "state", "loop", "anchor_ce", "anchor_multiplier", "weight_max")},
             "mean_prefix_tokens": sum(item["prefix_tokens"] for item in details) / len(details),
             "mean_window_tokens": sum(item["window_tokens"] for item in details) / len(details),
         }
@@ -334,10 +377,25 @@ def main() -> None:
         for name, value in named.items():
             value.copy_(best_state[name].to(value.device, value.dtype))
             value.data = value.data.to(torch.bfloat16)
+    stored_validation = validate(model, held, keep, arm, args.device)
     output.mkdir(parents=True, exist_ok=True)
     model.save_pretrained(output, safe_serialization=True)
+    merge_effect = merge_for_validation(model)
+    merged_validation = validate(model, held, keep, arm, args.device)
     report = {
-        "format": "eaimath-r37-hart-adapter-v1",
+        "format": "eaimath-r37-hart-adapter-v2",
+        "contract": contract,
+        "prefix_audits": prefix_audits,
+        "prefix_chunk": chunk,
+        "initial_validation": baseline,
+        "stored_bf16_validation": stored_validation,
+        "merged_bf16_validation": merged_validation,
+        "merge_effect": merge_effect,
+        "improved_validation": best_step > 0 and best < baseline["total"],
+        "validation_delta": best - baseline["total"],
+        "split_regions": {split: {region: sum(r["region"] == region for r in population)
+                                   for region in sorted({r["region"] for r in population})}
+                          for split, population in (("train", train), ("validation", held))},
         "arm": args.arm,
         "arm_config": arm,
         "model": args.model,

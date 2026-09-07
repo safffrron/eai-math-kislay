@@ -127,6 +127,7 @@ def generate_vllm(
     stop_token_ids: Sequence[int] | None = None,
     enforce_eager: bool = False,
     max_num_seqs: int | None = None,
+    record_token_ids: bool = False,
     llm=None,
 ) -> tuple[list[GenerationOutput], object]:
     """Generate with vLLM, returning the same records as the HF backend.
@@ -182,6 +183,8 @@ def generate_vllm(
                 # vLLM reports this directly, so unlike the HF path we do not
                 # have to infer termination by scanning for EOS.
                 finished=completion.finish_reason != "length",
+                prompt_token_ids=list(request.prompt_token_ids) if record_token_ids else None,
+                generated_token_ids=list(completion.token_ids) if record_token_ids else None,
             )
         )
     return results, llm

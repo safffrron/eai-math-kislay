@@ -1,139 +1,202 @@
-# Round 37 — full-prefix HART-Q checkpoint
+# Round 37 — full-prefix HART-Q checkpoint, revision 2
 
-Status: **built; awaiting Pandu execution**  
-Band: **Bucket B / 20% resolved-weight ceiling**  
-Primary contract: thinking mode, temperature `1`, `max_new_tokens=32768`
+Status: **built and locally tested; awaiting Pandu evidence**
 
-## Why this round exists
+Revised: 7 September 2026
 
-Rounds 34–36 established a strong physical base but also exposed why nearby
-search stopped working. R34 is nearly saturated on MATH-500, while its fresh
-RIMO score is much lower and dominated by 32k termination failures. Local
-weight/state objectives can improve while free-running reasoning regresses.
-Round 33's preference test did not settle late-trajectory learning because it
-had only one training pair per pure arm and cropped away the real loop tails.
+Band: **Bucket B / 20% resolved-weight ceiling**
 
-Round 37 therefore leaves the quantized R34 representation intact and tests a
-new causal object: **the distribution and downstream state on windows actually
-visited by the compressed model near failure or successful termination**. It
-also finally hard-audits the unresolved R36 `x_gdn` artifact.
+Evaluation: thinking on, temperature `1`, `max_new_tokens=32768` per question
 
-This is the first executable HART-Q recovery prototype. It is a project
-hypothesis, not a claim of published novelty. Its downstream-boundary loss is
-a practical LoRA recovery surrogate for one-layer lookahead; it is not claimed
-as a faithful reproduction of LAQuant's direct code-QAT equation. A faithful
-code-space reproduction remains open if this bridge succeeds.
+## Why this is the next experiment
 
-## Frozen inputs and leakage boundary
+R34 remains the retained project frontier. R36's early-layer graft improved
+the reused MATH-heavy score by two neutral-T1 answers, then lost 20/335 on
+RIMO through worse termination. `x_gdn` scored 498/560 versus R34 491/560 but
+was not nominated for that hard audit. Local compression objectives have not
+reliably predicted long-reasoning accuracy. This does **not** establish that
+all compression strategies, or the benchmark's hard portion, are exhausted.
 
-- R34 `mlp4_v24k` is the incumbent and adapter base.
-- R36 `x_gdn` and the Week-2 R13+JSD representation are controls.
-- The BF16 `short2500` checkpoint is the teacher.
-- Training problems come only from verified traces after excluding every
-  problem found in `data/r27_reset` and `data/r36`.
-- `384` problem IDs are frozen before rollout: `320` train and `64`
-  validation IDs. Two R34 temperature-one policies produce the student-visited
-  trajectories.
-- The window builder keeps up to 224 failures, then fills a bounded 320-record
-  cache with correct anchors. It preserves the entire prefix and selects a
-  1024-token loop, truncated-tail, finished-wrong or successful-terminal
-  window. Prefix state is replayed without gradients; only the real late
-  window receives gradients.
+This round preserves R34's physical representation and learns on the **actual
+late trajectories visited by the compressed model**. It compares ordinary
+distillation, downstream residual matching, a native GDN readout loss, and a
+hazard/termination objective. These are fixed-rank LoRA recovery experiments,
+not a faithful direct-code LAQuant reproduction or a proven new algorithm.
 
-The post-nomination RIMO and contest sets are evaluation-only. Their outcomes
-cannot change training, screening or the nominee.
+The [construction audit](../../../docs/research/ROUND37-CONSTRUCTION-AUDIT-2026-09-07.md)
+records the reproduced cache-backward error and the methodological changes.
+No prior experimental result is retroactively invalidated by that finding.
 
-## Physical candidates
+## What changed from revision 1
 
-All five arms use exactly the same selected records, BF16 teacher cache,
-optimizer schedule and R34 artifact. Rank/scope and objective terms are the
-only differences.
+- Autograd-safe native recurrent-cache updates, explicit position IDs, and
+  real Qwen/PEFT forward/backward tests replace reliance on import-only tests.
+- The real BF16 teacher and restored R34 receive numerical prefix checks
+  **before rollout**. Teacher caching and each training worker recheck the
+  actual longest visited path. Chunked replay must agree with full replay
+  within 2% relative logits/readout error; a single-prefill fallback is tried
+  before failing. Prefixes are never silently cropped to make the test pass.
+- Exact vLLM token IDs are stored, including stopping tokens. Decoded text
+  is not stripped and re-tokenized for training.
+- Independent train/validation window quotas prevent validation failures
+  from crowding out training failures. Correct repeated mathematics is never
+  an unlikelihood negative; sparse repeated notation is not classified as a loop.
+- A matched GDN-only KD control removes the rank/scope confound. The all-module
+  lookahead arm changes only hidden-state loss, not entropy weighting too.
+- Step zero participates in validation selection. BF16 factor rounding and
+  the merged BF16 model are separately validated; zero-effect updates are
+  reported as unchanged and skip expensive duplicate generation.
+- Hard-dev100 precedes nomination. Both hard audit suites get **two seeds**,
+  and `x_gdn` is eligible to win rather than being treated only as a control.
+- Revision-2 outputs have separate directories; existing revision-1 evidence
+  and weights are not overwritten or reused as if the protocol were identical.
 
-| candidate | scope / rank | changed premise |
+## Data and training contract
+
+The teacher is the retained BF16 `short2500` model. R34 `mlp4_v24k` is the
+adapter base; R36 `x_gdn` and Week-2 R13+JSD are the other controls.
+
+Training problems come only from verified traces after excluding problems in
+`data/r27_reset` and `data/r36`. Freeze 384 IDs: 320 training and 64 validation.
+Two R34 T1 rollout policies produce 768 paths. The builder independently selects
+up to **256 training / 64 validation windows**, prioritizing distinct failed
+problems and reserving a quarter for correct anchors when available.
+
+Each window has at most 1,024 tokens. Its entire preceding token sequence is
+replayed without gradients, and gradients pass through the suffix. This is
+truncated backpropagation through the real prefix state, **not** end-to-end
+backpropagation across 32k tokens. Up to 96 positions per window retain
+teacher top-128 distributions plus a residual probability category, downstream
+hidden states and GDN readouts. Memory does not grow to 1,023 teacher positions
+merely because a window loops.
+
+All arms share the same data, seed 3703, rank-scaled LoRA alpha, learning rate
+`5e-6`, accumulation 8, cosine schedule, no dropout or weight decay, and up to
+32 optimizer steps. Validation occurs at step zero, every seven steps, and the
+end. If there are fewer than 16 distinct training failures or four validation
+failures, the evidence marks the hazard experiment underpowered; it must not
+be used to claim that failure-conditioned learning is exhausted.
+
+## Six learned arms and three retained controls
+
+| Candidate | Scope / rank | Comparison |
 |---|---|---|
-| `kd_all_r8` | MLP+GDN, r8 | matched on-policy teacher-distribution control |
-| `lookahead_all_r8` | MLP+GDN, r8 | downstream residual-boundary fidelity plus low-entropy weighting |
-| `gdn_state_r16` | GDN, r16 | concentrates capacity on recurrent transitions and a recurrent-readout proxy |
-| `hart_gdn_r16` | GDN, r16 | adds hazard weighting, repeated-token unlikelihood and correct-path protection |
-| `hart_joint_r8` | MLP+GDN, r8 | complete HART objective across both sequence mixer and reasoning MLP |
+| `kd_all_r8` | MLP + GDN, r8 | on-policy teacher-distribution control |
+| `lookahead_all_r8` | MLP + GDN, r8 | KD + 0.05 downstream-hidden cosine loss |
+| `gdn_kd_r16` | GDN, r16 | matched recurrent-only KD control |
+| `gdn_state_r16` | GDN, r16 | recurrent KD + 0.10 GDN-readout cosine loss |
+| `hart_gdn_r16` | GDN, r16 | state arm + confidence/hazard weighting, loop unlikelihood, correct anchors |
+| `hart_joint_r8` | MLP + GDN, r8 | combined hidden/state/hazard objective |
 
-The hidden cache samples the residual stream after each group of three GDN
-blocks and after its following full-attention block. For the GDN-specific arms,
-a pre-hook also matches the recurrent readout entering the last GDN output
-projection before each full-attention layer. This is an architecture-specific
-state-readout proxy, not the complete internal recurrent matrix. HART weighting
-protects confident teacher decisions, emphasizes loop/truncation hazard
-positions, penalizes the observed repeated continuation token, and doubles
-correct-anchor records as a trust region. The rate term is constant inside each
-fixed-rank arm, so it is enforced through exact file-byte validation rather
-than pretending to be a differentiable estimate.
+The first two pairs isolate one objective change each. The HART arms test a
+**bundle**, not separate causal attribution to every constituent term.
 
-Every adapter is charged together with the exact base artifact, vocabulary ID
-list, config and adapter files. Anything above `1,863,965,619` bytes is rejected
-before generation.
+MLP scope means `gate_proj`, `up_proj`, `down_proj`; GDN scope means
+`in_proj_qkv`, `in_proj_z`, `out_proj`. Full-attention projections and the small
+GDN `in_proj_a/b` controls remain frozen. The native readout is captured at
+the last GDN output projection before each full-attention block. It is a
+state-readout proxy, not the complete recurrent matrix.
 
-## The ZIP question
+HART uses normalized low-entropy teacher weighting, loop/tail hazard weights,
+0.10 repeated-token unlikelihood on failed paths only, doubled correct-anchor
+weight, and 0.05 observed-token cross entropy on successful paths, including
+the stopping token. Correct anchors provide a behavioral constraint; this is
+not a mathematically guaranteed trust region. Correctness and loop labels can
+still be noisy, and a teacher can also be wrong on a student-visited prefix.
 
-Before training, the suite reconstructs the same R34 payload and compares its
-current zlib-6 stream with zlib-9, LZMA-6 and LZMA-9. Every candidate must
-decode to the same recursive tensor hash. Only a gain of at least 20 MB is
-retained and used as the adapter base. The temporary multi-gigabyte streams are
-deleted. This can free rate budget but cannot change accuracy.
+## Evaluation, selection and uncertainty
 
-This is deliberately a generic exact-codec bake-off, not the still-open
-semantic-context ANS method.
+Only T=1, thinking and 32k are confirmed by the TA. We retain two transparent
+policies instead of silently choosing favorable undisclosed settings:
 
-## Funnel and promotion rule
+| Policy | top-p | top-k | repetition penalty | presence penalty |
+|---|---:|---:|---:|---:|
+| neutral TA proxy (`ta`) | 1.0 | -1 | 1.0 | 0.0 |
+| Qwen-card robustness (`qwen`) | 0.95 | 20 | 1.0 | 1.5 |
 
-The runner has 73 crash-resumable stages:
+1. Every changed, physically valid model gets the n=100 gate under both policies
+   and **hard-dev100 under neutral T1**. The top three trained arms are ranked
+   by hard-dev accuracy; gate neutral/Qwen accuracy and truncation break ties.
+2. Those three plus R34, `x_gdn` and Week-2 B receive n=560 under both policies.
+   The nominee is the strongest hard-dev result among `x_gdn` and the trained
+   finalists, requiring **each** n560 policy to stay within 1.5 points of its
+   corresponding R34 result. This does not average away a neutral-T1 regression.
+3. R34, `x_gdn` and the nominee receive RIMO-audit235 with seeds 3706/3716 and
+   contest63 with seeds 3707/3717. The nominee is frozen before these runs.
+4. The collector reports per-seed paired gains/losses, exact McNemar results,
+   and 95% bootstrap intervals that resample **questions**, keeping both draws
+   for one question together. Two seeds are not 2× as many independent questions.
 
-1. preflight, frozen trace snapshot and exact codec bake-off;
-2. two 384-problem T1 R34 rollout policies;
-3. full-prefix window selection and BF16 teacher cache;
-4. five adapters, trained one model per supplied GPU;
-5. exact physical validation of five arms and three controls;
-6. all eight physical models on n=100 under both neutral-T1 and Qwen-T1;
-7. three trained arms plus all controls on n=560 under both policies;
-8. R34, `x_gdn` and the one nominee on RIMO-335 and contest-63;
-9. paired statistics, failure taxonomy, evidence hashes and bounded cleanup.
+RIMO335 is split 100/235 once with seed 3710, before revised scores exist.
+**All 335 IDs were exposed in R36; neither split is a fresh holdout.** Contest63
+was also previously used. These are operational development/confirmation
+partitions. A publishable generalization claim needs a genuinely new sealed set.
 
-The gate promotes the best three trained arms by two-policy mean. The n=560
-selector requires worst-policy accuracy within 1.5 points of R34. A model is a
-new frontier only if its n=560 two-policy mean is strictly above R34 **and**
-its paired net is nonnegative on both hard suites. No proxy loss, codec saving,
-or reused-set point estimate can independently promote a model.
+A replicated gain means positive RIMO net in both seeds, nonnegative contest
+mean net, and the n560 safety filters. The collector distinguishes a provisional
+gain from a promotion supported by a positive RIMO 95% lower bound. Small gains
+are retained for analysis, not dismissed as evidence the idea cannot work.
+Intervals are conditional on two fixed seeds and do not remove adaptive reuse.
 
-## Operations
+## Physical representation and lossless codecs
 
-The process is idempotent and resumes after interruption. GPU IDs may change
-on resume, but the GPU count must remain constant because that fixes the
-generation sharding contract. Training arms are dispatched across all supplied
-GPUs. vLLM uses `0.92` memory utilization per GPU; it is not restricted to the
-old 50% setting. Heartbeats occur every 30 minutes.
+The ceiling remains **1,863,965,619 bytes** under the explicit resolved-HF-weight
+interpretation. Base artifact, vocabulary IDs, adapter weights, configuration
+and adapter side files are charged. Above-ceiling representations cannot be
+evaluated as in-bucket candidates. This round does not modify frozen submissions.
 
-On two RTX 6000 Ada GPUs this is intentionally a multi-day round. Expect
-roughly **45–75 hours**, dominated by about 10,282 possible 32k generations;
-actual time depends strongly on early stopping and the number of promoted
-models. Three GPUs should shorten the generation and parallel-training phases,
-but a resumed run must continue with three GPUs.
+After training, a CPU bake-off tests zlib-9 and LZMA-6/9 against current zlib-6.
+Every stream must preserve the same recursive tensor hash; only an exact saving
+of at least 20 MB is retained. This can free bytes but cannot improve accuracy.
+It is not semantic-context ANS. Codec work no longer delays the initial GPU
+learning path. Nonwinning codec trials and final expanded BF16 restores are
+removed; retained artifacts, small adapters and raw evidence remain.
+
+## Operations and expected workload
+
+The revised runner has **109 stages**, including conditional stages marked
+skipped. Maximum generation workload is about **11,976 responses**, not 109
+independent algorithms. Unchanged adapters skip evaluation; finalists determine
+the actual workload. Training uses one full model per selected GPU and
+generation uses data-parallel shards at `0.92` vLLM memory utilization. The
+remaining memory is for non-KV overhead; memory reservation is not a guarantee
+of 92% compute utilization. CPU codec/restore stages still have little GPU work.
+
+Budget roughly **2–4 days on two RTX 6000 Ada GPUs**, a planning estimate rather
+than a measured R37 runtime. Actual duration depends on reasoning lengths,
+termination, finalists and kernel throughput. Heartbeats are every 30 minutes;
+stage boundaries print immediately. Three GPUs work too. Resume with the same
+GPU **count**; physical IDs may change without mixing the sharding contract.
+
+If revision 1 is still running, stop its runner with Ctrl-C and wait for its
+owned workers to exit **before pulling**. The new protocol starts separately;
+old runs are preserved but cannot be mixed into this comparison.
 
 ```bash
 cd ~/projects/eai-math-kislay
-git pull
 conda activate eai
+git pull --ff-only
 unset CUDA_VISIBLE_DEVICES
 
 ./scripts/setup_round37.sh
 ./scripts/run_round37.sh 2,3 data/traces.jsonl
 ```
 
+Use `1,2,3` instead of `2,3` to start with three GPUs. For an interrupted
+**revision-2** run, repeat the same runner command. Outputs are isolated in:
+
+- `checkpoints/r37/revision2/`
+- `data/r37/revision2/`
+- `.work/r37/revision2/`
+- `experiments/rounds/r37_hart_checkpoint/revision2/`
+
 After completion, paste:
 
 ```bash
-cat experiments/rounds/r37_hart_checkpoint/final-evidence.txt
+cat experiments/rounds/r37_hart_checkpoint/revision2/final-evidence.txt
 ```
 
-The collector also writes `archived-summary.json`, `failure-analysis.json`, and
-`checkpoint-receipt.json`. After the returned evidence is reviewed, Checkpoint
-18 will freeze the result and any promoted artifact; the build does not
-pre-write a conclusion.
+The collector also writes a machine-local archive, raw failure examples and a
+checkpoint receipt. After reviewing real Pandu evidence, Checkpoint 18 will
+freeze the result. Reviewed tracked archives must use a different path from
+these runtime files to avoid the old `git pull` collisions.

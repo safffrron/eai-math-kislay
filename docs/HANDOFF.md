@@ -1,9 +1,15 @@
-# Handoff — Round 37 HART-Q checkpoint built on retained R34
+# Handoff — Round 37 revision 2, retained R34 frontier
 
-Round 37 is built but not yet executed. Its 73 resumable stages use a five-arm
-full-prefix late-trajectory recovery ladder, exact physical Bucket-B charging,
-two disclosed-temperature policies, and post-nomination RIMO/contest audits.
-It also resolves the outstanding `x_gdn` hard comparison. No result or
+Round 37 revision 2 is built and locally tested; no Pandu result has been
+received. Its 109 resumable stages use six full-prefix late-trajectory recovery
+arms, exact physical Bucket-B charging, two T1 policies, hard-dev selection and
+two-seed post-nomination RIMO/contest audits. `x_gdn` is eligible for nomination.
+The [construction audit](research/ROUND37-CONSTRUCTION-AUDIT-2026-09-07.md)
+reproduced and fixed a native recurrent-cache backward error, preserved exact
+rollout/stopping IDs, repaired data/control confounds, and added step-zero plus
+BF16-merge validation. Original R37 outputs remain untouched; revised machine
+outputs live under `revision2` subdirectories. Previously exposed hard IDs are
+not called fresh holdouts. No result or
 Checkpoint 18 exists until the returned evidence is analyzed. See the
 [Round-37 design](../experiments/rounds/r37_hart_checkpoint/ROUND.md).
 

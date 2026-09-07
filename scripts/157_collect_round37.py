@@ -9,13 +9,16 @@ from pathlib import Path
 
 from eaimath.frontier37 import (
     ALL,
+    AUDITS,
     CONTROLS,
+    DATA,
     EVIDENCE,
     POLICIES,
     ROOT,
     TRAINED,
     atomic_json,
     exact_mcnemar,
+    paired_seed_statistics,
     sha256,
 )
 
@@ -39,8 +42,8 @@ def jsonl(path: Path) -> list[dict]:
     return [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
 
 
-def raw(tag: str) -> dict[str, dict]:
-    return SELECT.raw(EVIDENCE, tag)
+def raw(tag: str, root: Path | None = None) -> dict[str, dict]:
+    return SELECT.raw(root or EVIDENCE, tag)
 
 
 def failure_kind(row: dict) -> str:
@@ -48,7 +51,8 @@ def failure_kind(row: dict) -> str:
         return "correct"
     response = str(row.get("response") or "")
     tokens = int(row.get("num_generated_tokens", row.get("generated_tokens", 0)) or 0)
-    finished = bool(row.get("finished", True)) and tokens < 32_768
+    # A legitimate stop on the last allowed token is still a completed answer.
+    finished = bool(row["finished"]) if "finished" in row else tokens < 32_768
     parsed = row.get("predicted") not in (None, "")
     token_words = response[-12_000:].split()
     grams = [tuple(token_words[index : index + 16]) for index in range(max(0, len(token_words) - 800), max(0, len(token_words) - 15))]
@@ -62,8 +66,8 @@ def failure_kind(row: dict) -> str:
     return "finished_wrong"
 
 
-def failure_audit(tag: str, snapshot: Path) -> dict:
-    rows = raw(tag)
+def failure_audit(tag: str, snapshot: Path, root: Path | None = None) -> dict:
+    rows = raw(tag, root)
     examples = {str(row["example_id"]): row for row in jsonl(snapshot)}
     counts = Counter()
     details = []
@@ -89,8 +93,8 @@ def failure_audit(tag: str, snapshot: Path) -> dict:
     return {"counts": dict(sorted(counts.items())), "examples": details}
 
 
-def paired(left_tag: str, right_tag: str) -> dict:
-    return exact_mcnemar(raw(left_tag), raw(right_tag))
+def paired(left_tag: str, right_tag: str, root: Path | None = None) -> dict:
+    return exact_mcnemar(raw(left_tag, root), raw(right_tag, root))
 
 
 def compact_metric(metric: dict) -> dict:
@@ -116,6 +120,7 @@ def training_summary(name: str) -> dict:
         {"step": row["step"], **row["validation"]} for row in validations
     ]
     report["final_train_total"] = metrics[-1]["train_total"]
+    report["training_term_curve"] = [{"step": row["step"], **row.get("train_terms", {})} for row in metrics]
     report["maximum_gradient_norm"] = max(row["gradient_norm"] for row in metrics)
     return report
 
@@ -128,13 +133,13 @@ def collect(root: Path = EVIDENCE) -> dict:
     hard_names = ["r34", "x_gdn"] + ([nominee] if nominee else [])
     hard_names = list(dict.fromkeys(hard_names))
     summary = {
-        "format": "eaimath-r37-checkpoint-evidence-v1",
+        "format": "eaimath-r37-checkpoint-evidence-v2",
         "status": "INCOMPLETE",
         "design": "on-policy full-prefix HART-Q causal ladder plus exact codec bake-off",
         "contracts": {
             "round": json.loads((root / "contract.json").read_text()),
-            "snapshot": json.loads(Path("data/r37/snapshot.json").read_text()),
-            "windows": json.loads(Path("data/r37/windows.json").read_text()),
+            "snapshot": json.loads((DATA / "snapshot.json").read_text()),
+            "windows": json.loads((DATA / "windows.json").read_text()),
             "teacher_cache": json.loads((ROOT / "teacher-cache" / "complete.json").read_text()),
         },
         "codec": json.loads((root / "codec.json").read_text()),
@@ -145,6 +150,7 @@ def collect(root: Path = EVIDENCE) -> dict:
         "main": {},
         "hard_audit": {},
         "paired": {},
+        "replicated_pairs": {},
         "failures": {},
     }
     print("ROUND 37 CHECKPOINT EVIDENCE")
@@ -154,6 +160,8 @@ def collect(root: Path = EVIDENCE) -> dict:
         f"training population: {windows['records']} windows / {windows['unique_examples']} unique examples; "
         f"regions={json.dumps(windows['regions'], sort_keys=True)}"
     )
+    print(f"split regions: {windows['split_regions']}; unique failures: {windows['unique_failure_examples']}; "
+          f"hazard population adequate={windows['hazard_population_adequate']}")
     codec = summary["codec"]
     print(
         f"codec: current={codec['source']}; best={codec['best']['name']} "
@@ -169,8 +177,16 @@ def collect(root: Path = EVIDENCE) -> dict:
         print(
             f"TRAIN {name:18} step={train['selected_step']:>3}/{train['optimizer_steps']:<3} "
             f"val={train['selected_validation']:.6f} params={train['trainable_parameters']:,} "
-            f"charged={physical['total_bytes']:,} margin={physical['margin_bytes']:,}"
+            f"charged={physical['total_bytes']:,} margin={physical['margin_bytes']:,} "
+            f"status={physical['status']} initial_val={train['initial_validation']['total']:.6f}"
         )
+        print(f"  BF16 stored val={train['stored_bf16_validation']['total']:.6f}; "
+              f"validation_curve={train['validation_curve']}")
+        print(f"  merged BF16 val={train['merged_bf16_validation']['total']:.6f}; "
+              f"surviving weight changes={train['merge_effect']}")
+    for name, score in screen['scores'].items():
+        print(f"DEV {name:18} hard100={score['hard_dev']['accuracy']:.4f}; "
+              f"gate neutral={score['ta']['accuracy']:.4f}, Qwen={score['qwen']['accuracy']:.4f}")
     for name in main_names:
         summary["main"][name] = {}
         for policy in POLICIES:
@@ -190,10 +206,7 @@ def collect(root: Path = EVIDENCE) -> dict:
             )
     for name in hard_names:
         summary["hard_audit"][name] = {}
-        for suffix, snapshot, count, seed in (
-            ("rimo335", Path("data/r36/rimo335.jsonl"), 335, 3706),
-            ("contest63", Path("data/r36/contest63.jsonl"), 63, 3707),
-        ):
+        for suffix, snapshot, count, seed in AUDITS:
             metric = SELECT.verify(root, f"{name}_{suffix}_ta", snapshot, count, "ta", seed)
             summary["hard_audit"][name][suffix] = compact_metric(metric)
             print(
@@ -202,44 +215,54 @@ def collect(root: Path = EVIDENCE) -> dict:
             )
         for suffix, snapshot in (
             ("main_ta", Path("data/r27_reset/checkpoint.jsonl")),
-            ("rimo335_ta", Path("data/r36/rimo335.jsonl")),
+            *[(f"{suite}_ta", snapshot) for suite, snapshot, _, _ in AUDITS],
         ):
-            summary["failures"][f"{name}/{suffix}"] = failure_audit(f"{name}_{suffix}", snapshot)
+            summary["failures"][f"{name}/{suffix}"] = failure_audit(f"{name}_{suffix}", snapshot, root)
     for name in main_names:
         if name == "r34":
             continue
-        summary["paired"][f"{name}/main_ta"] = paired("r34_main_ta", f"{name}_main_ta")
-        summary["paired"][f"{name}/main_qwen"] = paired("r34_main_qwen", f"{name}_main_qwen")
-    if nominee:
-        for suffix in ("rimo335_ta", "contest63_ta"):
-            summary["paired"][f"{nominee}/{suffix}"] = paired(f"r34_{suffix}", f"{nominee}_{suffix}")
-    r34_mean = nomination["scores"]["r34"]["mean_accuracy"]
-    frontier = False
+        summary["paired"][f"{name}/main_ta"] = paired("r34_main_ta", f"{name}_main_ta", root)
+        summary["paired"][f"{name}/main_qwen"] = paired("r34_main_qwen", f"{name}_main_qwen", root)
+    for name in hard_names:
+        if name == "r34":
+            continue
+        for suite, _, _, _ in AUDITS:
+            summary["paired"][f"{name}/{suite}_ta"] = paired(f"r34_{suite}_ta", f"{name}_{suite}_ta", root)
+        for suite in ("rimo235", "contest63"):
+            summary["replicated_pairs"][f"{name}/{suite}"] = paired_seed_statistics(
+                [raw(f"r34_{suffix}_ta", root) for suffix in (suite, suite + "_repeat")],
+                [raw(f"{name}_{suffix}_ta", root) for suffix in (suite, suite + "_repeat")])
+            print(f"PAIRED {name}/{suite} " + json.dumps(summary["replicated_pairs"][f"{name}/{suite}"], sort_keys=True))
+    frontier = provisional = False
     reasons = []
     if nominee:
-        candidate_mean = nomination["scores"][nominee]["mean_accuracy"]
-        hard_pairs = [summary["paired"][f"{nominee}/{suffix}"] for suffix in ("rimo335_ta", "contest63_ta")]
-        frontier = candidate_mean > r34_mean and all(row["net"] >= 0 for row in hard_pairs)
+        hard = summary["replicated_pairs"][f"{nominee}/rimo235"]
+        contest = summary["replicated_pairs"][f"{nominee}/contest63"]
+        provisional = all(net > 0 for net in hard["per_seed_net"]) and contest["mean_accuracy_delta"] >= 0
+        frontier = provisional and hard["supported_positive_at_95pct"]
         reasons = [
-            f"mean T1 checkpoint delta={candidate_mean-r34_mean:+.6f}",
-            "hard paired nets=" + ", ".join(str(row["net"]) for row in hard_pairs),
+            "each n560 policy passed its matched 1.5-point R34 safety margin",
+            f"RIMO per-seed paired nets={hard['per_seed_net']}; interval={hard['clustered_95pct_interval']}",
+            f"contest paired mean delta={contest['mean_accuracy_delta']:+.6f}",
         ]
     else:
-        reasons = ["no trained arm passed the R34 worst-policy safety filter"]
+        reasons = ["neither x_gdn nor a trained finalist passed both R34 policy safety filters"]
     summary["frontier_decision"] = {
         "promote": frontier,
+        "provisional_replicated_gain": provisional,
         "candidate": nominee,
         "incumbent": "r34",
         "reasons": reasons,
-        "rule": "strictly higher two-policy n560 mean and nonnegative paired net on both post-nomination hard suites",
+        "rule": "each n560 policy within 1.5 points of R34; positive RIMO net in BOTH seeds, positive question-clustered 95% lower bound and nonnegative two-seed contest mean; smaller gains are provisional, not discarded",
+        "exposure_warning": "RIMO and contest IDs were exposed before R37; confirmation of a novel method needs a new sealed population.",
     }
     manifest_paths = [
         root / "contract.json",
         root / "codec.json",
         root / "screen.json",
         root / "nomination.json",
-        Path("data/r37/snapshot.json"),
-        Path("data/r37/windows.json"),
+        DATA / "snapshot.json",
+        DATA / "windows.json",
         ROOT / "teacher-cache" / "complete.json",
     ]
     manifest_paths.extend(root / "physical" / f"{name}.json" for name in ALL)

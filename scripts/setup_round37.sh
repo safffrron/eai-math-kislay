@@ -71,6 +71,7 @@ print("Round 37 dependency and retained-input audit: PASS")
 PY
 "$PYTHON" -m py_compile \
   src/eaimath/frontier37.py \
+  src/eaimath/recurrent37.py \
   scripts/152_prepare_round37.py \
   scripts/153_codec_round37.py \
   scripts/154_cache_round37.py \
@@ -78,12 +79,16 @@ PY
   scripts/156_select_round37.py \
   scripts/157_collect_round37.py \
   scripts/158_run_round37.py \
-  scripts/159_smoke_round37.py
+  scripts/159_smoke_round37.py \
+  scripts/160_smoke_round37_qwen.py
 "$PYTHON" scripts/159_smoke_round37.py
+# No download/GPU required. Unlike import-only checks this exercises the pinned
+# Qwen3.5 hybrid cache, PEFT dispatch and real differentiable suffix backwards.
+"$PYTHON" scripts/160_smoke_round37_qwen.py
 bash -n scripts/setup_round37.sh scripts/run_round37.sh
 if "$PYTHON" -c 'import pytest' >/dev/null 2>&1; then
   "$PYTHON" -m pytest tests/test_round37.py -q
 else
   echo "pytest is not installed; deterministic CPU smoke checks still passed"
 fi
-echo "Round 37 setup passed: five physical HART-Q causal arms, two T=1 policies, fresh hard audits, vLLM 92%."
+echo "Round 37 revision 2 setup passed: six physical HART-Q arms, real Qwen backward smoke, hard-dev screening, two-seed exposed-set audits, vLLM 92%."

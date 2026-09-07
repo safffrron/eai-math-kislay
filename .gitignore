@@ -44,6 +44,9 @@ experiments/rounds/r35_paired_state_frontier/physical/
 experiments/rounds/r35_paired_state_frontier/contract.json
 experiments/rounds/r35_paired_state_frontier/capture-*.json
 experiments/rounds/r35_paired_state_frontier/failure-examples.json
+# Revision-2 runtime evidence stays local; reviewed archives use a different
+# filename so a later git pull cannot collide with server-produced evidence.
+experiments/rounds/r37_hart_checkpoint/revision2/
 # Weekly machine evidence is generated on the GPU box, then distilled into the
 # tracked WEEKLY-CHECKPOINT markdown. Ignoring it prevents a later pull from
 # colliding with the immutable local precommit/evidence files.

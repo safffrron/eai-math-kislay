@@ -29,6 +29,9 @@ source of truth.
   The [post-Round-36 frontier audit](research/POST-R36-FRONTIER-AUDIT-2026-09-03.md)
   distinguishes local saturation from a universal SOTA claim, resolves the
   outer-ZIP question, and specifies the lookahead/GDN/HART-Q research ladder.
+  The [Round-37 construction audit](research/ROUND37-CONSTRUCTION-AUDIT-2026-09-07.md)
+  documents the cache-backward fix, exact-token training, matched controls,
+  BF16 merge diagnostics and hard-first replicated selection in revision 2.
 - [`operations/`](operations/): naming, retention, and workspace conventions.
 - `generated/`: ignored reproducible views produced from tracked records and
   topology (`RESULTS.md` and `EXPERIMENTS.md`).
@@ -55,7 +58,7 @@ exact configurations must not be repeated accidentally.
 
 Current frozen state: [Checkpoint 17](checkpoints/CHECKPOINT-17.md) records
 Round 36. [Round 37](../experiments/rounds/r37_hart_checkpoint/ROUND.md) is the
-built checkpoint suite; it does not predeclare a result. R34 remains retained.
+built revision-2 checkpoint suite; it does not predeclare a result. R34 remains retained.
 The prior nominated early-depth graft scores
 129/335 versus R34's 149/335 on post-nomination RIMO, losing 20 paired answers
 (`p=.01193`) through substantially worse termination. The full

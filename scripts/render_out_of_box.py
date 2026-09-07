@@ -265,15 +265,15 @@ FIELDS: list[dict] = [
                     "label": "One-layer lookahead plus native GDN transition fidelity",
                     "status": "BUILT",
                     "bucket": "B",
-                    "note": "Round 37 builds a practical fixed-rate LoRA bridge: downstream residual boundaries after every three-GDN/one-attention group are matched on detached full-prefix suffixes, with an isolated GDN-only arm. Qwen3.5 has 24 GDN and only eight full-attention mixers.",
+                    "note": "Round 37 revision 2 builds a fixed-rate LoRA bridge with matched all-module KD/hidden and GDN-only KD/readout pairs. Autograd-safe full-prefix replay, exact rollout IDs and BF16 merge diagnostics are now tested. Qwen3.5 has 24 GDN and eight full-attention mixers.",
                     "gate": "AWAITING R37. This is a recovery surrogate, not a faithful LAQuant code-QAT reproduction. Promote only on exact-TA-policy generation and frozen hard paired evidence; faithful direct-code Eq.7 remains open if the bridge works.",
                 },
                 {
                     "label": "HART-Q hazard-aware recurrent trajectory quantization",
                     "status": "BUILT",
                     "bucket": "B",
-                    "note": "Round 37 implements v0 as fixed-rate R34+LoRA recovery: low-entropy teacher margins, recurrent-boundary fidelity, loop/tail hazard, repeated-token unlikelihood and a correct-anchor trust region on student-visited 32k trajectories.",
-                    "gate": "AWAITING R37. Working project hypothesis, not a novelty claim. Exact physical fit plus higher two-policy n560 mean and nonnegative paired movement on both hard suites are mandatory.",
+                    "note": "Round 37 revision 2 tests a bundled R34+LoRA objective: confidence, recurrent-readout fidelity, loop/tail hazard, unlikelihood only on failed loops and correct-token/EOS anchor CE. Independent split quotas and failure-power reports prevent false closure. No formal trust-region claim.",
+                    "gate": "AWAITING R37. No novelty claim. Physical fit, hard-dev ranking and per-policy n560 safety precede two-seed RIMO235/contest63 audits with question-clustered uncertainty. IDs are previously exposed; small replicated gains remain provisional and need fresh confirmation.",
                 },
                 {
                     "label": "Round-24 recurrence-aware ternary STE proxy",

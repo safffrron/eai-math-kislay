@@ -43,6 +43,8 @@ class MathPrediction:
     num_generated_tokens: int
     num_prompt_tokens: int
     response: str
+    prompt_token_ids: list[int] | None = None
+    generated_token_ids: list[int] | None = None
 
 
 def score_generation(
@@ -62,6 +64,8 @@ def score_generation(
         num_generated_tokens=output.num_generated_tokens,
         num_prompt_tokens=output.num_prompt_tokens,
         response=output.text,
+        prompt_token_ids=output.prompt_token_ids,
+        generated_token_ids=output.generated_token_ids,
     )
 
 
@@ -148,6 +152,7 @@ def run_eval_vllm(
     seed: int = 0,
     enforce_eager: bool = False,
     max_num_seqs: int | None = None,
+    record_token_ids: bool = False,
     llm=None,
 ) -> tuple[list[MathPrediction], object]:
     """Same scoring, vLLM engine. Returns the engine so it can be reused."""
@@ -170,6 +175,7 @@ def run_eval_vllm(
         seed=seed,
         enforce_eager=enforce_eager,
         max_num_seqs=max_num_seqs,
+        record_token_ids=record_token_ids,
         llm=llm,
     )
     return [score_generation(ex, out) for ex, out in zip(examples, outputs)], llm

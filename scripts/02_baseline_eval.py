@@ -93,6 +93,10 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument("--top-k", type=int, default=20)
     parser.add_argument("--seed", type=int, default=0, help="Generation seed")
+    parser.add_argument("--enable-thinking", action=argparse.BooleanOptionalAction, default=None,
+                        help="Explicit chat-template thinking mode; omitted preserves the template default.")
+    parser.add_argument("--record-token-ids", action="store_true",
+                        help="Save exact vLLM prompt/completion IDs, including stop tokens, for trajectory replay.")
     parser.add_argument(
         "--vllm-enforce-eager", action="store_true",
         help="Disable CUDA-graph compilation in vLLM for a controlled determinism audit.",
@@ -270,6 +274,8 @@ def main() -> None:
     args = parse_args()
     if args.stop_token_id and args.backend != "vllm":
         raise SystemExit("--stop-token-id currently requires --backend vllm")
+    if args.record_token_ids and args.backend != "vllm":
+        raise SystemExit("--record-token-ids currently requires --backend vllm")
     if args.vllm_max_num_seqs is not None and args.vllm_max_num_seqs < 1:
         raise SystemExit("--vllm-max-num-seqs must be positive")
     limit_tag = f"_n{args.limit}" if args.limit else ""
@@ -397,6 +403,8 @@ def main() -> None:
             seed=args.seed,
             enforce_eager=args.vllm_enforce_eager,
             max_num_seqs=args.vllm_max_num_seqs,
+            record_token_ids=args.record_token_ids,
+            enable_thinking=args.enable_thinking,
         )
     else:
         predictions = run_eval(
@@ -409,6 +417,7 @@ def main() -> None:
             top_k=args.top_k,
             repetition_penalty=args.repetition_penalty,
             batch_size=args.batch_size,
+            enable_thinking=args.enable_thinking,
         )
     elapsed = time.time() - started
 
@@ -423,6 +432,8 @@ def main() -> None:
         "top_p": args.top_p,
         "top_k": args.top_k,
         "seed": args.seed,
+        "enable_thinking": args.enable_thinking,
+        "record_token_ids": args.record_token_ids,
         "vllm_enforce_eager": args.vllm_enforce_eager,
         "vllm_max_num_seqs": args.vllm_max_num_seqs,
         "stop_token_ids": sorted(set(args.stop_token_id or [])) or None,

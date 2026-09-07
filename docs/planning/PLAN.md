@@ -3,14 +3,19 @@
 Working document. Every claim should be traceable to `RESULTS.md`,
 `EXPERIMENTS.md`, or a cited paper. Updated as results land.
 
-**Round 37 built as the checkpoint round (3 September):** the local/static PTQ
-basin remains closed. The new 73-stage suite resolves `x_gdn`, performs an exact
-zlib/LZMA bake-off, and tests a five-arm full-prefix recovery ladder: matched
-on-policy KD, downstream-boundary lookahead, a GDN-only recurrent-readout proxy, GDN HART,
-and joint MLP/GDN HART. It freezes 384 leakage-filtered problems before two T1
-rollouts, trains on real loop/tail/terminal windows without dropping their
-prefix state, physically charges every adapter, then uses two-policy n=100 and
-n=560 evaluations plus post-nomination RIMO/contest paired audits. HART-Q is a
+**Round 37 revision 2 built as the checkpoint round (7 September):** the
+local/static PTQ basin remains closed. The revised 109-stage suite resolves
+`x_gdn`, performs an exact zlib/LZMA bake-off, and tests six full-prefix recovery
+arms: matched MLP/GDN KD, pure hidden lookahead, matched GDN-only KD, GDN-readout
+fidelity, GDN HART and joint HART. It freezes 384 leakage-filtered problems and
+records exact rollout tokens including EOS. Independent 256/64 window quotas,
+autograd-safe prefix replay, real-Qwen backward smokes, step-zero selection and
+merged-BF16 validation address construction risks found in the
+[audit](../research/ROUND37-CONSTRUCTION-AUDIT-2026-09-07.md). Hard-dev100 now
+ranks candidates before n560 policy safety checks; x_gdn is eligible to win.
+Post-nomination RIMO235 and contest63 get two seeds and question-clustered
+uncertainty. These IDs were previously exposed, not fresh. Original R37 outputs
+are preserved; revised evidence/state/data/weights use revision2 roots. HART-Q is a
 project hypothesis; this first implementation uses a fixed-rate LoRA recovery
 stream and a lookahead surrogate, not a claimed faithful LAQuant reproduction.
 The exact design and unattended commands are in
@@ -1029,3 +1034,4 @@ artifact itself belongs in the prescribed Hugging Face repository.
 | Sep 3 | **Make lookahead → GDN state → HART-Q the next causal ladder** | published long-reasoning work identifies cache/state fidelity, trace alignment and loop/termination pathologies; each extension must beat its matched predecessor under the exact TA policy and frozen hard IDs |
 | Sep 3 | **Build Round 37 as a physically charged checkpoint, not another proxy sweep** | five fixed-capacity recovery arms share 384 leakage-filtered IDs and true full-prefix late windows; all eight candidates see both T1 policies, and a frontier requires positive n560 mean plus nonnegative RIMO/contest paired nets |
 | Sep 3 | **Keep the Round-37 novelty claim bounded** | HART-Q is an executable project hypothesis combining recurrent-boundary fidelity, low-entropy emphasis, loop hazard and correct-path trust; the fixed-rank LoRA prototype is not a faithful LAQuant code-QAT reproduction or a proven new algorithm until ablations and gains exist |
+| Sep 7 | **Revise R37 before claiming its premise tested** | Reproduced cache-write autograd failure; fixed exact-token/termination replay and split quotas, added matched GDN KD and actual anchor CE, step-zero/BF16 merge diagnostics, hard-first selection and two-seed paired audit. Revision2 is isolated from any existing run; full 4B CUDA validation remains on Pandu. |

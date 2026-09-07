@@ -9,6 +9,7 @@ from pathlib import Path
 from eaimath.frontier37 import (
     ALL,
     CONTROLS,
+    DATA,
     EVIDENCE,
     POLICIES,
     STOP_TOKEN_IDS,
@@ -52,10 +53,24 @@ def verify(root: Path, tag: str, snapshot: Path, count: int, policy: str, seed: 
         "presence_penalty": wanted["presence_penalty"],
         "stop_token_ids": list(STOP_TOKEN_IDS),
         "examples_sha256": sha256(snapshot),
+        "enable_thinking": True,
     }
+    if "_train_" in tag:
+        checks["record_token_ids"] = True
+        if any(not isinstance(r.get("prompt_token_ids"), list) or
+               not isinstance(r.get("generated_token_ids"), list) for r in values.values()):
+            raise IncompleteEvidence(f"{tag}: rollout token IDs missing")
     changed = {key: (config.get(key), value) for key, value in checks.items() if config.get(key) != value}
     if changed:
         raise ValueError(f"generation contract mismatch {tag}: {changed}")
+    # The shared merge helper reports mismatches but does not fail old runs.
+    # R37 must not certify a mixture using only the first shard's header.
+    for path in root.glob(f"{tag}_shard*of*/summary.json"):
+        shard = json.loads(path.read_text())["config"]
+        mismatched = {key: (shard.get(key), value) for key, value in checks.items()
+                      if shard.get(key) != value}
+        if mismatched:
+            raise ValueError(f"shard contract mismatch {path}: {mismatched}")
     accuracy = sum(bool(row["correct"]) for row in values.values()) / count
     if abs(accuracy - float(summary["overall"]["accuracy"])) > 1e-9:
         raise ValueError(f"raw/summary accuracy mismatch: {tag}")
@@ -82,11 +97,13 @@ def screen(root: Path = EVIDENCE) -> dict:
         scores[name]["mean_accuracy"] = sum(value["accuracy"] for value in values.values()) / len(values)
         scores[name]["worst_accuracy"] = min(value["accuracy"] for value in values.values())
         scores[name]["mean_truncation"] = sum(value["truncation_rate"] for value in values.values()) / len(values)
+        scores[name]["hard_dev"] = verify(root, f"{name}_harddev_ta", DATA / "hard_dev100.jsonl", 100, "ta", 3708)
     ranking = sorted(
         (name for name in TRAINED if name in scores),
         key=lambda name: (
-            -scores[name]["mean_accuracy"],
-            -scores[name]["worst_accuracy"],
+            -scores[name]["hard_dev"]["accuracy"],
+            -scores[name]["ta"]["accuracy"],
+            -scores[name]["qwen"]["accuracy"],
             scores[name]["mean_truncation"],
             name,
         ),
@@ -95,7 +112,8 @@ def screen(root: Path = EVIDENCE) -> dict:
         "selected": ranking[:3],
         "ranking": ranking,
         "scores": scores,
-        "rule": "top three trained physical arms by mean neutral/Qwen T1 accuracy; worst-policy accuracy, truncation and name tie-break",
+        "rule": "top three trained physical arms by frozen hard-dev100 neutral-T1 accuracy; easy-gate neutral, Qwen, truncation and name tie-break; no early easy-benchmark veto",
+        "exposure": "RIMO IDs were exposed in R36. Dev100 and audit235 are disjoint but neither is a fresh holdout.",
         "controls_do_not_consume_slots": list(CONTROLS),
     }
     frozen = root / "screen.json"
@@ -107,7 +125,8 @@ def screen(root: Path = EVIDENCE) -> dict:
 
 
 def nominate(root: Path = EVIDENCE) -> dict:
-    selected = json.loads((root / "screen.json").read_text())["selected"]
+    screening = json.loads((root / "screen.json").read_text())
+    selected = screening["selected"]
     names = list(CONTROLS) + selected
     scores = {}
     for name in names:
@@ -121,17 +140,20 @@ def nominate(root: Path = EVIDENCE) -> dict:
         scores[name]["mean_accuracy"] = sum(value["accuracy"] for value in values.values()) / len(values)
         scores[name]["worst_accuracy"] = min(value["accuracy"] for value in values.values())
         scores[name]["mean_truncation"] = sum(value["truncation_rate"] for value in values.values()) / len(values)
+        scores[name]["hard_dev"] = screening["scores"][name]["hard_dev"]
     r34 = scores["r34"]
     eligible = [
         name
-        for name in selected
-        if scores[name]["worst_accuracy"] >= r34["worst_accuracy"] - 0.015
+        for name in ["x_gdn", *selected]
+        if all(scores[name][policy]["accuracy"] >= r34[policy]["accuracy"] - 0.015
+               for policy in POLICIES)
     ]
     ranking = sorted(
         eligible,
         key=lambda name: (
-            -scores[name]["mean_accuracy"],
-            -scores[name]["worst_accuracy"],
+            -scores[name]["hard_dev"]["accuracy"],
+            -scores[name]["ta"]["accuracy"],
+            -scores[name]["qwen"]["accuracy"],
             scores[name]["mean_truncation"],
             name,
         ),
@@ -140,10 +162,12 @@ def nominate(root: Path = EVIDENCE) -> dict:
         "selected": ranking[:1],
         "ranking": ranking,
         "scores": scores,
-        "rule": "best mean of two T1 n=560 policies, requiring worst-policy accuracy within 1.5 points of R34",
+        "rule": "best hard-dev100 neutral-T1 accuracy among x_gdn and three trained finalists, requiring EACH n560 policy within 1.5 points of its matched R34 baseline; neutral main, Qwen main and truncation tie-break",
         "frontier_threshold": {
-            "mean_accuracy_above_r34": True,
-            "post_nomination_hard_net_nonnegative": True,
+            "each_main_policy_within_1p5_points_of_r34": True,
+            "post_nomination_rimo_gain_in_both_seeds": True,
+            "contest_mean_net_nonnegative": True,
+            "question_clustered_uncertainty_reported": True,
             "physical_fit": True,
         },
         "evidence_sha256": {

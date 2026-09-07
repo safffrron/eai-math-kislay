@@ -30,8 +30,8 @@ def import_script(name: str) -> None:
 
 
 def main() -> None:
-    assert len(ARMS) == 5 and TRAINED == tuple(ARMS)
-    assert ALL == CONTROLS + TRAINED and len(ALL) == len(set(ALL)) == 8
+    assert len(ARMS) == 6 and TRAINED == tuple(ARMS)
+    assert ALL == CONTROLS + TRAINED and len(ALL) == len(set(ALL)) == 9
     assert set(POLICIES) == {"ta", "qwen"}
     assert all(row["temperature"] == 1.0 for row in POLICIES.values())
     assert HIDDEN_LAYERS == (3, 4, 7, 8, 11, 12, 15, 16, 19, 20, 23, 24, 27, 28, 31, 32)

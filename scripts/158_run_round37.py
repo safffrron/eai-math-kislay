@@ -24,14 +24,17 @@ from pathlib import Path
 from eaimath.frontier37 import (
     ALL,
     ARMS,
+    AUDITS,
     CEILING,
     CONTROLS,
+    DATA,
     EVIDENCE,
     MAX_NEW_TOKENS,
     POLICIES,
     R13,
     R18_ADAPTER,
     R34,
+    REVISION,
     ROOT,
     ROUND,
     SOURCE,
@@ -43,7 +46,7 @@ from eaimath.frontier37 import (
 )
 
 
-STATE = Path(".work/r37")
+STATE = Path(".work/r37/revision2")
 CHILDREN: set[subprocess.Popen] = set()
 
 
@@ -89,6 +92,7 @@ class Runner:
             "snapshot",
             "codec",
             "restore-training-base",
+            "production-prefix-audit",
             "rollout-ta",
             "rollout-qwen",
             "windows",
@@ -96,10 +100,11 @@ class Runner:
             *[f"train-{name}" for name in TRAINED],
             *[f"physical-{name}" for name in ALL],
             *[f"gate-{name}-{policy}" for name in ALL for policy in POLICIES],
+            *[f"harddev-{name}-ta" for name in ALL],
             "screen",
             *[f"main-{name}-{policy}" for name in ALL for policy in POLICIES],
             "nominate",
-            *[f"audit-{name}-{suite}" for name in ALL for suite in ("rimo335", "contest63")],
+            *[f"audit-{name}-{suite}" for name in ALL for suite, _, _, _ in AUDITS],
             "finalize",
             "cleanup",
         ]
@@ -262,11 +267,17 @@ class Runner:
             Path("data/r27_reset/checkpoint.jsonl"),
             Path("data/r36/rimo335.jsonl"),
             Path("data/r36/contest63.jsonl"),
-            Path("data/r37/rollout.jsonl"),
+            DATA / "rollout.jsonl",
+            DATA / "hard_dev100.jsonl",
+            DATA / "hard_audit235.jsonl",
             self.args.traces,
         ]
+        from eaimath.frontier36 import resolve_safetensor_files
+        files.extend(resolve_safetensor_files(SOURCE))
+        files.extend(sorted(p for p in SOURCE.glob("*") if p.suffix in {".json", ".jinja"}))
         contract = {
-            "format": "eaimath-r37-run-contract-v1",
+            "format": "eaimath-r37-run-contract-v2",
+            "revision": REVISION,
             "files": {str(path): sha256(path) for path in files},
             "gpu_count": len(self.gpus),
             "ceiling_bytes": CEILING,
@@ -274,13 +285,15 @@ class Runner:
             "vllm_gpu_memory_utilization": 0.92,
             "policies": POLICIES,
             "arms": ARMS,
+            "enable_thinking": True,
+            "training_token_ids": "exact prompt and completion IDs from vLLM",
             "seeds": {
                 "rollout_ta": 3701,
                 "rollout_qwen": 3702,
                 "gate": 3704,
                 "checkpoint": 3705,
-                "rimo335": 3706,
-                "contest63": 3707,
+                "harddev": 3708,
+                **{suite: seed for suite, _, _, seed in AUDITS},
             },
         }
         path = STATE / "contract.json"
@@ -296,6 +309,8 @@ class Runner:
         atomic_json(EVIDENCE / "contract.json", contract)
 
     def selected_base(self) -> Path:
+        if not (EVIDENCE / "codec.json").is_file():
+            return R34
         report = json.loads((EVIDENCE / "codec.json").read_text())
         return Path(report["selected_artifact"]) if report.get("selected_artifact") else R34
 
@@ -435,7 +450,7 @@ class Runner:
     ) -> None:
         key = (
             f"{suite}-{name}-{policy}"
-            if suite in {"gate", "main"}
+            if suite in {"gate", "main", "harddev"}
             else f"audit-{name}-{suite}"
         )
         tag = f"{name}_{suite}_{policy}"
@@ -465,6 +480,7 @@ class Runner:
             ".92",
             "--max-new-tokens",
             MAX_NEW_TOKENS,
+            "--enable-thinking",
             "--temperature",
             settings["temperature"],
             "--top-p",
@@ -507,7 +523,7 @@ class Runner:
         key = f"rollout-{policy}"
         tag = f"r34_train_{policy}"
         output = EVIDENCE / tag / "generations.jsonl"
-        snapshot = Path("data/r37/rollout.jsonl")
+        snapshot = DATA / "rollout.jsonl"
         if self.formal_valid(tag, snapshot, 384, policy, seed):
             self.mark(key)
             return output
@@ -534,6 +550,8 @@ class Runner:
             ".92",
             "--max-new-tokens",
             MAX_NEW_TOKENS,
+            "--enable-thinking",
+            "--record-token-ids",
             "--temperature",
             settings["temperature"],
             "--top-p",
@@ -608,7 +626,10 @@ class Runner:
         ]
         self.run(key, argv)
         report = json.loads(path.read_text())
-        report["status"] = "READY"
+        training = json.loads((ROOT / "adapters" / name / "training_report.json").read_text())
+        report["status"] = "READY" if training["selected_step"] > 0 else "UNCHANGED_STEP_ZERO"
+        if training["selected_step"] > 0 and training["merge_effect"]["changed_parameters"] == 0:
+            report["status"] = "UNCHANGED_AFTER_BF16_MERGE"
         report["arm"] = name
         report["arm_config"] = ARMS[name]
         atomic_json(path, report)
@@ -645,9 +666,12 @@ class Runner:
             check=True,
             env=self.env,
         )
-        self.run("codec", [sys.executable, "scripts/153_codec_round37.py"])
         self.restore("r34")
         self.mark("restore-training-base")
+        self.run("production-prefix-audit", [
+            sys.executable, "scripts/154_cache_round37.py", "--audit-gold", DATA / "gold.jsonl",
+            "--audit-models", SOURCE, ROOT / "restores/r34", "--audit-out", EVIDENCE / "prefix-preflight.json",
+            "--device", "cuda:0"], self.gpus[0])
         ta = self.rollout("ta", 3701)
         qwen = self.rollout("qwen", 3702)
         self.run(
@@ -667,6 +691,9 @@ class Runner:
             self.gpus[0],
         )
         self.run_parallel_training()
+        # Do not hold both GPUs idle on a lossless CPU codec before learning.
+        # The codec remains exact and can only affect final physical charging.
+        self.run("codec", [sys.executable, "scripts/153_codec_round37.py"])
         for name in CONTROLS:
             self.write_control_physical(name)
         for name in TRAINED:
@@ -679,10 +706,12 @@ class Runner:
         for name in ALL:
             if name not in ready:
                 for policy in POLICIES:
-                    self.mark(f"gate-{name}-{policy}", "size rejected")
+                    self.mark(f"gate-{name}-{policy}", "not a changed physical candidate")
+                self.mark(f"harddev-{name}-ta", "not a changed physical candidate")
                 continue
             for policy in POLICIES:
                 self.evaluate(name, "gate", Path("data/r27_reset/gate.jsonl"), 100, policy, 3704)
+            self.evaluate(name, "harddev", DATA / "hard_dev100.jsonl", 100, "ta", 3708)
             self.cleanup_restore(name)
         self.run("screen", [sys.executable, "scripts/156_select_round37.py", "screen"])
         selected = json.loads((EVIDENCE / "screen.json").read_text())["selected"]
@@ -700,11 +729,11 @@ class Runner:
         hard_names = list(dict.fromkeys(["r34", "x_gdn", *nominated]))
         for name in ALL:
             if name not in hard_names:
-                for suite in ("rimo335", "contest63"):
+                for suite, _, _, _ in AUDITS:
                     self.mark(f"audit-{name}-{suite}", "not nominee/control")
                 continue
-            self.evaluate(name, "rimo335", Path("data/r36/rimo335.jsonl"), 335, "ta", 3706)
-            self.evaluate(name, "contest63", Path("data/r36/contest63.jsonl"), 63, "ta", 3707)
+            for suite, snapshot, count, seed in AUDITS:
+                self.evaluate(name, suite, snapshot, count, "ta", seed)
             self.cleanup_restore(name)
         self.run("finalize", [sys.executable, "scripts/157_collect_round37.py"])
         print((self.logs / "finalize.log").read_text(), flush=True)
@@ -727,11 +756,14 @@ def main() -> None:
     if len(set(args.gpus.split(","))) != len(args.gpus.split(",")):
         parser.error("GPU IDs must be unique")
     STATE.mkdir(parents=True, exist_ok=True)
-    with (STATE / "runner.lock").open("w") as lock:
+    # Share the parent lock with revision 1 so both runners cannot accidentally
+    # occupy the GPUs while reading incompatible revisions of the helper code.
+    with (STATE.parent / "runner.lock").open("a+b") as parent_lock, (STATE / "runner.lock").open("w") as lock:
         try:
+            fcntl.flock(parent_lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
-            raise SystemExit("another Round-37 runner owns the lock")
+            raise SystemExit("another Round-37 runner is active; stop it with Ctrl-C before starting revision 2")
         signal.signal(signal.SIGINT, stop)
         signal.signal(signal.SIGTERM, stop)
         Runner(args).execute()

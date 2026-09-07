@@ -5,12 +5,11 @@ from __future__ import annotations
 import argparse
 import json
 import random
-from collections.abc import Mapping
+from collections import Counter
 from pathlib import Path
 
 from eaimath.answers import extract_answer
-from eaimath.data import MATH_PROMPT
-from eaimath.frontier37 import atomic_json, critical_window, problem_key, sha256
+from eaimath.frontier37 import DATA, atomic_json, critical_window, problem_key, select_windows, sha256
 
 
 def jsonl(path: Path) -> list[dict]:
@@ -88,6 +87,14 @@ def snapshot(traces: Path, out: Path, count: int, seed: int) -> None:
         gold.append({**example, "completion": row["completion"]})
     write_frozen(out / "rollout.jsonl", rows)
     write_frozen(out / "gold.jsonl", gold)
+    # All 335 IDs were exposed in R36. This is an operational dev/audit split,
+    # NOT a new holdout. Freeze before looking at any revised model's scores.
+    hard = jsonl(Path("data/r36/rimo335.jsonl"))
+    if len(hard) != 335 or len({row["example_id"] for row in hard}) != 335:
+        raise ValueError("expected 335 unique retained RIMO examples")
+    random.Random(3710).shuffle(hard)
+    write_frozen(out / "hard_dev100.jsonl", hard[:100])
+    write_frozen(out / "hard_audit235.jsonl", hard[100:])
     report = {
         "format": "eaimath-r37-snapshot-v1",
         "traces": str(traces),
@@ -101,7 +108,9 @@ def snapshot(traces: Path, out: Path, count: int, seed: int) -> None:
         "blocked_evaluation_problems": len(blocked),
         "malformed_or_ineligible": malformed,
         "seed": seed,
-        "files": {name: sha256(out / name) for name in ("rollout.jsonl", "gold.jsonl")},
+        "hard_split": "R36-exposed RIMO: 100 development / 235 post-nomination audit; not unseen",
+        "files": {name: sha256(out / name) for name in (
+            "rollout.jsonl", "gold.jsonl", "hard_dev100.jsonl", "hard_audit235.jsonl")},
     }
     atomic_json(report_path, report)
     print(json.dumps(report, indent=2))
@@ -109,7 +118,6 @@ def snapshot(traces: Path, out: Path, count: int, seed: int) -> None:
 
 def windows(out: Path, generations: list[Path], source: str, max_records: int) -> None:
     import torch
-    from eaimath.model import load_tokenizer
 
     target = out / "windows.pt"
     report_path = out / "windows.json"
@@ -122,8 +130,7 @@ def windows(out: Path, generations: list[Path], source: str, max_records: int) -
         return
     examples = {row["example_id"]: row for row in jsonl(out / "rollout.jsonl")}
     gold = {row["example_id"]: row for row in jsonl(out / "gold.jsonl")}
-    tokenizer = load_tokenizer(source)
-    candidates = []
+    candidates, excluded = [], []
     for generation_path in generations:
         seed_tag = generation_path.parent.name
         rows = jsonl(generation_path)
@@ -132,22 +139,14 @@ def windows(out: Path, generations: list[Path], source: str, max_records: int) -
             raise ValueError(f"rollout population is incomplete or duplicated: {generation_path}")
         for example_id, example in examples.items():
             row = lookup[example_id]
-            response = str(row.get("response") or "").strip()
-            if not response:
-                continue
-            prompt = tokenizer.apply_chat_template(
-                [{"role": "user", "content": MATH_PROMPT.format(problem=example["problem"])}],
-                tokenize=True,
-                add_generation_prompt=True,
-            )
-            if isinstance(prompt, Mapping):
-                prompt = prompt["input_ids"]
-            if hasattr(prompt, "tolist"):
-                prompt = prompt.tolist()
-            if prompt and isinstance(prompt[0], list):
-                prompt = prompt[0]
-            response_ids = tokenizer(response, add_special_tokens=False)["input_ids"]
-            if len(response_ids) < 4:
+            prompt, response_ids = row.get("prompt_token_ids"), row.get("generated_token_ids")
+            if not isinstance(prompt, list) or not isinstance(response_ids, list) or not prompt:
+                raise ValueError(f"{example_id}: exact rollout token IDs required; use --record-token-ids")
+            if len(response_ids) != row["num_generated_tokens"] or len(prompt) != row["num_prompt_tokens"]:
+                raise ValueError(f"{example_id}: recorded token lengths do not match generation")
+            if len(response_ids) < 17:
+                excluded.append({"record_id": f"{seed_tag}:{example_id}", "reason": "fewer than 16 next-token targets",
+                                 "generated_tokens": len(response_ids)})
                 continue
             decision = critical_window(
                 response_ids,
@@ -177,20 +176,16 @@ def windows(out: Path, generations: list[Path], source: str, max_records: int) -
                     "gold_completion_chars": len(gold[example_id]["completion"]),
                 }
             )
-    # Failure paths are the rare causal population.  Keep all available up to
-    # 224, then fill with long correct anchors to a bounded 320 records.
     failures = [row for row in candidates if not row["correct"] or not row["finished"]]
     anchors = [row for row in candidates if row["correct"] and row["finished"]]
-    failures.sort(key=lambda row: (row["split"] != "validation", row["region"] != "loop", -row["response_tokens"], row["record_id"]))
-    anchors.sort(key=lambda row: (row["split"] != "validation", -row["response_tokens"], row["record_id"]))
-    selected = failures[:224]
-    selected.extend(anchors[: max(0, min(max_records, 320) - len(selected))])
+    cap = min(max_records, 320)
+    selected = select_windows(candidates, train_limit=cap * 4 // 5, validation_limit=cap // 5)
     if len(selected) < 128:
         raise ValueError(f"only {len(selected)} usable deployment windows")
     if not any(row["split"] == "validation" for row in selected):
         raise ValueError("window selection produced no validation population")
     payload = {
-        "format": "eaimath-r37-windows-v1",
+        "format": "eaimath-r37-windows-v2",
         "snapshot_sha256": sha256(out / "rollout.jsonl"),
         "generation_sha256": generation_hashes,
         "records": selected,
@@ -205,16 +200,28 @@ def windows(out: Path, generations: list[Path], source: str, max_records: int) -
     report = {
         "format": payload["format"],
         "records": len(selected),
+        "excluded_short_paths": excluded,
         "unique_examples": len({row["example_id"] for row in selected}),
         "train_records": sum(row["split"] == "train" for row in selected),
         "validation_records": sum(row["split"] == "validation" for row in selected),
         "failures_available": len(failures),
         "anchors_available": len(anchors),
         "regions": counts,
+        "split_regions": {split: dict(Counter(r["region"] for r in selected if r["split"] == split))
+                          for split in ("train", "validation")},
+        "unique_failure_examples": {
+            split: len({r["example_id"] for r in selected if r["split"] == split and not (r["correct"] and r["finished"])})
+            for split in ("train", "validation")},
+        "token_provenance": "exact vLLM IDs; no decode/re-tokenize; stop tokens retained",
         "generation_sha256": generation_hashes,
         "sha256": sha256(target),
         "cache_bytes": target.stat().st_size,
     }
+    report["hazard_population_adequate"] = (
+        report["unique_failure_examples"]["train"] >= 16
+        and report["unique_failure_examples"]["validation"] >= 4)
+    if not report["hazard_population_adequate"]:
+        print("WARNING: too few independent failure examples to close the hazard hypothesis; KD/anchor results remain useful")
     atomic_json(report_path, report)
     print(json.dumps(report, indent=2))
 
@@ -223,7 +230,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=("snapshot", "windows"))
     parser.add_argument("--traces", type=Path, default=Path("data/traces.jsonl"))
-    parser.add_argument("--out", type=Path, default=Path("data/r37"))
+    parser.add_argument("--out", type=Path, default=DATA)
     parser.add_argument("--count", type=int, default=384)
     parser.add_argument("--seed", type=int, default=3701)
     parser.add_argument("--source", default="checkpoints/r14_qwen3.5_short2500")
