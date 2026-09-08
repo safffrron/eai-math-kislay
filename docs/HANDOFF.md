@@ -1,4 +1,34 @@
-# Handoff — Round 37 revision 2, retained R34 frontier
+# Handoff — Round 37 complete; x_gdn hard-math gain, recovery underpowered
+
+**9 September result:** R37 completed 109/109 stages and 11,976 responses.
+`x_gdn` (the retained R36 GDN-only AutoRound/R34 crossover) improves neutral-T1
+main accuracy 480->504/560 and hard RIMO by +27/+16 per seed; contest63 by
++6/+4. Mean gains are +9.15 and +7.94 percentage points, with positive
+question-clustered intervals on both previously exposed populations. This is
+a useful policy-conditional frontier challenger, not a novel HART algorithm.
+Keep x_gdn alongside R34; do not describe the whole round as no improvement.
+
+The frozen all-policy rule nevertheless rejects x_gdn: Qwen main is 510/560
+against R34 520, two answers below the required minimum 512. The nominated
+gdn_state_r16 loses 23/12 RIMO answers. Preserve the formal no-promotion
+decision and the separate empirical x_gdn gain, rather than changing the rule
+after the audit. The neutral policy is a proxy; TA top-p/top-k/penalties remain
+unknown. No submission or narrative checkpoint was created.
+
+All six recovery arms trained, but only nine distinct failed training examples
+were available against 247 anchors. The intended failure-recovery experiment
+was underpowered; tiny validation gains and surviving BF16 updates did not
+translate into a hard frontier. Do not repeat the same objective/rank sweep.
+Generic LZMA saves only 3.98 MB and is not promoted. Next research prioritizes
+A and B: progressive learned compression for A, verified failure-prefix repair
+for B, and targeted sealed confirmation of x_gdn/R34. C is a retained reference.
+
+[Full analysis](../experiments/rounds/r37_hart_checkpoint/ROUND.md) and
+[reviewed numerical evidence](../experiments/rounds/r37_hart_checkpoint/reviewed-evidence.json)
+include all printed curves and generation summaries. Raw generations remain
+on Pandu; no local inspection of individual mathematical mistakes is claimed.
+
+## Historical construction context (before R37 completed)
 
 Round 37 revision 2 reached 3/109 stages on Pandu, then rejected a long-context
 cached-replay mismatch before rollouts. A full-sequence replay fallback now

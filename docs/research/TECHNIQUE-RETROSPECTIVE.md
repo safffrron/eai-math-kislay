@@ -1,4 +1,34 @@
-# Technical retrospective after Round 35
+# Technical retrospective through Round 37
+
+## R37 update — 9 September 2026
+
+The GDN-only R36 crossover was not exhausted: its preplanned R37 audits yield
++27/+16 RIMO and +6/+4 contest answers under neutral T1. It truncates 114/470
+RIMO runs versus R34 207/470, with overall accuracy 54.89% versus 45.74%.
+However, Qwen-policy main loses 10/560 while neutral main gains 24/560. This is
+a deployment-policy trade-off, not universal dominance or a novel quantizer.
+The frozen nomination veto missed a useful hard-math challenger by requiring
+each policy within 1.5 points; keep that historical outcome but do not repeat
+the single-boolean interpretation. Future selection should state a primary
+policy and preserve non-dominated alternatives.
+
+The new recovery ladder remains in the proxy-loss trap: all six selected
+adapters improve their own validation losses, none beats R34 on hard-dev100,
+and the readout-loss nominee regresses by 35 correct responses over two RIMO
+seeds. BF16 merge retains changes, so this is not a no-op explanation. Yet the
+failure-learning hypothesis was not adequately tested: nine unique failed
+training examples, 247 correct anchors, 32 optimizer steps. The ~98%-solved
+verified-trace pool is the wrong source for abundant hard failures. Do not
+close large-scale failure-conditioned recovery or faithful direct-code QAT
+from this bounded surrogate. Mine verified repairs before more loss variants.
+
+The exact outer-codec sweep saves only 3.98 MB; no promotion. A gets no new
+evidence in R37 and is now a main research priority rather than paused: gradual
+rate reduction with a learned packed representation is different from previous
+cold-start extreme quantization. C remains a reference. No automatic narrative
+checkpoint or submission. [Full evidence and interpretation](../../experiments/rounds/r37_hart_checkpoint/ROUND.md).
+
+## Historical R35 retrospective (retained)
 
 This is the mechanism-level view of rounds 1–35 and the Week-2 submission.
 Chronological details remain in each round document. Here, a technique

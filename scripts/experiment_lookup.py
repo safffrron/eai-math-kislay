@@ -115,6 +115,8 @@ def document_entries() -> list[Entry]:
     rows = []
     paths = sorted((ROOT / "experiments/rounds").glob("*/ROUND.md"))
     paths += sorted((ROOT / "experiments/rounds").glob("*/archived-summary.json"))
+    # Reviewed imports must not collide with a server collector's runtime file.
+    paths += sorted((ROOT / "experiments/rounds").glob("*/reviewed-evidence.json"))
     paths += sorted((ROOT / "docs/checkpoints").glob("CHECKPOINT-*.md"))
     for path in paths:
         text = path.read_text(errors="replace")

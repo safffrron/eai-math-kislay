@@ -3,6 +3,27 @@
 Working document. Every claim should be traceable to `RESULTS.md`,
 `EXPERIMENTS.md`, or a cited paper. Updated as results land.
 
+**R37 reviewed, 9 September:** 109/109 complete. x_gdn establishes a replicated
+neutral-T1 hard-math gain: main +24/560, RIMO +27/+16 across seeds, contest +6/+4.
+The frozen dual-policy rule excludes it because Qwen main loses 10/560,
+two answers past the safety cutoff. Keep R34 as strict-rule incumbent and
+x_gdn as the hard-math challenger; do not erase either result. The recovery
+nominee loses 23/12 RIMO answers; HART had only nine distinct training failures.
+No generic codec promotion (3.98 MB saving), no A experiment in R37, no new
+submission or narrative checkpoint. [Analysis and all metrics](../../experiments/rounds/r37_hart_checkpoint/ROUND.md).
+
+Research actions, not a new run built this turn:
+- Confirm the x_gdn/R34 policy trade-off on sealed hard problems; do not retune
+  the completed round's selection rule or pretend the exposed audits are fresh.
+- Replace the ~98%-solved source pool with sufficiently diverse non-evaluation
+  failed prefixes and verifier-correct repairs before another recovery ablation.
+  More losses on the same nine failures are not a convincing research program.
+- Allocate substantive work to A's progressive learned representation, with
+  recurrent dynamics protected and complete physical rate accounting. B remains
+  the near-term accuracy lane; C gets no new sweep.
+
+### Prior construction plan (historical)
+
 **Research priority reset (7 September, latest user instruction):** no narrative
 checkpoint until a new frontier is established. Continue logging failures.
 R37's current runtime fix adds complete-sequence replay when BF16 cached

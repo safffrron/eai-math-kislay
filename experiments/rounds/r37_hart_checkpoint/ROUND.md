@@ -1,6 +1,181 @@
 # Round 37 — full-prefix HART-Q checkpoint, revision 2
 
-Status: **built and locally tested; awaiting Pandu evidence**
+Status: **complete — replicated x_gdn hard-math gain; no frozen-rule promotion; recovery hypothesis underpowered**
+
+## Final analysis — 9 September 2026
+
+### Decision and evidence provenance
+
+R37 completed 109/109 stages. **Retain both R34 and x_gdn.** R34 remains the
+incumbent under the frozen two-policy promotion rule; x_gdn is now a replicated
+neutral-T1 hard-math frontier challenger, not a failed method. These are
+different conclusions. No submission or narrative checkpoint is made here.
+
+[Reviewed evidence](reviewed-evidence.json) preserves all 53 printed generation
+summaries, dataset breakdowns, six training curves and four paired bootstrap
+reports, reconstructed from the supplied terminal log at commit `6326339`.
+It is deliberately separate from the server's `revision2/archived-summary.json`
+to avoid another generated-file pull collision. Integer counts are recovered
+from rounded printed rates at known n; raw question-level generations and main
+paired flip lists were not supplied. The reported confidence intervals are
+copied from the server collector, not independently recomputed locally.
+
+The runner reports 33.3 elapsed hours, already 8.6 at resume: approximately
+24.7 hours after the repair, not 33.3 GPU-compute hours. There were 11,976
+responses and approximately 164.1 million generated tokens. The 109 stages
+include orchestration and skipped branches, not 109 independent experiments.
+All six adapters trained and passed physical validation; the fast final progress
+jumps reflect the planned funnel, not missing question generations.
+
+### The important result: a real, policy-conditional improvement
+
+| Population / policy | R34 | x_gdn | Difference |
+|---|---:|---:|---:|
+| Main560 / neutral T1 | 480/560 (85.71%) | 504/560 (90.00%) | +24, +4.29 pp |
+| Main560 / Qwen T1 | 520/560 (92.86%) | 510/560 (91.07%) | -10, -1.79 pp |
+| Hard-dev100 / neutral T1 | 42/100 | 53/100 | +11 |
+| RIMO235 / seed 3706 | 107/235 | 134/235 | +27 |
+| RIMO235 / seed 3716 | 108/235 | 124/235 | +16 |
+| Contest63 / seed 3707 | 25/63 | 31/63 | +6 |
+| Contest63 / seed 3717 | 24/63 | 28/63 | +4 |
+
+Mean RIMO accuracy across seeds rises **45.74% -> 54.89%**, +9.15 pp;
+the question-clustered 95% interval for the gain is **[+4.68, +13.62] pp**.
+Contest rises **38.89% -> 46.83%**, +7.94 pp, interval **[+2.38, +14.29] pp**.
+Both seeds agree in direction on both populations. These are 235 and 63 unique
+questions, not 470 and 126 independent questions. Both populations were exposed
+before R37; intervals condition on the two fixed seeds and do not establish
+unseen generalization or a new algorithm's novelty. Do not pool hard-dev100
+with the audits as independent confirmation.
+
+Against the actual Week-2 B control in this run, x_gdn also improves both main
+policies: neutral **504 vs 482/560** (+22), Qwen **510 vs 498/560** (+12).
+Main paired flip counts were not printed, so these are observed count gains,
+not new significance claims. R34 itself is 480 vs Week-2 482 under neutral
+sampling here: historical deterministic improvements cannot be assumed to
+hold for every stochastic policy. Week-2 received hard-dev (38/100) but not the
+post-nomination hard audits; no direct hard-audit Week-2 comparison is claimed.
+
+`x_gdn` is the already-built R36 architecture crossover: use AutoRound-200
+entries for eligible GDN matrices and retain the R34 entries elsewhere
+(`frontier36.fixed_choice`). It is not an R37 HART-trained model, a dense BF16
+GDN escape hatch, or a newly invented quantizer. The setup reports an artifact
+of 1,802,225,536 bytes (19.3375% of the resolved HF weight denominator),
+26,089,997 bytes larger than R34. This fits the adopted B ceiling but is not an
+equal-byte-budget proof of a superior algorithm. Its complete physical manifest
+and hashes remain on Pandu; the pasted setup gives artifact bytes.
+
+### Why the collector says false
+
+`156_select_round37.py::nominate` requires each main policy to be no more than
+1.5 percentage points below its matched R34 baseline. Qwen R34 scored 520/560,
+so an eligible challenger needed at least 512/560. x_gdn scored 510: **two
+answers short**, despite +24 neutral-main and the strongest hard-dev result.
+The eligible nominee was gdn_state_r16. It then lost 23 and 12 RIMO answers.
+The final boolean is about this frozen nominee/rule, not every retained model.
+This is a selection-objective limitation, not a runtime error. Preserve the
+negative predeclared decision; record x_gdn separately rather than moving the
+threshold after seeing its audits. The hard x_gdn comparison itself was planned
+unconditionally, so it is not a newly cherry-picked evaluation request.
+
+For future rounds, define a primary deployment policy and maintain a measured
+policy trade-off frontier instead of a single all-policy veto. The TA has only
+confirmed temperature=1, thinking and 32k, not top-p/top-k/penalties; our neutral
+policy remains a proxy, not a fully verified reproduction of their evaluation.
+
+### What changed in the failures
+
+RIMO truncations across two seeds fall **207/470 -> 114/470** (44.04% ->
+24.26%, 44.9% relative reduction); mean tokens fall 27,342 -> 23,864 (~12.7%).
+Contest truncations fall 72/126 -> 57/126 (57.14% -> 45.24%). This is consistent
+with better termination, not merely answering the same number of questions
+faster. It does not prove that each avoided truncation became a correct answer.
+Indeed x_gdn's RIMO finished-only accuracy is lower: .749/.695 versus
+R34 .862/.764. Completing additional difficult questions can lower that
+conditional metric while raising total accuracy; compare overall accuracy first.
+
+The secondary Qwen-policy regression is real: x_gdn has fewer truncations
+(17 vs 25) yet ten fewer correct answers. It loses 2 MATH, 2 AIME25 and 6 HMMT25
+answers. Better termination is not sufficient for mathematical correctness.
+Under neutral T1 it gains 20 MATH and 6 HMMT25 but loses 2 AIME25. Thus this is
+not uniform improvement on every math subdomain. Main paired significance and
+problem-level lost/gained mechanisms cannot be established from aggregates.
+
+### Why the recovery ladder did not deliver
+
+The intended hard-failure training distribution never materialized. R34 solves
+376/384 neutral rollouts and 377/384 Qwen rollouts. Selected training has only
+**9 loop windows from 9 unique failures, against 247 correct anchors** (96.48%
+anchors). Validation has 6 loops from 4 failed IDs and 58 anchors. Across both
+splits: 305 anchors, 15 loops, no selected finished-wrong or non-loop truncated
+windows. Long verified traces were not a substitute for challenging problems.
+The warning correctly says hazard population inadequate, but merely printing
+it did not fix the experimental design. A six-arm objective ablation on nine
+failure examples is predominantly anchor distillation, not a strong test of
+failure recovery. Selection excludes known evaluation IDs but does not prove
+these trace problems were unseen in older source-model training.
+
+| Recovery arm | Selected step | Validation improvement (own loss) | Hard-dev correct /100 | Neutral / Qwen main correct /560 |
+|---|---:|---:|---:|---:|
+| kd_all_r8 | 32 | ~1.50% | 33 | not advanced |
+| lookahead_all_r8 | 28 | ~1.74% | 37 | not advanced |
+| gdn_kd_r16 | 28 | ~1.72% | 40 | 485 / 513 |
+| gdn_state_r16 | 21 | ~1.45% | 42 | 481 / 514 |
+| hart_gdn_r16 | 28 | ~0.24% | 39 | 491 / 514 |
+| hart_joint_r8 | 32 | ~0.33% | 37 | not advanced |
+
+No learned arm beats R34 on hard-dev100. The state nominee falls to
+180/470 RIMO responses correct versus 215/470; mean delta -7.45 pp, reported
+interval [-12.13, -3.19] pp. Truncations increase 207 -> 247. Contest is 47/126
+versus 49/126, with an interval spanning zero. Other trained finalists did not
+receive these hard audits; do not invent their hard-test scores or claim they
+were all statistically rejected there.
+
+All selected adapters survive BF16 merge: ~15.6% of targeted coordinates
+change, and merged validation still improves. That rules out a completely
+rounded-away/no-op update as the explanation; coordinate counts do not measure
+useful capacity or prove a large functional change. The readout-specific signal
+barely moves: gdn_state's selected-step readout loss .012966 is slightly higher
+than its step-7 .012959. Most selected total-loss reduction comes from KD.
+HART loop validation stays around .815-.816. Larger numerically different
+losses must not be compared across objective definitions as if they shared a
+scale. There is no meaningful evidence here that the intended loop-repair
+mechanism was learned. More steps alone are not justified by these curves.
+
+The initial full-model replay audit passed after the repair and all six workers
+completed. Individual teacher/student prefix modes and complete training reports
+are not printed here; do not claim every worker used full-sequence gradients
+without reading those reports. The small setup smoke is not experiment evidence.
+
+### Codec and research decisions
+
+LZMA9 saves 3,983,791 bytes over the 1,776,135,539-byte retained stream (~0.224%).
+It correctly fails the 20 MB promotion threshold. Stop generic outer-codec
+sweeps on this representation; lossless coding cannot itself raise accuracy.
+
+- **B:** use x_gdn as a serious next-round hard-math reference alongside R34.
+  Freeze the two artifacts, then confirm the policy trade-off on a newly sealed
+  math set. That is targeted confirmation, not another allocation sweep.
+- **Recovery:** do not repeat these six recipes on the same 384 problems.
+  Mine a substantially larger, diverse non-evaluation failure pool; generate
+  verifier-correct continuations from failed prefixes before investing in more
+  objective variants. Correct source traces alone did not supply such a pool.
+- **A:** R37 tested no 10% model. It says nothing new about A feasibility.
+  The next substantial research lane remains gradual compression with learned
+  representations and protected recurrent dynamics, not another abrupt binary
+  collapse followed by tiny recovery. Budget the physical codebooks/corrections.
+- **Novelty:** architecture-specific quantizer crossover has useful empirical
+  support, but no new-algorithm claim follows from it. HART remains unproven.
+  No checkpoint or submission is automatically created from this mixed result.
+
+Optional next evidence, requiring no GPU rerun: the server's
+`revision2/failure-analysis.json`, `revision2/archived-summary.json` and
+`teacher-cache/complete.json` would let us inspect actual errors, main paired
+flips and replay modes rather than infer them from aggregate termination rates.
+
+---
+
+## Original construction record (historical)
 
 7 September runtime update: Pandu stopped at the pre-rollout long-prefix audit,
 not during an experiment. BF16 cached replay differed from full replay by up

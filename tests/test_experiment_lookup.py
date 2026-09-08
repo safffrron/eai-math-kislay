@@ -35,5 +35,13 @@ def test_lookup_archives_round35_and_round36_decisions() -> None:
     assert any("21/25" in row.detail for row in failed)
     crossover = LOOKUP.search_entries(entries, "policy matched architecture crossover", status="DEAD")
     assert any("Round 36" in row.label and "p=.01193" in row.detail for row in crossover)
-    gdn = LOOKUP.search_entries(entries, "GDN only neutral T1 graft", status="OPEN")
+    gdn = LOOKUP.search_entries(entries, "GDN only neutral T1 graft", status="ADOPTED")
     assert any("RIMO" in row.detail for row in gdn)
+
+
+def test_lookup_preserves_r37_reviewed_gain_and_underpowered_hart():
+    entries = LOOKUP.build_entries()
+    archive = LOOKUP.search_entries(entries, "x_gdn", kind="archive")
+    assert any(row.source.endswith("r37_hart_checkpoint/reviewed-evidence.json") for row in archive)
+    hart = LOOKUP.search_entries(entries, "HART v0", status="OPEN")
+    assert any("UNDERPOWERED" in row.detail for row in hart)

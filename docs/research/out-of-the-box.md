@@ -121,12 +121,12 @@ Sources: [Transform quantization](https://arxiv.org/abs/2009.01174), [Rate–dis
 |-- [x] Paired-trajectory disturbance compensation (R35)  [bucket B]
 |         why: Round 35 used complete paired teacher/student sequences and local/paired/tail/guard rank-16 residuals. The paired and tail arms moved over 3.14B weights but lost 21/25 net checkpoint answers.
 |         gate: FAILED for independent linear residual fitting (p=.00646/.00102). This does not close direct native recurrent-state supervision or failure-conditioned trajectory training.
-|-- [+] One-layer lookahead plus native GDN transition fidelity  [bucket B]
-|         why: Round 37 revision 2 builds a fixed-rate LoRA bridge with matched all-module KD/hidden and GDN-only KD/readout pairs. Autograd-safe full-prefix replay, exact rollout IDs and BF16 merge diagnostics are now tested. Qwen3.5 has 24 GDN and eight full-attention mixers.
-|         gate: AWAITING R37. This is a recovery surrogate, not a faithful LAQuant code-QAT reproduction. Promote only on exact-TA-policy generation and frozen hard paired evidence; faithful direct-code Eq.7 remains open if the bridge works.
-|-- [+] HART-Q hazard-aware recurrent trajectory quantization  [bucket B]
-|         why: Round 37 revision 2 tests a bundled R34+LoRA objective: confidence, recurrent-readout fidelity, loop/tail hazard, unlikelihood only on failed loops and correct-token/EOS anchor CE. Independent split quotas and failure-power reports prevent false closure. No formal trust-region claim.
-|         gate: AWAITING R37. No novelty claim. Physical fit, hard-dev ranking and per-policy n560 safety precede two-seed RIMO235/contest63 audits with question-clustered uncertainty. IDs are previously exposed; small replicated gains remain provisional and need fresh confirmation.
+|-- [ ] One-layer lookahead plus native GDN transition fidelity  [bucket B]
+|         why: R37 fixed-rate LoRA surrogate failed: hidden hard-dev37 vs42; GDN readout nominee loses23/12 RIMO answers and increases truncation. Native recurrent matrices and direct-code lookahead were not implemented by this surrogate.
+|         gate: Do not repeat the nine-failure/247-anchor recipe. Faithful direct-code lookahead remains untested, not validated; it needs a changed representation/training population and generation evidence.
+|-- [ ] HART-Q hazard-aware recurrent trajectory quantization  [bucket B]
+|         why: R37 UNDERPOWERED: only9 unique failed training examples and247 anchors. HART hard-dev39/37 vs R34 42; validation improves only0.24/0.33%. All BF16 adapters change weights; no learned frontier or novelty established.
+|         gate: Reopen with a larger diverse failure population and verifier-correct continuations at actual failed prefixes. Never interpret a warning plus six completed jobs as an adequately powered test, or run another same-data weight sweep.
 |-- [x] Round-24 recurrence-aware ternary STE proxy  [bucket A]
 |         why: Quantize a whole GDN group against teacher trajectories rather than correcting each projection after the fact. Recent ternary SSM work reports that post-hoc Transformer corrections fail because recurrence accumulates error and identifies zero-ratio collapse as a training instability to monitor.
 |         gate: FAILED SIZE GATE: recurrence drift improved 67.72%, but the projected representation is 919.5 MB and cannot enter A.
@@ -255,9 +255,9 @@ Sources: [TensorGPT](https://arxiv.org/abs/2307.00526), [Model fusion via optima
 |   |-- [x] R35 protected paired-state residual regression  [bucket B]
 |   |         why: FAILED system-identification hypothesis: regress teacher-minus-student outputs on compressed inputs at true head/middle/tail positions. Paired/tail lose 21/25 net at n560 (p=.00646/.00102); local/guard also regress.
 |   |         gate: Closed for independent linear residual fitting: >3.14B weights move from 1,920 positions and autoregressive behavior degrades. Only 9/384 student rollouts fail, so this does NOT close large failure-conditioned preference learning or native recurrent-state objectives.
-|   `-- [x] R36 quantizer-expert architecture crossover  [bucket B]
-|             why: Borrowed mixture-of-experts selection and Viterbi path regularization without adding runtime state. The chosen early-depth graft gains two reused-set answers, then loses 20 paired fresh RIMO answers to R34 (p=.01193).
-|             gate: FAILED AS A FRONTIER: early graft truncation rises 152->181/335. Learned activation/layer/Viterbi selectors are physical duplicates. GDN-only remains narrowly open because it led the neutral TA proxy at 498/560 with improved termination but did not receive the frozen fresh audit.
+|   `-- [+] R36 quantizer-expert architecture crossover  [bucket B]
+|             why: R36 early graft failed; R37 resolves GDN-only crossover positively under neutral T1: main+24/560, RIMO+27/+16, contest+6/+4; fewer truncations. Retain x_gdn as a policy-conditional reference, not a new quantizer.
+|             gate: Not universal promotion: Qwen main -10/560 misses frozen safety by2 answers. Both hard populations previously exposed. Confirm the policy trade-off on sealed math; do not generalize the failed early graft to every architecture crossover.
 |-- [x] LiftQuant dimensional lifting  [bucket B]
 |         why: Lift short vectors into larger binary sign vectors and decode through a shared projection. Distinct from NanoQuant low-rank binary bases; official Qwen3.5 and BitBLAS paths exist.
 |         gate: FAILED BOUNDED PORT: Round 28 NMSE .09027 and MSE 83.23% worse than its matched control; no whole-model artifact earned.

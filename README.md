@@ -16,14 +16,22 @@ Project documentation is organized under **[docs/](docs/README.md)**:
 | Workspace operations | [docs/operations/NAMING-CONVENTIONS.md](docs/operations/NAMING-CONVENTIONS.md) |
 | Current handoff | [docs/HANDOFF.md](docs/HANDOFF.md) |
 | Round 27 reset | [experiments/rounds/r27_measurement_reset/ROUND.md](experiments/rounds/r27_measurement_reset/ROUND.md) |
-| Latest analysis | [Round 36 / Checkpoint 17](docs/checkpoints/CHECKPOINT-17.md) |
-| Current suite | [Round 37 revision 2 — audited six-arm HART-Q checkpoint](experiments/rounds/r37_hart_checkpoint/ROUND.md) |
+| Latest analysis | [Round 37 — x_gdn hard-math gain; recovery underpowered](experiments/rounds/r37_hart_checkpoint/ROUND.md) |
+| Current suite | Round 37 complete; no next round built yet |
 | Latest fully finalized research checkpoint | [Round 36 / Checkpoint 17](docs/checkpoints/CHECKPOINT-17.md) |
 | Next-frontier research | [Post-R36 audit: lookahead, GDN trajectory and HART-Q](docs/research/POST-R36-FRONTIER-AUDIT-2026-09-03.md) |
 
 `docs/generated/RESULTS.md` and `docs/generated/EXPERIMENTS.md` are ignored,
 reproducible views. Build them with `python scripts/results.py` and
 `python scripts/render_tree.py` respectively.
+
+R37's retained `x_gdn` beats R34 under neutral T1: **504/560 vs 480/560**,
+with **+27/+16** RIMO and **+6/+4** contest answers across two seeds. It is a
+policy-conditional hard-math challenger, not the frozen-rule winner: under
+Qwen sampling it scores 510/560 vs R34 520/560. R34 and x_gdn both remain
+references. The six new recovery arms establish no frontier; failure training
+had only nine distinct negative examples. [Reviewed numerical log](experiments/rounds/r37_hart_checkpoint/reviewed-evidence.json).
+Submissions are unchanged; next research focuses on A and B, not C sweeps.
 
 Checkpoint documents are frozen snapshots. Checkpoint 4 freezes rounds 8–10;
 Checkpoint 5 freezes rounds 11–14 and the first weekly submission decision;
