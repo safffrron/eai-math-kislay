@@ -15,6 +15,7 @@ from eaimath.artifact import EXCLUDED, load_artifact
 from eaimath.embedding_predictor import predict_token_rows
 from eaimath.model import load_model, load_tokenizer, save_checkpoint
 from eaimath.pack import pack_tensor, unpack_tensor
+from eaimath.frontier35 import single_sequence_ids
 
 
 def text_ids(tokenizer, row, max_length):
@@ -25,7 +26,10 @@ def text_ids(tokenizer, row, max_length):
     prompt = tokenizer.apply_chat_template([{"role": "user", "content": row["problem"] +
                      "\nPlease reason carefully and put the final answer in \\boxed{}."}],
                      tokenize=True, add_generation_prompt=True, enable_thinking=True)
-    ids = list(prompt) + tokenizer.encode(solutions[0], add_special_tokens=False)
+    # Transformers 5.14 may return BatchEncoding. Iterating it yields string
+    # keys ("input_ids"), not tokens. Reuse the existing exact-ID normalizer.
+    ids = single_sequence_ids(prompt) + single_sequence_ids(
+        tokenizer.encode(solutions[0], add_special_tokens=False), allow_empty=True)
     return torch.tensor(ids[:max_length], dtype=torch.long) if len(ids) >= 128 else None
 
 
@@ -138,6 +142,12 @@ def main():
     arm_dir.mkdir(parents=True, exist_ok=True)
     shared_file = ROOT / "shared.pt"
     shared = torch.load(shared_file, map_location="cpu", weights_only=False)
+    tokenizer = load_tokenizer(str(SOURCE))
+    train = [text_ids(tokenizer, r, args.length) for r in read_rows(DATA / "a_train512.jsonl")]
+    val = [text_ids(tokenizer, r, args.length) for r in read_rows(DATA / "a_val64.jsonl")]
+    train, val = [x for x in train if x is not None], [x for x in val if x is not None]
+    if len(train) < 256 or len(val) < 32:
+        raise RuntimeError(f"not enough answer-verified A traces: {len(train)}/{len(val)}")
     student = load_model(str(SOURCE), device=args.device, multimodal=True)
     student.requires_grad_(False)
     embed_entry = configure_embeddings(student, shared)
@@ -146,12 +156,6 @@ def main():
     assert n_layers == 32 and len(names) == 200, (n_layers, len(names))
     groups = [[n for n in names if start <= int(re.search(r"\.layers\.(\d+)\.", n)[1]) < start+4]
               for start in range(0, n_layers, 4)]
-    tokenizer = load_tokenizer(str(SOURCE))
-    train = [text_ids(tokenizer, r, args.length) for r in read_rows(DATA / "a_train512.jsonl")]
-    val = [text_ids(tokenizer, r, args.length) for r in read_rows(DATA / "a_val64.jsonl")]
-    train, val = [x for x in train if x is not None], [x for x in val if x is not None]
-    if len(train) < 256 or len(val) < 32:
-        raise RuntimeError(f"not enough answer-verified A traces: {len(train)}/{len(val)}")
     teacher = None if args.arm == "cold" else load_model(str(SOURCE), device=args.device, multimodal=True)
     if teacher is not None:
         teacher.requires_grad_(False)

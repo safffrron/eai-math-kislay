@@ -42,6 +42,27 @@ def test_same_final_representation_equal_stage_count():
     assert len(SCHEDULES["direct"]) == len(SCHEDULES["progressive"]) == 3
 
 
+@pytest.mark.parametrize("kind", ["flat", "mapping", "batch_encoding", "tensor"])
+def test_a_text_ids_normalizes_chat_template_return(kind):
+    from transformers import BatchEncoding
+    prompt = list(range(128))
+    encoded = {"flat": prompt, "mapping": {"input_ids": [prompt]},
+               "batch_encoding": BatchEncoding({"input_ids": prompt, "attention_mask": [1]*128}),
+               "tensor": torch.tensor([prompt])}[kind]
+
+    class Tokenizer:
+        def apply_chat_template(self, *args, **kwargs):
+            return encoded
+
+        def encode(self, *args, **kwargs):
+            return [200, 201]
+
+    row = {"problem": "1+1?", "answer": "2", "solutions": [r"\\boxed{2}"]}
+    ids = script("162_learn_round38_a").text_ids(Tokenizer(), row, 129)
+    assert ids.dtype == torch.long
+    assert ids.tolist() == prompt + [200]
+
+
 def test_failed_prefix_never_supervised():
     worker = script("163_repair_round38")
     row = worker.supervised_record("p", [1,2,3], [4,5,6,7], {4,6,7}, 3, "repair")

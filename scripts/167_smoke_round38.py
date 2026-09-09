@@ -20,6 +20,19 @@ def module(name):
 def smoke():
     torch.set_num_threads(2)
     torch.manual_seed(38)
+    # Exercise the actual installed Transformers chat-template return contract,
+    # without downloading a tokenizer or requiring pytest on Pandu.
+    from tokenizers import Tokenizer
+    from tokenizers.models import WordLevel
+    from tokenizers.pre_tokenizers import Whitespace
+    from transformers import PreTrainedTokenizerFast
+    backend = Tokenizer(WordLevel({"[UNK]": 0, "prompt": 1}, unk_token="[UNK]"))
+    backend.pre_tokenizer = Whitespace()
+    tokenizer = PreTrainedTokenizerFast(tokenizer_object=backend, unk_token="[UNK]")
+    tokenizer.chat_template = "{{ messages[0]['content'] }}"
+    ids = module("162_learn_round38_a").text_ids(tokenizer,
+        {"problem": "prompt "*130, "answer": "2", "solutions": [r"\boxed{2}"]}, 128)
+    assert ids.tolist() == [1]*128, "training chat-template tokenization changed IDs"
     for levels in (3, 4, 8, 16):
         base = torch.nn.Linear(32, 64, bias=False).bfloat16()
         q = make_qlinear(base, levels, group=16)
@@ -87,7 +100,7 @@ def smoke():
     ex.add("Find the sum of all positive integers n such that n squared is less than 900.")
     assert ex.contains("Find the sum of all positive integers n such that n squared is less than 901.")
     assert not ex.contains("Compute a definite integral of cosine over the unit interval")
-    print("R38 smoke PASS: 3/4/8/16-level codec exact; latent/centroid updates; native 3-GDN+attention backward; exact-prefix labels; PEFT checkpointed backward")
+    print("R38 smoke PASS: real chat-template tokenization; 3/4/8/16-level codec exact; latent/centroid updates; native 3-GDN+attention backward; exact-prefix labels; PEFT checkpointed backward")
 
 
 if __name__ == "__main__":

@@ -1,7 +1,16 @@
 # Round 38 — learn the representation, then test reasoning
 
-Status: **built, not run**. No new result, submission or narrative checkpoint.
+Status: **started; 5/63 preprocessing stages complete, no training result yet**.
+No new result, submission or narrative checkpoint.
 Research and prior-art review: [full note](../../../docs/research/ROUND38-LEARNED-REPRESENTATION.md).
+
+Runtime update: Pandu completed setup, data freeze, shared extraction and both
+B restores (5/63), then stopped before A construction/training because
+`list(BatchEncoding)` inserted string keys into the token-ID sequence. The
+fix reuses the existing exact-ID normalizer and adds a real, offline tokenizer
+case to mandatory setup smoke. No model results exist yet; the frozen data,
+restores, experimental settings and completed stages remain valid. Resume
+with the same runner command after pulling the patch; no cleanup is required.
 
 ## Questions and arms
 
