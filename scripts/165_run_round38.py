@@ -73,7 +73,7 @@ class Runner:
         CHILDREN.add(child)
         return child
 
-    def wait(self, active):
+    def wait(self, active, on_success=None):
         last = time.monotonic()
         failed = []
         while active:
@@ -84,11 +84,19 @@ class Runner:
                 CHILDREN.discard(child)
                 if child.returncode:
                     failed.append((name, child.r38_log))
+                    print(f"[R38 FAILED] {name} exited {child.returncode}; log: {child.r38_log}\n"
+                          + "\n".join(child.r38_log.read_text(errors="replace").splitlines()[-35:]), flush=True)
+                    if len(active) > 1:
+                        print("[R38] Independent workers will finish; this batch has failed and later stages will not start.", flush=True)
+                elif on_success is not None:
+                    on_success(name)
                 del active[name]
             if active:
                 time.sleep(2)
                 if time.monotonic()-last >= 1800:
                     print("[R38 heartbeat] active: " + ", ".join(active), flush=True)
+                    if failed:
+                        print("[R38 FAILED workers] " + ", ".join(name for name, _ in failed), flush=True)
                     for arm in ("direct", "progressive"):
                         path = ROOT / "learning" / arm / "progress.json"
                         if "learn_"+arm in active and path.exists():
@@ -96,9 +104,8 @@ class Runner:
                             print(f"  A {arm}: {len(status['groups'])}/24 hybrid groups completed", flush=True)
                     last = time.monotonic()
         if failed:
-            for name, path in failed:
-                print(f"FAILED {name}\n" + "\n".join(path.read_text(errors="replace").splitlines()[-35:]))
-            raise RuntimeError("R38 worker failed; successful files retained; rerun the same command")
+            raise RuntimeError("R38 workers failed: " + ", ".join(name for name, _ in failed)
+                               + "; successful files retained; rerun the same command")
 
     def run(self, name, argv, gpu=None):
         if name in self.state["done"]:
@@ -110,9 +117,8 @@ class Runner:
         jobs = [job for job in jobs if job[0] not in self.state["done"]]
         for offset in range(0, len(jobs), len(self.gpus)):
             batch = jobs[offset:offset+len(self.gpus)]
-            self.wait({name: self.launch(name, argv, gpu) for (name, argv), gpu in zip(batch, self.gpus)})
-            for name, _ in batch:
-                self.mark(name)
+            self.wait({name: self.launch(name, argv, gpu) for (name, argv), gpu in zip(batch, self.gpus)},
+                      on_success=self.mark)
 
     def eval(self, key, model, keep, data, seed=3808, policy="ta"):
         if key in self.state["done"]:

@@ -1,6 +1,7 @@
 # Round 38 — learn the representation, then test reasoning
 
-Status: **started; 5/63 preprocessing stages complete, no training result yet**.
+Status: **running/interrupted; direct A reached 512 updates in its first group,
+then failed the exact-export guard; no accuracy result yet**.
 No new result, submission or narrative checkpoint.
 Research and prior-art review: [full note](../../../docs/research/ROUND38-LEARNED-REPRESENTATION.md).
 
@@ -8,9 +9,28 @@ Runtime update: Pandu completed setup, data freeze, shared extraction and both
 B restores (5/63), then stopped before A construction/training because
 `list(BatchEncoding)` inserted string keys into the token-ID sequence. The
 fix reuses the existing exact-ID normalizer and adds a real, offline tokenizer
-case to mandatory setup smoke. No model results exist yet; the frozen data,
+case to mandatory setup smoke. At that interruption no model results existed; the frozen data,
 restores, experimental settings and completed stages remain valid. Resume
 with the same runner command after pulling the patch; no cleanup is required.
+
+September 9 follow-up: `learn_direct` reached group-1 steps 128/256/384/512
+with logged training NMSE 0.167351/0.092344/0.074127/0.067455, then stopped
+on forward/export mismatch `4.656612873077393e-10`. This is training loss,
+not held-out accuracy or a frontier gain. Arithmetic straight-through
+expressions suffered floating-point cancellation. Custom autograd forwards
+now return the actual BF16 codebook values directly while preserving the
+intended master and scaled-centroid gradients; the exact-export guard remains
+unchanged. Near-zero-centroid regression coverage is included in mandatory
+setup smoke as well as unit tests.
+
+The runner previously buffered a parallel worker's failure until its sibling
+finished. It now immediately prints the exit status, log path and traceback,
+repeats failed-worker names in heartbeats, and records successful parallel
+stages even when another worker fails. Independent workers can finish, but
+the failed batch cannot advance. The failing first group was not saved and
+must repeat its 512 updates; already committed groups and preprocessing are
+reused. Stop an old active runner before launching the patched one. No artifact
+deletion, changed training budget, or relaxed export tolerance is required.
 
 ## Questions and arms
 

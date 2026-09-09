@@ -42,6 +42,61 @@ def test_same_final_representation_equal_stage_count():
     assert len(SCHEDULES["direct"]) == len(SCHEDULES["progressive"]) == 3
 
 
+def test_near_zero_centroids_exact_forward_and_surrogate_gradients():
+    base = torch.nn.Linear(16, 2, bias=False).bfloat16()
+    master = torch.full((2, 16), 1e-5)
+    centers = torch.tensor([[-.001, 1e-12, .001]]).repeat(2, 1)
+    q = make_qlinear(base, 3, group=16, master=master, centers=centers)
+    restored = unpack_entry(q.entry())
+    # Reproduce the old cancellation bug, rather than just random initialization.
+    old = (master + (restored.float() - master) + restored.float() - restored.float()).bfloat16()
+    assert not torch.equal(old, restored)
+    assert torch.equal(q.quantized(), restored)
+    q.quantized().float().sum().backward()
+    assert torch.equal(q.master.grad, torch.ones_like(master))
+    assert torch.equal(q.centers.grad, torch.tensor([[0., 4., 0.]]).repeat(2, 1))
+    global_layer = make_centroid_linear(base, q.entry())
+    x = torch.eye(16)
+    assert torch.equal(global_layer(x), restored.float().T)
+    global_layer(x).sum().backward()
+    assert torch.equal(global_layer.centers.grad, torch.tensor([[0., 16., 0.]]).repeat(2, 1))
+
+
+def test_parallel_failure_is_visible_before_healthy_worker_finishes(tmp_path, monkeypatch, capsys):
+    from types import SimpleNamespace
+    module = script("165_run_round38")
+    runner = object.__new__(module.Runner)
+    ready = False
+    marked = []
+
+    def child(name, code):
+        path = tmp_path / (name + ".log")
+        path.write_text("Traceback: test failure\n" if code else "success\n")
+        return SimpleNamespace(returncode=code, r38_log=path,
+                               r38_handle=path.open("a"),
+                               poll=lambda: code if code or ready else None)
+
+    class Registry:
+        def discard(self, value):
+            pass
+
+    monkeypatch.setattr(module, "CHILDREN", Registry())
+
+    def sleep(_):
+        nonlocal ready
+        output = capsys.readouterr().out
+        assert "[R38 FAILED] bad exited 1" in output
+        assert "Traceback: test failure" in output
+        assert "later stages will not start" in output
+        assert marked == []
+        ready = True
+
+    monkeypatch.setattr(module.time, "sleep", sleep)
+    with pytest.raises(RuntimeError, match="workers failed: bad"):
+        runner.wait({"bad": child("bad", 1), "good": child("good", 0)}, on_success=marked.append)
+    assert marked == ["good"]
+
+
 @pytest.mark.parametrize("kind", ["flat", "mapping", "batch_encoding", "tensor"])
 def test_a_text_ids_normalizes_chat_template_return(kind):
     from transformers import BatchEncoding

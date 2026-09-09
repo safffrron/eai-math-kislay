@@ -9,6 +9,7 @@ import hashlib
 import json
 import math
 import re
+from functools import lru_cache
 from pathlib import Path
 
 ROUND = "r38_learned_representation"
@@ -87,9 +88,37 @@ def set_module(model, name, module):
     setattr(model.get_submodule(parent) if parent else model, key, module)
 
 
+@lru_cache(maxsize=1)
+def _ste_ops():
+    """Exact forward values; express surrogate gradients without cancellation."""
+    import torch
+
+    class RoundCodebook(torch.autograd.Function):
+        @staticmethod
+        def forward(ctx, centers, gradient_scale):
+            ctx.gradient_scale = gradient_scale
+            return centers.bfloat16().float()
+
+        @staticmethod
+        def backward(ctx, grad):
+            return grad * ctx.gradient_scale, None
+
+    class SelectCodebook(torch.autograd.Function):
+        @staticmethod
+        def forward(ctx, master, selected):
+            return selected.clone()
+
+        @staticmethod
+        def backward(ctx, grad):
+            return grad, grad
+
+    return RoundCodebook, SelectCodebook
+
+
 def make_qlinear(linear, levels, group=GROUP, master=None, centers=None):
     import torch
     import torch.nn.functional as F
+    RoundCodebook, SelectCodebook = _ste_ops()
 
     class LearnedLinear(torch.nn.Module):
         def __init__(self):
@@ -120,13 +149,11 @@ def make_qlinear(linear, levels, group=GROUP, master=None, centers=None):
             x = self.master.reshape(-1, self.group)
             # Charge and simulate the same BF16 codebook. Scale centroid gradients
             # to avoid giving each shared value GROUP times the weight step.
-            c = self.centers
-            c = c.detach() + (c - c.detach()) / math.sqrt(self.group)
-            c = c + (c.bfloat16().float() - c).detach()
+            c = RoundCodebook.apply(self.centers, 1 / math.sqrt(self.group))
             with torch.no_grad():
                 code = nearest(x, c)
             q = c.gather(1, code)
-            return (x + (q - x).detach() + q - q.detach()).reshape(self.shape).bfloat16()
+            return SelectCodebook.apply(x, q).reshape(self.shape).bfloat16()
 
         def forward(self, x):
             return F.linear(x, self.quantized().to(x.dtype), self.bias)
@@ -179,6 +206,7 @@ def make_centroid_linear(linear, entry):
     import torch.nn.functional as F
     from eaimath.pack import unpack_bits
     from eaimath.a_promotion import _unpack_trits
+    RoundCodebook, _ = _ste_ops()
 
     class CentroidLinear(torch.nn.Module):
         def __init__(self):
@@ -195,8 +223,7 @@ def make_centroid_linear(linear, entry):
             self.register_buffer("bias", None if linear.bias is None else linear.bias.detach().clone())
 
         def forward(self, x):
-            c = self.centers
-            c = c + (c.bfloat16().float()-c).detach()
+            c = RoundCodebook.apply(self.centers, 1.)
             weight = c.gather(1, self.codes.long()).reshape(self.out_features, self.in_features).to(x.dtype)
             return F.linear(x, weight, self.bias)
 

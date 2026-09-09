@@ -33,6 +33,15 @@ def smoke():
     ids = module("162_learn_round38_a").text_ids(tokenizer,
         {"problem": "prompt "*130, "answer": "2", "solutions": [r"\boxed{2}"]}, 128)
     assert ids.tolist() == [1]*128, "training chat-template tokenization changed IDs"
+    # Learned centroids can approach zero while latent weights remain larger.
+    # Arithmetic STE cancellation previously broke exact export after 512 steps.
+    tiny = make_qlinear(torch.nn.Linear(16, 2, bias=False).bfloat16(), 3, group=16,
+                        master=torch.full((2, 16), 1e-5),
+                        centers=torch.tensor([[-.001, 1e-12, .001]]).repeat(2, 1))
+    assert torch.equal(tiny.quantized(), unpack_entry(tiny.entry()))
+    tiny.quantized().float().sum().backward()
+    assert torch.equal(tiny.master.grad, torch.ones_like(tiny.master))
+    assert torch.equal(tiny.centers.grad, torch.tensor([[0., 4., 0.]]).repeat(2, 1))
     for levels in (3, 4, 8, 16):
         base = torch.nn.Linear(32, 64, bias=False).bfloat16()
         q = make_qlinear(base, levels, group=16)
