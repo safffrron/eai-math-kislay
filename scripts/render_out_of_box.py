@@ -255,6 +255,20 @@ FIELDS: list[dict] = [
                     "gate": "FAILED the frozen .02 coherence limit; do not promote to long-chain generation.",
                 },
                 {
+                    "label": "Hybrid-group representation learning plus global codebook correction (R38)",
+                    "status": "BUILT",
+                    "bucket": "A",
+                    "note": "Full latent weights and centroids learn across3GDN+1attention on student-prefix inputs; matched direct/progressive schedules and whole-model KL. Final physical ternary body at resolved932MB ceiling. This is not a stability theorem or an official EfficientQAT reproduction.",
+                    "gate": "NOT RUN. Compare local/global and direct/progressive generation after exact serialization; local NMSE alone cannot promote.",
+                },
+                {
+                    "label": "Failure-state repair as a controlled intervention (R38)",
+                    "status": "BUILT",
+                    "bucket": "B",
+                    "note": "Same BF16 teacher and hard problem population, different reached prefix; >=128 matched verified failures, anchors<=half failures, equal supervised tokens. No privileged answer enters prompts.",
+                    "gate": "NOT RUN. Must beat same-teacher full-solution control and x_gdn on sealed audit; low yield means underpowered, not a failed learning hypothesis.",
+                },
+                {
                     "label": "Paired-trajectory disturbance compensation (R35)",
                     "status": "DEAD",
                     "bucket": "B",
@@ -659,11 +673,11 @@ FIELDS: list[dict] = [
                     "gate": "FAILED as a local objective. Global reasoning-aware distillation is a different open premise.",
                 },
                 {
-                    "label": "Global reasoning-aware 1/2-bit annealing",
+                    "label": "Round-25 representative-row 1/2-bit annealing proxy",
                     "status": "DEAD",
                     "bucket": "A",
                     "note": "Round 25's learned two-bit representative worsened MSE by 250.38%; NMSE was 1.2062.",
-                    "gate": "FAILED the control gate; do not expand this annealing parameterization globally.",
+                    "gate": "FAILED this proxy parameterization, not all global QAT. R38 separately learns full hybrid-group weights/codebooks then global KL with actual physical exports.",
                 },
                 {
                     "label": "Round-24 TWLA-inspired asymmetric E2M screen",

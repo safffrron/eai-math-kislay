@@ -17,9 +17,9 @@ Project documentation is organized under **[docs/](docs/README.md)**:
 | Current handoff | [docs/HANDOFF.md](docs/HANDOFF.md) |
 | Round 27 reset | [experiments/rounds/r27_measurement_reset/ROUND.md](experiments/rounds/r27_measurement_reset/ROUND.md) |
 | Latest analysis | [Round 37 — x_gdn hard-math gain; recovery underpowered](experiments/rounds/r37_hart_checkpoint/ROUND.md) |
-| Current suite | Round 37 complete; no next round built yet |
+| Current suite | [Round 38 — learned A representations and verified B repair](experiments/rounds/r38_learned_representation/ROUND.md) (built, not run) |
 | Latest fully finalized research checkpoint | [Round 36 / Checkpoint 17](docs/checkpoints/CHECKPOINT-17.md) |
-| Next-frontier research | [Post-R36 audit: lookahead, GDN trajectory and HART-Q](docs/research/POST-R36-FRONTIER-AUDIT-2026-09-03.md) |
+| Next-frontier research | [Round 38: actual-weight learning, global codebooks and matched repair](docs/research/ROUND38-LEARNED-REPRESENTATION.md) |
 
 `docs/generated/RESULTS.md` and `docs/generated/EXPERIMENTS.md` are ignored,
 reproducible views. Build them with `python scripts/results.py` and

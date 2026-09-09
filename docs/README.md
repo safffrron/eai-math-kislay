@@ -32,6 +32,9 @@ source of truth.
   The [Round-37 construction audit](research/ROUND37-CONSTRUCTION-AUDIT-2026-09-07.md)
   documents the cache-backward fix, exact-token training, matched controls,
   BF16 merge diagnostics and hard-first replicated selection in revision 2.
+  The [Round-38 research decision](research/ROUND38-LEARNED-REPRESENTATION.md)
+  motivates actual-weight A learning and sufficiently populated matched B
+  repair, with published precedents and explicit novelty limitations.
 - [`operations/`](operations/): naming, retention, and workspace conventions.
 - `generated/`: ignored reproducible views produced from tracked records and
   topology (`RESULTS.md` and `EXPERIMENTS.md`).

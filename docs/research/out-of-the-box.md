@@ -118,6 +118,12 @@ Sources: [Transform quantization](https://arxiv.org/abs/2009.01174), [Rate–dis
 |-- [x] Empirical balanced GDN head reduction  [bucket A/B]
 |         why: Round 25 measured block NMSE .045136 after admissible coupled-head reduction.
 |         gate: FAILED the frozen .02 coherence limit; do not promote to long-chain generation.
+|-- [+] Hybrid-group representation learning plus global codebook correction (R38)  [bucket A]
+|         why: Full latent weights and centroids learn across3GDN+1attention on student-prefix inputs; matched direct/progressive schedules and whole-model KL. Final physical ternary body at resolved932MB ceiling. This is not a stability theorem or an official EfficientQAT reproduction.
+|         gate: NOT RUN. Compare local/global and direct/progressive generation after exact serialization; local NMSE alone cannot promote.
+|-- [+] Failure-state repair as a controlled intervention (R38)  [bucket B]
+|         why: Same BF16 teacher and hard problem population, different reached prefix; >=128 matched verified failures, anchors<=half failures, equal supervised tokens. No privileged answer enters prompts.
+|         gate: NOT RUN. Must beat same-teacher full-solution control and x_gdn on sealed audit; low yield means underpowered, not a failed learning hypothesis.
 |-- [x] Paired-trajectory disturbance compensation (R35)  [bucket B]
 |         why: Round 35 used complete paired teacher/student sequences and local/paired/tail/guard rank-16 residuals. The paired and tail arms moved over 3.14B weights but lost 21/25 net checkpoint answers.
 |         gate: FAILED for independent linear residual fitting (p=.00646/.00102). This does not close direct native recurrent-state supervision or failure-conditioned trajectory training.
@@ -288,9 +294,9 @@ Sources: [TensorGPT](https://arxiv.org/abs/2307.00526), [Model fusion via optima
 |-- [x] GSQ learned discrete grid  [bucket A]
 |         why: Local layer-output learning improved four-level coherence, but it remained 0/12 and 195 MB over A; ternary/binary were zero-parse.
 |         gate: FAILED as a local objective. Global reasoning-aware distillation is a different open premise.
-|-- [x] Global reasoning-aware 1/2-bit annealing  [bucket A]
+|-- [x] Round-25 representative-row 1/2-bit annealing proxy  [bucket A]
 |         why: Round 25's learned two-bit representative worsened MSE by 250.38%; NMSE was 1.2062.
-|         gate: FAILED the control gate; do not expand this annealing parameterization globally.
+|         gate: FAILED this proxy parameterization, not all global QAT. R38 separately learns full hybrid-group weights/codebooks then global KL with actual physical exports.
 |-- [x] Round-24 TWLA-inspired asymmetric E2M screen  [bucket A]
 |         why: E2M asymmetric ternary relocation plus a Kronecker tri-modal rotation directly attacks the zero-parse ternary cold start. The released implementation supports Qwen3. At 1.58 bits, the 3.565B major body is about 704 MB; adding the project's roughly 87 MB fixed floor leaves about 49 MB below A before method metadata.
 |         gate: FAILED: only 5.23% local gain and the projected representation is 79.5 MB outside Bucket A.

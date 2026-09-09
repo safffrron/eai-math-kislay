@@ -698,13 +698,19 @@ BUCKET_TREES: dict[str, dict] = {
                     {"label": "hard-first replicated checkpoint promotion", "note": "Audits reveal x_gdn RIMO+9.15pp/contest+7.94pp, both positive clustered intervals. Formal nominee gdn_state fails; x_gdn misses Qwen safety by2 answers. Preserve rule outcome plus policy-conditional gain separately", "status": "ADOPTED"},
                 ],
             },
+            {
+                "label": "Round 38: same-teacher verified failure-prefix repair",
+                "note": "BUILT, NOT RUN: x_gdn on1024 new hard DeepMath questions; >=128 distinct verified matched repairs; full-solution vs exact-prefix SFT, equal labels/anchors/rank. New Omni-MATH-2 paired audit versus x_gdn/R34. Not a PAST/PSD reproduction or novelty claim",
+                "status": "OPEN",
+            },
         ],
     },
     "A": {
-        "label": "BUCKET A — ≤10% (≤0.84 GB) — EVERY TRAINING-FREE PATH CLOSED",
-        "note": "No viable candidate. Round 26 closes the final butterfly and sparse promotions at 0/12; A remains open only to a genuinely new global behavioral premise",
+        "label": "BUCKET A — ≤10% (931,982,809 bytes resolved; historical cap840MB)",
+        "note": "No viable candidate yet. Historical cold/proxy failures do not exhaust learned representation training; R38 changes learnable weights, population and global objective",
         "status": "OPEN",
         "children": [
+            {"label": "Round 38 hybrid-group actual-weight/centroid QAT", "note": "BUILT, NOT RUN: direct vs4->2->ternary, matched12288 group updates; student-prefix/teacher targets. 256 global codebook-KL steps with local/global controls, physical final-A artifacts, separate2-bit bridge. Progressive QAT is published; no novelty before evidence", "status": "OPEN"},
             {"label": "4x sharing + 3-bit + 32k vocab = 855 MB", "note": "RETRACTED as the plan: 831 MB was a closed-form error. 855 MB is OUTSIDE the band", "status": "DEAD"},
             {"label": "A1 = m3l3a4e4 + 8x MLP sharing + 32k vocab", "note": "791 MB mathematically fits, but both raw sharing and low-rank-delta sharing scored zero; this untrained route is closed", "status": "DEAD"},
             {"key": "w16_sh2_mean_rp12", "label": "raw sharing damage — independently isolated at BF16", "note": "ROUND 8: 2x mean, 2x first, and 4x mean all 0.000 before quantization. Recovery training is the whole problem", "status": "DEAD"},
@@ -753,7 +759,7 @@ BUCKET_TREES: dict[str, dict] = {
             {"label": "marker-penalty baked into the weights", "note": "CLOSED: it is a model-baked decoding heuristic, while repeated penalty sweeps, learned brevity, boundary weighting, EOS Fisher and final-answer Fisher already test the termination premise more directly", "status": "DEAD"},
             {"label": "structural depth pruning", "note": "DISQUALIFIED: GSM8K 79.3 -> 0.9 at 25% removal; AIME24 collapses after ONE layer", "status": "DEAD"},
             {"label": "Round 7 decision: defer sub-2-bit PTQ", "note": "RETRACTED after all training-free sharing paths failed; the new controlled extreme-low-bit screen above supersedes it", "status": "DEAD"},
-            {"label": "progressive B→A precision homotopy", "note": "OPEN only after a coherent full-weight QAD B model exists: anneal 4→3→2→ternary globally and re-equilibrate GDN trajectories at every step; never cold-jump to A again", "status": "OPEN"},
+            {"label": "progressive B→A precision homotopy", "note": "R38 BUILT: actual-weight hybrid-group4->2->ternary with a measured2-bit bridge, matched direct arm and global codebook-KL. This replaces the earlier indefinite prerequisite with an explicit full-model experiment; no coherence claim until generation", "status": "OPEN"},
         ],
     },
 }

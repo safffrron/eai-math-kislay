@@ -3,6 +3,14 @@
 Working document. Every claim should be traceable to `RESULTS.md`,
 `EXPERIMENTS.md`, or a cited paper. Updated as results land.
 
+**R38 built, not run:** [protocol](../../experiments/rounds/r38_learned_representation/ROUND.md),
+[research](../research/ROUND38-LEARNED-REPRESENTATION.md). Priority A: learned
+latent weights and centroids across native hybrid groups; matched direct and
+progressive schedules, then global codebook KL with pre/post controls. B:
+1,024 hard training rollouts, at least128 matched verified repairs, same-teacher
+full-solution versus exact-prefix supervision. Newly frozen Omni-MATH-2 dev/audit
+checks x_gdn/R34 and the learned nominee. No automatic checkpoint/submission.
+
 **R37 reviewed, 9 September:** 109/109 complete. x_gdn establishes a replicated
 neutral-T1 hard-math gain: main +24/560, RIMO +27/+16 across seeds, contest +6/+4.
 The frozen dual-policy rule excludes it because Qwen main loses 10/560,
@@ -12,7 +20,7 @@ nominee loses 23/12 RIMO answers; HART had only nine distinct training failures.
 No generic codec promotion (3.98 MB saving), no A experiment in R37, no new
 submission or narrative checkpoint. [Analysis and all metrics](../../experiments/rounds/r37_hart_checkpoint/ROUND.md).
 
-Research actions, not a new run built this turn:
+Research actions implemented by R38 (R37 retrospective):
 - Confirm the x_gdn/R34 policy trade-off on sealed hard problems; do not retune
   the completed round's selection rule or pretend the exposed audits are fresh.
 - Replace the ~98%-solved source pool with sufficiently diverse non-evaluation

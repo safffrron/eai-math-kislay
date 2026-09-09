@@ -1,4 +1,23 @@
-# Handoff — Round 37 complete; x_gdn hard-math gain, recovery underpowered
+# Handoff — Round 38 built; A representation learning and B verified repair
+
+**Current suite:** [Round 38](../experiments/rounds/r38_learned_representation/ROUND.md)
+is built, not run. Its primary work is full-weight/centroid learning over native
+four-layer Qwen groups: matched direct versus progressive precision, followed
+by a whole-model codebook-KL pass. Local and global artifacts are evaluated
+separately. Final A ceiling is 931,982,809 bytes; old 840 MB rejections are
+historical constraints, not the current definition.
+
+B starts from x_gdn, draws 1,024 new hard DeepMath problems, and compares
+same-teacher full solutions with verified exact-prefix continuations. At least
+128 distinct matched repairs are required. R34/x_gdn plus a pre-nominated
+learned arm receive a newly frozen Omni-MATH-2 audit. No new C sweep, automatic
+submission or narrative checkpoint. [Research](research/ROUND38-LEARNED-REPRESENTATION.md)
+distinguishes prior art, implementation and unresolved hypotheses. Run
+`./scripts/run_round38.sh 2,3 data/traces.jsonl` after setup in the existing eai
+environment. Runtime files stay under ignored R38 paths. Real tiny-Qwen CPU
+gradients/codec checks pass; no full-4B CUDA training result exists yet.
+
+## Retained Round 37 result
 
 **9 September result:** R37 completed 109/109 stages and 11,976 responses.
 `x_gdn` (the retained R36 GDN-only AutoRound/R34 crossover) improves neutral-T1
