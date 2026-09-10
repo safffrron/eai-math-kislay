@@ -3,6 +3,13 @@
 Working document. Every claim should be traceable to `RESULTS.md`,
 `EXPERIMENTS.md`, or a cited paper. Updated as results land.
 
+**R39 built, not run:** [construction and commands](../../experiments/rounds/r39_horizon_residual/ROUND.md).
+Four A continuations isolate horizon, complete-trace supervision and added GDN
+capacity. Up to two B arms compare matched full solutions/later repairs with
+uncapped common anchors. Read-only full-response scoring audit precedes work;
+no favorable regrading. 55 stages, primary neutral T1/thinking/32k, fresh
+numeric-only paired confirmation. No new frontier or narrative checkpoint yet.
+
 **R38 reviewed, 10 September:** [analysis](../../experiments/rounds/r38_learned_representation/ROUND.md)
 and [all printed metrics](../../experiments/rounds/r38_learned_representation/reviewed-evidence.json).
 Complete at 16.6h, 38 done/25 intentional skips. Direct A fits at 900,750,531 bytes
@@ -17,8 +24,17 @@ with a persistent Qwen-policy trade-off. B repair never trains: 204 failures
 yield 36 matched pairs, not 128. Prioritize A long-prefix/completion-aware
 learning and a yield-audited B repair population. Do not repeat the same
 progressive schedule, claim repair failed, or pool seed repeats as independent
-questions. Request existing failure excerpts before mathematical root-cause
-claims. No new suite, narrative checkpoint or submission created in this review.
+questions. The supplied [failure review](../../experiments/rounds/r38_learned_representation/FAILURE-REVIEW.md)
+now identifies concrete constraint loss plus verifier/data defects. Audit
+multipart/equivalent answers, malformed prompts and repair rejection uniformly
+before scaling teacher acquisition; do not revise frozen scores by favorable
+hand corrections. No new suite, narrative checkpoint or submission created.
+
+**Ongoing user requirement:** update the [candidate shortlist](CANDIDATE-SHORTLIST.md)
+after every round. Show up to 15 meaningful candidates per bucket, separate
+policies and benchmarks, mark prior submissions and reserve/trial status, and
+do not pad A with failed models just to reach a count. A strong nonwinning
+model may be a useful user-selected trial; trial status is not upload authority.
 
 **R37 reviewed, 9 September:** 109/109 complete. x_gdn establishes a replicated
 neutral-T1 hard-math gain: main +24/560, RIMO +27/+16 across seeds, contest +6/+4.

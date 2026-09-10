@@ -11,6 +11,12 @@
     "run_commit": "not printed; log shows updated exact-STE smoke and successful exports",
     "provenance": "User-pasted final terminal evidence. All counts reconstructed uniquely from n and printed 3-decimal rates; tokens and training curves retain printed precision. No raw response taxonomy or mathematical error inspection supplied."
   },
+  "failure_followup": {
+    "record": "reviewed-failures.json",
+    "analysis": "FAILURE-REVIEW.md",
+    "source_sha256": "446797334a59abbe12cd401123712036967c4ce1b18065071cb9a84ee7a950b8",
+    "scope": "20 complete run taxonomies and 126 selected head/tail excerpts, not full trajectories or teacher attempts; original scores unchanged"
+  },
   "runtime": {
     "elapsed_hours_displayed": 16.6,
     "stage_status_counts": {

@@ -269,6 +269,13 @@ FIELDS: list[dict] = [
                     "gate": "R38 UNDERPOWERED/UNTRAINED:204 failures yield36 matched pairs;20 would train after validation. Only one teacher attempt per cut0/128/512. Audit cut-level yield and expand distinct correct repairs; do not call this an accuracy rejection of repair learning.",
                 },
                 {
+                    "label": "Long-horizon correction with physically charged state capacity (R39)",
+                    "status": "BUILT",
+                    "bucket": "A/B",
+                    "note": "A matched short/long global KL, complete-answer CE and joint rank16GDN residual inside A bytes; B exact later-prefix intervention with common complete anchors. Motivated by observed constraint drift, not a proven stability mechanism.",
+                    "gate": "NOT RUN. Keep verifier audit separate from frozen scores. Fresh numeric-only paired audit and physical decompression decide usefulness; no novel-algorithm claim from known ingredients.",
+                },
+                {
                     "label": "Paired-trajectory disturbance compensation (R35)",
                     "status": "DEAD",
                     "bucket": "B",

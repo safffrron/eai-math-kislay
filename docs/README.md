@@ -7,7 +7,13 @@ source of truth.
 
 ## Navigation
 
+Next suite: [Round 39](../experiments/rounds/r39_horizon_residual/ROUND.md),
+built but not run; longer-horizon A and later-prefix B learning,55 stages.
+
 - [`HANDOFF.md`](HANDOFF.md): current factual handoff and retained frontier.
+- [Candidate shortlist](planning/CANDIDATE-SHORTLIST.md): per-bucket top-model
+  watchlists, evaluation contexts, reserves/trial alternatives and submissions;
+  maintained after every round, without padding lists or mixing policies.
 - [`checkpoints/`](checkpoints/): frozen research checkpoints 1–17.
 - [`weekly/`](weekly/): immutable Week-1 and Week-2 submission records.
 - [`planning/`](planning/): the current experiment plan and decision log, plus
@@ -66,7 +72,10 @@ on both fresh Omni audit seeds; R34 retains the Qwen-policy edge. B repair
 did not train (36 matched pairs versus 128 required). The
 [reviewed metrics](../experiments/rounds/r38_learned_representation/reviewed-evidence.json)
 are searchable by the experiment lookup. No new narrative checkpoint or
-submission was created; raw failure excerpts remain on Pandu.
+submission was created. Supplied [failure excerpts](../experiments/rounds/r38_learned_representation/FAILURE-REVIEW.md)
+are now reviewed: constraint/algebra failures coexist with verifier false
+negatives and malformed prompts. Full trajectories remain on Pandu; frozen
+scores are unchanged pending a uniform scoring/data audit.
 
 Current frozen state: [Checkpoint 17](checkpoints/CHECKPOINT-17.md) records
 Round 36. [Round 37](../experiments/rounds/r37_hart_checkpoint/ROUND.md) is complete:

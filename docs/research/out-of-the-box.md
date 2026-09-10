@@ -124,6 +124,9 @@ Sources: [Transform quantization](https://arxiv.org/abs/2009.01174), [Rate–dis
 |-- [ ] Failure-state repair as a controlled intervention (R38)  [bucket B]
 |         why: Same BF16 teacher and hard problem population, different reached prefix; >=128 matched verified failures, anchors<=half failures, equal supervised tokens. No privileged answer enters prompts.
 |         gate: R38 UNDERPOWERED/UNTRAINED:204 failures yield36 matched pairs;20 would train after validation. Only one teacher attempt per cut0/128/512. Audit cut-level yield and expand distinct correct repairs; do not call this an accuracy rejection of repair learning.
+|-- [+] Long-horizon correction with physically charged state capacity (R39)  [bucket A/B]
+|         why: A matched short/long global KL, complete-answer CE and joint rank16GDN residual inside A bytes; B exact later-prefix intervention with common complete anchors. Motivated by observed constraint drift, not a proven stability mechanism.
+|         gate: NOT RUN. Keep verifier audit separate from frozen scores. Fresh numeric-only paired audit and physical decompression decide usefulness; no novel-algorithm claim from known ingredients.
 |-- [x] Paired-trajectory disturbance compensation (R35)  [bucket B]
 |         why: Round 35 used complete paired teacher/student sequences and local/paired/tail/guard rank-16 residuals. The paired and tail arms moved over 3.14B weights but lost 21/25 net checkpoint answers.
 |         gate: FAILED for independent linear residual fitting (p=.00646/.00102). This does not close direct native recurrent-state supervision or failure-conditioned trajectory training.

@@ -17,8 +17,11 @@ resolved; every reported trained group now has exact repack error zero.
 artifact, group curve, generation row, paired comparison and stage disposition.
 Integer counts are uniquely reconstructed from the printed rates and sample
 sizes; token means and loss curves retain their printed precision. Raw
-generations, repair-attempt details, file manifests and failure excerpts were
-not attached. This analysis does not claim to have inspected them locally.
+generations, repair-attempt details and file manifests were not attached.
+Follow-up: the supplied `failure-examples.json` now provides 20 run taxonomies
+and 126 selected head/tail excerpts, inspected in the [failure review](FAILURE-REVIEW.md)
+and [reviewed failure record](reviewed-failures.json). These are not full
+trajectories or a random sample. Frozen verifier scores below are unchanged.
 No new submission or narrative checkpoint is created.
 
 ### 1. A is no longer uniformly zero, but it is not submission-ready
@@ -107,9 +110,10 @@ exhausted reasoning benchmark or evidence that all A capacity is impossible.
 Direct A truncates **85/100 gate** and **252/300 audit** responses. Only 100/300
 audit responses contain a parsed prediction; 29 are correct. Those sets
 overlap: parsed/correct answers can occur in unfinished responses. Therefore
-**29/48 is not a valid finished-only accuracy calculation**. Without the
-response rows, the number of wrong truncated audit responses is bounded by
-223–252: at least **82.3% of the 271 errors** are associated with truncation.
+**29/48 is not a valid finished-only accuracy calculation**. The follow-up
+taxonomy resolves the overlap: **247 wrong truncated, five correct truncated,
+24 correct finished out of 48 finished**. Thus **91.1% of the 271 scorer errors**
+are associated with truncation, and finished-only verifier accuracy is **50%**.
 That makes long-horizon behavior a high-priority hypothesis, but does not prove
 that extending the 32k cap would make those answers correct.
 
@@ -118,8 +122,19 @@ are unparsed and wrong despite shorter outputs. Local and global QAT change
 this phenotype toward long-running partial competence. For progressive,
 global KL raises signal truncation from 17/24 to 22/24 while correctness drops
 1→0. This is a cautionary small-sample observation, not a significant harm
-estimate. Need actual answers to distinguish loops, wrong mathematics, abrupt
-stopping, formatting failure and a correct answer followed by more generation.
+estimate. The supplied excerpts now establish concrete constraint/algebra
+failures: A changes `2a_i+1` into `a_i+1`, and chooses real values for required
+integer variables. B computes a polygon with two vertices swapped: the
+requested order gives 588, while its altered order gives its answer 36.
+Longer generation alone does not address these errors.
+
+The [follow-up](FAILURE-REVIEW.md) also identifies multipart extraction loss,
+equivalent-answer false negatives, a valid alternative construction, malformed
+question text, and literal backspace-before-`oxed` parse failures. These require
+a uniform, versioned verifier/data audit, not favorable manual score changes.
+Their prevalence and effect on the model ranking are unknown from selected
+wrong-answer excerpts. The same answer checker filters training/repair data,
+so audit labels before treating every rejected repair as mathematical failure.
 
 ### 4. B: the new audit confirms a real policy-conditional control gain
 
@@ -209,17 +224,22 @@ test late failure-state repair even when the original response fails late.
    test equal final-rate adaptation. Use measured physical headroom for targeted
    residual/protected-state capacity only if late-state diagnostics justify it;
    this is an untested proposal, not a claim of novelty or guaranteed benefit.
-4. **Repair the B data acquisition premise before any new loss/rank ablation.**
-   Produce enough distinct verified pairs via a larger eligible pool or
+4. **Audit verifier/data quality, then repair B acquisition before new losses.**
+   Check multipart/equivalent answers and malformed prompts uniformly across
+   models, with negative controls and a separate scorer version. Keep frozen
+   results intact. Then produce enough distinct verified pairs via a larger eligible pool or
    controlled teacher retries; report yield by cut and failure type. Do not
    lower the frozen R38 threshold or relabel an untrained arm as rejected.
 5. **Use x_gdn as the neutral-T1 B baseline, preserve R34 for policy trade-offs.**
    There is ample headroom on fresh hard math (45–46%), so the broad task is not
    saturated. C was not tested. Frozen weekly submissions remain unchanged.
 
-For response-level diagnosis, the next input needed is the already-generated
-`runtime/failure-examples.json`; no GPU rerun is necessary. Full trajectories
-may still be needed where the head/tail excerpts omit the mathematical error.
+The supplied failure excerpts are now reviewed; no GPU rerun was needed.
+Full trajectories and teacher-attempt rejection details remain necessary to
+quantify grading effects and acquisition yield. Maintain the
+[candidate shortlist](../../../docs/planning/CANDIDATE-SHORTLIST.md) after every
+round: reserve references, optional trial alternatives and submitted models
+must stay distinguishable, with no automatic submission.
 
 ## Original construction and runtime history
 

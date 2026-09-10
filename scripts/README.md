@@ -30,6 +30,10 @@ risk without improving experimental evidence.
   Round 27–33 checkpoint payloads. The cleanup is allow-listed and does not
   touch any live Round-36 input or output.
 - `setup_roundNN.sh`, `run_roundNN.sh`: resumable per-round server entry points.
+- `152_`–`160_`: Round-37 full-prefix recovery and physical/native-Qwen checks.
+- `161_`–`167_`: Round-38 learned representations, verified repair and evidence.
+- `168_`–`175_`: Round-39 read-only verifier audit, frozen data, longer-horizon
+  A continuation, later-prefix B repair, physical runner, evidence and tiny smoke.
 - `render_*.py`, `results.py`: documentation views derived from tracked sources.
 - Unnumbered compatibility tools (`run_sharded.sh`, `fix_g64_dirs.py`, and
   similar files) predate the numbered pipeline and retain their names.

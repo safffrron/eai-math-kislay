@@ -15,9 +15,10 @@ Project documentation is organized under **[docs/](docs/README.md)**:
 | Research and retrospectives | [docs/research/](docs/research/) |
 | Workspace operations | [docs/operations/NAMING-CONVENTIONS.md](docs/operations/NAMING-CONVENTIONS.md) |
 | Current handoff | [docs/HANDOFF.md](docs/HANDOFF.md) |
+| Candidate shortlist / submission history | [Per-bucket reserves and trial alternatives](docs/planning/CANDIDATE-SHORTLIST.md) (updated every round) |
 | Round 27 reset | [experiments/rounds/r27_measurement_reset/ROUND.md](experiments/rounds/r27_measurement_reset/ROUND.md) |
 | Latest analysis | [Round 38 — nonzero A, fresh x_gdn gain, repair not trained](experiments/rounds/r38_learned_representation/ROUND.md) |
-| Current suite | [Round 38 — learned A representations and verified B repair](experiments/rounds/r38_learned_representation/ROUND.md) (complete) |
+| Current suite | [Round 39 — longer-horizon A and later-prefix B repair](experiments/rounds/r39_horizon_residual/ROUND.md) (built, not run) |
 | Latest fully finalized research checkpoint | [Round 36 / Checkpoint 17](docs/checkpoints/CHECKPOINT-17.md) |
 | Next-frontier research | [Round 38: actual-weight learning, global codebooks and matched repair](docs/research/ROUND38-LEARNED-REPRESENTATION.md) |
 
@@ -33,6 +34,10 @@ Neutral main is 504/560 vs 486; Qwen main still favors R34 517/560 vs 511.
 Both remain policy-conditional references. B repair was untrained: 36 matched
 pairs fell below 128 required. [Reviewed numerical log](experiments/rounds/r38_learned_representation/reviewed-evidence.json).
 Submissions are unchanged; next research focuses on A and B, not C sweeps.
+The [R38 failure review](experiments/rounds/r38_learned_representation/FAILURE-REVIEW.md)
+finds both genuine constraint loss and verifier/data defects. Scores remain
+frozen pending a uniform audit; selected excerpts do not justify a corrected
+leaderboard. The shortlist preserves useful nonwinning alternatives too.
 
 Checkpoint documents are frozen snapshots. Checkpoint 4 freezes rounds 8–10;
 Checkpoint 5 freezes rounds 11–14 and the first weekly submission decision;

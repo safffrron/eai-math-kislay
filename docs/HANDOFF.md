@@ -1,5 +1,14 @@
 # Handoff — Round 38 complete; nonzero A and fresh x_gdn confirmation
 
+**Next suite built:** [Round 39](../experiments/rounds/r39_horizon_residual/ROUND.md),
+55 stages, four warm-start A arms and up to two matched B arms. Tests longer
+contexts, verified completion supervision and physically charged rank16 GDN
+capacity; expands later-prefix teacher attempts and preserves useful anchors.
+Read-only verifier flags do not change scores. Fresh numeric-answer audit is
+a narrower population, evaluated against same-run controls. No results yet.
+Run `./scripts/setup_round39.sh`, then `./scripts/run_round39.sh 2,3 data/traces.jsonl`.
+Do not delete R38 physical A or exact source rollouts; these are reused inputs.
+
 **10 September result:** [Round 38](../experiments/rounds/r38_learned_representation/ROUND.md)
 completed at 16.6 displayed hours, 38 done/25 explicitly skipped stages and
 5,308 responses. Direct A fits at **900,750,531 bytes** and scores **13/100
@@ -26,11 +35,22 @@ problems after validation. Inspect per-cut yield before more training; this
 is underpowered acquisition, not a negative test of prefix repair.
 
 [Reviewed evidence](../experiments/rounds/r38_learned_representation/reviewed-evidence.json)
-is lookup-indexed without server-file collisions. Raw failure excerpts were
-not supplied; request `runtime/failure-examples.json` before asserting
-mathematical causes. Next: matched A endpoint diagnosis and longer-horizon
-learned representation; adequately populated B repair, not another local-loss
-sweep. No C run, new submission or narrative checkpoint.
+is lookup-indexed without server-file collisions. The subsequently supplied
+[failure excerpts](../experiments/rounds/r38_learned_representation/FAILURE-REVIEW.md)
+reveal genuine constraint loss (A alters a recurrence; B swaps polygon vertices),
+but also verifier false negatives and malformed prompts. Frozen scores remain
+unchanged; selected excerpts cannot establish their prevalence or corrected
+rankings. Audit grading and repair-label rejection before simply scaling data.
+Direct A has 247 wrong truncated, five correct truncated and 24/48 correct
+finished audit responses. Full trajectories/teacher-attempt details remain absent.
+
+Maintain the [candidate shortlist](planning/CANDIDATE-SHORTLIST.md) **after every
+round**: 15 B watchlist models, five current A endpoints and 15 historical C
+designs, with policies/benchmarks and submission history separated. Preserve
+x_gdn/R34 as research reserves; optional close-competitor trials require the
+user's selection and physical artifact checks. No C run, new submission or
+narrative checkpoint. Next: constraint-aware longer-horizon A learning and
+properly verified, adequately populated B repair, not another local-loss sweep.
 
 ## Historical Round 38 construction context
 
