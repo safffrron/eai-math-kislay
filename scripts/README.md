@@ -34,6 +34,11 @@ risk without improving experimental evidence.
 - `161_`–`167_`: Round-38 learned representations, verified repair and evidence.
 - `168_`–`175_`: Round-39 read-only verifier audit, frozen data, longer-horizon
   A continuation, later-prefix B repair, physical runner, evidence and tiny smoke.
+- `176_cleanup_completed_training.py`: dry-run-first cleanup of completed
+  R34–38 restores/quantization intermediates and R38 latent training snapshots.
+  Retains all packed candidates, adapters, source data/evidence and all R39
+  paths. Requires validated final R38 exports before applying; old training
+  must not be active. Lightweight JSON metadata is archived in `.work/retention/`.
 - `render_*.py`, `results.py`: documentation views derived from tracked sources.
 - Unnumbered compatibility tools (`run_sharded.sh`, `fix_g64_dirs.py`, and
   similar files) predate the numbered pipeline and retain their names.

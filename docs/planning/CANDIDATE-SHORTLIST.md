@@ -22,6 +22,8 @@ here authorizes uploading or replacing a frozen weekly submission.
   hash and charge the complete representation, then smoke-test decompression.
   Historical successful evaluation does not prove the artifact still exists
   on Pandu after cleanup. Do not keep every BF16 restore solely for this list.
+  `scripts/176_cleanup_completed_training.py` removes only allow-listed old
+  restores/training intermediates; all packed candidates/adapters are excluded.
 - R38 Omni/DeepMath scores are frozen **verifier scores**: supplied failure
   excerpts reveal false negatives and malformed questions. Do not replace them
   with favorable hand corrections. See [failure review](../../experiments/rounds/r38_learned_representation/FAILURE-REVIEW.md).

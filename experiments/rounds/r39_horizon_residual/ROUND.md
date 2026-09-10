@@ -181,6 +181,14 @@ derived R39 BF16 restores are deleted, reproducible from retained artifacts;
 learning outputs, source datasets or full generation files before review.
 No cleanup of earlier rounds and no upload to submission repositories.
 
+Optional pre-run/while-R39 cleanup, requested after construction:
+`python scripts/176_cleanup_completed_training.py` prints an exact dry-run
+allow-list; rerun with `--apply` to remove completed R34–38 restores and R38
+latent training snapshots. This separate command never touches R39, packed
+artifacts, adapters, source data or generation evidence. It verifies final A
+exports first and preserves lightweight JSON metadata. Final models remain
+usable, but removed intermediate training stages cannot be resumed exactly.
+
 After completion:
 
 ```bash
