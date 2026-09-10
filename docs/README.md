@@ -59,6 +59,15 @@ The command covers exact records, method-tree decisions, round archives, round
 briefs, and checkpoints. Closed matches require an explicit changed premise;
 exact configurations must not be repeated accidentally.
 
+Latest review: [Round 38](../experiments/rounds/r38_learned_representation/ROUND.md)
+completed. Direct A is a 900.751 MB nonzero feasibility lead (13/100 gate,
+29/300 fresh audit, 84% truncation). Existing x_gdn confirms +18/300 over R34
+on both fresh Omni audit seeds; R34 retains the Qwen-policy edge. B repair
+did not train (36 matched pairs versus 128 required). The
+[reviewed metrics](../experiments/rounds/r38_learned_representation/reviewed-evidence.json)
+are searchable by the experiment lookup. No new narrative checkpoint or
+submission was created; raw failure excerpts remain on Pandu.
+
 Current frozen state: [Checkpoint 17](checkpoints/CHECKPOINT-17.md) records
 Round 36. [Round 37](../experiments/rounds/r37_hart_checkpoint/ROUND.md) is complete:
 x_gdn gains +27/+16 RIMO and +6/+4 contest answers across seeds under neutral T1,

@@ -16,8 +16,8 @@ Project documentation is organized under **[docs/](docs/README.md)**:
 | Workspace operations | [docs/operations/NAMING-CONVENTIONS.md](docs/operations/NAMING-CONVENTIONS.md) |
 | Current handoff | [docs/HANDOFF.md](docs/HANDOFF.md) |
 | Round 27 reset | [experiments/rounds/r27_measurement_reset/ROUND.md](experiments/rounds/r27_measurement_reset/ROUND.md) |
-| Latest analysis | [Round 37 — x_gdn hard-math gain; recovery underpowered](experiments/rounds/r37_hart_checkpoint/ROUND.md) |
-| Current suite | [Round 38 — learned A representations and verified B repair](experiments/rounds/r38_learned_representation/ROUND.md) (built, not run) |
+| Latest analysis | [Round 38 — nonzero A, fresh x_gdn gain, repair not trained](experiments/rounds/r38_learned_representation/ROUND.md) |
+| Current suite | [Round 38 — learned A representations and verified B repair](experiments/rounds/r38_learned_representation/ROUND.md) (complete) |
 | Latest fully finalized research checkpoint | [Round 36 / Checkpoint 17](docs/checkpoints/CHECKPOINT-17.md) |
 | Next-frontier research | [Round 38: actual-weight learning, global codebooks and matched repair](docs/research/ROUND38-LEARNED-REPRESENTATION.md) |
 
@@ -25,12 +25,13 @@ Project documentation is organized under **[docs/](docs/README.md)**:
 reproducible views. Build them with `python scripts/results.py` and
 `python scripts/render_tree.py` respectively.
 
-R37's retained `x_gdn` beats R34 under neutral T1: **504/560 vs 480/560**,
-with **+27/+16** RIMO and **+6/+4** contest answers across two seeds. It is a
-policy-conditional hard-math challenger, not the frozen-rule winner: under
-Qwen sampling it scores 510/560 vs R34 520/560. R34 and x_gdn both remain
-references. The six new recovery arms establish no frontier; failure training
-had only nine distinct negative examples. [Reviewed numerical log](experiments/rounds/r37_hart_checkpoint/reviewed-evidence.json).
+R38's **direct A artifact fits at 900.751 MB** and reaches 13/100 gate and
+29/300 fresh Omni audit: weak nonzero feasibility, with 84% audit truncation,
+not a competitive submission. Existing `x_gdn` confirms a neutral-T1 gain:
+**138/135 versus 120/117 correct out of 300** across fresh Omni audit seeds.
+Neutral main is 504/560 vs 486; Qwen main still favors R34 517/560 vs 511.
+Both remain policy-conditional references. B repair was untrained: 36 matched
+pairs fell below 128 required. [Reviewed numerical log](experiments/rounds/r38_learned_representation/reviewed-evidence.json).
 Submissions are unchanged; next research focuses on A and B, not C sweeps.
 
 Checkpoint documents are frozen snapshots. Checkpoint 4 freezes rounds 8–10;

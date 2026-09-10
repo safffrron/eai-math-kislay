@@ -3,13 +3,22 @@
 Working document. Every claim should be traceable to `RESULTS.md`,
 `EXPERIMENTS.md`, or a cited paper. Updated as results land.
 
-**R38 built, not run:** [protocol](../../experiments/rounds/r38_learned_representation/ROUND.md),
-[research](../research/ROUND38-LEARNED-REPRESENTATION.md). Priority A: learned
-latent weights and centroids across native hybrid groups; matched direct and
-progressive schedules, then global codebook KL with pre/post controls. B:
-1,024 hard training rollouts, at least128 matched verified repairs, same-teacher
-full-solution versus exact-prefix supervision. Newly frozen Omni-MATH-2 dev/audit
-checks x_gdn/R34 and the learned nominee. No automatic checkpoint/submission.
+**R38 reviewed, 10 September:** [analysis](../../experiments/rounds/r38_learned_representation/ROUND.md)
+and [all printed metrics](../../experiments/rounds/r38_learned_representation/reviewed-evidence.json).
+Complete at 16.6h, 38 done/25 intentional skips. Direct A fits at 900,750,531 bytes
+and scores 13/100 gate, 29/300 fresh audit; retain as weak feasibility, not a
+submission. Progressive final endpoint fails the 24-question screen; its 2-bit
+bridge scores 23/100 but exceeds A by 145 MB. Local NMSE improves but 1,536-token
+prefix learning does not resolve 32k generation; direct audit truncates 84%.
+Global-KL causality needs a matched larger local/global comparison.
+
+Fresh Omni confirms x_gdn +18/300 over R34 at both seeds (45.5% vs 39.5% mean),
+with a persistent Qwen-policy trade-off. B repair never trains: 204 failures
+yield 36 matched pairs, not 128. Prioritize A long-prefix/completion-aware
+learning and a yield-audited B repair population. Do not repeat the same
+progressive schedule, claim repair failed, or pool seed repeats as independent
+questions. Request existing failure excerpts before mathematical root-cause
+claims. No new suite, narrative checkpoint or submission created in this review.
 
 **R37 reviewed, 9 September:** 109/109 complete. x_gdn establishes a replicated
 neutral-T1 hard-math gain: main +24/560, RIMO +27/+16 across seeds, contest +6/+4.
@@ -1112,3 +1121,6 @@ artifact itself belongs in the prescribed Hugging Face repository.
 | Sep 3 | **Build Round 37 as a physically charged checkpoint, not another proxy sweep** | five fixed-capacity recovery arms share 384 leakage-filtered IDs and true full-prefix late windows; all eight candidates see both T1 policies, and a frontier requires positive n560 mean plus nonnegative RIMO/contest paired nets |
 | Sep 3 | **Keep the Round-37 novelty claim bounded** | HART-Q is an executable project hypothesis combining recurrent-boundary fidelity, low-entropy emphasis, loop hazard and correct-path trust; the fixed-rank LoRA prototype is not a faithful LAQuant code-QAT reproduction or a proven new algorithm until ablations and gains exist |
 | Sep 7 | **Revise R37 before claiming its premise tested** | Reproduced cache-write autograd failure; fixed exact-token/termination replay and split quotas, added matched GDN KD and actual anchor CE, step-zero/BF16 merge diagnostics, hard-first selection and two-seed paired audit. Revision2 is isolated from any existing run; full 4B CUDA validation remains on Pandu. |
+| Sep 10 | **Retain R38 direct A as feasibility, not submission** | 900,750,531 bytes; 13/100 gate and 29/300 fresh audit with 84% truncation. Local/global 1→2/24 cannot establish causal benefit. Change short-prefix learning horizon before repeating local-loss sweeps. |
+| Sep 10 | **Confirm x_gdn on fresh neutral-T1 hard math** | +18/300 at each Omni audit seed; mean 45.5% vs R34 39.5%. Same questions across seeds, secondary Qwen-policy main still favors R34. Existing crossover, not a new algorithm. |
+| Sep 10 | **Record B repair as untrained, not rejected** | 204 failure cases produce 36 matched pairs against 128 required; 18 anchors are a selected cap. Inspect teacher/prefix yield and acquire more distinct repairs before further loss ablations. |

@@ -120,10 +120,10 @@ Sources: [Transform quantization](https://arxiv.org/abs/2009.01174), [Rate–dis
 |         gate: FAILED the frozen .02 coherence limit; do not promote to long-chain generation.
 |-- [+] Hybrid-group representation learning plus global codebook correction (R38)  [bucket A]
 |         why: Full latent weights and centroids learn across3GDN+1attention on student-prefix inputs; matched direct/progressive schedules and whole-model KL. Final physical ternary body at resolved932MB ceiling. This is not a stability theorem or an official EfficientQAT reproduction.
-|         gate: NOT RUN. Compare local/global and direct/progressive generation after exact serialization; local NMSE alone cannot promote.
-|-- [+] Failure-state repair as a controlled intervention (R38)  [bucket B]
+|         gate: R38 MEASURED: direct900.751MB gives13/100 gate and29/300 fresh audit,84% truncation; progressive final0/24. Local1/24 vs global2/24 cannot establish causality. Preserve weak A lead; next change short-prefix training horizon rather than another NMSE-only sweep.
+|-- [ ] Failure-state repair as a controlled intervention (R38)  [bucket B]
 |         why: Same BF16 teacher and hard problem population, different reached prefix; >=128 matched verified failures, anchors<=half failures, equal supervised tokens. No privileged answer enters prompts.
-|         gate: NOT RUN. Must beat same-teacher full-solution control and x_gdn on sealed audit; low yield means underpowered, not a failed learning hypothesis.
+|         gate: R38 UNDERPOWERED/UNTRAINED:204 failures yield36 matched pairs;20 would train after validation. Only one teacher attempt per cut0/128/512. Audit cut-level yield and expand distinct correct repairs; do not call this an accuracy rejection of repair learning.
 |-- [x] Paired-trajectory disturbance compensation (R35)  [bucket B]
 |         why: Round 35 used complete paired teacher/student sequences and local/paired/tail/guard rank-16 residuals. The paired and tail arms moved over 3.14B weights but lost 21/25 net checkpoint answers.
 |         gate: FAILED for independent linear residual fitting (p=.00646/.00102). This does not close direct native recurrent-state supervision or failure-conditioned trajectory training.
@@ -262,7 +262,7 @@ Sources: [TensorGPT](https://arxiv.org/abs/2307.00526), [Model fusion via optima
 |   |         why: FAILED system-identification hypothesis: regress teacher-minus-student outputs on compressed inputs at true head/middle/tail positions. Paired/tail lose 21/25 net at n560 (p=.00646/.00102); local/guard also regress.
 |   |         gate: Closed for independent linear residual fitting: >3.14B weights move from 1,920 positions and autoregressive behavior degrades. Only 9/384 student rollouts fail, so this does NOT close large failure-conditioned preference learning or native recurrent-state objectives.
 |   `-- [+] R36 quantizer-expert architecture crossover  [bucket B]
-|             why: R36 early graft failed; R37 resolves GDN-only crossover positively under neutral T1: main+24/560, RIMO+27/+16, contest+6/+4; fewer truncations. Retain x_gdn as a policy-conditional reference, not a new quantizer.
+|             why: R38 fresh Omni confirms x_gdn +18/300 at both seeds, mean45.5% vs39.5%; truncation44.2%->26.0%. R37 exposed RIMO/contest also improve. Retain as neutral-T1 reference; Qwen main still favors R34 and this is not a new quantizer.
 |             gate: Not universal promotion: Qwen main -10/560 misses frozen safety by2 answers. Both hard populations previously exposed. Confirm the policy trade-off on sealed math; do not generalize the failed early graft to every architecture crossover.
 |-- [x] LiftQuant dimensional lifting  [bucket B]
 |         why: Lift short vectors into larger binary sign vectors and decode through a shared projection. Distinct from NanoQuant low-rank binary bases; official Qwen3.5 and BitBLAS paths exist.

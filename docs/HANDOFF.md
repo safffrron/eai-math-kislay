@@ -1,7 +1,41 @@
-# Handoff — Round 38 built; A representation learning and B verified repair
+# Handoff — Round 38 complete; nonzero A and fresh x_gdn confirmation
 
-**Current suite:** [Round 38](../experiments/rounds/r38_learned_representation/ROUND.md)
-is built, not run. Its primary work is full-weight/centroid learning over native
+**10 September result:** [Round 38](../experiments/rounds/r38_learned_representation/ROUND.md)
+completed at 16.6 displayed hours, 38 done/25 explicitly skipped stages and
+5,308 responses. Direct A fits at **900,750,531 bytes** and scores **13/100
+gate, 29/300 new Omni audit**. Retain as weak nonzero feasibility, not a
+competitive submission. Cold/local/progressive did not reach the audit;
+local/global 1→2/24 is not a causal global-KL demonstration. Direct audit
+truncates 252/300. Both learned arms completed 12,288 group updates plus 256
+global codebook steps; exact group repack is zero. The remaining restriction
+is 1,536-token prefix training versus ~30k free generation. Progressive gets
+only one final-rate sweep and reinitializes centers when reducing precision.
+
+Existing **x_gdn confirms its neutral-T1 hard-math gain** on new Omni audit:
+138/300 and 135/300 versus R34 120/300 and 117/300, +18 at each seed. Main neutral
+is 504 vs 486/560; Qwen policy still favors R34 517 vs 511/560. Use x_gdn as the
+neutral-policy reference, keep R34 for the trade-off. This is an existing
+R36 crossover, not a newly invented quantizer. Both seeds share 300 questions;
+TA top-p/top-k/penalties remain unconfirmed. Lexical exclusion does not
+certify pretraining-clean evaluation.
+
+B repair **did not train**: 204 failed/unfinished rollouts yield only 36 matched
+teacher repairs versus 128 required. Eighteen anchors are a selected cap, not
+an absence of correct examples. The assembler would leave 20 repair training
+problems after validation. Inspect per-cut yield before more training; this
+is underpowered acquisition, not a negative test of prefix repair.
+
+[Reviewed evidence](../experiments/rounds/r38_learned_representation/reviewed-evidence.json)
+is lookup-indexed without server-file collisions. Raw failure excerpts were
+not supplied; request `runtime/failure-examples.json` before asserting
+mathematical causes. Next: matched A endpoint diagnosis and longer-horizon
+learned representation; adequately populated B repair, not another local-loss
+sweep. No C run, new submission or narrative checkpoint.
+
+## Historical Round 38 construction context
+
+**Before results:** [Round 38](../experiments/rounds/r38_learned_representation/ROUND.md)
+was built, not run. Its primary work is full-weight/centroid learning over native
 four-layer Qwen groups: matched direct versus progressive precision, followed
 by a whole-model codebook-KL pass. Local and global artifacts are evaluated
 separately. Final A ceiling is 931,982,809 bytes; old 840 MB rejections are
@@ -143,15 +177,15 @@ independently inside three size bands, with no reward for being below a ceiling:
 
 | Bucket | Round-34 resolved-weight ceiling | current state |
 |---|--:|---|
-| A | 931,982,809 bytes | no viable candidate; paused after bounded local/PTQ failures |
-| B | 1,863,965,619 bytes | **R34 mlp4_v24k 507/560 = `.9054` provisional**; R13 493/560 smaller fallback |
+| A | 931,982,809 bytes | R38 direct 900.751 MB; 13/100 gate, 29/300 Omni audit; weak feasibility |
+| B | 1,863,965,619 bytes | x_gdn neutral-T1 reference: R38 504/560, Omni 45.5% mean; R34 Qwen-policy reference; R13 smaller fallback |
 | C | 3,727,931,238 bytes | R18 tail artifact **.916 frozen R27** (`.946` historical); Week-2 submitted |
 
 The final TA clarification allowed any or all targets, with one Track 1 and one
 Track 2 model of the same target per form response. Week 1 submitted physical
 B/20% and C/40% artifacts to both tracks. Lower targets have an undisclosed
 point advantage; official evaluation will determine how it trades against
-accuracy. A is paused because every candidate remains at zero accuracy.
+accuracy. A is active again after R38's nonzero but heavily truncated result.
 
 Retraining and custom compression/decompression are allowed. The TA confirmed
 official evaluation uses thinking mode, temperature 1, a 32,768-token cap and
@@ -287,7 +321,9 @@ The text model has 4,205,751,296 parameters: 53.9% MLP, 24.0% Gated DeltaNet,
 15.1% tied embedding/head, and 7.0% full attention. There are 32 decoder layers:
 24 GDN and 8 full-attention layers. The tied vocabulary has 248,320 rows.
 
-Evaluation is generation-based, greedy plus a configured repetition penalty:
+Evaluation is generation-based. R36–38 use thinking, temperature 1 and 32k with
+explicit neutral/Qwen policies. Earlier greedy/rp1.20 results remain
+historical and are not directly comparable. Legacy tier contents:
 
 | tier | contents | n |
 |---|---|--:|

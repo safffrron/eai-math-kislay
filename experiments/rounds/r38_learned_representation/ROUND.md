@@ -1,8 +1,228 @@
 # Round 38 — learn the representation, then test reasoning
 
-Status: **running/interrupted; direct A reached 512 updates in its first group,
-then failed the exact-export guard; no accuracy result yet**.
-No new result, submission or narrative checkpoint.
+Status: **complete; nonzero physical-A feasibility, fresh neutral-T1 x_gdn gain,
+and an underpowered B repair experiment that did not train**.
+
+## Reviewed result — 10 September 2026
+
+Pandu reached the final completion line at 16.6 displayed hours on GPUs 2/3.
+All 63 stages are accounted for: **38 done, 25 explicitly skipped**, not 63
+executed experiments. Twenty generation runs produced 5,308 responses and
+approximately 86.64 million output tokens. The repair branches and failed A
+promotions explain why this finished sooner than the original 3–6 day estimate.
+This is not a missing-worker failure. The earlier tokenizer/STE crashes were
+resolved; every reported trained group now has exact repack error zero.
+
+[Reviewed numerical evidence](reviewed-evidence.json) preserves every printed
+artifact, group curve, generation row, paired comparison and stage disposition.
+Integer counts are uniquely reconstructed from the printed rates and sample
+sizes; token means and loss curves retain their printed precision. Raw
+generations, repair-attempt details, file manifests and failure excerpts were
+not attached. This analysis does not claim to have inspected them locally.
+No new submission or narrative checkpoint is created.
+
+### 1. A is no longer uniformly zero, but it is not submission-ready
+
+| Physical model | Stored bytes | Signal /24 | Gate /100 | Fresh audit /300 |
+|---|---:|---:|---:|---:|
+| Cold final representation | 900,746,443 | 0 | not promoted | not promoted |
+| Direct, local reconstruction only | 900,754,091 | 1 | not promoted | not promoted |
+| Progressive, local only | 900,757,527 | 1 | not promoted | not promoted |
+| **Direct + global codebook KL** | **900,750,531** | **2** | **13** | **29** |
+| Progressive + global codebook KL | 900,753,903 | 0 | not promoted | not promoted |
+| Progressive two-bit bridge, **not A** | 1,077,115,407 | 4 | 23 | ineligible for A audit |
+
+The direct endpoint fits the adopted **931,982,809-byte** A ceiling with
+31,232,278 bytes of artifact headroom. This uses the resolved HF-weight-file
+denominator, not the historical 840 MB definition, and is not fresh official
+size acceptance. The matched cold artifact has effectively the same size.
+That is a useful within-round feasibility observation beyond the previous
+all-zero extreme-compression screens, not proof that training alone explains
+every cross-round difference. The old codec, size cap, policy and populations
+also differed.
+
+**29/300 = 9.67%** on an operationally fresh harder population is worth
+retaining. Its descriptive Wilson 95% interval is approximately **6.8–13.5%**.
+However, cold/local/progressive did not receive this audit, the direct model
+has only one audit seed, and the signal screen has just 24 questions. A change
+from 1/24 local to 2/24 global is not a demonstrated causal global-KL gain.
+Similarly, 0/24 does not prove true accuracy zero (one-sided 95% binomial upper
+bound is about 11.7%). Do not close all progressive QAT from that screen.
+
+The two-bit bridge is **145,132,598 bytes over A**. Its 23/100 shows partial
+competence before final ternary conversion, but cannot be presented as a
+10%-size result. It is already much weaker than a healthy model; this path
+does not begin from a reliably competent two-bit teacher. The four-bit bridge
+was stored at 2,094,237,711 bytes but not generation-tested. Stored bridges
+are snapshots of the same runs, not extra independently trained experiments.
+
+### 2. What A actually learned, and where the objective still falls short
+
+Each learned arm uses 512 answer-verified problems / 783,376 retained sequence
+token positions, **12,288 local updates** (three sweeps × eight native groups
+× 512 updates), then 256 whole-model codebook-KL steps. These are not
+12,288 unique problems or additional unique training tokens. Of 64 available
+validation problems, the local reconstruction uses the first 32. Each group
+contains three GDN layers followed by full attention; its loss averages
+teacher boundary NMSE with double weight on the last boundary.
+
+All 24 direct-group validation comparisons improve. Mean post-fit validation
+NMSE across the eight groups is **.1631 → .1412 → .1332** across sweeps.
+Group 1 improves .56161 → .06328 on the first sweep and ends at .04783;
+group 8 ends at .18260. Late-group residual error remains much larger, and
+late-group training/validation gaps are visible (.13165 versus .18260 for
+direct group 8). These group measurements use different boundaries and
+stage-specific captured upstream states; they are diagnostics, not a single
+matched whole-network error curve or proof of recurrent instability.
+
+Progressive final-stage validation is worse than direct for **every group**:
+mean .1524 versus .1332, approximately 14.4% higher. Precision reduction erases
+part of the previous fit: group-1 validation moves from .01302 at the end of
+four-bit training to .63214 before two-bit fitting, and .04608 after two-bit
+to .37896 before ternary fitting. Code inspection explains an important
+limitation: when level count changes, centers are reinitialized from the
+latent weights rather than transported through a function-preserving codebook
+merge. Direct gets three sweeps at the deployed precision; progressive gets
+only one. Total update count is matched, **final-rate adaptation time is not**.
+This is a result about this schedule, not evidence against every homotopy.
+
+Global training reduces direct KL **.21055 → .13601 (35.4%)** and progressive
+KL **.32622 → .17975 (44.9%)**. The latter has the larger relative decrease but
+worse final absolute KL and zero signal correctness. Both are training-window
+statistics, not held-out KL; no global validation or best-step selection ran.
+The global pass updates 23,756,800 centroids with fixed assignments and uses
+only the first 256 training records, at at most 64 selected positions each
+(16,384 positions total). It is not full-weight end-to-end QAT or rollout RL.
+
+Most importantly, every A trace is **prefix-cropped at 1,536 tokens**. Verifying
+a complete source solution before cropping does not guarantee its final answer
+or termination survives the crop. Global positions come from the latter half
+of that short crop, not the tail of a 32k reasoning trajectory. The direct audit
+averages **30,448 output tokens**: a roughly twentyfold horizon mismatch.
+This is a concrete restriction in the implemented learning signal, not an
+exhausted reasoning benchmark or evidence that all A capacity is impossible.
+
+### 3. Failure interpretation: strong symptoms, incomplete root causes
+
+Direct A truncates **85/100 gate** and **252/300 audit** responses. Only 100/300
+audit responses contain a parsed prediction; 29 are correct. Those sets
+overlap: parsed/correct answers can occur in unfinished responses. Therefore
+**29/48 is not a valid finished-only accuracy calculation**. Without the
+response rows, the number of wrong truncated audit responses is bounded by
+223–252: at least **82.3% of the 271 errors** are associated with truncation.
+That makes long-horizon behavior a high-priority hypothesis, but does not prove
+that extending the 32k cap would make those answers correct.
+
+Cold A's zero truncation is **not healthy termination**: all 24 predictions
+are unparsed and wrong despite shorter outputs. Local and global QAT change
+this phenotype toward long-running partial competence. For progressive,
+global KL raises signal truncation from 17/24 to 22/24 while correctness drops
+1→0. This is a cautionary small-sample observation, not a significant harm
+estimate. Need actual answers to distinguish loops, wrong mathematics, abrupt
+stopping, formatting failure and a correct answer followed by more generation.
+
+### 4. B: the new audit confirms a real policy-conditional control gain
+
+| Same-run comparison | R34 correct | x_gdn correct | x_gdn net |
+|---|---:|---:|---:|
+| Existing main560, neutral T1 | 486/560 | **504/560** | +18 |
+| Existing main560, Qwen T1 knobs | **517/560** | 511/560 | −6 |
+| New Omni dev100, neutral T1 | 27/100 | 28/100 | +1 |
+| New Omni audit300, seed3810 | 120/300 | **138/300** | +18 |
+| Same audit300, seed3820 | 117/300 | **135/300** | +18 |
+
+Fresh-audit mean accuracy rises **39.5% → 45.5%, +6 percentage points**.
+At seed3810, x_gdn-only/R34-only flips are 31/13; at seed3820 they are 34/16.
+Descriptive two-sided exact McNemar p-values are **.00956 / .01535**,
+unadjusted for multiple comparisons. Neutral main is 27/9, p=.00393; Qwen
+main favors R34 17/11, p=.34493. Non-significance does not establish equivalence.
+The two audit seeds use the same 300 questions, not 600 independent problems;
+question-clustered uncertainty requires response-level IDs across both seeds.
+
+Both control audits were unconditional, rather than selected after seeing
+their fresh outcomes. Together with R37's exposed RIMO/contest gains, this
+is stronger evidence for x_gdn than another reused-main win. It remains the
+**existing R36 GDN-only AutoRound/R34 crossover**, not a model trained by R38
+or a newly invented quantizer. Prior evidence reports 1,802,225,536 artifact
+bytes versus R34's 1,776,135,539; R38's pasted collector does not reprint those
+base hashes/manifests. Do not claim equal-byte superiority or compare 45.5%
+directly with 54.9% on R37's different RIMO population.
+
+Audit truncation falls **265/600 → 156/600 response-seed rows** (44.2% → 26.0%,
+41.1% relative reduction). Mean output length falls 23,651.5 → 20,935 tokens,
+about 11.5%; parsed predictions rise 386→473. Extra completed/parsed responses
+outnumber the 36 added correct rows. The pattern is consistent with better
+termination, not proof that every avoided truncation was rescued correctly.
+Qwen main is the counterexample: x_gdn truncates fewer answers (21 vs31) yet
+gets six fewer correct. Keep R34 as the secondary-policy reference and x_gdn
+as the primary **neutral-T1** B reference. TA temperature/thinking/32k are
+confirmed; its remaining sampling knobs are still unknown. Fresh Qwen-policy
+audit and a fresh Week-2 comparison were not run.
+
+### 5. Why B repair did not train — another data-yield limitation
+
+x_gdn solves 822/1,024 training rollouts, but only 820 both correct and finished.
+Thus the 204 repair cases comprise **159 finished-wrong, 43 wrong-truncated and
+two correct-but-truncated** responses. Unlike R37's nine failures, this is a
+substantial negative population, and it is mostly finished-wrong, not loops.
+
+Only **36/204 = 17.6%** become usable matched pairs; 36/1,024 = 3.52% of the
+original source pool. A pair requires the same BF16 teacher to finish correctly
+both from scratch and from a student prefix, plus sufficient usable labels.
+There is at most one attempt at each cut 0/128/512, no retry budget, and the
+teacher is restricted to x_gdn's retained vocabulary. At least 128 pairs were
+required. The frozen runner correctly withheld both adapter trainings and
+their evaluations; `winner:null` means **no trained B candidate**, not a failed
+accuracy comparison between repair and full-solution learning.
+
+The 18 anchors are selected as half the matched repairs, **not all available
+correct examples**; 820 finished-correct source responses existed. At this
+yield, the assembler splits 16 repair problems into validation, leaving only
+20 for training (plus 14 train/four validation anchors). The printed 18,432
+matched labels are 36×512, before splitting, not an optimizer budget actually
+used. This prevents another misleading tiny-population loss ablation.
+
+Reaching 128 pairs at the observed per-source yield would require roughly
+**3,641 total source problems**, merely a planning extrapolation, not a promise.
+Before scaling blindly, inspect the raw funnel: full-solution success, each
+prefix-cut success, intersection, finishing and minimum-label exclusions.
+The aggregate cannot tell whether the teacher lacks the mathematics, prefixes
+are hard to recover, truncation dominates teacher failures, or matching itself
+removes otherwise useful repairs. Also, cuts 128/512 need not reach the actual
+mistake in a 13,733-token average rollout. The current experiment does not
+test late failure-state repair even when the original response fails late.
+
+### 6. Decisions and earned next work (not a new suite)
+
+1. **Retain direct A and the two-bit bridge as research artifacts.** Do not
+   label 9.67% a competitive submission or conclude global KL caused the gain
+   from a 1→2 signal change. A follow-up should compare local/global endpoints
+   on the same modest question set and inspect actual successful/failed math.
+2. **Prioritize an A horizon/objective change over another cold-codec sweep.**
+   The substantive next hypothesis is learning on student-visited long-prefix
+   states with verified completion targets, while keeping actual deployed
+   centroids/assignments trainable. Compare to the same short-prefix baseline
+   under a declared token budget. Merely adding more local-NMSE sweeps is not
+   justified by this evidence.
+3. **If progressive compression returns, change its transition mechanism.**
+   Warm-start a rate reduction by merging/transporting trained codebooks and
+   test equal final-rate adaptation. Use measured physical headroom for targeted
+   residual/protected-state capacity only if late-state diagnostics justify it;
+   this is an untested proposal, not a claim of novelty or guaranteed benefit.
+4. **Repair the B data acquisition premise before any new loss/rank ablation.**
+   Produce enough distinct verified pairs via a larger eligible pool or
+   controlled teacher retries; report yield by cut and failure type. Do not
+   lower the frozen R38 threshold or relabel an untrained arm as rejected.
+5. **Use x_gdn as the neutral-T1 B baseline, preserve R34 for policy trade-offs.**
+   There is ample headroom on fresh hard math (45–46%), so the broad task is not
+   saturated. C was not tested. Frozen weekly submissions remain unchanged.
+
+For response-level diagnosis, the next input needed is the already-generated
+`runtime/failure-examples.json`; no GPU rerun is necessary. Full trajectories
+may still be needed where the head/tail excerpts omit the mathematical error.
+
+## Original construction and runtime history
+
 Research and prior-art review: [full note](../../../docs/research/ROUND38-LEARNED-REPRESENTATION.md).
 
 Runtime update: Pandu completed setup, data freeze, shared extraction and both

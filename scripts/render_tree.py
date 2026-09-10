@@ -682,7 +682,7 @@ BUCKET_TREES: dict[str, dict] = {
                 "children": [
                     {"label": "early-depth quantizer expert graft", "note": "REJECTED: 493/560 neutral T1 vs R34 491, then 129/335 fresh RIMO vs 149. Truncation rises 152->181 while accuracy conditional on finishing rises slightly; the failure is trajectory termination", "status": "DEAD"},
                     {"label": "MLP-only and local-selector grafts", "note": "MLP-only is worst under all reused-set policies. Full-attention, activation-best, layer-best and Viterbi selectors serialize as parent duplicates; local error cannot select a distinct expert path", "status": "DEAD"},
-                    {"label": "GDN-only neutral-T1 graft", "note": "R37 REPLICATED CONDITIONAL GAIN: main +24/560; RIMO +27/+16 and contest +6/+4 across seeds. Qwen main -10/560 fails frozen all-policy margin by two answers. Retain x_gdn alongside R34; exposed audits, not universal dominance", "status": "ADOPTED"},
+                    {"label": "GDN-only neutral-T1 graft", "note": "R38 FRESH CONFIRMATION: Omni 138/135 vs R34 120/117 out of300, +18 both seeds; neutral main504 vs486. Qwen main511 vs517 retains policy trade-off. R37 exposed RIMO/contest also improved. Use x_gdn as neutral-T1 reference, not a new quantizer or universal dominance", "status": "ADOPTED"},
                     {"label": "TA-policy and hard-benchmark reset", "note": "ADOPTED: T=1/32k evaluation and post-nomination RIMO expose a false reused-set winner. Qwen knobs materially halve truncation, so undisclosed top-p/top-k/penalties remain experimental variables", "status": "ADOPTED"},
                 ],
             },
@@ -700,17 +700,17 @@ BUCKET_TREES: dict[str, dict] = {
             },
             {
                 "label": "Round 38: same-teacher verified failure-prefix repair",
-                "note": "BUILT, NOT RUN: x_gdn on1024 new hard DeepMath questions; >=128 distinct verified matched repairs; full-solution vs exact-prefix SFT, equal labels/anchors/rank. New Omni-MATH-2 paired audit versus x_gdn/R34. Not a PAST/PSD reproduction or novelty claim",
+                "note": "R38 UNDERPOWERED, NOT TRAINED: 1024 rollouts yield204 failures but36 matched verified pairs (<128); anchors18 are capped selection, not shortage. Only20 repair problems would remain after validation. Audit per-cut teacher yield and acquire sufficient distinct repairs before any new loss ablation; repair hypothesis remains untested",
                 "status": "OPEN",
             },
         ],
     },
     "A": {
         "label": "BUCKET A — ≤10% (931,982,809 bytes resolved; historical cap840MB)",
-        "note": "No viable candidate yet. Historical cold/proxy failures do not exhaust learned representation training; R38 changes learnable weights, population and global objective",
+        "note": "R38 direct is a weak nonzero physical lead:900.751MB,13/100 gate,29/300 fresh audit,84% truncation. Not submission-ready. Prefix-only1536-token learning and brief fixed-assignment global KL leave long-horizon behavior unresolved",
         "status": "OPEN",
         "children": [
-            {"label": "Round 38 hybrid-group actual-weight/centroid QAT", "note": "BUILT, NOT RUN: direct vs4->2->ternary, matched12288 group updates; student-prefix/teacher targets. 256 global codebook-KL steps with local/global controls, physical final-A artifacts, separate2-bit bridge. Progressive QAT is published; no novelty before evidence", "status": "OPEN"},
+            {"label": "Round 38 hybrid-group actual-weight/centroid QAT", "note": "MEASURED FEASIBILITY: direct local1/24, global2/24 then13/100 and29/300;900750531 bytes. All group repacks exact. Progressive final0/24;2bit bridge23/100 but145MB over A. No causal global-KL claim from tiny screen; retain direct and test changed long-prefix/completion objective, not another cold codec", "status": "OPEN"},
             {"label": "4x sharing + 3-bit + 32k vocab = 855 MB", "note": "RETRACTED as the plan: 831 MB was a closed-form error. 855 MB is OUTSIDE the band", "status": "DEAD"},
             {"label": "A1 = m3l3a4e4 + 8x MLP sharing + 32k vocab", "note": "791 MB mathematically fits, but both raw sharing and low-rank-delta sharing scored zero; this untrained route is closed", "status": "DEAD"},
             {"key": "w16_sh2_mean_rp12", "label": "raw sharing damage — independently isolated at BF16", "note": "ROUND 8: 2x mean, 2x first, and 4x mean all 0.000 before quantization. Recovery training is the whole problem", "status": "DEAD"},
@@ -759,7 +759,7 @@ BUCKET_TREES: dict[str, dict] = {
             {"label": "marker-penalty baked into the weights", "note": "CLOSED: it is a model-baked decoding heuristic, while repeated penalty sweeps, learned brevity, boundary weighting, EOS Fisher and final-answer Fisher already test the termination premise more directly", "status": "DEAD"},
             {"label": "structural depth pruning", "note": "DISQUALIFIED: GSM8K 79.3 -> 0.9 at 25% removal; AIME24 collapses after ONE layer", "status": "DEAD"},
             {"label": "Round 7 decision: defer sub-2-bit PTQ", "note": "RETRACTED after all training-free sharing paths failed; the new controlled extreme-low-bit screen above supersedes it", "status": "DEAD"},
-            {"label": "progressive B→A precision homotopy", "note": "R38 BUILT: actual-weight hybrid-group4->2->ternary with a measured2-bit bridge, matched direct arm and global codebook-KL. This replaces the earlier indefinite prerequisite with an explicit full-model experiment; no coherence claim until generation", "status": "OPEN"},
+            {"label": "progressive B→A precision homotopy", "note": "R38 exact schedule fails24-question final screen;2bit bridge23/100 is not A. Centers reinitialize at level changes and progressive gets1 final-rate sweep vs direct3. Reopen only with transported codebooks/equal final-rate adaptation or changed long-horizon signal; no blanket closure of progressive QAT", "status": "OPEN"},
         ],
     },
 }
@@ -846,9 +846,10 @@ def main() -> None:
         "in the tree on purpose — three of our four rounds corrected an earlier one.\n\n"
         + body + "\n\n"
         "## Current evaluation and accounting contract\n\n"
-        "- Research uses single-process non-eager vLLM, greedy plus rp1.20,\n"
-        "  and 32,768 output tokens; the hard diagnostic uses 65,536.\n"
-        "  Temperature-zero seed repeats are not independent samples.\n"
+        "- Current research uses single-process non-eager vLLM, thinking,\n"
+        "  temperature1 and32,768 output tokens under named neutral/Qwen policies.\n"
+        "  Greedy/rp1.20 and65k results are historical diagnostics, not matched controls.\n"
+        "  Repeated stochastic seeds share questions; do not treat them as new problems.\n"
         "- Round 34 explicitly uses the 9,319,828,096-byte official BF16\n"
         "  weight-file denominator, not the 9,342,907,469-byte all-file total.\n"
         "  Its 20% ceiling is 1,863,965,619 bytes; historical ceilings are frozen.\n"
