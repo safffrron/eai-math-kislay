@@ -5,6 +5,13 @@ file after every round alongside the experiment trees. Purpose: distinguish
 the best research model from an optional close-competitor submission. Nothing
 here authorizes uploading or replacing a frozen weekly submission.
 
+**Week5 eligibility warning (2026-09-13):** the newly supplied public TA
+evaluator uses an 8.0585 GiB **text-only** denominator, not the full-HF research
+denominator below. Current bucket labels remain historical research labels,
+not submission certification. Its format discovery and serving vocabulary
+policy also differ. See the [compatibility audit](../operations/WEEK05-SUBMISSION-COMPATIBILITY.md)
+before selecting or uploading any contender; no Week5 model is nominated.
+
 ## Reading the list
 
 R39's [response review](../../experiments/rounds/r39_horizon_residual/FAILURE-REVIEW.md)

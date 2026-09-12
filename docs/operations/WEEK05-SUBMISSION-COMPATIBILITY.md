@@ -1,0 +1,182 @@
+# Week 5 submission compatibility audit
+
+Reviewed 2026-09-13. **Audit only: no Week-5 model nominated, uploaded or
+submitted.** Week 1/2 remain frozen. This is an operational code/packaging
+record, not the course's midterm/endterm project report.
+
+## Pinned evidence
+
+- User-supplied `EfficientAI_Project_instructions.pdf`, nine physical pages,
+  SHA256 `00a04bfef78be60c8da9635658c45e58f2eed3fa4720598e42e1de52509d07f5`.
+  Read in full; visually inspected entry-point/HF rules and Known Issues.
+- User-pasted TA communication: offline decompression, latest one model per
+  target, one compression method per model, new weekly paths, no modifications
+  after submission and no successful-model resubmissions.
+- [Public evaluator](https://github.com/apd10/CS6013Fall_ProjectEval/tree/31e1a8dc7da23ca8d0ce7b6b8f008bb6a5dbaa64),
+  branch `public-release`, commit `31e1a8dc7da23ca8d0ce7b6b8f008bb6a5dbaa64`.
+  Inspected actual shell pipeline, measurement/visual helpers, Python evaluator,
+  YAML, environment template and dependency declarations, not just README.
+- Actual submission GitHub checkout at
+  `289421f82bb13d4b188a2149db38f5c46b49d2f8` of `safffrron/CS6013`.
+  Compared Week01/Week02 Track1_20 and Track1_40 code and entry points.
+- Read-only public HF file manifests, without downloading weights:
+
+| Frozen HF repo suffix | Revision |
+|---|---|
+| `25M2111-Week01-Track1-20-Submission01` | `b852a6a0f3df84acf3b3e38c6c0f8c57c556291b` |
+| `25M2111-Week01-Track1-40-Submission01` | `98c94075fa81cf2e3132ec3951d260d1e0b2a49e` |
+| `25M2111-Week02-Track1-20-Submission01` | `7724aa2ba5f608b2ba65ee4ba74d4d044124bf58` |
+| `25M2111-Week02-Track1-40-Submission01` | `7dd5bb36d059c2c7c22a0652150f923f5a4b4a46` |
+
+Successful historical evaluation is the user's reported observation. It is not
+proof of compatibility with this newly supplied evaluator, nor evidence of why
+the hidden TA scores matched across compression targets.
+
+## Contract changes
+
+| Area | Frozen Week 1/2 implementation | Week 5 requirement / action |
+|---|---|---|
+| GitHub folder | `Week02/Track1_20/Submission01` (separate Track2 folders) | `Week05/Compression_20/Submission01`; corresponding target for others |
+| HF name | `25M2111-Week02-Track1-20-Submission01` | `25M2111-Week05-Compression20-Submission01` |
+| Entrypoints | `code.py` APIs and old conversion wrappers | `compress.py`, `decompress.py`, each accepting `--model_name`, `--checkpoint_path`, `--output_path` |
+| Structure | `src/eaimath` plus wrappers | Required `compression/` and `decompression/`, each with `__init__.py`; self-contained sparse-cloned submission folder |
+| Offline restore | Old decoder loads the reference base model; B also has remote payload fallback | Use only downloaded checkpoint contents; no reference-model downloads or implicit cache dependence |
+| HF contents | README/code/pyproject/results plus compressed artifact | Only runtime-required checkpoint/config/tokenizer/representation files; no README, code or experiment reports |
+| Dtype | BF16 restoration | PDF requests FP16; actual evaluator starts BF16 serving: clarification required |
+| Runtime | Research vLLM .19.1 / Python3.11 | TA pins vLLM .22.0, Python3.12, Torch2.11/cu129 and Transformers5.16.1 |
+| Model architecture | Full conditional-generation restores | Keep `Qwen3_5ForConditionalGeneration` configuration and matching weight prefixes; visual weights zero |
+
+The PDF's generic sparse-MoE wording should not replace our established finding
+that the 4B model has dense MLPs. Its operational warning about the multimodal
+class/prefixes is the relevant requirement.
+
+The sample form now has one compression-target model and a Track2 checkbox,
+not a requirement to publish duplicate Track1/Track2 checkpoint repos. Do not
+claim CUDA acceleration from entropy coding alone; a Track2 explanation must
+describe credible computation using the underlying low-bit representation.
+
+## Size accounting: do not reuse our research label as certification
+
+`eval.sh` sets `ORIGINAL_TEXT_GB=8.0585`; its measurement helper divides by
+`1024**3`, so this is **GiB**, despite the `GB` label. Nominal byte ceilings are:
+
+| Target | floor(8.0585 × 2^30 × target) bytes |
+|---|---:|
+| 10% | 865,274,848 |
+| 20% | 1,730,549,697 |
+| 40% | 3,461,099,395 |
+
+This differs from the later research full-HF denominator 9,319,828,096 bytes.
+Do not retroactively relabel old experiments or change the running R40 suite.
+Add a separate TA-contract eligibility measurement to the final submission.
+The published shell records size_frac; it does **not** itself enforce a target
+cutoff. That is not permission to submit an oversized checkpoint or assume a
+tolerance. Confirm that this text-only baseline is authoritative.
+
+For standard checkpoints the helper sums top-level tensor `numel × itemsize`,
+excluding names classified as visual. It does not recursively count our nested
+payload objects, generic filesystem bytes or subdirectory adapters. It has
+explicit compressed-block support for `CS6013CZ` `.czip` containers. Our
+`.ptz` format is not recognized at all; the visual-zero helper also rejects a
+directory containing only `.ptz` and sidecars. Old C `.pt` files are nested
+objects, not ordinary flat state dictionaries: treating them as correctly
+measured solely because the extension is accepted would be wrong.
+
+All learned text information must be charged, including predictor, vocabulary
+IDs, scales, codebooks and adapter. Never exploit ignored extensions, nested
+structures, auxiliary directories or misleading visual names to undercount.
+A possible transparent compatibility encoding is a flat uint8 tensor holding
+the complete compressed representation plus explicitly charged side information
+in standard safetensors. That would make the actual payload visible to both
+helpers; it is a design option, not an implemented or approved Week5 package.
+Physical bytes should also be recorded independently.
+
+Illustrative ratios of existing **charged disk bytes**, not actual executions
+of the TA helper on a new package:
+
+| Candidate | Existing charged bytes | Fraction of new baseline |
+|---|---:|---:|
+| R39 full-solution B contender | 1,857,143,781 | 21.4631% |
+| x_gdn B reserve (artifact + IDs) | 1,802,430,555 | 20.8307% |
+| R39 long-KD A reserve | 900,750,143 | 10.4100% |
+
+R34 mlp4_v24k's artifact alone is 1,776,135,539 bytes, already 20.5268% before
+any additional required files. Packaging changes or better lossless encoding
+may alter these totals; none of these unchanged files is certified for its
+nominal bucket under the new baseline. This does not establish every retained
+alternative is oversized. The old Week2 B/C charged files were below the new
+nominal ceilings, but those successful models cannot simply be resubmitted.
+
+## Exact serving policy and a vocabulary-policy gap
+
+At the reviewed commit, `configs/eval_config.yaml` and `evaluation/common.py`
+use temperature1, top-p.95, top-k20, min-p0, presence penalty1.5,
+repetition penalty1, thinking enabled, seed42 **per request**, and
+**32,000** output tokens per question. The shell reserves context33,000 and
+starts TP1, `--dtype bfloat16`, `--language-model-only`. The prompt explicitly
+asks for concise reasoning, exactly one final boxed answer and nothing after it.
+Research Qwen-policy scores are more relevant than neutral-policy scores, but
+are not equivalent measurements: prompt, seed, 32,768-versus32,000 limit,
+server version and output-vocabulary enforcement differ.
+
+The TA request supplies no `allowed_token_ids`. Our research explicitly passes
+that restriction, while our restore writes `generation_config.suppress_tokens`.
+[vLLM v0.22.0 ModelConfig](https://github.com/vllm-project/vllm/blob/v0.22.0/vllm/config/model.py)
+`get_diff_sampling_param` imports a small list of HF sampling defaults that
+does **not** include `suppress_tokens`. Do not assume writing that JSON creates
+the same output mask in TA serving. Run genuine full-vocabulary serving tests
+and inspect the installed runtime before claiming parity. Do not alter the TA
+prompt/evaluator or add benchmark-dependent behavior to compensate.
+
+Our old B decompressor calls `load_model(model_name, ...)` and tokenizer loading
+before filling compressed weights. Its payload locator can snapshot-download
+the old HF repo if files are absent. C restoration likewise starts by loading
+the reference model. New reconstruction must initialize architecture from
+bundled configuration, fill **all** text state from the submitted representation,
+create only specified zero visual state, and copy bundled tokenizer/runtime
+assets. `model_name` is informational. An empty HF cache and blocked network
+must not change restoration. The required compressor must consume a supplied
+local base path and reproduce the stated method without hidden research paths.
+
+## Clarifications and next submission plan
+
+Ask the TA, without sending any message automatically:
+
+1. Is the published **8.0585 GiB text-only baseline** the authoritative target
+   denominator, rather than the full original HF checkpoint size?
+2. The PDF says FP16 reconstruction, but `eval.sh` serves BF16. Is BF16 output
+   accepted, or is an FP16 checkpoint on disk specifically required?
+3. Does “one compression method” permit one documented composite pipeline
+   (mixed-bit quantization, vocabulary representation, lossless entropy coding
+   and learned correction), as opposed to multiple alternative models in one
+   submission? Do not assume that wording prohibits or permits this pipeline.
+
+Preferred direction is a **new, size-compliant 20% trial contender**, preserving
+the user's x_gdn/R34 reserves. Do not automatically move an oversized B model
+to 40%, expose a reserve, or reuse a successfully submitted Week2 model. Select
+the concrete model with the user after the above eligibility issue is resolved.
+
+Then:
+
+1. Build a fresh Week05 folder and minimal public HF payload locally/staged;
+   preserve every Week01/Week02 file unchanged.
+2. Measure using the unmodified pinned TA helpers and independent complete
+   representation byte accounting; verify hashes and finite reconstructed state.
+3. Reconstruct with empty cache, offline flags/network disabled, only the local
+   downloaded path, and both entrypoint help/argument paths exercised.
+4. Run TA-compatible vLLM in its own isolated uv environment on Pandu. This
+   does not replace the active `eai` environment or interrupt R40. CUDA toolkit
+   version and wheel runtime are not the same; check the host driver before
+   asserting that cu129 works. No GPU compatibility test ran on this Mac.
+5. Use the exact published serving/request policy, first sample smoke tests,
+   then a useful held-out math comparison without research-only token masks.
+   A packaging-only change must not silently inherit scores from a different
+   reconstructed dtype/output policy.
+6. Publish new Week05 paths only after selecting and testing the model. User
+   submits the form and signs the honor code; record repository revisions,
+   hashes, local results and eventual receipt. Freeze both repositories' weekly
+   contents after submission. Public paths are not submission receipts.
+
+The PDF explicitly prohibits AI assistance on the formal project report,
+including grammar/spelling edits. Code/research assistance is allowed; keep
+this operational work separate from the user's independently written report.
