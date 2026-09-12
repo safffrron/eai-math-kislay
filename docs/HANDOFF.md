@@ -1,4 +1,34 @@
-# Handoff — Round 38 complete; nonzero A and fresh x_gdn confirmation
+# Handoff — Round 39 complete; provisional A gain, mixed B contender
+
+**12 September:** [R39 reviewed analysis](../experiments/rounds/r39_horizon_residual/ROUND.md)
+and [numerical record](../experiments/rounds/r39_horizon_residual/reviewed-evidence.json).
+All55 stages accounted for:48 done,6 intentional repair skips,1 cleanup;30.8h.
+Long-KD A fits at900,750,143 bytes and wins67/68 versus parent50/47 out of300
+on the same fresh numeric audit, net+17/+21 (paired p=.004551/.000753).
+Mean22.50% versus16.17%; two seeds share300 questions, not600 independent
+questions. Adopt a provisional numeric-audit A reference, not a universal
+frontier or submission-ready model. Gate24 versus12; exposed dev7 versus9.
+Answer CE retains a useful14/100 dev trade-off; residual costs18.48MB extra
+tensor payload without improving its matched CE arm. Horizon alone is not
+isolated by the parent comparison; short continued KD also improves gate.
+
+B full-solution rank8 fits at1,857,143,781 charged bytes and gains6/8 numeric
+audit answers, but loses5 main and4 Qwen answers to x_gdn. Keep as a trial
+contender, not the new reserve. x_gdn remains the neutral/hard-math reference;
+R34 remains the secondary-policy reference. Repair contrast never trained:
+only20 complete matched pairs. Full training contains16 hard examples and512
+correct anchors; the matching/16k filters bottleneck our own acquisition.
+Do not call adequately populated failure learning tested or exhausted.
+
+Next request is `runtime/evidence.json` and `runtime/failure-examples.json`
+from R39 for per-ID cross-seed flips and mathematical failures. Aggregate
+logging is complete; no rerun required. No R40, submission, scoring change or
+narrative checkpoint is authorized by this review. Updated
+[shortlist](planning/CANDIDATE-SHORTLIST.md):15 B watchlist entries,9 A endpoints,
+15 historical C designs. Packed R39 candidates should be retained; reproducible
+R39 restores were removed by the completed runner.
+
+## Historical R38 handoff and R39 construction (superseded by review above)
 
 **Next suite built:** [Round 39](../experiments/rounds/r39_horizon_residual/ROUND.md),
 55 stages, four warm-start A arms and up to two matched B arms. Tests longer

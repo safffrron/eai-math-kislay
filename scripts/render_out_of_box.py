@@ -273,7 +273,7 @@ FIELDS: list[dict] = [
                     "status": "BUILT",
                     "bucket": "A/B",
                     "note": "A matched short/long global KL, complete-answer CE and joint rank16GDN residual inside A bytes; B exact later-prefix intervention with common complete anchors. Motivated by observed constraint drift, not a proven stability mechanism.",
-                    "gate": "NOT RUN. Keep verifier audit separate from frozen scores. Fresh numeric-only paired audit and physical decompression decide usefulness; no novel-algorithm claim from known ingredients.",
+                    "gate": "R39 MEASURED: longKD A67/68 vs parent50/47 out of300 on same numeric audit, provisional gain, not isolated horizon causality. CE has stronger exposed-dev trade-off; charged GDN factors add18.48MB without improvement over CE. B full +6/+8 audit but -5/-4 main policies; repair untrained at20 matched pairs. Full training16 hard+512 anchors exposes acquisition constraints. Frozen scores; no novel-algorithm claim from known ingredients.",
                 },
                 {
                     "label": "Paired-trajectory disturbance compensation (R35)",

@@ -3,12 +3,27 @@
 Working document. Every claim should be traceable to `RESULTS.md`,
 `EXPERIMENTS.md`, or a cited paper. Updated as results land.
 
-**R39 built, not run:** [construction and commands](../../experiments/rounds/r39_horizon_residual/ROUND.md).
-Four A continuations isolate horizon, complete-trace supervision and added GDN
-capacity. Up to two B arms compare matched full solutions/later repairs with
-uncapped common anchors. Read-only full-response scoring audit precedes work;
-no favorable regrading. 55 stages, primary neutral T1/thinking/32k, fresh
-numeric-only paired confirmation. No new frontier or narrative checkpoint yet.
+**R39 reviewed, 12 September:** [analysis and recorded construction](../../experiments/rounds/r39_horizon_residual/ROUND.md).
+Complete55 stages/30.8h. Long-KD A improves matched numeric audit67/68 versus
+50/47 out of300, provisional22.50% versus16.17%; no comparison to R38's broader
+Omni population. B full-solution improves audit+6/+8 but loses main−5/Qwen−4:
+mixed trial candidate, x_gdn reserve unchanged. Repair contrast untrained.
+
+Next research decisions, **not a new suite yet**:
+
+1. Obtain R39 runtime evidence/failure excerpts; inspect mathematical causes
+   and cross-seed overlap. Keep frozen scoring and distinguish truncation from
+   reasoning errors. Do not infer mechanisms from final accuracy alone.
+2. Confirm A's learned gain and compare long versus short continuation before
+   attributing it to horizon alone. Preserve answer CE's stronger exposed-dev
+   trade-off. Do not escalate GDN residual rank without useful weight-change
+   diagnostics or a changed loss/data premise.
+3. Fix the research bottleneck in B acquisition:20 matched pairs leave16 hard
+   training examples against512 anchors. Separate full-only, repair-only and
+   matched populations; audit16k/label rejection before spending another8h on
+   undirected retries. Generic anchor CE barely improves then overfits.
+4. Maintain the updated shortlist and physical candidates; no automatic upload,
+   checkpoint or C sweep. A has a provisional scoped gain, not paper novelty.
 
 **R38 reviewed, 10 September:** [analysis](../../experiments/rounds/r38_learned_representation/ROUND.md)
 and [all printed metrics](../../experiments/rounds/r38_learned_representation/reviewed-evidence.json).

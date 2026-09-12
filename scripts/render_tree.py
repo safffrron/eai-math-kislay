@@ -703,7 +703,7 @@ BUCKET_TREES: dict[str, dict] = {
                 "note": "R38 UNDERPOWERED, NOT TRAINED:204 failures yield36 matched pairs;20 would train. Failure review finds verifier false negatives as well as real math errors; quantify teacher rejection before scaling. R39 retries later cuts and removes the anchor cap, preserving original scoring and explicit adequacy limits",
                 "status": "OPEN",
             },
-            {"label": "Round 39 complete-solution versus later-prefix repair", "note": "BUILT NOT RUN: reuse R38 source rollouts; two new teacher seeds at0/2048/4096; complete <=16k targets, matched labels, up to512 common anchors. >=32 pairs enables exploratory contrast; >=128 adequately populated. Physical rank8 adapters and fresh numeric-only paired audit; no claim of frontier or novelty", "status": "OPEN"},
+            {"label": "Round 39 complete-solution versus later-prefix repair", "note": "MEASURED: full-solution rank8 fits1,857,143,781B; numeric audit +6/+8 but main -5 and Qwen -4 vs x_gdn, all inconclusive. Retain mixed trial, not B reserve. Repair UNTRAINED:20 complete matched pairs; full training16 hard+512 anchors.260/374 verified attempts rejected by length/label filter. Separate full-only/repair-only/matched data before more retries; no claim adequately populated repair exhausted", "status": "OPEN"},
         ],
     },
     "A": {
@@ -712,7 +712,7 @@ BUCKET_TREES: dict[str, dict] = {
         "status": "OPEN",
         "children": [
             {"label": "Round 38 hybrid-group actual-weight/centroid QAT", "note": "MEASURED FEASIBILITY: direct local1/24, global2/24 then13/100 and29/300;900750531 bytes. All group repacks exact. Progressive final0/24;2bit bridge23/100 but145MB over A. No causal global-KL claim from tiny screen; retain direct and test changed long-prefix/completion objective, not another cold codec", "status": "OPEN"},
-            {"label": "Round 39 horizon/termination plus charged GDN capacity", "note": "BUILT NOT RUN: warm-start R38 direct; shortKD/longKD/longKL+completeCE/longKL+CE+rank16GDN factors. 1024 global steps, common8192 validation, physical exports, unconditional gate100 and matched new numeric audit. Tests horizon then signal then capacity; frozen assignments remain a limitation", "status": "OPEN"},
+            {"label": "Round 39 horizon/termination plus charged GDN capacity", "note": "MEASURED: longKD900,750,143B provisional numeric-audit reference67/68 vs parent50/47 out of300, net+17/+21 (paired p=.004551/.000753). Same300 questions across seeds; not comparable to R38 broad Omni9.67%. Gate24 vs12, dev7 vs9. ShortKD gate19/dev11; CE20/14; residual19/13 with18.48MB extra payload. Continued learning works narrowly; horizon alone not isolated, residual rank escalation unsupported, CE trade-off retained. Frozen assignments and modest512-problem data remain limitations", "status": "ADOPTED"},
             {"label": "4x sharing + 3-bit + 32k vocab = 855 MB", "note": "RETRACTED as the plan: 831 MB was a closed-form error. 855 MB is OUTSIDE the band", "status": "DEAD"},
             {"label": "A1 = m3l3a4e4 + 8x MLP sharing + 32k vocab", "note": "791 MB mathematically fits, but both raw sharing and low-rank-delta sharing scored zero; this untrained route is closed", "status": "DEAD"},
             {"key": "w16_sh2_mean_rp12", "label": "raw sharing damage — independently isolated at BF16", "note": "ROUND 8: 2x mean, 2x first, and 4x mean all 0.000 before quantization. Recovery training is the whole problem", "status": "DEAD"},

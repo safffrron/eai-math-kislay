@@ -7,8 +7,10 @@ source of truth.
 
 ## Navigation
 
-Next suite: [Round 39](../experiments/rounds/r39_horizon_residual/ROUND.md),
-built but not run; longer-horizon A and later-prefix B learning,55 stages.
+Latest review: [Round 39](../experiments/rounds/r39_horizon_residual/ROUND.md),
+complete55 stages/30.8h. Provisional matched numeric-audit A gain; mixed B
+full-solution contender and untrained prefix-repair contrast. Raw failure
+excerpts requested before deciding the next suite.
 
 - [`HANDOFF.md`](HANDOFF.md): current factual handoff and retained frontier.
 - [Candidate shortlist](planning/CANDIDATE-SHORTLIST.md): per-bucket top-model

@@ -17,8 +17,8 @@ Project documentation is organized under **[docs/](docs/README.md)**:
 | Current handoff | [docs/HANDOFF.md](docs/HANDOFF.md) |
 | Candidate shortlist / submission history | [Per-bucket reserves and trial alternatives](docs/planning/CANDIDATE-SHORTLIST.md) (updated every round) |
 | Round 27 reset | [experiments/rounds/r27_measurement_reset/ROUND.md](experiments/rounds/r27_measurement_reset/ROUND.md) |
-| Latest analysis | [Round 38 — nonzero A, fresh x_gdn gain, repair not trained](experiments/rounds/r38_learned_representation/ROUND.md) |
-| Current suite | [Round 39 — longer-horizon A and later-prefix B repair](experiments/rounds/r39_horizon_residual/ROUND.md) (built, not run) |
+| Latest analysis | [Round 39 — provisional A gain, mixed B contender](experiments/rounds/r39_horizon_residual/ROUND.md) |
+| Current suite | Round 39 complete;55 stages/30.8h. Next suite not built. |
 | Latest fully finalized research checkpoint | [Round 36 / Checkpoint 17](docs/checkpoints/CHECKPOINT-17.md) |
 | Next-frontier research | [Round 38: actual-weight learning, global codebooks and matched repair](docs/research/ROUND38-LEARNED-REPRESENTATION.md) |
 
@@ -26,7 +26,17 @@ Project documentation is organized under **[docs/](docs/README.md)**:
 reproducible views. Build them with `python scripts/results.py` and
 `python scripts/render_tree.py` respectively.
 
-R38's **direct A artifact fits at 900.751 MB** and reaches 13/100 gate and
+R39's **long-KD A fits at900,750,143 bytes** and reaches67/68 versus its parent
+50/47 out of300 on a fresh numeric audit:22.50% versus16.17% mean seed accuracy.
+This is a provisional matched A gain, not a comparison to R38's broader Omni
+population; both seeds reuse300 questions. B full-solution gains6/8 audit
+answers but loses5 main/4 Qwen answers: keep it as a trial alternative, not
+the reserve. Prefix repair remains untrained; only16 hard training examples
+survive against512 anchors. [R39 numerical record](experiments/rounds/r39_horizon_residual/reviewed-evidence.json).
+No scorer, submission or narrative checkpoint changed. Raw mathematical
+failures and per-ID flips are requested before choosing the next mechanism.
+
+Historical R38 context: its **direct A artifact fits at 900.751 MB** and reaches 13/100 gate and
 29/300 fresh Omni audit: weak nonzero feasibility, with 84% audit truncation,
 not a competitive submission. Existing `x_gdn` confirms a neutral-T1 gain:
 **138/135 versus 120/117 correct out of 300** across fresh Omni audit seeds.

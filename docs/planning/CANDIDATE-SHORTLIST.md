@@ -1,6 +1,6 @@
 # Retained candidate shortlist
 
-Updated after R38 failure inspection, **10 September 2026**. Maintain this
+Updated after R39 aggregate review, **12 September 2026**. Maintain this
 file after every round alongside the experiment trees. Purpose: distinguish
 the best research model from an optional close-competitor submission. Nothing
 here authorizes uploading or replacing a frozen weekly submission.
@@ -37,21 +37,30 @@ gate-only research fallbacks, not equally strong submission candidates.
 
 | Slot | Model / source round | Neutral main560 | Qwen main560 | Other evidence | Disposition / submitted |
 |---:|---|---:|---:|---|---|
-| 1 | x_gdn, R36 model / R38 evaluation | 90.00% | 91.25% | Omni audit46%/45%; +18 answers vs R34 both seeds | **RESERVE**; not submitted |
-| 2 | R34 mlp4_v24k / R38 evaluation | 86.79% | 92.32% | Omni40%/39%; deterministic90.54% in R34 | **RESERVE**, Qwen-policy reference; not submitted |
-| 3 | AutoRound-200, R36 | 88.75% | 91.96% | R36 RIMO146/335; R35 confirmation260/280 vs R34 261 | Trial shortlist; not established superior; not submitted |
-| 4 | x_late, R36 | 87.68% | 91.96% | No post-nomination fresh audit | Exploratory trial shortlist; not submitted |
-| 5 | x_early, R36 | 88.04% | 91.61% | Fresh RIMO129/335 vs R34 149: failed transfer | Deprioritized despite main score; not submitted |
-| 6 | hart_gdn_r16, R37 | 87.68% | 91.79% | Hard-dev39/100 vs R34 42; underpowered training | Research fallback; not submitted |
-| 7 | gdn_kd_r16, R37 | 86.61% | 91.61% | Hard-dev40/100 vs42 | Research fallback; not submitted |
-| 8 | gdn_state_r16, R37 | 85.89% | 91.79% | Nominee loses23/12 RIMO answers across seeds | Deprioritized; not submitted |
-| 9 | R18 JSD-r8 on R13, R37 replay | 86.07% | 88.93% | R23 freeze87.1% historical main,44.4% holdout | **SUBMITTED Week2**, both tracks |
-| 10 | R13 m3l4a8e8/token-zlib | — | — | R34 deterministic493/560=88.04%; R23 historical85.0% | **SUBMITTED Week1**, both tracks; adapter-free fallback |
-| 11 | R34 mix64_activation | — | — | R34 deterministic501/560=89.46% | Historical alternative; T1 trial needed; not submitted |
-| 12 | R34 mix64_fisher | — | — | R34 deterministic500/560=89.29% | Historical alternative; T1 trial needed; not submitted |
-| 13 | R34 mix72_fisher | — | — | R34 deterministic493/560=88.04% | Historical fallback; not submitted |
-| 14 | lookahead_all_r8, R37 | not run | not run | Neutral gate92/100; hard-dev37/100 vs42 | Gate-only, **not a confirmed close competitor** |
-| 15 | hart_joint_r8, R37 | not run | not run | Neutral gate92/100; hard-dev37/100 vs42 | Gate-only, **not a confirmed close competitor** |
+| 1 | x_gdn, R36 model / R39 evaluation | 89.64% | 91.61% | Numeric audit58.33%/58.33%; prior R38 broad Omni46%/45% | **RESERVE**; not submitted |
+| 2 | R34 mlp4_v24k | 86.79% (R38) | 91.79% (R39) | R38 broad Omni40%/39%; deterministic90.54% in R34 | **RESERVE**, Qwen-policy reference; not submitted |
+| 3 | Full-solution rank8 on x_gdn, R39 | 88.75% | 90.89% | Numeric audit60.33%/61.00%; +6/+8 but main−5/Qwen−4 against same-run x_gdn | **New mixed trial contender**, not submitted |
+| 4 | AutoRound-200, R36 | 88.75% | 91.96% | R36 RIMO146/335; R35 confirmation260/280 vs R34 261 | Trial shortlist; not established superior; not submitted |
+| 5 | x_late, R36 | 87.68% | 91.96% | No post-nomination fresh audit | Exploratory trial shortlist; not submitted |
+| 6 | x_early, R36 | 88.04% | 91.61% | Fresh RIMO129/335 vs R34 149: failed transfer | Deprioritized despite main score; not submitted |
+| 7 | hart_gdn_r16, R37 | 87.68% | 91.79% | Hard-dev39/100 vs R34 42; underpowered training | Research fallback; not submitted |
+| 8 | gdn_kd_r16, R37 | 86.61% | 91.61% | Hard-dev40/100 vs42 | Research fallback; not submitted |
+| 9 | gdn_state_r16, R37 | 85.89% | 91.79% | Nominee loses23/12 RIMO answers across seeds | Deprioritized; not submitted |
+| 10 | R18 JSD-r8 on R13, R37 replay | 86.07% | 88.93% | R23 freeze87.1% historical main,44.4% holdout | **SUBMITTED Week2**, both tracks |
+| 11 | R13 m3l4a8e8/token-zlib | — | — | R34 deterministic493/560=88.04%; R23 historical85.0% | **SUBMITTED Week1**, both tracks; adapter-free fallback |
+| 12 | R34 mix64_activation | — | — | R34 deterministic501/560=89.46% | Historical alternative; T1 trial needed; not submitted |
+| 13 | R34 mix64_fisher | — | — | R34 deterministic500/560=89.29% | Historical alternative; T1 trial needed; not submitted |
+| 14 | R34 mix72_fisher | — | — | R34 deterministic493/560=88.04% | Historical fallback; not submitted |
+| 15 | lookahead_all_r8, R37 | not run | not run | Neutral gate92/100; hard-dev37/100 vs42 | Gate-only, **not a confirmed close competitor** |
+
+R39 added the full-solution candidate and displaced the gate-only hart_joint_r8
+from this bounded watchlist, not from the experiment history. Its gate92/100
+and dev37/100 remain recorded in R37. Full-solution charges1,857,143,781 bytes
+(margin6,821,838); base x_gdn SHA, adapter path and all charged components are
+in the R39 record. Retain the physical adapter, not an unnecessary BF16 restore.
+R38 x_gdn neutral90.00%/Qwen91.25% and R34 Qwen92.32% remain prior observations,
+not erased by the latest seed replay. R39 numeric audit is a different population
+from R38 broad Omni: do not treat their raw percentage change as improvement.
 
 Same-run neutral-main ranking in R37 (six measured models): x_gdn90.00 >
 hart_gdn87.68 > gdn_kd86.61 > Week2 86.07 > gdn_state85.89 > R34 85.71%.
@@ -59,37 +68,52 @@ R38 replays only the first and last of these, and R34 changes to86.79%.
 Do not combine those two invocations into a false exact rank for all six.
 
 If the aim is an informative trial while withholding both reference models,
-**AutoRound-200 is the first candidate to discuss**, with x_late a less-tested
-alternative. This is a planning preference, not permission to submit or a
+**R39 full-solution and AutoRound-200 are candidates to discuss**, with x_late a
+less-tested alternative. R39 has fresh but inconclusive audit gains and loses
+both main policies; AutoRound has older, broader comparison evidence. There is
+no matched evidence ranking these two. This is not permission to submit or a
 claim they must score below the reserves on the hidden grader. A known fresh
 regression such as x_early should not be selected just because its main score
 looks close. Preserve a frozen model/version and local score for any trial.
 
-Sources: [R38](../../experiments/rounds/r38_learned_representation/reviewed-evidence.json),
+Sources: [R39](../../experiments/rounds/r39_horizon_residual/reviewed-evidence.json),
+[R38](../../experiments/rounds/r38_learned_representation/reviewed-evidence.json),
 [R37](../../experiments/rounds/r37_hart_checkpoint/reviewed-evidence.json),
 [R36](../../experiments/rounds/r36_policy_architecture_frontier/archived-summary.json),
 [R34](../../experiments/rounds/r34_resolved_precision/archived-summary.json),
 [Week1](../weekly/WEEKLY-CHECKPOINT-1.md), [Week2](../weekly/WEEKLY-CHECKPOINT-2.md).
 
-## A / 10% — five current endpoints, not ten viable competitors
+## A / 10% — nine endpoints, not ten viable competitors
 
-All use the same R38 neutral-T1 signal24. Signal is a subset of gate100, not
-independent confirmation. Gate/audit scores are frozen verifier outputs.
+The first five rows use R39 neutral T1; the last four are R38 signal24 diagnostics.
+Signal is nested in gate, not independent confirmation. R39 numeric audit and
+R38 broad Omni are explicitly different populations. No A submission exists.
 
-| Model | Physical MB | Signal24 | Gate100 | Omni audit300 | Status |
-|---|---:|---:|---:|---:|---|
-| Direct + global codebooks | 900.751 | 2/24=8.33% | 13% | 29/300=9.67% | **Research reserve**, nonzero but not submission-ready |
-| Direct local | 900.754 | 1/24=4.17% | — | — | Matched diagnostic; retain/reconstruct |
-| Progressive local | 900.758 | 1/24=4.17% | — | — | Weak screen, not established zero true accuracy |
-| Progressive + global | 900.754 | 0/24 | — | — | Current schedule rejected for promotion |
-| Cold learned-centroid format | 900.746 | 0/24 | — | — | Incoherent control |
+| Model | Physical MB | R39 gate100 | R39 exposed dev100 | Other evidence | Status |
+|---|---:|---:|---:|---|---|
+| R39 long KD |900.750|24%|7%|Numeric audit67/300=22.33%;68/300=22.67%|**Provisional A research reserve**; same-run +17/+21 audit answers |
+| R39 long KD + answer CE |900.753|20%|14%|No fresh audit|Retain stronger dev trade-off, not broadly dominated |
+| R39 short KD |900.751|19%|11%|No fresh audit|Matched continued-training/horizon control |
+| R39 long CE + rank16 GDN |919.277|19%|13%|18.48MB extra tensor payload, no win over CE alone|Retain experiment identity; deprioritize rank escalation |
+| R38 direct + global parent |900.751|12%|9%|R39 numeric50/300=16.67%;47/300=15.67%; R38 gate13%, broad Omni9.67%|Prior reference; retain for matched controls |
+| R38 direct local |900.754|—|—|R38 signal1/24|Local/global diagnostic |
+| R38 progressive local |900.758|—|—|R38 signal1/24|Weak screen, not established zero true accuracy |
+| R38 progressive + global |900.754|—|—|R38 signal0/24|Current schedule rejected for promotion |
+| R38 cold learned-centroid |900.746|—|—|R38 signal0/24|Incoherent control |
 
-The1,077.115MB two-bit bridge scores4/24 and23/100 but is **not A**. Keep as
-a compression-path diagnostic, not a sixth A contender. No A submission exists.
+Four R39 endpoints enter without deleting the earlier controls. Long KD has
+31,232,666 bytes reported headroom; SHA
+`6a3b5dd4c5e4cce80278c63b6fc92bae41a1152b3cd5ae0b25ff7592b9d9b8d1`.
+Other exact hashes/costs are in the R39 training reports in
+[reviewed evidence](../../experiments/rounds/r39_horizon_residual/reviewed-evidence.json).
+It is not a submission-ready accuracy claim: audit truncation still65.67%,
+and dev does not improve. No independent audit of short/CE/residual yet.
+The1,077.115MB R38 two-bit bridge scores4/24 and23/100 but is **not A**; keep
+as a compression-path diagnostic, not a tenth A contender.
 
 ## C / 40% — 15 historical near-top designs
 
-No current T1 C bake-off exists. This is a historical n560/greedy-rp1.20
+No C experiment ran in R39. No current T1 C bake-off exists. This is a historical n560/greedy-rp1.20
 watchlist, not a present-day TA-policy ranking. Pre-R33 execution had known
 replay instability; early rows also mix simulated allocations and physical
 artifacts. Scores below are historical observations, not comparable physical

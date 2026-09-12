@@ -1,6 +1,156 @@
 # Round 39 — longer-horizon learning and charged GDN residuals
 
-Status: **built, not run**. Follows the R38 [response review](../r38_learned_representation/FAILURE-REVIEW.md).
+Status: **complete; reviewed 12 September 2026**. Provisional matched A gain;
+B full-solution contender is mixed and the prefix-repair contrast never trained.
+[All supplied metrics, training histories and paired statistics](reviewed-evidence.json)
+are recorded separately from server-generated files to prevent pull collisions.
+No scorer change, submission, next-round build or narrative checkpoint.
+
+## Reviewed outcome
+
+The runner completed all55 stages:48 done,6 deliberately skipped for the
+untrained repair arm, and cleanup. Displayed elapsed time was30.8h, not the
+planned2–4days. There are27 generation runs and6,600 response rows, approximately
+115.6million output tokens using rounded printed means. These are not6,600
+unique problems. Teacher retries occupied roughly8.2h, B training2.4h and the
+generation evaluation sequence18.6h. Four A training jobs finished by1.6h.
+The final cleanup removed reproducible R39 restores, not the packed candidates.
+There is no failed worker in the supplied completion evidence.
+
+### A: a meaningful but scoped frontier improvement
+
+All rows use the unchanged neutral T1/thinking/32k evaluation contract.
+
+| Endpoint | Gate100 correct | Exposed dev100 correct | New numeric audit seed3910 /3920 | Artifact bytes |
+|---|---:|---:|---:|---:|
+| R38 direct-global parent, replayed |12|9|50/300;47/300|900,750,531|
+| Continued short KD |19|11|not run|900,750,779|
+| Continued long KD |24|7|67/300;68/300|900,750,143|
+| Long KD + answer CE |20|14|not run|900,752,687|
+| Long KD + answer CE + rank16 GDN |19|13|not run|919,276,855|
+
+Long KD was nominated by the declared gate-first rule. On the fresh audit,
+it loses8 parent-correct answers at each seed and wins25/29: net **+17/+21**.
+Unadjusted exact two-sided paired McNemar p-values are **.004551/.000753**.
+The mean seed accuracy is22.50% versus16.17%, a6.33-percentage-point gain.
+Both seeds reuse the same300 questions: this is not an independent600-question
+sample or two independent dataset replications. Per-ID overlap is still needed
+for question-clustered uncertainty. The gate gain is+12 (lost4,won16,p=.01182);
+dev loses2, so do not claim a universal improvement on every math population.
+
+The audit population is newly restricted to numeric answers. R38's broad Omni
+29/300=9.67% is **not** the appropriate baseline for this22.5%. The same-run
+parent's50/47 is. Adopt long KD as the **provisional numeric-audit A reference**,
+not a competitive submission or a novel standalone compression algorithm.
+It remains well below B and truncates about two-thirds of audit responses.
+
+Audit truncations fall234/237 to198/196:78.5% to65.67% averaged across seeds.
+Mean output length falls28,929.5 to26,903 tokens, about7%. Parsed responses
+increase224 to237 across both seeds while correct responses increase97 to135.
+The marginals therefore do not justify a pure formatting explanation; nor do
+they identify whether particular wins were repaired reasoning or termination.
+The mathematical failure excerpts have not yet been supplied for this round.
+
+### What A's training curves do and do not establish
+
+Each arm runs1,024 global updates on512 training and64 validation problems,
+with up to256 selected completion positions per step. Long input caps are8,192;
+438/512 training and53/64 validation solutions fit completely. These are repeated
+passes over a modest source set, not large-scale full-weight QAT. Frozen code
+assignments remain a major restriction: the main learnable representation is
+the centroids, with additional GDN factors only in the residual arm.
+
+Common validation KL+0.5CE starts at.458613 for every arm. Best scores are
+.394341(short,step1024),.374580(long KD,1024),.362666(answer,512) and
+.362684(residual,512). Long KD has the lowest selected KL(.169016), while
+the CE arms improve CE more but not the nominated gate result. The CE arms'
+second epoch improves training loss while worsening validation; best-step
+export correctly keeps step512. More updates alone are not the next answer.
+
+The residual costs18,481,152 extra tensor bytes, yet matches the answer arm's
+proxy almost exactly and loses one gate and one dev answer. This tested recipe
+does not earn a rank increase. **Do not call the residual inactive or zero**:
+factor/merged-weight delta norms were not printed. Separately, answer CE's
+14/100 dev versus long KD's7/100 is a useful trade-off, not a dominated model.
+
+Long versus short KD changes gate by+5 but dev by−4; neither alternative got
+the fresh audit. Parent versus long also changes update count, target-position
+coverage and trace formatting from R38. Thus the entire continued recipe works
+on the audit; **8k context alone is not causally established**. A matched
+short-versus-long audit would be a depth experiment, not duplicate busywork.
+
+### B: retain the contender, do not replace the reserve
+
+| Endpoint | Neutral main560 | Qwen main560 | Numeric audit3910 /3920 | Exposed dev100 |
+|---|---:|---:|---:|---:|
+| x_gdn replay |502/560=89.64%|513/560=91.61%|175/300;175/300|27|
+| R39 full-solution rank8 |497/560=88.75%|509/560=90.89%|181/300;183/300|35|
+| R34 mlp4_v24k |not run|514/560=91.79%|not run|not run|
+
+The new candidate gains6/8 audit answers, mean60.67% versus58.33%, but paired
+p=.41769/.21533. Main loses5 (17lost/12won,p=.45826), Qwen loses4
+(17lost/13won,p=.58466). Gate gains only1. This is mixed, statistically
+inconclusive transfer, not a new B frontier. The +8 exposed-dev gain does not
+override the full evidence. Keep x_gdn as neutral/hard-math reserve and R34
+as secondary-policy reserve; add full-solution to the user's trial watchlist.
+
+The complete charged representation is1,857,143,781 bytes, leaving6,821,838
+under the adopted B ceiling. The FP32 rank8 adapter adds54,713,226 disk bytes
+on x_gdn and has13,664,256 trainable parameters. Its existence is meaningful;
+additional bytes have not yet demonstrated a robust accuracy return.
+
+### The repair-data bottleneck is partly imposed by our design
+
+The assembled reports combine1,830 old/new teacher attempts, including1,218
+new continuations. There are374 verified finished successes, but260 are
+rejected for the combined over16k/under128-label condition. Those are attempt
+counts, not374 distinct solved failures. Requiring both a usable full solution
+and a usable continued prefix leaves **20 distinct matched pairs from204
+failures**. This is below the32-pair exploratory threshold, so repair training
+and its downstream stages intentionally skip. It is not a negative accuracy
+test of prefix repair. R38's36 pairs used a different, short-label eligibility
+contract; the decrease to20 does not prove teacher quality regressed.
+
+Full-solution training still inherits the matched-pair restriction even though
+it does not require a repair for its own loss. After validation, there are only
+**16 hard training problems plus512 correct anchors**:3.03% genuinely new hard
+examples. Validation has4 hard examples plus64 anchors. Four epochs mean2,112
+updates but not2,112 distinct failures. Validation CE improves merely
+.452144 to.451656 at epoch1 (about.108%), then worsens to.470879 by epoch4.
+This is an anchor-dominated, small-hard-set study; it cannot tell us whether
+adequately populated failure learning works. Sixteen hard problems and a
+mostly-anchor validation objective are concrete self-imposed restrictions.
+
+Before another expensive blind retry campaign, separate full-only, repair-only
+and matched populations, and separate overlength from too-few-label rejection.
+Use all eligible distinct full solutions for a full-solution arm; retain a
+matched subset for the causal full-versus-repair comparison. Longer verified
+solutions need an explicit complete-target strategy, not silently fabricated
+EOS or answer-only labels. These are research recommendations, not R40 changes.
+
+### Scorer audit and evidence still required
+
+The read-only audit of20 R38 runs proposes8 backspace-normalization recoveries
+across5,308 response rows; repeated problems can occur in several runs. Other
+flags such as multiple boxes or truth mismatches are not certified errors.
+No headline score changed. This narrow check does not settle broader semantic
+false negatives, malformed prompts or benchmark contamination.
+
+Please supply `runtime/evidence.json` and `runtime/failure-examples.json` from
+this round. The former includes exact metrics, failure taxonomy and per-ID
+won/lost lists; the latter includes selected mathematical response excerpts.
+They enable cross-seed overlap and actual reasoning inspection. Selected
+examples are not a random error sample; truncated head/tail excerpts may still
+require a few complete trajectories. **No rerun is needed to obtain these.**
+
+Next decision priorities: inspect failure causes first; confirm the A gain and
+its horizon-versus-continued-learning mechanism; remove B acquisition/selection
+bottlenecks before another adapter-loss or rank sweep. Preserve answer-CE and
+B full-solution as useful trade-off candidates. No C sweep is motivated here.
+
+## Original construction record — preserved, not current run status
+
+The following was written before execution. Follows the R38 [response review](../r38_learned_representation/FAILURE-REVIEW.md).
 No new result, algorithmic novelty claim, submission or narrative checkpoint.
 55 stages; four learned A candidates, up to two learned B candidates, and
 retained controls. Stages are not independent experiments or equal-duration
