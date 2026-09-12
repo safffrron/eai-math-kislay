@@ -6,6 +6,13 @@ B full-solution contender is mixed and the prefix-repair contrast never trained.
 are recorded separately from server-generated files to prevent pull collisions.
 No scorer change, submission, next-round build or narrative checkpoint.
 
+**Response-level follow-up received:** [failure review](FAILURE-REVIEW.md) and
+[exact metrics/paired IDs](reviewed-response-metrics.json). The question-clustered
+95% bootstrap interval for A's mean gain is+3.50 to+9.33pp, conditional on the
+two seeds; B remains inconclusive. Constraint loss and unsupported mathematical
+reductions persist. [Round 40 is now built](../r40_assignment_data_frontier/ROUND.md)
+under the subsequent user request; the original aggregate review below is preserved.
+
 ## Reviewed outcome
 
 The runner completed all55 stages:48 done,6 deliberately skipped for the

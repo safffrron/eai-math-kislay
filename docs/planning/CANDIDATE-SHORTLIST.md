@@ -1,11 +1,17 @@
 # Retained candidate shortlist
 
-Updated after R39 aggregate review, **12 September 2026**. Maintain this
+Updated after R39 response review, **13 September 2026**. Maintain this
 file after every round alongside the experiment trees. Purpose: distinguish
 the best research model from an optional close-competitor submission. Nothing
 here authorizes uploading or replacing a frozen weekly submission.
 
 ## Reading the list
+
+R39's [response review](../../experiments/rounds/r39_horizon_residual/FAILURE-REVIEW.md)
+supports A's provisional audit gain after clustering repeated seeds by question
+(+6.33pp,95% bootstrap interval+3.50 to+9.33pp), but wrong finished answers also
+increase37→72. B's interval includes zero; reserve/trial designations below are
+unchanged. R40 is built, not measured: no new candidate is ranked before results.
 
 - Do not sort one leaderboard across buckets, benchmarks or decoding policies.
   A slot number below is a watchlist identifier, **not a statistically established

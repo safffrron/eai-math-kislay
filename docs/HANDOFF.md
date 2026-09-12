@@ -1,5 +1,20 @@
 # Handoff — Round 39 complete; provisional A gain, mixed B contender
 
+**13 September update:** R39 raw metrics and failure excerpts arrived;
+[response-level review](../experiments/rounds/r39_horizon_residual/FAILURE-REVIEW.md)
+records question-clustered A gain+6.33pp (95% percentile interval+3.50 to+9.33),
+but finished wrong answers37→72. Constraint loss, object-counting mistakes and
+unjustified permutation assumptions motivate more than termination training.
+No scores/submissions changed. **[Round 40 built](../experiments/rounds/r40_assignment_data_frontier/ROUND.md)**:
+five A arms (repeat/diverse KD, normalized-hidden KD, rotating global-layer QAT,
+diverse answer CE), three independent B full/repair pool/sampling arms;78 stages,
+up to49 evaluations, fresh numeric DeepMath audit with same-run references.
+Use `./scripts/setup_round40.sh` then `./scripts/run_round40.sh 2,3 data/traces.jsonl`.
+Plan2–3 days on two48GB GPUs,92% vLLM memory. Finished-run cleanup removes only
+R40 expanded restores/optimizer intermediates, retaining packed models/adapters.
+No automatic narrative checkpoint. The historical aggregate handoff below asked
+for files that are now received; do not ask for those files again.
+
 **12 September:** [R39 reviewed analysis](../experiments/rounds/r39_horizon_residual/ROUND.md)
 and [numerical record](../experiments/rounds/r39_horizon_residual/reviewed-evidence.json).
 All55 stages accounted for:48 done,6 intentional repair skips,1 cleanup;30.8h.

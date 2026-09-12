@@ -276,6 +276,13 @@ FIELDS: list[dict] = [
                     "gate": "R39 MEASURED: longKD A67/68 vs parent50/47 out of300 on same numeric audit, provisional gain, not isolated horizon causality. CE has stronger exposed-dev trade-off; charged GDN factors add18.48MB without improvement over CE. B full +6/+8 audit but -5/-4 main policies; repair untrained at20 matched pairs. Full training16 hard+512 anchors exposes acquisition constraints. Frozen scores; no novel-algorithm claim from known ingredients.",
                 },
                 {
+                    "label": "Global discrete control with rotating latent-weight updates (R40)",
+                    "status": "BUILT",
+                    "bucket": "A/B",
+                    "note": "A rotates one native layer's latent weights through whole-model KD, all centroids globally trained; compare fresh data, repeat control and final-hidden-state KD. B removes full/repair intersection and balances hard/anchor strata. No extra inference controller or uncharged state.",
+                    "gate": "NOT RUN.78 stages; physical code changes and paired fresh DeepMath outcomes decide. R39 constraint-loss examples motivate the hypothesis but are not training data or proof of a stability mechanism. Keep actual novelty claims separate from borrowed QAT/distillation ingredients.",
+                },
+                {
                     "label": "Paired-trajectory disturbance compensation (R35)",
                     "status": "DEAD",
                     "bucket": "B",

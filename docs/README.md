@@ -9,8 +9,10 @@ source of truth.
 
 Latest review: [Round 39](../experiments/rounds/r39_horizon_residual/ROUND.md),
 complete55 stages/30.8h. Provisional matched numeric-audit A gain; mixed B
-full-solution contender and untrained prefix-repair contrast. Raw failure
-excerpts requested before deciding the next suite.
+full-solution contender and untrained prefix-repair contrast. Supplied raw
+failures are now [reviewed](../experiments/rounds/r39_horizon_residual/FAILURE-REVIEW.md).
+Next suite: [Round 40](../experiments/rounds/r40_assignment_data_frontier/ROUND.md),
+five A and three B arms,78 stages; built, not measured.
 
 - [`HANDOFF.md`](HANDOFF.md): current factual handoff and retained frontier.
 - [Candidate shortlist](planning/CANDIDATE-SHORTLIST.md): per-bucket top-model

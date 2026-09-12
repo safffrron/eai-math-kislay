@@ -3,6 +3,17 @@
 Working document. Every claim should be traceable to `RESULTS.md`,
 `EXPERIMENTS.md`, or a cited paper. Updated as results land.
 
+**R40 built, 13 September:** [construction and commands](../../experiments/rounds/r40_assignment_data_frontier/ROUND.md).
+The R39 [raw response review](../../experiments/rounds/r39_horizon_residual/FAILURE-REVIEW.md)
+confirms a scoped A gain but persistent mathematical failures. Five A arms test
+repeat versus fresh2048-example KD, richer hidden-state supervision, globally
+supervised rotating full-weight assignments and complete-answer CE. Three B
+arms remove the full/repair intersection and compare uniform/balanced hard
+sampling, with separate hard/anchor validation. Retained teacher attempts are
+reused; no blind new retry campaign.78 stages, fresh numeric DeepMath paired
+confirmation,92% vLLM memory, no automatic submission or narrative checkpoint.
+R39 aggregate-only pending actions below are historical; supplied files are logged.
+
 **R39 reviewed, 12 September:** [analysis and recorded construction](../../experiments/rounds/r39_horizon_residual/ROUND.md).
 Complete55 stages/30.8h. Long-KD A improves matched numeric audit67/68 versus
 50/47 out of300, provisional22.50% versus16.17%; no comparison to R38's broader
