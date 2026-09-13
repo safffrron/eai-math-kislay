@@ -1,12 +1,33 @@
 # Round 40 — global assignment learning and independent hard-example recovery
 
-Status: **built, not run — 13 September 2026**. Follows the
+Status: **running; block-QAT OOM repaired — 13 September 2026**. Follows the
 [R39 response-level review](../r39_horizon_residual/FAILURE-REVIEW.md).
 Eight planned training arms: five A and three B, plus retained references.
 **78 stages; up to49 evaluation invocations /12,640 responses**, including
 repeated populations and seeds, not12,640 independent questions. A B arm with
 fewer than8 distinct hard training or2 validation IDs is explicitly untrained.
 There is no new result, submission or automatic narrative checkpoint.
+
+## Live execution repair
+
+The supplied Pandu log completed7/78 stages: setup, data, both B restores,
+A repeat-KD, diverse-KD and hidden-KD. Only `train_a_block_qat` failed, in
+`nearest` while allocating a180MiB int64 assignment buffer on a47.37GiB GPU.
+The process already occupied47.32GiB; this was a capacity failure, not evidence
+of another user's process. Independent hidden-KD finished and was marked done.
+
+The repair bounds nearest-center scratch to chunks of independent groups,
+preserving exact elementwise comparisons and first-center ties. Block-QAT also
+keeps unused vision towers on CPU and offloads autograd-saved tensors to CPU.
+No8k context reduction, precision change, altered optimizer or changed loss.
+Unit tests compare old/new assignments and exact QAT gradients; the native
+Qwen smoke includes non-reentrant checkpointing plus saved-tensor CPU hooks.
+This is not a full4B CUDA capacity certificate; Pandu must verify the headroom.
+
+Rerun the same runner after pulling. Completed stages remain skipped; failed
+QAT resumes its last complete64-step checkpoint, or starts that arm if none
+was saved. Do not delete `.work/r40`, artifacts or optimizer files. Week5
+preparation is a separate CPU-only operation and does not replace `eai`.
 
 ## Why this round changes the research premise
 

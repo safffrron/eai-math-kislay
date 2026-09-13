@@ -6,6 +6,33 @@ from eaimath.frontier40 import *
 from eaimath.frontier38 import make_qlinear,make_centroid_linear,unpack_entry
 
 
+@pytest.mark.parametrize('dtype',[torch.float32,torch.bfloat16])
+def test_chunked_assignment_matches_original_including_ties(dtype):
+    from eaimath.frontier38 import nearest
+    torch.manual_seed(4000)
+    x=torch.randn(73,64).to(dtype);c=torch.randn(73,8).to(dtype)
+    c[:,1]=c[:,0]  # first center must win an equal-distance tie
+    best=(x-c[:,:1]).abs();expected=torch.zeros_like(x,dtype=torch.long)
+    for i in range(1,c.shape[1]):
+        distance=(x-c[:,i:i+1]).abs()
+        expected=torch.where(distance<best,i,expected);best=torch.minimum(best,distance)
+    assert torch.equal(nearest(x,c,max_chunk_elements=128),expected)
+
+
+def test_saved_tensor_offload_preserves_qat_gradients():
+    import copy
+    linear=torch.nn.Linear(32,16,bias=False).bfloat16()
+    original=make_centroid_linear(linear,make_qlinear(linear,3,group=16).entry())
+    regular=begin_block(original);offloaded=copy.deepcopy(regular)
+    x=torch.randn(4,32).bfloat16()
+    regular(x).float().square().sum().backward()
+    with torch.autograd.graph.save_on_cpu():
+        loss=offloaded(x).float().square().sum()
+    loss.backward()
+    assert torch.equal(regular.master.grad,offloaded.master.grad)
+    assert torch.equal(regular.centers.grad,offloaded.centers.grad)
+
+
 def test_full_only_and_repair_only_are_not_discarded():
     a={'correct':True,'finished':True,'prefix_ids':[1,2],'continuation_ids':[3]*200,'cut':0}
     pools,c=choose_independent([a],{3});assert set(pools)=={'full'}

@@ -173,16 +173,28 @@ def make_qlinear(linear, levels, group=GROUP, master=None, centers=None):
     return LearnedLinear()
 
 
-def nearest(x, c):
-    """Bounded assignment search: never allocate weights × levels distances."""
+def nearest(x, c, *, max_chunk_elements=1 << 20):
+    """Exact nearest centers with bounded scratch, including full-size QAT.
+
+    Previously this avoided a weights-times-levels tensor but still held several
+    full weight-sized temporaries; torch.where duplicated the int64 assignment
+    buffer (180 MiB for a Qwen MLP matrix). Chunk independent groups and retain
+    the original strict-less-than, first-center tie rule and arithmetic dtype.
+    """
     import torch
-    best = (x - c[:, :1]).abs()
-    codes = torch.zeros_like(x, dtype=torch.long)
-    for i in range(1, c.shape[1]):
-        distance = (x - c[:, i:i+1]).abs()
-        better = distance < best
-        codes = torch.where(better, i, codes)
-        best = torch.minimum(best, distance)
+    if max_chunk_elements < 1:
+        raise ValueError('max_chunk_elements must be positive')
+    codes = torch.empty_like(x, dtype=torch.long)
+    groups = max(1, max_chunk_elements // max(1, x.shape[1]))
+    for start in range(0, x.shape[0], groups):
+        values, centers = x[start:start+groups], c[start:start+groups]
+        selected = codes[start:start+groups]
+        selected.zero_()
+        best = (values - centers[:, :1]).abs()
+        for i in range(1, centers.shape[1]):
+            distance = (values - centers[:, i:i+1]).abs()
+            selected.masked_fill_(distance < best, i)
+            torch.minimum(best, distance, out=best)
     return codes
 
 

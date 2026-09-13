@@ -18,7 +18,8 @@ def smoke():
     original=student.get_submodule(names[0]);opened=begin_block(original);set_module(student,names[0],opened)
     assert opened.centers is original.centers
     row={'ids':torch.randint(8,120,(96,)).tolist(),'prompt_length':16}
-    loss,stats=script('178_train_round40_a').loss_for(student,teacher,row,torch.arange(128),'hidden_kd','cpu')
+    with torch.autograd.graph.save_on_cpu():
+        loss,stats=script('178_train_round40_a').loss_for(student,teacher,row,torch.arange(128),'hidden_kd','cpu')
     loss.backward()
     assert torch.isfinite(loss) and stats['hidden_cosine_loss']>=0
     assert opened.master.grad is not None and opened.master.grad.abs().sum()>0
@@ -28,7 +29,7 @@ def smoke():
     assert fraction>0 and closed.centers is opened.centers
     x=torch.randn(2,closed.in_features).bfloat16()
     assert torch.equal(closed(x),torch.nn.functional.linear(x,unpack_entry(closed.entry()),closed.bias))
-    print('R40 native smoke PASS: checkpointed hidden-state+KL backward, master/centroid gradients, changed assignments, exact BF16 export. Not a full4B CUDA capacity test.')
+    print('R40 native smoke PASS: checkpointed hidden-state+KL backward with CPU saved-tensor hooks, master/centroid gradients, changed assignments, exact BF16 export. Not a full4B CUDA capacity test.')
 
 if __name__=='__main__':
     with script('145_smoke_round35').cpu_qwen35_kernels():smoke()

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Whole-model KD with rotating latent-weight QAT or hidden-state supervision."""
 import argparse
+from contextlib import nullcontext
 import json
 import random
 import re
@@ -80,6 +81,18 @@ def main():
     del saved
     student.gradient_checkpointing_enable(gradient_checkpointing_kwargs={'use_reentrant':False});student.train()
     teacher=load_model(str(SOURCE),device=args.device,multimodal=True);teacher.requires_grad_(False);teacher.eval()
+    if args.arm=='block_qat':
+        # Text-only training never executes either vision tower. Keep the
+        # architecture intact but do not reserve CUDA memory for these weights.
+        for model in (student,teacher):
+            for name,module in model.named_modules():
+                if name.split('.')[-1] in ('visual','vision_tower'):
+                    module.to('cpu')
+                    break
+        if str(args.device).startswith('cuda'):torch.cuda.empty_cache()
+        print('[R40 block_qat] bounded nearest-center scratch; inactive vision on CPU; '
+              'saved backward tensors offloaded to CPU. Same 8192-token objective, '
+              '64-step blocks and optimizer settings.',flush=True)
     keep=payload['keep_ids'].long().sort().values.to(args.device)
     layers=sorted(set(int(re.search(r'\.layers\.(\d+)\.',n)[1]) for n in names))
     order=[]
@@ -112,7 +125,12 @@ def main():
         for step in range(block_start,block_start+64):
             optimizer.zero_grad(set_to_none=True)
             if master_opt:master_opt.zero_grad(set_to_none=True)
-            loss,stats=loss_for(student,teacher,train[order[step]],keep,args.arm,args.device)
+            # Offload autograd-saved tensors, not model parameters or precision.
+            # This supplies headroom for latent weights/Adam state on a 48GiB
+            # card without shortening the scientific context or changing loss.
+            offload=torch.autograd.graph.save_on_cpu(pin_memory=True) if args.arm=='block_qat' else nullcontext()
+            with offload:
+                loss,stats=loss_for(student,teacher,train[order[step]],keep,args.arm,args.device)
             if not torch.isfinite(loss):raise RuntimeError('Nonfinite A loss')
             loss.backward();torch.nn.utils.clip_grad_norm_(params,1.)
             if master_opt:torch.nn.utils.clip_grad_norm_(masters,1.)
@@ -133,7 +151,8 @@ def main():
         atomic_json(EVIDENCE/f'a_{args.arm}_training.json',{'status':'training','history':history})
         print(f'[R40 A {args.arm}] {block_start+64}/{args.steps} | {(time.time()-started)/3600:.2f}h | code change mean={sum(changes.values())/max(1,len(changes)):.6f}',flush=True)
     exported=torch.load(work/'best.pt',map_location='cpu',weights_only=False)
-    exported['training']={**contract,'best_step':best_step,'unique_train':len(train),'unique_val':len(val)}
+    exported['training']={**contract,'best_step':best_step,'unique_train':len(train),'unique_val':len(val),
+        'memory_policy':'chunked_assignment_cpu_saved_tensors_vision_cpu' if args.arm=='block_qat' else 'unchanged'}
     artifact=ROOT/'artifacts'/f'a_{args.arm}.pt';atomic_torch(artifact,exported)
     report={**exported['training'],'history':history,'status':'complete','disk_bytes':artifact.stat().st_size,
         'tensor_bytes':recursive_bytes(exported),'margin_bytes':A_CEILING-artifact.stat().st_size,'sha256':sha(artifact)}
