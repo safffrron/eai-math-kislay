@@ -12,7 +12,11 @@ not submission certification. Its format discovery and serving vocabulary
 policy also differ. See the [compatibility audit](../operations/WEEK05-SUBMISSION-COMPATIBILITY.md)
 before selecting or uploading any contender. Week5 now stages **A R39 long-KD**
 and **B AutoRound-200**, subject to the tighter size limit and offline/unmasked
-TA-serving tests. Nothing is uploaded yet. The owner now authorizes best-A
+TA-serving tests. **Pandu subsequently verified A at847,371,973 bytes with offline
+BF16 restoration; AutoRound-200 is1,852,802,645 bytes and SIZE_REJECTED.** No new B
+candidate is yet certified below1,728,000,000 bytes and better than Week2.
+The budgeted AutoRound/MLP3 extension is unmeasured; do not add it to the ranking.
+Nothing is uploaded yet. The owner now authorizes best-A
 release, while x_gdn/R34 B reserves remain private.
 
 ## Reading the list

@@ -4,6 +4,65 @@ Reviewed 2026-09-13. **Candidates selected for staging; no Week-5 model uploaded
 or submitted.** Week 1/2 remain frozen. This is an operational code/packaging
 record, not the course's midterm/endterm project report.
 
+## Pandu preparation outcome and budget extension (13 September)
+
+User-provided preparation log verifies the following; these are packaging
+outcomes, not new accuracy measurements:
+
+| Candidate | Complete physical bytes | Conservative ceiling | Result |
+|---|---:|---:|---|
+| R39 A long-KD |847,371,973|864,000,000|Size pass; offline BF16 restore succeeds |
+| B AutoRound-200 |1,852,802,645|1,728,000,000|Rejected;124,802,645 bytes over |
+
+A's flat payload SHA256 is
+`d47a75531e1bfac0482606e705a3e7366c1e3494fa76b25c0cfcd391843f4338`.
+B's is `de1843d04c82c05402bf6fb28493aee14d45016417bb82a5ec57c7ba2ac81900`.
+Both passed exact lossless container roundtrip; B deliberately was not restored.
+A restored723 tensors in9 BF16 shards, tied head alias, zero visual state,
+without reference model loading. TA vLLM0.22/full-vocabulary accuracy is pending.
+
+Historical smaller B models exist: R13 and R18 were already submitted; R31's
+apparent on-policy improvement did not survive deterministic R33 replay
+(484/560 vs R13's493/560). R34 embed16/attention10 had gate-only evidence, not
+a demonstrated improvement over Week2, and their new complete-container sizes
+are unmeasured. Do not misstate all historical B models as oversized, or call
+a new B contender eligible based on its old `.ptz` byte count alone.
+
+The owner chooses **A-only for the immediate submission direction** unless a
+new compliant B contender is established. No upload/form submission has occurred.
+The separate R40 budget extension does not change or restart its78-stage run:
+
+- `186_build_week5_budget.py`: three AutoRound/retained-GPTQ hybrids. Change
+  selected MLP matrices from4-bit to calibrated3-bit; protect GDN, attention,
+  embeddings and predictor. Rank by decoded perturbation per entropy-coded byte,
+  protect down-projection, or spread across depth. Deduplicate identical choices.
+- Aim for1.710GB, leaving18MB for overhead; measure actual complete files with
+  the same exact lossless codec. No silent GDN downgrade or forced size pass.
+- `187_run_week5_budget.py 2,3`: waits for the R40 runner lock, then builds,
+  restores eligible models and Week2 comparison, evaluates gate/dev, freezes
+  two nominees and compares main560 with Week2. Full vocabulary, BF16,
+  TA prompt and32000-token/T1/Qwen sampling knobs, seed42 per request.
+- These are **local existing-eai screening scores**, not a claimed exact replay
+  of the TA server, parser or verifier. Main overlaps exposed gate; no fresh
+  holdout or automatic superiority claim. No reserve uploaded or altered.
+- Re-running resumes completed builds/eval shards. Interrupted derived restores
+  are renamed with `.interrupted-<timestamp>`, not erased. Allow roughly50GB of
+  temporary restored models; originals and R40 training state remain untouched.
+
+From a second terminal/tmux session (no Ctrl-C needed in the training terminal):
+
+```bash
+cd ~/projects/eai-math-kislay
+git pull --ff-only
+conda activate eai
+unset CUDA_VISIBLE_DEVICES
+python scripts/187_run_week5_budget.py 2,3
+```
+
+Return `experiments/weekly/week05/runtime/budget/final-evidence.json` afterwards.
+Estimated local screening is several hours after R40 releases its lock, not
+a measured runtime; hardware/generation lengths and eligible-arm count vary.
+
 ## Owner decisions and current work
 
 The user has authorized proceeding without TA replies: treat the new text-only
