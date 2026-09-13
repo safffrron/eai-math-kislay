@@ -86,6 +86,23 @@ to overwrite a different remote model or remove unexpected repository files.
 It never creates a README or exposes B reserves. A successful upload writes a
 receipt under the ignored weekly runtime directory; it does not submit a form.
 
+Published the **code folder only** to CS6013 main at `6fd87d3` on13 September.
+Week01/02 Git trees were verified unchanged (combined tree-list SHA256
+`92b3e91d1addca486fa316df935be488b7377ad73ab904697782c23f38e25af2`).
+Research implementation is `1625f1f`, with51 targeted tests passing.
+HF upload remains the owner's next command, not a completed action:
+
+```bash
+cd ~/projects/eai-math-kislay
+conda activate eai
+git pull --ff-only
+hf auth whoami
+python scripts/190_upload_week5_hf.py
+```
+
+Code: https://github.com/safffrron/CS6013/tree/main/25M2111/Week05/Compression_10/Submission01
+HF destination (not yet verified live): https://huggingface.co/safffrron/25M2111-Week05-Compression10-Submission01
+
 ## Owner decisions and current work
 
 The user has authorized proceeding without TA replies: treat the new text-only
