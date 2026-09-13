@@ -1,6 +1,6 @@
 # Retained candidate shortlist
 
-Updated after R39 response review, **13 September 2026**. Maintain this
+Updated after R39 response review and Week5 verification, **14 September 2026**. Maintain this
 file after every round alongside the experiment trees. Purpose: distinguish
 the best research model from an optional close-competitor submission. Nothing
 here authorizes uploading or replacing a frozen weekly submission.
@@ -22,9 +22,13 @@ selected protect-down for a trial20% release despite the tie. Its exact payload
 is1,709,568,267 bytes, SHA256
 `c188ad0e9ab98647539ad2dfdea28dacf3830d3e2cfbfd4aab379ab8317d3fce`.
 Keep these separate from historical masked-policy rankings. Details and raw
-evidence are in the compatibility audit linked above. A is now HF-uploaded and
-hash-verified; B publication is authorized. Both still require an official
-eval.sh pass before form verification. x_gdn/R34 B reserves remain private.
+evidence are in the compatibility audit linked above. Both selected A and B are
+HF-uploaded/hash-verified and passed the official local eval.sh sample on Pandu:
+each 2/2 correct, status=ok, exit0, verified=true; measured size_frac0.097924
+and0.197568. This is integration evidence, not a new accuracy frontier. The
+unchanged official script used an explicit vLLM0.22.0+cu129 dependency source.
+Ready for the owner's Week05 form submission; no form receipt confirmed.
+x_gdn/R34 B reserves remain private; tested submission files remain frozen.
 
 ## Reading the list
 

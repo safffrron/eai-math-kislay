@@ -1,9 +1,56 @@
 # Week 5 submission compatibility audit
 
-Reviewed 2026-09-13. **Both models uploaded/hash-verified. First official runs
-passed restoration but failed vLLM import; neither has an eval.sh pass or
-confirmed form receipt.** Week 1/2 remain frozen. This is an operational code/packaging
+Reviewed 2026-09-14. **Both models uploaded/hash-verified and both official local
+eval.sh checks PASSED. Ready for the owner to submit; no form receipt confirmed.**
+Week 1/2 remain frozen. This is an operational code/packaging
 record, not the course's midterm/endterm project report.
+
+## Final official verification: passed on Pandu
+
+The owner's two supplied terminal logs and final receipts report:
+
+| Target / candidate | Official size_frac | Official sample | Status / exit | Verified |
+|---|---:|---:|---|---|
+| 10% / R39 A long-KD |0.097924 (9.7924%)|2/2 correct, 2/2 parsed|ok / 0|true|
+| 20% / B protect-down |0.197568 (19.7568%)|2/2 correct, 2/2 parsed|ok / 0|true|
+
+These are integration checks on **two actual public sample questions**, not 30
+observations, a new research benchmark, or the hidden leaderboard. The launcher's
+LIMIT=30 is a cap; the provided public dataset yielded only two questions.
+Both runs completed model restoration, vLLM serving, generation, grading and
+scoped cleanup with no evaluation error. Missing Slack configuration is harmless.
+
+Evidence provenance: user attachments `2cc421dd-5cd5-4075-84f8-376ecddf40ac`
+and `d4e65765-eaa4-4f16-b89a-2f5408902711`; the latter also includes both final
+receipts. Successful workspaces are `compression10-lmg8pi8r` and
+`compression20-7gda8o08` under `.work/week05-official/`. Physical GPU1;
+32,000 max output tokens; memory utilization0.90; max32 sequences.
+Evaluator commit `31e1a8dc7da23ca8d0ce7b6b8f008bb6a5dbaa64`;
+unchanged eval.sh SHA256
+`fa0f3f9ba3aa1b80de7ff90635b72ccb62582828225d1a16e4226e679c74a875`.
+The explicit local dependency-source change selects official vLLM0.22.0+cu129
+instead of the incompatible default PyPI binary; it does not modify evaluation
+logic or submitted models. The receipts record this qualification.
+
+Final submission URLs (tested code and checkpoints remain unchanged):
+
+- 10% [GitHub](https://github.com/safffrron/CS6013/tree/main/25M2111/Week05/Compression_10/Submission01)
+  and [Hugging Face](https://huggingface.co/safffrron/25M2111-Week05-Compression10-Submission01),
+  HF revision `7823479e22ab70acc23641e42945ac1a68442c4d`.
+- 20% [GitHub](https://github.com/safffrron/CS6013/tree/main/25M2111/Week05/Compression_20/Submission01)
+  and [Hugging Face](https://huggingface.co/safffrron/25M2111-Week05-Compression20-Submission01),
+  HF revision `ae12a46a9472bd7a582287135de02388f5ad6656`.
+
+The owner can now mark the local eval.sh verification field Yes and submit the
+corresponding Week05 entries. No Google Form submission has been performed or
+confirmed here. Freeze the tested submission folders and HF payloads; no reupload
+or additional model changes are needed. Research reserves remain unsubmitted.
+
+Credentials: the hidden token prompt is in research-only launcher192, not in
+either submitted decompressor. The TA's official eval.sh expects their own
+GITHUB_USERNAME/GITHUB_TOKEN in its environment for repository access; it fails
+early if absent rather than asking through our decoder. Neither student token
+nor interactive login is needed to reconstruct a locally downloaded checkpoint.
 
 ## First official runs: CUDA binary mismatch, not an accuracy result
 
@@ -39,9 +86,9 @@ and the final receipt, including original/patched pyproject hashes and the
 unchanged eval.sh hash. Before any model download/restoration, the launcher now
 runs the course `uv sync --extra cuda129`, imports `vllm._C` and the complete
 API-server module, checks torch CUDA12.9/vLLM0.22.0+cu129 and performs a one-element
-GPU operation. Failure stops before redoing model work. This is still not a
-claim that the full evaluation will pass on Pandu; the corrected GPU run is
-pending. The official script's subsequent uv sync preserves the explicit source.
+GPU operation. Failure stops before redoing model work. The corrected full
+official sample runs have now passed as recorded above. The official script's
+subsequent uv sync preserves the explicit source.
 The correction touches only the isolated local course environment, not eai,
 CS6013 submission files, or already uploaded checkpoints. No reupload is needed.
 
@@ -102,7 +149,7 @@ uploader190 accepts `--target 20` with the exact selected hash and file size.
 The package includes portable compression stages plus an explicit packaging-only
 mode; full4B retraining through the exported wrapper has not been rerun.
 Published the new20% code folder at CS6013 commit `7cdbb4e`; HF20% upload and
-both official GPU verifications are still pending the owner's commands.
+both official GPU verifications subsequently succeeded as recorded above.
 Week01/02 and Week05/Compression_10 trees are unchanged (combined tree-list
 SHA256 `88d31483621023e5b4ea864337c9b917cd55d1d955aa7b82168ec7754c7abf07`).
 Local checks:23 targeted unit/package tests passed; the exported B decoder also
@@ -154,7 +201,8 @@ The official `uv sync` uses separate `.venv` directories, not the active researc
 eai environment: TA Python3.12/vLLM0.22/cu129 versus research vLLM0.19.1. No
 package upgrades in eai, no R40 global lock, no change to ongoing GPU jobs.
 Each test uses one selected GPU at90% memory, max32 simultaneous sequences,
-30 public sample questions, default official sampling and32,000 output tokens.
+up to30 public sample questions (two present in the verified runs), default
+official sampling and32,000 output tokens.
 These are explicit supported resource overrides to avoid the Qwen/Mamba cache
 problem at the script's35% memory default. Host cu129 driver support remains a
 Pandu runtime test, not something verified on this Mac. Allow several GB of
@@ -163,7 +211,7 @@ dependency downloads and roughly10GB temporary model storage per sequential test
 Receipts: `experiments/weekly/week05/runtime/official-10-receipt.json` and
 `official-20-receipt.json`. Success requires official `status=ok`, nonzero
 evaluated questions, correct URLs/roll and size_frac within the selected bucket,
-plus exit0. **Neither is verified yet.** The public sample score measures local
+plus exit0. **Both are now verified.** The public sample score measures local
 integration, not the hidden leaderboard. By default the official batch script
 stops its own server and removes its downloaded/reconstructed copies on success
 or failure; research checkpoints and original HF uploads remain untouched.
@@ -183,7 +231,8 @@ A's flat payload SHA256 is
 B's is `de1843d04c82c05402bf6fb28493aee14d45016417bb82a5ec57c7ba2ac81900`.
 Both passed exact lossless container roundtrip; B deliberately was not restored.
 A restored723 tensors in9 BF16 shards, tied head alias, zero visual state,
-without reference model loading. TA vLLM0.22/full-vocabulary accuracy is pending.
+without reference model loading. At this preparation stage the TA runtime test
+was pending; the later two-question official sample pass is recorded above.
 
 Historical smaller B models exist: R13 and R18 were already submitted; R31's
 apparent on-policy improvement did not survive deterministic R33 replay
@@ -316,12 +365,12 @@ reference. Unit tests cover all supported storage dtypes, empty/scalar tensors,
 bit-level preservation, corruption checks and conservative accounting. These
 are local CPU tests, not a full4B or vLLM0.22 certification.
 
-**Next gate:** receive actual Pandu size/restore evidence. If either candidate
-is oversized, do not upload it. If both fit, finish the standalone compression
-reproduction/package and execute the exact TA serving policy before publication.
-The staging utilities are not yet the final self-contained GitHub submission
-folder, and recorded research accuracy is not a guarantee under unmasked TA
-serving. No public Week05 URLs or form receipt exist yet.
+**Historical preparation gate (now resolved):** receive actual Pandu size/restore
+evidence and withhold oversized candidates. AutoRound-200 was rejected; the
+compliant protect-down variant replaced it. Standalone submission packages and
+public URLs now exist, and both official sample tests passed. Research accuracy
+is still not a guarantee under unmasked hidden TA evaluation. The owner's form
+receipt remains unconfirmed.
 
 ## Pinned evidence
 
