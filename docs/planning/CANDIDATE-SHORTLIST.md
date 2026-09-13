@@ -10,7 +10,10 @@ evaluator uses an 8.0585 GiB **text-only** denominator, not the full-HF research
 denominator below. Current bucket labels remain historical research labels,
 not submission certification. Its format discovery and serving vocabulary
 policy also differ. See the [compatibility audit](../operations/WEEK05-SUBMISSION-COMPATIBILITY.md)
-before selecting or uploading any contender; no Week5 model is nominated.
+before selecting or uploading any contender. Week5 now stages **A R39 long-KD**
+and **B AutoRound-200**, subject to the tighter size limit and offline/unmasked
+TA-serving tests. Nothing is uploaded yet. The owner now authorizes best-A
+release, while x_gdn/R34 B reserves remain private.
 
 ## Reading the list
 

@@ -54,6 +54,7 @@ experiments/rounds/r39_horizon_residual/runtime/
 # colliding with the immutable local precommit/evidence files.
 experiments/weekly/**/selection-precommit.json
 experiments/weekly/**/evidence.json
+experiments/weekly/week05/runtime/
 hf_cache/
 
 # Editors / OS

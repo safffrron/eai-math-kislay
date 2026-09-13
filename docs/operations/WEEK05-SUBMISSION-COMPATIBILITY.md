@@ -1,8 +1,49 @@
 # Week 5 submission compatibility audit
 
-Reviewed 2026-09-13. **Audit only: no Week-5 model nominated, uploaded or
-submitted.** Week 1/2 remain frozen. This is an operational code/packaging
+Reviewed 2026-09-13. **Candidates selected for staging; no Week-5 model uploaded
+or submitted.** Week 1/2 remain frozen. This is an operational code/packaging
 record, not the course's midterm/endterm project report.
+
+## Owner decisions and current work
+
+The user has authorized proceeding without TA replies: treat the new text-only
+baseline as authoritative, use conservative ceilings, reconstruct BF16 and
+allow one combined compression pipeline. The implementation uses864,000,000
+bytes for10% and1,728,000,000 bytes for20%, charging the complete staged HF
+file including runtime assets and decoding metadata.
+
+- **10%: R39 long-KD**, strongest fresh-audit A candidate (67/300 and68/300;
+  experimental, high truncation, not universally better on all validation sets).
+  Best A release is now explicitly authorized. Original900,750,143-byte artifact
+  must first fit via exact lossless recoding; no lossy downgrade is implicit.
+- **20%: AutoRound-200**, an unsubmitted trial contender with stronger recorded
+  main results than Week2: R36 Qwen-policy91.96% versus Week2's R37 replay88.93%.
+  These are different-round observations, not a fresh paired TA-policy win.
+  Keep x_gdn/R34 reserves private. Do not publish x_gdn plus a removable adapter:
+  that would expose the reserved base despite calling the combination a trial.
+
+`scripts/183_prepare_week5_candidates.py --restore-fit` stages both candidates,
+tries exact raw/zlib/LZMA plus byte-shuffling per tensor stream, verifies every
+tensor bit and runtime asset after serialization, then restores only size-passing
+containers offline. It never uploads, changes the source, shortens vocabulary,
+or applies an unmeasured lossy fallback. Staging size reports remain on Pandu.
+Decoder assets and all text representation streams are flat uint8 safetensors
+tensors. The unmodified TA measurement/visual-zero helpers were exercised on a
+fixture: every stream is charged and zeroing leaves the decoded values intact.
+
+Native tiny-Qwen testing denied socket connections and reference-weight loading,
+and verified exact BF16 weights, tied vocabulary aliases, predictive embedding
+fill, zero visual state and identical logits against a normally loaded HF
+reference. Unit tests cover all supported storage dtypes, empty/scalar tensors,
+bit-level preservation, corruption checks and conservative accounting. These
+are local CPU tests, not a full4B or vLLM0.22 certification.
+
+**Next gate:** receive actual Pandu size/restore evidence. If either candidate
+is oversized, do not upload it. If both fit, finish the standalone compression
+reproduction/package and execute the exact TA serving policy before publication.
+The staging utilities are not yet the final self-contained GitHub submission
+folder, and recorded research accuracy is not a guarantee under unmasked TA
+serving. No public Week05 URLs or form receipt exist yet.
 
 ## Pinned evidence
 
@@ -42,7 +83,7 @@ the hidden TA scores matched across compression targets.
 | Structure | `src/eaimath` plus wrappers | Required `compression/` and `decompression/`, each with `__init__.py`; self-contained sparse-cloned submission folder |
 | Offline restore | Old decoder loads the reference base model; B also has remote payload fallback | Use only downloaded checkpoint contents; no reference-model downloads or implicit cache dependence |
 | HF contents | README/code/pyproject/results plus compressed artifact | Only runtime-required checkpoint/config/tokenizer/representation files; no README, code or experiment reports |
-| Dtype | BF16 restoration | PDF requests FP16; actual evaluator starts BF16 serving: clarification required |
+| Dtype | BF16 restoration | PDF requests FP16; evaluator serves BF16; owner chooses BF16 |
 | Runtime | Research vLLM .19.1 / Python3.11 | TA pins vLLM .22.0, Python3.12, Torch2.11/cu129 and Transformers5.16.1 |
 | Model architecture | Full conditional-generation restores | Keep `Qwen3_5ForConditionalGeneration` configuration and matching weight prefixes; visual weights zero |
 
@@ -140,7 +181,8 @@ local base path and reproduce the stated method without hidden research paths.
 
 ## Clarifications and next submission plan
 
-Ask the TA, without sending any message automatically:
+Original clarification questions (owner subsequently resolved these as working
+assumptions above; no TA reply claimed and no message sent automatically):
 
 1. Is the published **8.0585 GiB text-only baseline** the authoritative target
    denominator, rather than the full original HF checkpoint size?
@@ -155,6 +197,7 @@ Preferred direction is a **new, size-compliant 20% trial contender**, preserving
 the user's x_gdn/R34 reserves. Do not automatically move an oversized B model
 to 40%, expose a reserve, or reuse a successfully submitted Week2 model. Select
 the concrete model with the user after the above eligibility issue is resolved.
+The owner has now authorized A-best/B-trial staging as recorded at the top.
 
 Then:
 

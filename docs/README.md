@@ -17,7 +17,8 @@ five A and three B arms,78 stages; built, not measured.
 - [`HANDOFF.md`](HANDOFF.md): current factual handoff and retained frontier.
 - [Week 5 submission compatibility](operations/WEEK05-SUBMISSION-COMPATIBILITY.md):
   new TA entrypoints, offline reconstruction, text-only size accounting and
-  serving-policy differences; audit complete, no Week5 model submitted.
+  serving-policy differences; A long-KD/B AutoRound-200 staged candidates,
+  offline preparation built, no Week5 model submitted.
 - [Candidate shortlist](planning/CANDIDATE-SHORTLIST.md): per-bucket top-model
   watchlists, evaluation contexts, reserves/trial alternatives and submissions;
   maintained after every round, without padding lists or mixing policies.
