@@ -36,9 +36,27 @@ Expected compressed SHA256:
 Expected file size: **847,371,973 bytes**, below the conservative864,000,000-byte
 10% ceiling. Check with `sha256sum /path/to/model.safetensors`.
 
-The selected file passed full-model offline reconstruction on the author's
-server. **Final vLLM0.22 serving validation is pending**; this package is being
-staged, not a claim of a completed form submission.
+## Official evaluation verification — PASS
+
+The exact released checkpoint passed the course's official `public-release/eval.sh`
+on Pandu, recorded 14 September 2026: **status=ok, exit=0, verified=true**.
+Measured size_frac: **0.097924 (9.7924%)**, within the 10% target.
+The public sample contained **two questions: 2/2 correct and 2/2 parsed**.
+This confirms end-to-end compatibility, not hidden-test accuracy.
+
+Evaluator commit: `31e1a8dc7da23ca8d0ce7b6b8f008bb6a5dbaa64`.
+The official shell script, prompt and grading logic were unchanged. The local
+course environment explicitly selected the official **vLLM0.22.0+cu129** wheel
+instead of the incompatible default PyPI CUDA13 binary. BF16, thinking enabled,
+32,000 output tokens per question; one RTX6000 Ada GPU, memory utilization0.90,
+max32 sequences. Successful workspace: `compression10-lmg8pi8r`.
+HF revision: `7823479e22ab70acc23641e42945ac1a68442c4d`.
+
+The decompressor has **no credential or interactive-input prompt** and uses
+only the downloaded checkpoint. Repository authentication belongs to the
+course evaluator and uses the evaluator operator's credentials, not the
+student's token. Local verification is complete; a Google Form receipt is
+separate and is not asserted by this README.
 
 ## Reproduce compression from a local base
 

@@ -41,6 +41,14 @@ Final submission URLs (tested code and checkpoints remain unchanged):
   and [Hugging Face](https://huggingface.co/safffrron/25M2111-Week05-Compression20-Submission01),
   HF revision `ae12a46a9472bd7a582287135de02388f5ad6656`.
 
+Before form submission the owner confirmed no Week05 form had yet been sent
+and authorized correcting stale public README status. CS6013 commit `205ffa5`
+updates only the root README, both Week05 submission READMEs and their two
+source-manifest README hashes/status fields. All 27/37 listed file hashes were
+checked respectively; executable files and Week01/02 trees are unchanged from
+the evaluated code. Source README templates in the research repository match.
+HF remains the exact verified payload with no added model card or code files.
+
 The owner can now mark the local eval.sh verification field Yes and submit the
 corresponding Week05 entries. No Google Form submission has been performed or
 confirmed here. Freeze the tested submission folders and HF payloads; no reupload
