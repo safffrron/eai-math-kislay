@@ -1,9 +1,62 @@
 # Week 5 submission compatibility audit
 
-Reviewed 2026-09-13. **10% model uploaded/hash-verified; 20% protect-down trial
-authorized for publication. Neither has a reported official eval.sh pass or
+Reviewed 2026-09-13. **Both models uploaded/hash-verified. First official runs
+passed restoration but failed vLLM import; neither has an eval.sh pass or
 confirmed form receipt.** Week 1/2 remain frozen. This is an operational code/packaging
 record, not the course's midterm/endterm project report.
+
+## First official runs: CUDA binary mismatch, not an accuracy result
+
+The owner's logs confirm HF20% upload revision
+`ae12a46a9472bd7a582287135de02388f5ad6656` with the expected
+1,709,568,267 bytes and SHA256
+`c188ad0e9ab98647539ad2dfdea28dacf3830d3e2cfbfd4aab379ab8317d3fce`.
+Both official runs passed naming/layout/download, measured size_frac0.097924
+and0.197568 respectively, and reconstructed723 tensors into9 BF16 shards with
+the expected hashes, tied head and zero visual state. Neither reached question
+evaluation. Both receipts correctly said `verified: false`.
+
+The full server traceback ends at `vllm/platforms/cuda.py: import vllm._C`,
+raising `ImportError: libcudart.so.13 ... No such file or directory`. The
+course dependency file pins torch to its cu129 index but leaves vLLM0.22.0 on
+PyPI; the installed extension requires CUDA13. This is not the submitted
+decoder (which already succeeded), not GPU contention, and not a model-quality
+result. A similar upstream report is
+[vLLM issue44335](https://github.com/vllm-project/vllm/issues/44335).
+
+The launcher now adds exactly one local dependency-source entry to the cloned
+course `pyproject.toml`, under `[tool.uv.sources]`: official **vLLM0.22.0+cu129**
+for Linux x86_64. The URL was read from the
+[official release index](https://wheels.vllm.ai/0.22.0/cu129/vllm/) and checked
+available (HTTP200;472,995,605 bytes):
+`https://wheels.vllm.ai/0b3ba88f165976e77ca5e6a7a3f5bba4562b80af/vllm-0.22.0%2Bcu129-cp38-abi3-manylinux_2_28_x86_64.whl`.
+This matches the TA's stated vLLM0.22.0+cu129 setup. We do **not** install
+CUDA13 globally, symlink different CUDA major-version libraries, edit eval.sh,
+change its model/prompt/grader, or change any submission/HF weights.
+
+The dependency-source override is explicit in `dependency-source-change.json`
+and the final receipt, including original/patched pyproject hashes and the
+unchanged eval.sh hash. Before any model download/restoration, the launcher now
+runs the course `uv sync --extra cuda129`, imports `vllm._C` and the complete
+API-server module, checks torch CUDA12.9/vLLM0.22.0+cu129 and performs a one-element
+GPU operation. Failure stops before redoing model work. This is still not a
+claim that the full evaluation will pass on Pandu; the corrected GPU run is
+pending. The official script's subsequent uv sync preserves the explicit source.
+The correction touches only the isolated local course environment, not eai,
+CS6013 submission files, or already uploaded checkpoints. No reupload is needed.
+
+Resume with `git pull --ff-only`, then the same commands:
+`python scripts/192_verify_week5_eval.py 10 1` and
+`python scripts/192_verify_week5_eval.py 20 1`, using GPU1 only if free.
+These are fresh official attempts, not changes to R40. uv reuses downloaded
+package caches. Do not mark the form verified until the corrected run succeeds.
+
+Token clarification: the hidden prompt belongs only to research-side launcher192.
+Neither submitted decompressor contains an input/token prompt. The official
+evaluator requires the operator's own GitHub username/token for repository
+download; on the TA side those are their credentials configured once in the
+environment. Our decoder needs only the locally downloaded checkpoint path,
+never the student's token or internet access.
 
 ## Budget extension completed; strict classification and official verification
 
