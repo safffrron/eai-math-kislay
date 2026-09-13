@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Queue a separate R40 budget extension; never invalidate the main R40 run."""
+"""Run the budget extension on explicitly selected GPUs, independently of R40."""
 import argparse
 import contextlib
 import fcntl
@@ -28,6 +28,31 @@ def stop(signum, frame):
 def write(path, data):
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix('.partial'); tmp.write_text(json.dumps(data, indent=2)+'\n'); tmp.replace(path)
+
+
+@contextlib.contextmanager
+def runner_locks(wait_for_round40=False):
+    # Separate output trees mean R40 and this suite need not serialize. Protect
+    # only against two budget runners writing the same artifacts/results.
+    lock = Path('.work/week05-budget/runner.lock')
+    lock.parent.mkdir(parents=True, exist_ok=True)
+    with contextlib.ExitStack() as stack:
+        handle = stack.enter_context(lock.open('a'))
+        try:
+            fcntl.flock(handle, fcntl.LOCK_EX|fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise RuntimeError('Another Week5 budget runner is active; do not launch a duplicate.') from None
+        if wait_for_round40:
+            old = Path('.work/r40/runner.lock'); old.parent.mkdir(parents=True, exist_ok=True)
+            round40 = stack.enter_context(old.open('a'))
+            print('Explicit --wait-for-round40: waiting for the main R40 runner.', flush=True)
+            while True:
+                try:
+                    fcntl.flock(round40, fcntl.LOCK_EX|fcntl.LOCK_NB)
+                    break
+                except BlockingIOError:
+                    time.sleep(30)
+        yield
 
 
 class Runner:
@@ -145,16 +170,22 @@ class Runner:
         print(json.dumps(report, indent=2), flush=True)
 
 
-if __name__ == '__main__':
+def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('gpus', help='Physical GPU IDs, e.g. 2,3')
+    p.add_argument('gpus', help='Free physical GPU IDs, e.g. 0,1. Choose GPUs not assigned to the ongoing R40 run.')
+    p.add_argument('--wait-for-round40', action='store_true', help='Optionally queue behind R40 when reusing its GPUs')
     args = p.parse_args(); gpus = args.gpus.split(',')
     if not gpus or any(not g.isdigit() for g in gpus) or len(set(gpus))!=len(gpus): p.error('Use unique physical GPU IDs')
     signal.signal(signal.SIGINT, stop); signal.signal(signal.SIGTERM, stop)
-    lock = Path('.work/r40/runner.lock'); lock.parent.mkdir(parents=True, exist_ok=True)
-    with lock.open('w') as handle:
-        print('Waiting for the main R40 runner to release its lock; no interruption/GPU overlap.', flush=True)
-        while True:
-            try: fcntl.flock(handle, fcntl.LOCK_EX|fcntl.LOCK_NB); break
-            except BlockingIOError: time.sleep(30)
+    with runner_locks(args.wait_for_round40):
+        print(f'[W5 BUDGET] physical GPUs {args.gpus}; independent output directory. '
+              'CPU packing/restoration precedes GPU evaluation.', flush=True)
         Runner(gpus).execute()
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except KeyboardInterrupt:
+        print('\nBudget extension stopped by user; completed work retained. Main R40 was not touched.', flush=True)
+        sys.exit(130)

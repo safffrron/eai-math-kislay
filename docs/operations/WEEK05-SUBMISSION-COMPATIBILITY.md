@@ -38,7 +38,10 @@ The separate R40 budget extension does not change or restart its78-stage run:
   protect down-projection, or spread across depth. Deduplicate identical choices.
 - Aim for1.710GB, leaving18MB for overhead; measure actual complete files with
   the same exact lossless codec. No silent GDN downgrade or forced size pass.
-- `187_run_week5_budget.py 2,3`: waits for the R40 runner lock, then builds,
+- `187_run_week5_budget.py 0,1`: runs independently on the explicitly selected
+  free GPUs while R40 can continue on other GPUs. A budget-specific lock blocks
+  duplicate budget runners only. Add `--wait-for-round40` to opt into queuing
+  when reusing R40's GPUs. The script builds,
   restores eligible models and Week2 comparison, evaluates gate/dev, freezes
   two nominees and compares main560 with Week2. Full vocabulary, BF16,
   TA prompt and32000-token/T1/Qwen sampling knobs, seed42 per request.
@@ -56,11 +59,11 @@ cd ~/projects/eai-math-kislay
 git pull --ff-only
 conda activate eai
 unset CUDA_VISIBLE_DEVICES
-python scripts/187_run_week5_budget.py 2,3
+python scripts/187_run_week5_budget.py 0,1
 ```
 
 Return `experiments/weekly/week05/runtime/budget/final-evidence.json` afterwards.
-Estimated local screening is several hours after R40 releases its lock, not
+Estimated local screening is several hours after starting, not
 a measured runtime; hardware/generation lengths and eligible-arm count vary.
 
 ## Week05 10% code package and uploader
@@ -90,7 +93,13 @@ Published the **code folder only** to CS6013 main at `6fd87d3` on13 September.
 Week01/02 Git trees were verified unchanged (combined tree-list SHA256
 `92b3e91d1addca486fa316df935be488b7377ad73ab904697782c23f38e25af2`).
 Research implementation is `1625f1f`, with51 targeted tests passing.
-HF upload remains the owner's next command, not a completed action:
+The owner's subsequent upload log confirms the file was uploaded and its
+remote hash/size verified at HF revision
+`7823479e22ab70acc23641e42945ac1a68442c4d`,847,371,973 bytes, SHA256
+`d47a75531e1bfac0482606e705a3e7366c1e3494fa76b25c0cfcd391843f4338`.
+Form submission and TA-runtime serving validation remain unconfirmed.
+The uploader is idempotent for this identical file; no re-upload is necessary.
+Original upload command:
 
 ```bash
 cd ~/projects/eai-math-kislay
@@ -101,7 +110,13 @@ python scripts/190_upload_week5_hf.py
 ```
 
 Code: https://github.com/safffrron/CS6013/tree/main/25M2111/Week05/Compression_10/Submission01
-HF destination (not yet verified live): https://huggingface.co/safffrron/25M2111-Week05-Compression10-Submission01
+HF uploaded checkpoint: https://huggingface.co/safffrron/25M2111-Week05-Compression10-Submission01
+
+The user then interrupted the budget runner while it waited for R40's old
+global lock; no budget stage had started and R40 was untouched. The default
+global wait was unnecessarily restrictive for free GPUs0/1 and has been
+replaced with the independent budget lock described above. CPU/RAM/disk are
+still shared between concurrent suites; this does not claim hardware isolation.
 
 ## Owner decisions and current work
 

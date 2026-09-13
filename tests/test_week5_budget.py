@@ -65,3 +65,41 @@ def test_import_entrypoints_without_vllm():
     for name in ('186_build_week5_budget','187_run_week5_budget','188_eval_week5_budget'):
         spec=importlib.util.spec_from_file_location(name,root/'scripts'/f'{name}.py')
         module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+
+
+def budget_runner():
+    path=Path(__file__).parents[1]/'scripts/187_run_week5_budget.py'
+    spec=importlib.util.spec_from_file_location('budget_runner',path)
+    module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+    return module
+
+
+def test_budget_can_run_while_round40_locked(tmp_path,monkeypatch):
+    import fcntl
+    monkeypatch.chdir(tmp_path)
+    module=budget_runner()
+    old=tmp_path/'.work/r40/runner.lock';old.parent.mkdir(parents=True)
+    with old.open('a') as handle:
+        fcntl.flock(handle,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        with module.runner_locks():
+            with pytest.raises(RuntimeError,match='Another Week5'):
+                with module.runner_locks():pass
+    with module.runner_locks():pass  # Own lock released on exit.
+
+
+def test_optional_round40_wait_and_interrupt_releases_lock(tmp_path,monkeypatch):
+    import fcntl
+    monkeypatch.chdir(tmp_path)
+    module=budget_runner()
+    old=tmp_path/'.work/r40/runner.lock';old.parent.mkdir(parents=True)
+    sleeps=[]
+    def interrupt(seconds):
+        sleeps.append(seconds)
+        raise KeyboardInterrupt
+    monkeypatch.setattr(module.time,'sleep',interrupt)
+    with old.open('a') as handle:
+        fcntl.flock(handle,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        with pytest.raises(KeyboardInterrupt):
+            with module.runner_locks(True):pass
+        with module.runner_locks():pass
+    assert sleeps==[30]
