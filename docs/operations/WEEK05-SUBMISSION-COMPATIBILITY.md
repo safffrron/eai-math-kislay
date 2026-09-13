@@ -1,8 +1,119 @@
 # Week 5 submission compatibility audit
 
-Reviewed 2026-09-13. **Candidates selected for staging; no Week-5 model uploaded
-or submitted.** Week 1/2 remain frozen. This is an operational code/packaging
+Reviewed 2026-09-13. **10% model uploaded/hash-verified; 20% protect-down trial
+authorized for publication. Neither has a reported official eval.sh pass or
+confirmed form receipt.** Week 1/2 remain frozen. This is an operational code/packaging
 record, not the course's midterm/endterm project report.
+
+## Budget extension completed; strict classification and official verification
+
+The two user-supplied logs show a clean Ctrl-C during spread-depth main, followed
+by a successful resume on GPUs2,3. Final status is
+`LOCAL_SCREEN_COMPLETE_NOT_SUBMITTED`. No remaining budget stage needs rerunning.
+Completed build/evaluation outputs were reused. The restart changed GPU IDs,
+not the intended model/prompt/sampling contract; this does not prove bitwise
+invariance across GPU scheduling. Raw supplied summary is retained in
+[week05-budget-evidence.json](week05-budget-evidence.json), outside runtime paths
+to avoid another untracked-file `git pull` collision on Pandu.
+
+| Candidate | Gate /100 | Dev /100 | Main /560 | Main truncations | size_frac |
+|---|---:|---:|---:|---:|---:|
+| Matched Week2 control |90|37|507|21|not a new submission |
+| min_change |92|36|not promoted|—|0.1975352884 |
+| protect_down |95|36|507|4|0.1975684389 |
+| spread_depth |94|39|501|4|0.1975609498 |
+
+All three new hybrid containers pass both actual physical accounting and the
+TA tensor-byte calculation. Protect-down:1,709,568,267 physical bytes,
+1,709,510,011 counted tensor bytes,18,431,733 physical-byte margin below our
+conservative1,728,000,000 ceiling. SHA256:
+`c188ad0e9ab98647539ad2dfdea28dacf3830d3e2cfbfd4aab379ab8317d3fce`.
+
+Interpretation: keeping down projections at4-bit is a useful compliant trial,
+not a newly established accuracy frontier. It gains5 gate answers, loses1 dev
+answer and ties main exactly. The main truncation drop21→4 (81% fewer) has
+**not** become additional correct answers overall. This reinforces the need
+to inspect wrong completed solutions, not optimize termination alone.
+Spread-depth's dev+2 did not transfer (main−6); min_change has no main result
+by the predeclared two-nominee funnel, not because it crashed. Paired flips,
+confidence intervals and detailed failure categories cannot be recovered from
+these aggregate counts. Main includes previously exposed questions and is not
+a fresh confirmatory holdout. Never pool gate/main as independent observations.
+All scores here use the existing eai/vLLM0.19.1 screen, not TA0.22.
+
+The owner explicitly authorized submitting protect-down despite its tie, as a
+new Week5 experimental20% entry. No x_gdn/R34 reserve is released. The unchanged
+Week2 control is comparison-only. New code template:
+`submissions/week05_compression20/`; exporter189 accepts `--target 20`, and
+uploader190 accepts `--target 20` with the exact selected hash and file size.
+The package includes portable compression stages plus an explicit packaging-only
+mode; full4B retraining through the exported wrapper has not been rerun.
+Published the new20% code folder at CS6013 commit `7cdbb4e`; HF20% upload and
+both official GPU verifications are still pending the owner's commands.
+Week01/02 and Week05/Compression_10 trees are unchanged (combined tree-list
+SHA256 `88d31483621023e5b4ea864337c9b917cd55d1d955aa7b82168ec7754c7abf07`).
+Local checks:23 targeted unit/package tests passed; the exported B decoder also
+passed a tiny native-Qwen GPTQ/quantized-embedding reconstruction with sockets
+and reference-weight loading denied, exact state tensors and exact logits.
+This is not a full-size vLLM0.22 capacity or accuracy test.
+
+New TA communications, supplied by the owner:
+
+- **size_frac determines the bucket; even0.2001 is40%, not20%.** We retain
+  conservative physical ceilings as additional guardrails, never round down or
+  count only a favorable subset of required tensors.
+- **The unmodified official eval.sh must pass locally before the Week5 form's
+  verification flag can be checked.** Uploads, offline reconstruction and our
+  local screening suite are not substitutes. If a form was already submitted,
+  first verify and then the owner resubmits with the flag.
+
+### Run the official evaluator on Pandu
+
+[`public-release/eval.sh`](https://github.com/apd10/CS6013Fall_ProjectEval/blob/public-release/eval.sh)
+was rechecked at commit `31e1a8dc7da23ca8d0ce7b6b8f008bb6a5dbaa64`.
+`192_verify_week5_eval.py` clones that unmodified release, creates one input row
+with the exact published Week05 URLs and invokes **bash eval.sh ... --week 5**.
+It does not replace the evaluator, edit its prompt/grader or sign an honor pledge.
+It uses a fresh workspace on each attempt, preventing stale success/restore
+reuse. Logs stay under `.work/week05-official/compression<TARGET>-*/evaluator/`.
+
+```bash
+cd ~/projects/eai-math-kislay
+conda activate eai
+git pull --ff-only
+unset CUDA_VISIBLE_DEVICES
+# uv is the course-required installer. Install only uv if it is absent:
+command -v uv >/dev/null || python -m pip install uv
+python scripts/190_upload_week5_hf.py --target 20
+# Choose ONE genuinely free physical GPU; replace 0 below if needed.
+python scripts/192_verify_week5_eval.py 10 0
+python scripts/192_verify_week5_eval.py 20 0
+```
+
+The launcher securely prompts for a GitHub read token if `GITHUB_TOKEN` is not
+already set; it is never written to our receipt. The official clone may retain
+an authenticated remote URL if interrupted, so keep its workdir/logs private
+and redact credentials before sharing. No Slack webhook is used. Internet is
+needed for initial source/checkpoint/dependency downloads; the model decoder
+itself is independently offline-capable.
+
+The official `uv sync` uses separate `.venv` directories, not the active research
+eai environment: TA Python3.12/vLLM0.22/cu129 versus research vLLM0.19.1. No
+package upgrades in eai, no R40 global lock, no change to ongoing GPU jobs.
+Each test uses one selected GPU at90% memory, max32 simultaneous sequences,
+30 public sample questions, default official sampling and32,000 output tokens.
+These are explicit supported resource overrides to avoid the Qwen/Mamba cache
+problem at the script's35% memory default. Host cu129 driver support remains a
+Pandu runtime test, not something verified on this Mac. Allow several GB of
+dependency downloads and roughly10GB temporary model storage per sequential test.
+
+Receipts: `experiments/weekly/week05/runtime/official-10-receipt.json` and
+`official-20-receipt.json`. Success requires official `status=ok`, nonzero
+evaluated questions, correct URLs/roll and size_frac within the selected bucket,
+plus exit0. **Neither is verified yet.** The public sample score measures local
+integration, not the hidden leaderboard. By default the official batch script
+stops its own server and removes its downloaded/reconstructed copies on success
+or failure; research checkpoints and original HF uploads remain untouched.
 
 ## Pandu preparation outcome and budget extension (13 September)
 
@@ -28,8 +139,8 @@ a demonstrated improvement over Week2, and their new complete-container sizes
 are unmeasured. Do not misstate all historical B models as oversized, or call
 a new B contender eligible based on its old `.ptz` byte count alone.
 
-The owner chooses **A-only for the immediate submission direction** unless a
-new compliant B contender is established. No upload/form submission has occurred.
+The owner initially chose A-only unless a compliant B contender was established;
+the completed-screen selection above supersedes that provisional direction.
 The separate R40 budget extension does not change or restart its78-stage run:
 
 - `186_build_week5_budget.py`: three AutoRound/retained-GPTQ hybrids. Change
@@ -86,7 +197,7 @@ a rerun of portable full-model training, or TA vLLM0.22 serving certification.
 The separate uploader `190_upload_week5_hf.py` verifies the selected A SHA and
 size, uploads only `model.safetensors`, checks remote LFS SHA/size, and refuses
 to overwrite a different remote model or remove unexpected repository files.
-It never creates a README or exposes B reserves. A successful upload writes a
+It never creates a README or exposes unselected B reserves. A successful upload writes a
 receipt under the ignored weekly runtime directory; it does not submit a form.
 
 Published the **code folder only** to CS6013 main at `6fd87d3` on13 September.

@@ -83,7 +83,25 @@ def main():
                    'basis':pack_tensor(torch.zeros(272,32),16)}
         payload = {'format':'eaimath-centroid-residual-v1','entries':entries,'aliases':aliases,
                    'keep_ids':torch.arange(64),'embedding_predictor':predictor}
-        write_container(payload,assets,root/'hf',target=10,candidate='native-test',effort='fast')
+        target=int(os.environ.get('EAIMATH_WEEK5_TARGET','10'))
+        if target==20:
+            # Exercise the B state_dict/GPTQ/selected-row route on the same
+            # native hybrid Qwen, not only a standalone tensor decoder.
+            from eaimath.pack import pack_rows,unpack_tensor
+            weight=linear.weight.detach().float(); outs,ins=weight.shape; group=16
+            chunks=weight.reshape(outs,-1,group)
+            scales=(chunks.abs().amax(-1).clamp_min(1e-6)/7).bfloat16()
+            codes=(chunks/scales.float().unsqueeze(-1)).round().clamp(-7,7).reshape(outs,ins)+8
+            entries[name+'.weight']={'kind':'gptq_codes','bits':4,'group':group,
+                'code_shape':(ins,outs),'zero_value':8,'scale':scales.T.contiguous(),
+                'packed':torch.from_numpy(pack_bits(codes.T.contiguous().numpy().astype(np.uint32),4))}
+            with torch.no_grad():linear.weight.copy_(decode_entry(entries[name+'.weight']))
+            rows=pack_rows(model.get_input_embeddings().weight.detach(),torch.arange(64),4,16)
+            entries[embed_name]=rows
+            with torch.no_grad():model.get_input_embeddings().weight[:64].copy_(unpack_tensor({**rows,'kind':'quant'}))
+            payload={'format':'eaimath-r09-v1','state_dict':entries,'aliases':aliases,
+                     'keep_ids':torch.arange(64),'embedding_predictor':predictor}
+        write_container(payload,assets,root/'hf',target=target,candidate='native-test',effort='fast')
         package=os.environ.get('EAIMATH_WEEK5_PACKAGE')
         if package:
             package=Path(package).resolve()
@@ -96,11 +114,12 @@ def main():
             env=dict(os.environ)
             env['PYTHONPATH']=os.pathsep.join(p for p in env.get('PYTHONPATH','').split(os.pathsep)
                 if p and Path(p).resolve()!=Path('src').resolve())
-            subprocess.run([sys.executable,str(package/'compress.py'),'--model_name','unused-reference',
-                '--checkpoint_path',str(source),'--output_path',str(root/'repacked'),
-                '--pack_learned',str(root/'learned.pt'),'--prepared_source'],cwd=package,env=env,check=True)
-            from eaimath.week5_container import read_container,assert_exact
-            reopened,_,_=read_container(root/'repacked');assert_exact(payload,reopened)
+            if target==10:
+                subprocess.run([sys.executable,str(package/'compress.py'),'--model_name','unused-reference',
+                    '--checkpoint_path',str(source),'--output_path',str(root/'repacked'),
+                    '--pack_learned',str(root/'learned.pt'),'--prepared_source'],cwd=package,env=env,check=True)
+                from eaimath.week5_container import read_container,assert_exact
+                reopened,_,_=read_container(root/'repacked');assert_exact(payload,reopened)
         # Any socket access or attempt to load reference model weights fails.
         with patch('socket.socket.connect', side_effect=AssertionError('Network access forbidden')), \
              patch.object(Qwen3_5ForConditionalGeneration,'from_pretrained',side_effect=AssertionError('Reference weights forbidden')):

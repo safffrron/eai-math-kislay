@@ -15,9 +15,16 @@ and **B AutoRound-200**, subject to the tighter size limit and offline/unmasked
 TA-serving tests. **Pandu subsequently verified A at847,371,973 bytes with offline
 BF16 restoration; AutoRound-200 is1,852,802,645 bytes and SIZE_REJECTED.** No new B
 candidate is yet certified below1,728,000,000 bytes and better than Week2.
-The budgeted AutoRound/MLP3 extension is unmeasured; do not add it to the ranking.
-Nothing is uploaded yet. The owner now authorizes best-A
-release, while x_gdn/R34 B reserves remain private.
+The budgeted extension now has three size-passing new B models at19.75–19.76%.
+Protect-down ties the matched Week2 main507/560, versus spread-depth501/560;
+gate95/100 and dev36/100 do not establish superiority. The owner explicitly
+selected protect-down for a trial20% release despite the tie. Its exact payload
+is1,709,568,267 bytes, SHA256
+`c188ad0e9ab98647539ad2dfdea28dacf3830d3e2cfbfd4aab379ab8317d3fce`.
+Keep these separate from historical masked-policy rankings. Details and raw
+evidence are in the compatibility audit linked above. A is now HF-uploaded and
+hash-verified; B publication is authorized. Both still require an official
+eval.sh pass before form verification. x_gdn/R34 B reserves remain private.
 
 ## Reading the list
 
