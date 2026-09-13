@@ -10,11 +10,11 @@ evaluator uses an 8.0585 GiB **text-only** denominator, not the full-HF research
 denominator below. Current bucket labels remain historical research labels,
 not submission certification. Its format discovery and serving vocabulary
 policy also differ. See the [compatibility audit](../operations/WEEK05-SUBMISSION-COMPATIBILITY.md)
-before selecting or uploading any contender. Week5 now stages **A R39 long-KD**
-and **B AutoRound-200**, subject to the tighter size limit and offline/unmasked
-TA-serving tests. **Pandu subsequently verified A at847,371,973 bytes with offline
-BF16 restoration; AutoRound-200 is1,852,802,645 bytes and SIZE_REJECTED.** No new B
-candidate is yet certified below1,728,000,000 bytes and better than Week2.
+before selecting or uploading any contender. Week5 selects **A R39 long-KD**
+and **B budget protect-down**. **Pandu verified A at847,371,973 bytes with offline
+BF16 restoration; the initial AutoRound-200 choice is1,852,802,645 bytes and
+SIZE_REJECTED under the new20% rule.** No new B candidate is yet certified
+below1,728,000,000 bytes and better than Week2 on the matched main screen.
 The budgeted extension now has three size-passing new B models at19.75–19.76%.
 Protect-down ties the matched Week2 main507/560, versus spread-depth501/560;
 gate95/100 and dev36/100 do not establish superiority. The owner explicitly
@@ -29,6 +29,9 @@ and0.197568. This is integration evidence, not a new accuracy frontier. The
 unchanged official script used an explicit vLLM0.22.0+cu129 dependency source.
 Ready for the owner's Week05 form submission; no form receipt confirmed.
 x_gdn/R34 B reserves remain private; tested submission files remain frozen.
+The owner has requested the same two entries for Track2; the final submission
+READMEs now explain prospective packed-weight CUDA computation and explicitly
+disclaim measured speedup or target-percentage VRAM from the BF16 eval.sh test.
 
 ## Reading the list
 
@@ -45,9 +48,11 @@ unchanged. R40 is built, not measured: no new candidate is ranked before results
 - Main means 560 questions, gate means 100. Neutral and Qwen columns are
   temperature1/thinking/32k but differ in top-p/top-k/presence penalty.
   Historical deterministic/rp1.20 scores are separated.
-- The current adopted size ceilings are A931,982,809 / B1,863,965,619 /
-  C3,727,931,238 bytes. Historical experiments used smaller ceilings. Candidate
-  status does not certify the eventual TA accounting interpretation.
+- Historical research size ceilings are A931,982,809 / B1,863,965,619 /
+  C3,727,931,238 bytes. These are not current submission ceilings: Week5 uses
+  strict TA size_frac and conservative complete-file ceilings A864,000,000 /
+  B1,728,000,000 bytes. Only explicitly measured Week5 packages are certified;
+  a historical B contender may fall into40% under the updated rules.
 - **RESERVE** means do not propose automatic submission. The user chooses any
   trial model. Before packaging, check actual retained files or reconstruct,
   hash and charge the complete representation, then smoke-test decompression.
@@ -59,7 +64,27 @@ unchanged. R40 is built, not measured: no new candidate is ranked before results
   excerpts reveal false negatives and malformed questions. Do not replace them
   with favorable hand corrections. See [failure review](../../experiments/rounds/r38_learned_representation/FAILURE-REVIEW.md).
 
-## B / 20% — 15-model watchlist
+## B / 20% — current submission-policy screen
+
+These four rows share the Week5 budget screen's full-vocabulary BF16 TA-style
+policy in research vLLM0.19.1. Do not merge them with the historical
+neutral/Qwen-policy table below or call them official hidden-test accuracy.
+Main560 and gate100 overlap; dev100 is exposed. No R40 main-suite results have
+been supplied, so its unmeasured training arms do not enter the leaderboard.
+
+| Model | Gate100 | Dev100 | Main560 | TA size_frac | Submission status |
+|---|---:|---:|---:|---:|---|
+| Week5 protect-down |95%|36%|507/560 =90.54%|0.197568|HF-uploaded, official sample verified; **Week5 ready**, form not confirmed |
+| Week2 R18 JSD-r8 control |90%|37%|507/560 =90.54%|not repackaged here|**Submitted Week2**, both tracks; same model replay, not a new submission |
+| Week5 spread-depth |94%|39%|501/560 =89.46%|0.197561|Size passing; not submitted, official eval.sh not run |
+| Week5 min-change |92%|36%|not promoted|0.197535|Size passing; not submitted, official eval.sh not run |
+
+Source: [budget evidence](../operations/week05-budget-evidence.json).
+Only protect-down is the selected B release; its same-score main tie does not
+establish equivalence problem by problem or on the hidden evaluation. The two
+official sample questions are a compatibility check, not leaderboard evidence.
+
+## B / historical research budget — 15-model watchlist
 
 Primary reserve: **x_gdn** for neutral T1/hard math. Secondary-policy reserve:
 **R34 mlp4_v24k**. We do not yet have 15 independently confirmed contenders
@@ -98,14 +123,17 @@ hart_gdn87.68 > gdn_kd86.61 > Week2 86.07 > gdn_state85.89 > R34 85.71%.
 R38 replays only the first and last of these, and R34 changes to86.79%.
 Do not combine those two invocations into a false exact rank for all six.
 
-If the aim is an informative trial while withholding both reference models,
-**R39 full-solution and AutoRound-200 are candidates to discuss**, with x_late a
+Historically, for an informative trial while withholding both reference models,
+**R39 full-solution and AutoRound-200 were candidates to discuss**, with x_late a
 less-tested alternative. R39 has fresh but inconclusive audit gains and loses
 both main policies; AutoRound has older, broader comparison evidence. There is
 no matched evidence ranking these two. This is not permission to submit or a
 claim they must score below the reserves on the hidden grader. A known fresh
 regression such as x_early should not be selected just because its main score
 looks close. Preserve a frozen model/version and local score for any trial.
+This historical advice is superseded for Week5: AutoRound-200 failed the stricter
+size test, and the owner chose its budget protect-down derivative instead.
+None of the reserve entries is automatically certified as current20% eligible.
 
 Sources: [R39](../../experiments/rounds/r39_horizon_residual/reviewed-evidence.json),
 [R38](../../experiments/rounds/r38_learned_representation/reviewed-evidence.json),
@@ -118,11 +146,12 @@ Sources: [R39](../../experiments/rounds/r39_horizon_residual/reviewed-evidence.j
 
 The first five rows use R39 neutral T1; the last four are R38 signal24 diagnostics.
 Signal is nested in gate, not independent confirmation. R39 numeric audit and
-R38 broad Omni are explicitly different populations. No A submission exists.
+R38 broad Omni are explicitly different populations. No A form submission is
+confirmed yet; long-KD is now uploaded and verified for the planned Week5 entry.
 
 | Model | Physical MB | R39 gate100 | R39 exposed dev100 | Other evidence | Status |
 |---|---:|---:|---:|---|---|
-| R39 long KD |900.750|24%|7%|Numeric audit67/300=22.33%;68/300=22.67%|**Provisional A research reserve**; same-run +17/+21 audit answers |
+| R39 long KD |900.750 research /847.372 Week5|24%|7%|Numeric audit67/300=22.33%;68/300=22.67%|**Week5 ready**, exact lossless re-encoding uploaded and official sample verified; form not confirmed |
 | R39 long KD + answer CE |900.753|20%|14%|No fresh audit|Retain stronger dev trade-off, not broadly dominated |
 | R39 short KD |900.751|19%|11%|No fresh audit|Matched continued-training/horizon control |
 | R39 long CE + rank16 GDN |919.277|19%|13%|18.48MB extra tensor payload, no win over CE alone|Retain experiment identity; deprioritize rank escalation |
@@ -137,8 +166,12 @@ Four R39 endpoints enter without deleting the earlier controls. Long KD has
 `6a3b5dd4c5e4cce80278c63b6fc92bae41a1152b3cd5ae0b25ff7592b9d9b8d1`.
 Other exact hashes/costs are in the R39 training reports in
 [reviewed evidence](../../experiments/rounds/r39_horizon_residual/reviewed-evidence.json).
-It is not a submission-ready accuracy claim: audit truncation still65.67%,
-and dev does not improve. No independent audit of short/CE/residual yet.
+The research SHA above is not the re-encoded Week5 file SHA. The latter is
+`d47a75531e1bfac0482606e705a3e7366c1e3494fa76b25c0cfcd391843f4338`;
+847,371,973 physical bytes, official size_frac0.097924, exact representation
+roundtrip and BF16 restore verified. This operational eligibility does not
+improve its research scores: audit truncation remains65.67%, and dev does not
+improve. No independent audit of short/CE/residual yet.
 The1,077.115MB R38 two-bit bridge scores4/24 and23/100 but is **not A**; keep
 as a compression-path diagnostic, not a tenth A contender.
 

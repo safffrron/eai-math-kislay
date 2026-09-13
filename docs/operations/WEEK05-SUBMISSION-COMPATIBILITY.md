@@ -49,6 +49,19 @@ checked respectively; executable files and Week01/02 trees are unchanged from
 the evaluated code. Source README templates in the research repository match.
 HF remains the exact verified payload with no added model card or code files.
 
+The owner subsequently authorized the Track2 explanation before form submission.
+CS6013 commit `9df1c7f` adds it to both Week05 READMEs and the root overview,
+with matching README manifest hashes. The explanation proposes fused per-tile
+codebook lookup/dequantization and matrix multiplication on packed weights. It
+explicitly distinguishes potential weight-memory savings from the current full
+BF16 serving path, does not assume native three-bit arithmetic, and does not
+claim lossless archive coding alone provides acceleration. No speedup or target
+percentage of device memory has been measured. Code, dependencies, checkpoints
+and earlier-week files remain unchanged. The same URLs can be nominated for
+Track2 under the supplied course clarification; form submission is still not
+confirmed. The maintained shortlist now separates strict Week5 eligibility from
+historical A/B research-budget rankings and marks both selected entries ready.
+
 The owner can now mark the local eval.sh verification field Yes and submit the
 corresponding Week05 entries. No Google Form submission has been performed or
 confirmed here. Freeze the tested submission folders and HF payloads; no reupload

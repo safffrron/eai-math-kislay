@@ -74,6 +74,36 @@ evaluator's prompt and verifier; this README does not override them.
   development36/100, main507/560. Main ties the matched Week2 control507/560;
   truncations fall21→4. Not a proven accuracy gain or a hidden-test result.
 
+## Track 2: potential CUDA inference acceleration
+
+The same released checkpoint can be nominated for Track 2 under the course's
+clarification that a CUDA acceleration implementation is not required, but a
+credible acceleration path must be explained.
+
+Our underlying representation has calibrated mixed-bit weights: 51 MLP gate/up
+matrices use three-bit grids, while down projections retain four-bit grids;
+GDN, attention and embedding entries retain their fitted source precision. A
+CUDA implementation could retain packed codes/scales on the GPU and dispatch
+matrix-specific kernels. Each kernel would unpack and dequantize only the tile
+being consumed, then feed BF16/FP16 tensor-core matrix multiplication, instead
+of expanding the entire matrix in device memory. This can reduce resident weight
+storage and weight-memory traffic, particularly during bandwidth-bound decoding.
+Three-bit codes require explicit bit extraction, not assumed native three-bit
+tensor-core arithmetic. Four-bit paths can use an appropriate packed-weight
+implementation where its layout and quantization semantics match.
+
+The outer lossless stream codec is decoded once at loading; it is not a claim
+that zlib/LZMA accelerates matrix multiplication. Scales, protected tensors,
+predictive embedding state, reconstructed full-vocabulary embeddings and kernel
+workspace must all count toward actual device memory.
+
+**Implementation and evidence boundary:** the submitted decompressor currently
+exports a full BF16 model for the official evaluator. It does not implement the
+proposed packed-weight CUDA kernels, and our eval.sh pass establishes neither a
+CUDA speedup nor a 20% device-memory footprint. Mixed-bit dispatch, unpacking
+overhead and batch size can offset bandwidth savings. Latency, throughput and
+peak VRAM would need separate measurement against the same BF16 baseline.
+
 ## Reproduce compression
 
 Compression training is separate from offline decompression and requires local

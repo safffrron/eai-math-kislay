@@ -58,6 +58,36 @@ course evaluator and uses the evaluator operator's credentials, not the
 student's token. Local verification is complete; a Google Form receipt is
 separate and is not asserted by this README.
 
+## Track 2: potential CUDA inference acceleration
+
+The same released checkpoint can be nominated for Track 2 under the course's
+clarification that a CUDA acceleration implementation is not required, but a
+credible acceleration path must be explained.
+
+Our underlying representation uses packed three-level/eight-level weight codes
+and learned BF16 centroids, with protected higher-precision parameters. A CUDA
+implementation could keep codes and small codebooks resident on the GPU, unpack
+codes and gather centroids per matrix tile, then feed reconstructed tiles directly
+to BF16/FP16 tensor-core matrix multiplication. Fusing this lookup with matrix
+multiplication avoids materializing a complete dense weight matrix in GPU memory
+and can reduce weight-memory traffic, especially during bandwidth-bound decoding.
+This is not a claim that the GPU has native ternary or three-bit tensor cores.
+Protected tensors, centroid tables, embedding state and kernel workspace must
+all be included in runtime memory accounting.
+
+The outer lossless stream codec is an on-disk packaging step. It would be decoded
+once at loading to obtain the packed representation; it is not itself an
+inference acceleration technique. Reconstructed full-vocabulary embeddings and
+any cached dense tensors also count toward actual device memory.
+
+**Implementation and evidence boundary:** the submitted decompressor currently
+exports a full BF16 model for the official evaluator. It does not implement the
+proposed packed-weight CUDA kernels, and our eval.sh pass establishes neither a
+CUDA speedup nor a 10% device-memory footprint. Kernel lookup/unpacking overhead,
+batch size, and the share of protected weights determine whether the proposed
+implementation is faster; latency, throughput and peak VRAM would need separate
+measurement against the same BF16 baseline.
+
 ## Reproduce compression from a local base
 
 Compression is a training job; decompression above never runs training.
