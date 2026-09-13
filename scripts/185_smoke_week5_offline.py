@@ -4,6 +4,8 @@ import importlib.util
 import json
 import os
 import tempfile
+import subprocess
+import sys
 from pathlib import Path
 from unittest.mock import patch
 
@@ -82,6 +84,23 @@ def main():
         payload = {'format':'eaimath-centroid-residual-v1','entries':entries,'aliases':aliases,
                    'keep_ids':torch.arange(64),'embedding_predictor':predictor}
         write_container(payload,assets,root/'hf',target=10,candidate='native-test',effort='fast')
+        package=os.environ.get('EAIMATH_WEEK5_PACKAGE')
+        if package:
+            package=Path(package).resolve()
+            sys.path.insert(0,str(package))
+            from decompression.restore import reconstruct
+            # Exercise the actual exported CLI in a fresh process without the
+            # research src on PYTHONPATH. Preserve only the optional native
+            # Transformers test installation supplied by the caller.
+            torch.save(payload,root/'learned.pt')
+            env=dict(os.environ)
+            env['PYTHONPATH']=os.pathsep.join(p for p in env.get('PYTHONPATH','').split(os.pathsep)
+                if p and Path(p).resolve()!=Path('src').resolve())
+            subprocess.run([sys.executable,str(package/'compress.py'),'--model_name','unused-reference',
+                '--checkpoint_path',str(source),'--output_path',str(root/'repacked'),
+                '--pack_learned',str(root/'learned.pt'),'--prepared_source'],cwd=package,env=env,check=True)
+            from eaimath.week5_container import read_container,assert_exact
+            reopened,_,_=read_container(root/'repacked');assert_exact(payload,reopened)
         # Any socket access or attempt to load reference model weights fails.
         with patch('socket.socket.connect', side_effect=AssertionError('Network access forbidden')), \
              patch.object(Qwen3_5ForConditionalGeneration,'from_pretrained',side_effect=AssertionError('Reference weights forbidden')):

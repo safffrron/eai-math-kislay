@@ -63,6 +63,29 @@ Return `experiments/weekly/week05/runtime/budget/final-evidence.json` afterwards
 Estimated local screening is several hours after R40 releases its lock, not
 a measured runtime; hardware/generation lengths and eligible-arm count vary.
 
+## Week05 10% code package and uploader
+
+The code-only template is `submissions/week05_compression10/`.
+`189_prepare_week5_submission.py` exports a self-contained `Submission01`
+folder, including the required compression/decompression entrypoints, minimal
+runtime dependencies and the actual R14/R38/R39 training implementations.
+Frozen training data is a separate input to retraining; it is not needed by
+decompression and must not be included in the public HF checkpoint.
+`191_prepare_week5_calibration.py` gathers only the local training inputs and
+already charged token/predictor side information, without uploading anything.
+
+The exported package passed CLI/import tests and a tiny native Qwen test with
+network access/reference-model loading denied during restoration: text weights,
+zero visual weights and logits were exact. Its explicit packaging CLI also
+round-tripped the learned representation in a fresh process. This is **not**
+a rerun of portable full-model training, or TA vLLM0.22 serving certification.
+
+The separate uploader `190_upload_week5_hf.py` verifies the selected A SHA and
+size, uploads only `model.safetensors`, checks remote LFS SHA/size, and refuses
+to overwrite a different remote model or remove unexpected repository files.
+It never creates a README or exposes B reserves. A successful upload writes a
+receipt under the ignored weekly runtime directory; it does not submit a form.
+
 ## Owner decisions and current work
 
 The user has authorized proceeding without TA replies: treat the new text-only
