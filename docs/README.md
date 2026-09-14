@@ -7,18 +7,21 @@ source of truth.
 
 ## Navigation
 
-Latest review: [Round 39](../experiments/rounds/r39_horizon_residual/ROUND.md),
-complete55 stages/30.8h. Provisional matched numeric-audit A gain; mixed B
-full-solution contender and untrained prefix-repair contrast. Supplied raw
-failures are now [reviewed](../experiments/rounds/r39_horizon_residual/FAILURE-REVIEW.md).
-Next suite: [Round 40](../experiments/rounds/r40_assignment_data_frontier/ROUND.md),
-five A and three B arms,78 stages; built, not measured.
+Latest review: [Round 40](../experiments/rounds/r40_assignment_data_frontier/ROUND.md),
+eight completed training arms/49 evaluations. A solution-CE38.83% and hidden
+KD35.33% beat the matched parent22.17% on fresh numeric DeepMath; B unchanged.
+New packages require current TA-size measurement. Supplied failures are
+[reviewed](../experiments/rounds/r40_assignment_data_frontier/FAILURE-REVIEW.md).
+[R1–40 global retrospective](research/POST-R40-GLOBAL-RETROSPECTIVE.md) identifies
+the productive learned-A direction and remaining data/objective limitations.
+No next suite or narrative checkpoint has been built by this review.
 
 - [`HANDOFF.md`](HANDOFF.md): current factual handoff and retained frontier.
 - [Week 5 submission compatibility](operations/WEEK05-SUBMISSION-COMPATIBILITY.md):
   new TA entrypoints, offline reconstruction, text-only size accounting and
-  serving-policy differences; A long-KD/B AutoRound-200 staged candidates,
-  offline preparation built, no Week5 model submitted.
+  serving-policy differences; A R39 long-KD/B budget protect-down uploaded and
+  official sample verified. AutoRound-200 was size-rejected; form receipt is
+  not confirmed. The submission files remain frozen.
 - [Candidate shortlist](planning/CANDIDATE-SHORTLIST.md): per-bucket top-model
   watchlists, evaluation contexts, reserves/trial alternatives and submissions;
   maintained after every round, without padding lists or mixing policies.

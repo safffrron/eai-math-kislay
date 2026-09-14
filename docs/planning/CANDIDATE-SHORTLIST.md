@@ -1,6 +1,6 @@
 # Retained candidate shortlist
 
-Updated after R39 response review and Week5 verification, **14 September 2026**. Maintain this
+Updated after R40 response review and Week5 verification, **15 September 2026**. Maintain this
 file after every round alongside the experiment trees. Purpose: distinguish
 the best research model from an optional close-competitor submission. Nothing
 here authorizes uploading or replacing a frozen weekly submission.
@@ -39,7 +39,8 @@ R39's [response review](../../experiments/rounds/r39_horizon_residual/FAILURE-RE
 supports A's provisional audit gain after clustering repeated seeds by question
 (+6.33pp,95% bootstrap interval+3.50 to+9.33pp), but wrong finished answers also
 increase37→72. B's interval includes zero; reserve/trial designations below are
-unchanged. R40 is built, not measured: no new candidate is ranked before results.
+unchanged historically. R40 is now complete; the same-run panels below supersede
+its former unmeasured status without overwriting prior observations.
 
 - Do not sort one leaderboard across buckets, benchmarks or decoding policies.
   A slot number below is a watchlist identifier, **not a statistically established
@@ -69,8 +70,8 @@ unchanged. R40 is built, not measured: no new candidate is ranked before results
 These four rows share the Week5 budget screen's full-vocabulary BF16 TA-style
 policy in research vLLM0.19.1. Do not merge them with the historical
 neutral/Qwen-policy table below or call them official hidden-test accuracy.
-Main560 and gate100 overlap; dev100 is exposed. No R40 main-suite results have
-been supplied, so its unmeasured training arms do not enter the leaderboard.
+Main560 and gate100 overlap; dev100 is exposed. R40's separate masked-policy
+results below must not be inserted into this full-vocabulary submission panel.
 
 | Model | Gate100 | Dev100 | Main560 | TA size_frac | Submission status |
 |---|---:|---:|---:|---:|---|
@@ -83,6 +84,44 @@ Source: [budget evidence](../operations/week05-budget-evidence.json).
 Only protect-down is the selected B release; its same-score main tie does not
 establish equivalence problem by problem or on the hidden evaluation. The two
 official sample questions are a compatibility check, not leaderboard evidence.
+
+## R40 same-run audit and shortlist update
+
+Fresh numeric DeepMath300, seeds4010/4020; neutral T1/thinking32,768 with
+research vocabulary masking. Not the R39 Omni population or official TA test.
+No R40 model has been submitted or certified under current TA-size ceilings.
+
+| A contender | R40 gate /100 | Dev /100 | Audit /300 by seed | Mean audit | Retention / submission |
+|---|---:|---:|---|---:|---|
+| **R40 diverse solution CE** |18|20|129 /104|**38.83%**|Provisional new A reference; raw900,752,547B, final package unchecked |
+| **R40 hidden KD** |24|14|113 /99|**35.33%**|Co-retain; CE advantage over hidden inconclusive; raw900,749,367B |
+| R39 answer CE |—|—|67 /82|24.83%|New same-audit control; raw900.753MB |
+| **R39 long KD** |26|8|69 /64|22.17%|**Week5 ready**, exact847,371,973B package verified; form not confirmed |
+| R39 short KD |—|—|48 /44|15.33%|Same-audit horizon control |
+| R40 diverse KD |20|17|not nominated|—|Keep missing causal control; raw900,750,003B |
+| R40 block QAT |20|13|not nominated|—|One-pass recipe does not earn expansion; raw900,750,647B |
+| R40 repeat KD |16|12|not nominated|—|Matched extra-update control; raw900,749,367B |
+
+CE/hidden paired audit gains versus parent: +16.67pp[12.33,21.00] and
++13.17pp[9.33,17.00]. CE-minus-hidden interval[−0.17,+7.17]pp. Keep both
+instead of claiming a strict rank. Five new A endpoints bring the tracked
+history to14, but not14 strong eligible competitors. Existing nine endpoints
+remain in their original R38/39 panel below.
+
+| B contender | Neutral main /560 | Qwen main /560 | Audit /300 by seed | Mean audit | Disposition |
+|---|---:|---:|---|---:|---|
+| **x_gdn** |495|513|228 /232|**76.67%**|Neutral/hard-math reserve unchanged; size package unchecked for current20% |
+| R39 full-solution adapter |503|512|223 /235|76.33%|Mixed trial; no clear fresh advantage |
+| R40 full uniform |499|512|227 /226|75.50%|Secondary trial only; no demonstrated win |
+| R40 full balanced |492|512|220 /212|72.00%|Audit regression; deprioritize this27-hard-ID recipe |
+| R40 repair balanced |496|—|not nominated|—|Gate88/dev23; no fresh promotion |
+
+All three new B packages are1,857,143,781 raw charged bytes, above current
+TA1,728,000,000. Do not confuse their historical research eligibility with
+the verified Week5 protect-down package. New arms supplement the historical
+15-model watchlist; they do not automatically displace stronger reserves.
+Sources: [R40 evidence](../../experiments/rounds/r40_assignment_data_frontier/reviewed-evidence.json),
+[review](../../experiments/rounds/r40_assignment_data_frontier/ROUND.md).
 
 ## B / historical research budget — 15-model watchlist
 
@@ -142,12 +181,14 @@ Sources: [R39](../../experiments/rounds/r39_horizon_residual/reviewed-evidence.j
 [R34](../../experiments/rounds/r34_resolved_precision/archived-summary.json),
 [Week1](../weekly/WEEKLY-CHECKPOINT-1.md), [Week2](../weekly/WEEKLY-CHECKPOINT-2.md).
 
-## A / 10% — nine endpoints, not ten viable competitors
+## A / historical R38–39 panel — nine endpoints
 
 The first five rows use R39 neutral T1; the last four are R38 signal24 diagnostics.
 Signal is nested in gate, not independent confirmation. R39 numeric audit and
 R38 broad Omni are explicitly different populations. No A form submission is
 confirmed yet; long-KD is now uploaded and verified for the planned Week5 entry.
+The R40 panel above adds five endpoints and new audits of R39 short/answer CE;
+“no fresh audit” below describes the original R39-only evidence, not today's status.
 
 | Model | Physical MB | R39 gate100 | R39 exposed dev100 | Other evidence | Status |
 |---|---:|---:|---:|---|---|
@@ -171,7 +212,8 @@ The research SHA above is not the re-encoded Week5 file SHA. The latter is
 847,371,973 physical bytes, official size_frac0.097924, exact representation
 roundtrip and BF16 restore verified. This operational eligibility does not
 improve its research scores: audit truncation remains65.67%, and dev does not
-improve. No independent audit of short/CE/residual yet.
+improve in that original R39 comparison. R40 now audits short/CE on its separate
+DeepMath population; the residual still has no such confirmation.
 The1,077.115MB R38 two-bit bridge scores4/24 and23/100 but is **not A**; keep
 as a compression-path diagnostic, not a tenth A contender.
 

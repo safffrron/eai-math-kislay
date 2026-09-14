@@ -277,10 +277,10 @@ FIELDS: list[dict] = [
                 },
                 {
                     "label": "Global discrete control with rotating latent-weight updates (R40)",
-                    "status": "BUILT",
+                    "status": "OPEN",
                     "bucket": "A/B",
                     "note": "A rotates one native layer's latent weights through whole-model KD, all centroids globally trained; compare fresh data, repeat control and final-hidden-state KD. B removes full/repair intersection and balances hard/anchor strata. No extra inference controller or uncharged state.",
-                    "gate": "NOT RUN.78 stages; physical code changes and paired fresh DeepMath outcomes decide. R39 constraint-loss examples motivate the hypothesis but are not training data or proof of a stability mechanism. Keep actual novelty claims separate from borrowed QAT/distillation ingredients.",
+                    "gate": "R40 MEASURED: rotating-QAT gate20/dev13, no audit; only~0.012% MLP/GDN code changes per-matrix mean, so broad discrete-learning hypothesis remains open. Fresh-data CE/hidden A38.83%/35.33% vs parent22.17% on matched new DeepMath; provisional recipe gain, not isolated hidden/data causality or novelty. B27/28 hard IDs remains underpowered; balanced audit72% vs x_gdn76.67%. Next change useful data/trajectory fidelity, not another cold proxy. Raw A/B packages need current TA-size audit.",
                 },
                 {
                     "label": "Paired-trajectory disturbance compensation (R35)",

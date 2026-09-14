@@ -1,6 +1,185 @@
 # Round 40 — global assignment learning and independent hard-example recovery
 
-Status: **running; block-QAT OOM repaired — 13 September 2026**. Follows the
+Status: **COMPLETE — reviewed 15 September 2026. Strong matched A audit gain;
+B reserve unchanged; current TA-size eligibility unmeasured for new arms.**
+
+## Reviewed outcome
+
+All eight training arms report `complete`; all 49 planned evaluation invocations
+are present, covering 12,640 response rows and 214,472,678 generated tokens.
+The supplied terminal log ends `ROUND 40 COMPLETE`. The earlier block-QAT OOM
+is resolved: its repaired memory policy completes 2,048 steps and exports a
+physical artifact. No full-round rerun is warranted by these results. These
+are not 12,640 independent questions; the suite repeatedly evaluates shared
+populations. The supplied tail does not establish full wall-clock duration.
+
+Sources: [unchanged evidence](reviewed-evidence.json),
+[derived paired metrics and input hashes](reviewed-response-metrics.json),
+[selected raw excerpts](reviewed-failure-excerpts.json), and
+[mathematical failure review](FAILURE-REVIEW.md). Runtime output names remain
+untracked; reviewed filenames avoid overwriting server-generated evidence on
+the next pull. No submitted files, grades or narrative checkpoint were changed.
+
+### A: useful improvement, with a precisely bounded claim
+
+Fresh audit: 300 numeric-answer DeepMath questions, difficulty 6.5–8.5, two
+seeds on the **same questions**. New training and audit share a source but
+exclude overlapping IDs/text. This is not semantic/pretraining decontamination.
+R39's previous audit was Omni: compare same-run controls below, not percentages
+across those two populations. All rows use neutral temperature1, thinking,
+32,768 output tokens and the research vocabulary mask; not the full-vocabulary
+Week5 official serving contract.
+
+| Model | Gate /100 | Exposed dev /100 | Audit seed4010 /300 | Seed4020 /300 | Audit mean | Truncation mean | Mean output tokens |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| R39 long-KD parent |26|8|69|64|22.17%|62.33%|28,426|
+| R40 repeat KD |16|12|—|—|—|—|—|
+| R40 diverse KD |20|17|—|—|—|—|—|
+| **R40 diverse KD + solution CE** |18|20|129|104|**38.83%**|**11.33%**|**19,823**|
+| **R40 hidden-state KD** |24|14|113|99|**35.33%**|25.67%|23,802|
+| R40 rotating-block QAT |20|13|—|—|—|—|—|
+| R39 short-KD control |—|—|48|44|15.33%|74.00%|29,143|
+| R39 answer-CE control |—|—|67|82|24.83%|52.67%|26,393|
+
+Nomination was frozen before the fresh audit: equal gate/dev sum, then dev.
+CE and hidden tie at38 total; diverse KD is37 and narrowly misses. No new arm
+beats the parent's gate26. Adopt CE/hidden as **provisional fresh-DeepMath A
+references**, not universal winners or certified 10%-size submissions.
+
+Paired question-cluster bootstrap (50,000 draws, RNG4040; seed results averaged
+within each question): CE gain **+16.67pp, 95% interval [+12.33,+21.00]**;
+hidden **+13.17pp [+9.33,+17.00]**. Both gain on each seed separately. CE loses
+15 previous successes in each seed but gains75/55; hidden loses16/13 and
+gains60/48. These are substantial changes, not a one-question gate fluctuation.
+Intervals condition on two seeds and this noisy source; they do not certify
+out-of-domain or official hidden-test improvement. Nominees were preselected,
+but multiple exploration and source effects remain. CE versus hidden is only
+**+3.50pp [-0.17,+7.17]**: keep both, rather than declaring hidden dominated.
+
+Across600 responses, CE changes correct133→233, wrong truncated369→67, and
+wrong finished (including unparsed)98→300. Of130 newly correct responses,
+111 previously exhausted the budget and19 previously finished wrongly;
+30 old successes are lost. It also converts206 wrong truncated responses to
+wrong finished. Thus better termination is a major mechanism, **not the entire
+achievement and not proof of reliable reasoning**. Mean output length falls
+30.27%. Correct-but-truncated counts are5→1; these are not counted as failures
+by the frozen verifier. The taxonomy is internally consistent for all49 runs.
+
+### Training interpretation: data/objective matter more than extra iterations
+
+Each A arm starts at the identical R39 parent; 2,048 updates, context8192,
+256 sampled completion positions, centroid LR1e-5, seed4003. Repeat uses512
+old examples; others use2,048 new examples. All select step2048, not step0.
+Fresh source validation128 uses the same KL+0.5CE selector for every arm.
+
+| Arm | Final validation KL | Final validation CE | Common validation objective |
+|---|---:|---:|---:|
+| Initial parent |.144592|.410899|.350041|
+| Repeat KD |.141531|.405685|.344373|
+| Diverse KD |.126183|.398307|.325337|
+| Hidden KD |.126286|.401817|.327194|
+| Block QAT |.126484|.399326|.326148|
+| Diverse solution CE |.134362|.346072|.307398|
+
+CE trades some teacher-KL fidelity for considerably better target likelihood
+and generation. Optimizing minimum KL alone would miss this. “Answer CE” is
+the historical arm name: implementation supervises sampled tokens throughout
+**complete verified solutions**, not exclusively the boxed final answer.
+Answer-verified does not mean every reasoning step is verified.
+
+Hidden supervision is a nonzero cosine loss on normalized final decoder states,
+not direct supervision of all GDN recurrent states. Its improvement over the
+parent does not isolate hidden loss from fresh data; **plain diverse KD lacks
+the same fresh audit**. The audit gain therefore supports the complete recipes,
+not a causal claim that hidden loss alone is responsible. This is one useful
+small missing control, not justification for another large parameter sweep.
+
+Block QAT updates one native layer's masters for64 steps, rotates through32
+layers once, and globally trains centroids. Per-matrix mean assignment changes
+are only0.01165% for MLP,0.01143% for GDN and0.80945% for full attention.
+These are unweighted matrix means, not global parameter fractions. Masters
+start at decoded weights, centroid gradient scaling also changes, and no fresh
+audit was earned. Close this **weak one-pass recipe** for immediate repetition;
+do not call full global QAT or substantial discrete reallocation exhausted.
+
+### B: no audit gain; hard-example acquisition is still the bottleneck
+
+| Model | Gate /100 | Dev /100 | Neutral main /560 | Qwen main /560 | Audit seeds /300 | Audit mean | Audit truncation |
+|---|---:|---:|---:|---:|---|---:|---:|
+| x_gdn reference |95|25|495|513|228 /232|76.67%|10.83%|
+| R39 full-solution adapter |96|31|503|512|223 /235|76.33%|8.83%|
+| R40 full uniform |95|28|499|512|227 /226|75.50%|11.17%|
+| R40 full balanced |92|27|492|512|220 /212|72.00%|17.17%|
+| R40 repair balanced |88|23|496|—|not nominated|—|—|
+
+Uniform's paired audit change is−1.17pp, interval[−4.17,+1.83]; balanced is
+−4.67pp [−7.83,−1.50]. The latter raises mean output length17,291→18,898 and
+loses more answers to truncation. R39 prior is essentially tied on this audit
+(−0.33pp [−3.33,+2.67]); its+8 neutral-main answers are a separate mixed-policy
+observation, not a new robust reserve. Keep **x_gdn** as neutral/hard-math
+research reserve and R34 as the established secondary-policy alternative.
+
+Removing the full/repair intersection produces31 full-solution and34 repair
+IDs out of204 source failures:11 full-only,14 repair-only,20 both,159 neither.
+After splitting: full27 train/4 validation; repair28 train/6 validation;
+512 training anchors and58 validation anchors. Rejections include1,456
+unverified/unfinished attempts and260 longer than16,384 tokens. All three arms
+correctly report `adequately_populated:false`.
+
+Uniform sees only10 hard updates out of216 (4.63%). Its `hard_unique=27` is
+**available pool size**, not27 distinct hard problems actually visited: at most
+10 were visited. Balanced sees108/216 hard updates; repair112/224, both50%.
+Those are full-run exposures, while the latter two export best step192 (96
+hard visits in their alternating schedules). Selection has only4/6 hard-val
+IDs and improves macro CE by less than0.3%; repeated exposure cannot substitute
+for a large, varied verified failure population. No adequately powered test of
+failure learning or preference/RL has been completed by these results.
+
+### Physical accounting and submissions
+
+| A artifact | Raw disk bytes | SHA256 prefix |
+|---|---:|---|
+| repeat KD |900,749,367|5a6237a51e18|
+| diverse KD |900,750,003|d7770aa65617|
+| hidden KD |900,749,367|4c13c0f1d62a|
+| block QAT |900,750,647|3bd90ed977f3|
+| diverse solution CE |900,752,547|4c615ff1e0c0|
+
+All use900,534,656 tensor bytes; exact hashes/parent/data contracts are in the
+unchanged evidence. All fit R40's **historical research** A931,982,809-byte
+ceiling, but exceed the conservative current TA864,000,000-byte ceiling **in
+this raw form**. R39's lossless Week5 packaging reduced900.75MB to847.37MB,
+so exact lossless re-encoding is a promising next measurement, not already
+measured eligibility for these changed centroids/codes.
+
+Each new B base-plus-adapter totals1,857,143,781 charged bytes: base
+1,802,225,536, keep IDs205,019, adapter54,713,226. It fits historical
+B1,863,965,619, but is129,143,781 over conservative TA1,728,000,000. No complete
+new lossless package is measured. Do not silently rank these as TA20% eligible.
+Week5 R39 long-KD and protect-down packages remain unchanged and verified;
+Google Form submission is still not confirmed in this conversation.
+
+### Next decisions, not another round built here
+
+1. Physically lossless-package CE and hidden, then measure complete TA bytes;
+   audit retained x_gdn/R34 packages too. Preserve exact decoded BF16 weights.
+2. Give plain diverse KD the missing same-audit diagnostic. Any further use of
+   this audit is now exposed, not fresh confirmation. Test the A nominees on
+   an independently frozen, question-quality-audited source and full-vocabulary
+   TA policy, with a matched BF16 reference before claiming broader transfer.
+3. Next research should target verified solution diversity/constraint fidelity
+   in learned A representations. For B, acquire a meaningfully larger diverse
+   hard population before more rank/sampler tuning. Keep training failures and
+   all audit questions separate; never train on these inspected audit examples.
+
+See the [R1–40 global retrospective](../../../docs/research/POST-R40-GLOBAL-RETROSPECTIVE.md).
+
+## Historical construction and live repair notes
+
+The following was written before final evidence arrived. Resume instructions
+describe the resolved incident, not a request to rerun the completed suite.
+
+Historical status: **running; block-QAT OOM repaired — 13 September 2026**. Follows the
 [R39 response-level review](../r39_horizon_residual/FAILURE-REVIEW.md).
 Eight planned training arms: five A and three B, plus retained references.
 **78 stages; up to49 evaluation invocations /12,640 responses**, including

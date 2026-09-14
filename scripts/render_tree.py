@@ -704,17 +704,20 @@ BUCKET_TREES: dict[str, dict] = {
                 "status": "OPEN",
             },
             {"label": "Round 39 complete-solution versus later-prefix repair", "note": "MEASURED: full-solution rank8 fits1,857,143,781B; numeric audit +6/+8 but main -5 and Qwen -4 vs x_gdn, all inconclusive. Retain mixed trial, not B reserve. Repair UNTRAINED:20 complete matched pairs; full training16 hard+512 anchors.260/374 verified attempts rejected by length/label filter. Separate full-only/repair-only/matched data before more retries; no claim adequately populated repair exhausted", "status": "OPEN"},
-            {"label": "Round 40 independent failure populations and hard-balanced learning", "note": "BUILT NOT RUN: reuse R38/39 verified attempts; no full/repair intersection. Full uniform versus50%-hard sampling on identical data/step budget, independent repair-balanced arm. Separate hard/anchor validation, report all rejection reasons and actual unique hard IDs. Same-rank physical B, x_gdn and R39-full controls, top2 new candidates on fresh numeric DeepMath/two seeds. <=16k remains explicit unexhausted limitation", "status": "BUILT"},
+            {"label": "Round 40 independent failure populations and hard-balanced learning", "note": "MEASURED UNDERPOWERED:27 full/28 repair hard train IDs;4/6 hard-val. Uniform only10/216 hard updates;50%-hard oversampling does not add diversity. Fresh DeepMath mean uniform75.50%, balanced72.00%, x_gdn76.67%; paired deltas -1.17pp inconclusive and -4.67pp CI[-7.83,-1.50]. Keep x_gdn reserve. New B packages1,857,143,781B are TA20%-unchecked; historical budget only. Reopen with genuinely larger useful population, not a sampler/rank sweep", "status": "OPEN"},
         ],
     },
     "A": {
         "label": "BUCKET A — ≤10% (931,982,809 bytes resolved; historical cap840MB)",
-        "note": "R38 direct is a weak nonzero physical lead:900.751MB,13/100 gate,29/300 fresh audit,84% truncation. Not submission-ready. Prefix-only1536-token learning and brief fixed-assignment global KL leave long-horizon behavior unresolved",
+        "note": "R40 learned solution-CE/hidden recipes reach38.83%/35.33% vs same-run R39 parent22.17% on new numeric DeepMath; not comparable to older Omni rates. Raw900.75MB requires final lossless TA10% measurement. R39 longKD alone has verified Week5 847.37MB package. Keep coherent learned models; next challenge reasoning fidelity and independent transfer",
         "status": "OPEN",
         "children": [
             {"label": "Round 38 hybrid-group actual-weight/centroid QAT", "note": "MEASURED FEASIBILITY: direct local1/24, global2/24 then13/100 and29/300;900750531 bytes. All group repacks exact. Progressive final0/24;2bit bridge23/100 but145MB over A. No causal global-KL claim from tiny screen; retain direct and test changed long-prefix/completion objective, not another cold codec", "status": "OPEN"},
             {"label": "Round 39 horizon/termination plus charged GDN capacity", "note": "MEASURED: longKD900,750,143B provisional numeric-audit reference67/68 vs parent50/47 out of300, net+17/+21 (paired p=.004551/.000753). Same300 questions across seeds; not comparable to R38 broad Omni9.67%. Gate24 vs12, dev7 vs9. ShortKD gate19/dev11; CE20/14; residual19/13 with18.48MB extra payload. Response review: clustered gain CI+3.50 to+9.33pp, wrong finished37->72, constraint/counterexample failures. Continued learning works narrowly; horizon alone not isolated, residual rank escalation unsupported, CE trade-off retained", "status": "ADOPTED"},
-            {"label": "Round 40 global assignment and representation learning", "note": "BUILT NOT RUN: warm-start R39 longKD. Five matched2048-update arms: repeated512/new2048 data KD, normalized final-hidden cosine KD, rotating native-layer full-weight masters through global loss, complete answer CE. Assignments actually committed/reported; no new residual bytes. New128 source validation, old-short/CE controls and two nominees on fresh numeric DeepMath audit. Not independent local NMSE or a paper-novelty claim", "status": "BUILT"},
+            {"label": "Round 40 global assignment and representation learning", "note": "MEASURED: eight training arms/49 evaluations complete. A diverse solution-CE129/104 and hidden113/99 vs parent69/64 per300; clustered gain CI[12.33,21.00]/[9.33,17.00]pp. CE trunc62.33->11.33% but wrong-finished incl unparsed98->300 over600 responses. Provisional source-scoped A gain; final TA-sized packages unmeasured, no novelty claim", "status": "ADOPTED", "children": [
+                {"label": "Fresh data versus richer supervision attribution", "note": "Plain diverse KD gate20/dev17 narrowly misses nomination; CE18/20 and hidden24/14. Missing same-audit plain-KD control; cannot attribute gain to CE/hidden alone. Audit is now exposed; use independent confirmation and BF16 ceiling", "status": "OPEN"},
+                {"label": "Rotating decoded-start masters, one64-step pass per layer", "note": "Gate20/dev13 vs parent26/8; no fresh promotion. Only~0.012% MLP/GDN assignments change by unweighted matrix means; full-attn~0.809%. Close exact weak recipe, not global QAT. Substantially different code updates required to reopen", "status": "DEAD"},
+            ]},
             {"label": "4x sharing + 3-bit + 32k vocab = 855 MB", "note": "RETRACTED as the plan: 831 MB was a closed-form error. 855 MB is OUTSIDE the band", "status": "DEAD"},
             {"label": "A1 = m3l3a4e4 + 8x MLP sharing + 32k vocab", "note": "791 MB mathematically fits, but both raw sharing and low-rank-delta sharing scored zero; this untrained route is closed", "status": "DEAD"},
             {"key": "w16_sh2_mean_rp12", "label": "raw sharing damage — independently isolated at BF16", "note": "ROUND 8: 2x mean, 2x first, and 4x mean all 0.000 before quantization. Recovery training is the whole problem", "status": "DEAD"},
@@ -828,7 +831,7 @@ def render(node: dict, metrics: dict, prefix: str = "", is_last: bool = True,
 def main() -> None:
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     metrics = load_metrics()
-    sections = [("Search so far", TREE), ("Shared findings", SHARED)]
+    sections = [("Historical R1–7 search (original policy and budget)", TREE), ("Shared findings (read dated scope)", SHARED)]
     sections += [
         (f"Bucket {name}", tree) for name, tree in
         sorted(BUCKET_TREES.items(), key=lambda kv: kv[0], reverse=True)
@@ -847,7 +850,9 @@ def main() -> None:
         "`[+]` on the path forward &nbsp; `[x]` measured and rejected &nbsp; "
         "`[~]` built, not run &nbsp; `[ ]` queued\n\n"
         "Nodes marked RETRACTED are conclusions a later round overturned. They stay\n"
-        "in the tree on purpose — three of our four rounds corrected an earlier one.\n\n"
+        "in the tree on purpose; later evidence can overturn earlier interpretations.\n"
+        "R40 is reviewed: source-scoped A gains, B reserve unchanged; current TA-size\n"
+        "eligibility is separate from historical research bucket labels.\n\n"
         + body + "\n\n"
         "## Current evaluation and accounting contract\n\n"
         "- Current research uses single-process non-eager vLLM, thinking,\n"
@@ -863,6 +868,10 @@ def main() -> None:
         "  not an authorized substitute. Output budgets are per generation.\n"
         "- TA runtime and decoding overrides remain external uncertainties;\n"
         "  every submission must expose its defaults and exact artifact bytes.\n"
+        "- Week5 supersedes old research size eligibility: conservative complete-file\n"
+        "  caps A864,000,000/B1,728,000,000 bytes; actual TA size_frac classifies.\n"
+        "  Only explicitly verified packages are certified. Research vocabulary\n"
+        "  masking/32,768 tokens differ from the full-vocabulary official contract.\n"
     )
     print(f"wrote {OUTPUT}")
     print(body)

@@ -1,4 +1,36 @@
-# Handoff — Round 39 complete; provisional A gain, mixed B contender
+# Handoff — Round 40 complete; stronger A learned recipes, B reserve unchanged
+
+**15 September2026:** [R40 review](../experiments/rounds/r40_assignment_data_frontier/ROUND.md)
+records eight completed training arms,49 evaluations/12,640 responses and214.47M
+output tokens; terminal confirms completion. No rerun needed. Fresh numeric
+DeepMath audit: solution-CE A38.83%, hidden-KD35.33%, same-run R39 parent22.17%.
+Paired question-cluster intervals for gains are[+12.33,+21.00] and[+9.33,+17.00]pp.
+Two seeds share300 questions. The R39 Omni audit is not comparable by raw rate.
+CE/hidden are provisional A references; CE is not conclusively better than hidden.
+No new arm beats the parent's gate; plain diverse KD lacks the causal audit.
+
+CE wrong-truncated responses369→67, but wrong-finished including unparsed98→300
+over600 responses. [Failure review](../experiments/rounds/r40_assignment_data_frontier/FAILURE-REVIEW.md)
+finds genuine constraint/independence/label-binding errors plus malformed and
+answer-leaking questions. Frozen grades unchanged; excerpts are not full traces.
+B uniform75.50%/balanced72.00% versus x_gdn76.67% on matched audit: no new
+reserve. Full27/repair28 distinct hard training IDs remain underpowered.
+
+New raw A artifacts~900.75MB and charged B1,857.14MB fit historical research
+ceilings, **not current TA864/1728MB**. Final lossless package sizes are unknown.
+Next: exact package audit, missing A data-control comparison, independent clean
+confirmation, then stronger solution/representation learning—not another
+small rank/codec sweep. [Global R1–40 retrospective](research/POST-R40-GLOBAL-RETROSPECTIVE.md)
+and [updated shortlist](planning/CANDIDATE-SHORTLIST.md) record what is open.
+No R41 or narrative checkpoint built in this review. All supplied R40 files are
+logged; no additional file required for the main conclusion.
+
+Week5 R39 long-KD / budget protect-down remain HF-uploaded and official sample
+verified, ready for the owner; form submission not confirmed. Existing
+submission repositories/models were not changed. Retain packed R40 A models
+and small B adapters, not redundant BF16 restores.
+
+## Historical updates (superseded where noted above)
 
 **13 September update:** R39 raw metrics and failure excerpts arrived;
 [response-level review](../experiments/rounds/r39_horizon_residual/FAILURE-REVIEW.md)

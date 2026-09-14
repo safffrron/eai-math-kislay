@@ -3,6 +3,28 @@
 Working document. Every claim should be traceable to `RESULTS.md`,
 `EXPERIMENTS.md`, or a cited paper. Updated as results land.
 
+**R40 reviewed,15 September:** [complete analysis](../../experiments/rounds/r40_assignment_data_frontier/ROUND.md)
+and [R1–40 retrospective](../research/POST-R40-GLOBAL-RETROSPECTIVE.md).
+A solution-CE/hidden KD earn provisional same-audit references38.83%/35.33%
+versus22.17% parent, with positive paired question-cluster intervals. Raw sizes
+~900.75MB still need exact lossless TA-size measurement. B stays x_gdn;27/28
+hard training IDs do not establish broad recovery limits. The supplied files
+are fully logged. Earlier built/running statuses below are historical.
+
+Next priorities, **not a new suite yet**:
+
+1. Charge complete current-budget packages for CE/hidden and retained B reserves,
+   preserving exact BF16 values; keep submitted Week5 files frozen.
+2. Audit plain diverse KD to isolate the missing data-control contrast; treat
+   the R40 audit as now exposed. Confirm on an independently frozen, uniformly
+   quality-reviewed source under full-vocabulary TA policy with BF16 controls.
+3. Focus new A work on solution diversity and reasoning/constraint fidelity.
+   Do not infer hidden-loss causality or novelty from the complete recipe gain.
+4. Acquire genuinely more distinct hard B targets before sampler/rank sweeps;
+   report actual visited IDs and supervised positions, not just pool size.
+5. No automatic R41/checkpoint/submission. Narrow scientific controls and one
+   materially new mechanism are preferable to another large list of weak ports.
+
 **R40 built, 13 September:** [construction and commands](../../experiments/rounds/r40_assignment_data_frontier/ROUND.md).
 The R39 [raw response review](../../experiments/rounds/r39_horizon_residual/FAILURE-REVIEW.md)
 confirms a scoped A gain but persistent mathematical failures. Five A arms test
