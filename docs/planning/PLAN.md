@@ -3,6 +3,12 @@
 Working document. Every claim should be traceable to `RESULTS.md`,
 `EXPERIMENTS.md`, or a cited paper. Updated as results land.
 
+**R41 BUILT, not run:** [solution-transfer plan](../../experiments/rounds/r41_solution_transfer/ROUND.md).
+Four A codebook-learning arms from R40 CE; two physically charged rank-2 B
+arms from Week5 protect-down. New2048 B acquisition, source-separated Omni200,
+missing plain-KD diagnostic and final-size audits.91 stages, no checkpoint or
+submission changes. Current measured rankings remain R40; no result invented.
+
 **R40 reviewed,15 September:** [complete analysis](../../experiments/rounds/r40_assignment_data_frontier/ROUND.md)
 and [R1–40 retrospective](../research/POST-R40-GLOBAL-RETROSPECTIVE.md).
 A solution-CE/hidden KD earn provisional same-audit references38.83%/35.33%
@@ -11,7 +17,7 @@ versus22.17% parent, with positive paired question-cluster intervals. Raw sizes
 hard training IDs do not establish broad recovery limits. The supplied files
 are fully logged. Earlier built/running statuses below are historical.
 
-Next priorities, **not a new suite yet**:
+Priorities implemented by R41 (earlier R40 review):
 
 1. Charge complete current-budget packages for CE/hidden and retained B reserves,
    preserving exact BF16 values; keep submitted Week5 files frozen.

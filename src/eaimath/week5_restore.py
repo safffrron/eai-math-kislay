@@ -49,14 +49,14 @@ def decode_entry(entry):
     return unpack_tensor(entry)
 
 
-def reconstruct(checkpoint_path, output_path):
+def reconstruct(checkpoint_path, output_path, *, allow_oversized_research=False):
     from transformers import AutoConfig, AutoTokenizer, Qwen3_5ForConditionalGeneration
     checkpoint_path, out = Path(checkpoint_path), Path(output_path)
     if out.exists() and (not out.is_dir() or any(out.iterdir())):
         raise FileExistsError(f'Restore target must be empty: {out}')
     payload, assets, manifest = read_container(checkpoint_path)
     charged = sum(p.stat().st_size for p in checkpoint_path.rglob('*') if p.is_file() and '.cache' not in p.parts)
-    if charged > CEILINGS[manifest['target']]:
+    if charged > CEILINGS[manifest['target']] and not allow_oversized_research:
         raise ValueError(f'Container exceeds conservative target: {charged} bytes')
     out.mkdir(parents=True, exist_ok=True)
     for name, data in assets.items():
@@ -144,6 +144,7 @@ def reconstruct(checkpoint_path, output_path):
     (out/'model.safetensors.index.json').write_text(json.dumps(
         {'metadata':{'total_size':total_bytes}, 'weight_map':weight_map}, indent=2)+'\n')
     return {'candidate':manifest['candidate'], 'compressed_sha256':file_sha(checkpoint_path/'model.safetensors'),
+            'research_oversize_override': charged > CEILINGS[manifest['target']],
             'restored_tensors':len(weight_map), 'aliases':aliases, 'shards':shard_number,
             'dtype':'bfloat16', 'visual':'zero', 'reference_model_loaded':False,
             'output_vocabulary':'full vocabulary; no research-only token mask',

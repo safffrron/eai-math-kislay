@@ -14,7 +14,9 @@ New packages require current TA-size measurement. Supplied failures are
 [reviewed](../experiments/rounds/r40_assignment_data_frontier/FAILURE-REVIEW.md).
 [R1–40 global retrospective](research/POST-R40-GLOBAL-RETROSPECTIVE.md) identifies
 the productive learned-A direction and remaining data/objective limitations.
-No next suite or narrative checkpoint has been built by this review.
+Next suite: [Round 41](../experiments/rounds/r41_solution_transfer/ROUND.md), built
+not run; six learning arms, actual-size audits and independent transfer.
+No new narrative checkpoint.
 
 - [`HANDOFF.md`](HANDOFF.md): current factual handoff and retained frontier.
 - [Week 5 submission compatibility](operations/WEEK05-SUBMISSION-COMPATIBILITY.md):

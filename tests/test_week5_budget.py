@@ -56,7 +56,8 @@ def test_negative_savings_excluded():
 def test_screen_no_research_mask_or_oversized_token_budget():
     source=(Path(__file__).parents[1]/'scripts/188_eval_week5_budget.py').read_text()
     assert 'allowed_token_ids' not in source and 'vocab-keep-file' not in source
-    assert 'max_tokens=32000, seed=42' in source
+    assert 'max_tokens=32000, seed=args.seed' in source
+    assert "p.add_argument('--seed', type=int, default=42)" in source
     assert "dtype='bfloat16'" in source
 
 

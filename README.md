@@ -17,8 +17,8 @@ Project documentation is organized under **[docs/](docs/README.md)**:
 | Current handoff | [docs/HANDOFF.md](docs/HANDOFF.md) |
 | Candidate shortlist / submission history | [Per-bucket reserves and trial alternatives](docs/planning/CANDIDATE-SHORTLIST.md) (updated every round) |
 | Round 27 reset | [experiments/rounds/r27_measurement_reset/ROUND.md](experiments/rounds/r27_measurement_reset/ROUND.md) |
-| Latest analysis | [Round 39 response review — paired gains and mathematical failures](experiments/rounds/r39_horizon_residual/FAILURE-REVIEW.md) |
-| Current suite | [Round 40 — global assignment learning and independent hard-data recovery](experiments/rounds/r40_assignment_data_frontier/ROUND.md), built, not run;78 stages |
+| Latest analysis | [Round 40 response review — gains, constraints and data defects](experiments/rounds/r40_assignment_data_frontier/FAILURE-REVIEW.md) |
+| Current suite | [Round 41 — solution transfer and physically eligible learning](experiments/rounds/r41_solution_transfer/ROUND.md), built, not run;91 stages |
 | Latest fully finalized research checkpoint | [Round 36 / Checkpoint 17](docs/checkpoints/CHECKPOINT-17.md) |
 | Next-frontier research | [Round 38: actual-weight learning, global codebooks and matched repair](docs/research/ROUND38-LEARNED-REPRESENTATION.md) |
 
@@ -35,8 +35,12 @@ the reserve. Prefix repair remains untrained; only16 hard training examples
 survive against512 anchors. [R39 numerical record](experiments/rounds/r39_horizon_residual/reviewed-evidence.json).
 No scorer, submission or narrative checkpoint changed. The supplied raw
 mathematical failures and per-ID flips are now [reviewed](experiments/rounds/r39_horizon_residual/FAILURE-REVIEW.md).
-R40 tests actual assignment learning, richer distillation and independent hard
-training populations; no R40 accuracy claim exists before the server run.
+R40 is complete: A solution CE38.83%/hidden KD35.33% versus the same-run
+parent22.17% on its numeric DeepMath audit; B unchanged. Current TA-size
+eligibility of the new models remains unmeasured. R41 tests independent
+transfer, richer solution learning and a genuinely larger B hard-data pool.
+The roughly900.75MB A fits mentioned in historical summaries below refer to
+the old research ceiling, not the current864MB submission ceiling.
 
 Historical R38 context: its **direct A artifact fits at 900.751 MB** and reaches 13/100 gate and
 29/300 fresh Omni audit: weak nonzero feasibility, with 84% audit truncation,

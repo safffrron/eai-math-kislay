@@ -1,4 +1,14 @@
-# Handoff — Round 40 complete; stronger A learned recipes, B reserve unchanged
+# Handoff — Round 41 built; Round 40 remains latest measured evidence
+
+**Round 41 built, not run:** [solution transfer suite](../experiments/rounds/r41_solution_transfer/ROUND.md)
+has four A learning arms (solution CE, hidden, relational, longer context) from
+R40 solution-CE and two rank-2 B arms from size-compliant Week5 protect-down.
+New2048 B acquisition replaces the27-ID treatment; explicit adequacy floors.
+All retained/new models receive physical container audits, the missing R40
+plain-KD audit is replayed, and dev-frozen nominees face fresh Omni200 with
+same-run short2500 BF16 controls.91 stages/up to53 evaluations. Existing eai,
+92% vLLM memory, flexible GPUs. Run setup_round41.sh then run_round41.sh.
+No submission changes, new measured frontier or narrative checkpoint.
 
 **15 September2026:** [R40 review](../experiments/rounds/r40_assignment_data_frontier/ROUND.md)
 records eight completed training arms,49 evaluations/12,640 responses and214.47M
@@ -22,7 +32,7 @@ Next: exact package audit, missing A data-control comparison, independent clean
 confirmation, then stronger solution/representation learning—not another
 small rank/codec sweep. [Global R1–40 retrospective](research/POST-R40-GLOBAL-RETROSPECTIVE.md)
 and [updated shortlist](planning/CANDIDATE-SHORTLIST.md) record what is open.
-No R41 or narrative checkpoint built in this review. All supplied R40 files are
+No narrative checkpoint built in this review. All supplied R40 files are
 logged; no additional file required for the main conclusion.
 
 Week5 R39 long-KD / budget protect-down remain HF-uploaded and official sample

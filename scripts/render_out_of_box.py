@@ -283,6 +283,13 @@ FIELDS: list[dict] = [
                     "gate": "R40 MEASURED: rotating-QAT gate20/dev13, no audit; only~0.012% MLP/GDN code changes per-matrix mean, so broad discrete-learning hypothesis remains open. Fresh-data CE/hidden A38.83%/35.33% vs parent22.17% on matched new DeepMath; provisional recipe gain, not isolated hidden/data causality or novelty. B27/28 hard IDs remains underpowered; balanced audit72% vs x_gdn76.67%. Next change useful data/trajectory fidelity, not another cold proxy. Raw A/B packages need current TA-size audit.",
                 },
                 {
+                    "label": "Reasoning-token relational geometry (R41)",
+                    "status": "BUILT",
+                    "bucket": "A",
+                    "note": "Learn codebooks while matching off-diagonal token cosine-Gram structure from BF16 teacher, on top of full-vocab KL and complete-solution CE. Same data/parent/steps as CE and hidden-state controls. RKD-inspired variant, not a new-algorithm claim or explicit logical constraint enforcement.",
+                    "gate": "BUILT NOT RUN. Require actual864MB lossless package and matched fresh Omni transfer; more finishing or smaller representation loss alone is insufficient. Numeric-only audit and multiple comparisons remain limitations.",
+                },
+                {
                     "label": "Paired-trajectory disturbance compensation (R35)",
                     "status": "DEAD",
                     "bucket": "B",
@@ -338,6 +345,7 @@ FIELDS: list[dict] = [
         },
         "sources": [
             ("Nonlinear balanced reduction", "https://arxiv.org/abs/2207.14387"),
+            ("Relational knowledge distillation", "https://arxiv.org/abs/1904.05068"),
             ("Balanced truncation for S4", "https://arxiv.org/abs/2402.15993"),
             ("Qwen3.5 architecture", "https://github.com/huggingface/transformers/blob/main/src/transformers/models/qwen3_5/modular_qwen3_5.py"),
             ("Ternary Mamba", "https://arxiv.org/abs/2606.18114"),

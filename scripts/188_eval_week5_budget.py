@@ -23,6 +23,7 @@ def main():
     p.add_argument('--output', type=Path, required=True)
     p.add_argument('--shard', type=int, default=0)
     p.add_argument('--shards', type=int, default=1)
+    p.add_argument('--seed', type=int, default=42)
     args = p.parse_args()
     from transformers import AutoTokenizer
     from vllm import LLM, SamplingParams
@@ -35,9 +36,9 @@ def main():
     maxlen = max(33000, 32000+max(len(tokenizer(t, add_special_tokens=False)['input_ids']) for t in prompts))
     llm = LLM(model=args.model, dtype='bfloat16', tensor_parallel_size=1,
               gpu_memory_utilization=.92, max_num_seqs=32, max_model_len=maxlen,
-              trust_remote_code=False, seed=42)
+              trust_remote_code=False, seed=args.seed)
     params = [SamplingParams(temperature=1., top_p=.95, top_k=20, min_p=0.,
-        presence_penalty=1.5, repetition_penalty=1., max_tokens=32000, seed=42) for _ in rows]
+        presence_penalty=1.5, repetition_penalty=1., max_tokens=32000, seed=args.seed) for _ in rows]
     responses = llm.generate(prompts, params)
     results = []
     for row, response in zip(rows, responses):
@@ -48,7 +49,8 @@ def main():
         answer = extract_boxed(content)
         results.append(dict(example_id=row['example_id'], problem=row['problem'], expected=row['answer'],
             prediction=answer, correct=bool(answer is not None and answers_match(answer, row['answer'])),
-            text=out.text, finished=out.finish_reason != 'length', tokens=len(out.token_ids)))
+            text=out.text, finished=out.finish_reason != 'length', tokens=len(out.token_ids),
+            finish_reason=out.finish_reason, stop_reason=out.stop_reason, final_token_ids=list(out.token_ids[-16:])))
     if len(results) != len(rows):
         raise RuntimeError('Incomplete output; do not mark shard complete')
     args.output.mkdir(parents=True, exist_ok=True)
@@ -57,7 +59,7 @@ def main():
         accuracy=sum(r['correct'] for r in results)/len(results),
         truncation=sum(not r['finished'] for r in results)/len(results),
         mean_tokens=sum(r['tokens'] for r in results)/len(results),
-        source_sha256=file_sha(args.examples), seed_per_request=42, max_tokens=32000,
+        source_sha256=file_sha(args.examples), seed_per_request=args.seed, max_tokens=32000,
         vocab_mask=False, dtype='bfloat16', max_model_len=maxlen,
         vllm_version=importlib.metadata.version('vllm'),
         status='local full-vocab screen; NOT TA-runtime certification')
