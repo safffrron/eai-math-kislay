@@ -1,8 +1,8 @@
 # Round 41 — completed, no clear new accuracy frontier
 
 Reviewed 17 September 2026 from the supplied terminal log. **91/91 stages,
-32.8 hours, six training arms, 53 evaluations, 15,708 responses**, approximately
-175.58M generated tokens (mean-token values were rounded). No rerun indicated.
+32.8 hours, six training arms, 53 evaluations, 15,708 responses**,
+175,579,555 generated tokens (exact JSON received in the follow-up). No rerun indicated.
 All completed restores/optimizer intermediates were cleaned by the runner;
 packed models, packages and evidence remain on Pandu.
 
@@ -10,10 +10,12 @@ packed models, packages and evidence remain on Pandu.
 all printed package sizes, training histories, results, paired flip counts and
 reported clustered intervals, with the attachment hash. Counts below are
 uniquely inferred from rounded rates at n<=560 and cross-checked against paired
-nets. **Full evidence.json and failure-examples.json are still requested**:
-we have not inspected raw R41 math failures, verified payload hashes, or
-independently recomputed question-cluster intervals. Nominees are reconstructed
-from the frozen dev/lexical selection rule, pending their JSON receipt.
+nets. **Exact evidence and failure excerpts have now arrived**: the
+[response review](FAILURE-REVIEW.md) confirms all counts and nominees, independently
+recomputes question-cluster intervals and inspects concrete mathematical failures.
+[Exact evidence](reviewed-evidence.json) also records runtime-reported package
+hashes; actual weight files were not independently hashed locally. The terminal
+archive retains its original, explicitly limited provenance.
 
 ## A: genuine deployable contenders, but continuation has plateaued
 
@@ -67,8 +69,10 @@ The short2500 BF16 teacher scores **526/560=93.93% main and93.50% audit**.
 R40 CE leaves **52.50pp main /38.50pp audit** behind. R41 hidden8 finishes about
 89% of main prompts but gets41.25% correct; even assigning every truncated
 response as a potential rescue cannot explain most of the gap. The main issue
-is no longer just emitting EOS: many completed responses are wrong. Exactly
-which mathematical mechanisms failed requires the requested raw excerpts.
+is no longer just emitting EOS: many completed responses are wrong. The received
+excerpts now show premise/sign changes, arithmetic errors, lost sample-space
+conditions and invented diagram structure. Finished parsed errors account for
+272/328 of R40 CE's main failures. See the response review for checked examples.
 
 All A arms reduce the common validation objective by about22.4–22.5%, from
 0.55629 to0.43114–0.43186, select the last2048-step checkpoint and visit2048
@@ -131,8 +135,8 @@ computation, so do not claim all possible export sensitivity was eliminated.
    frozen. A default is R40 CE, with R41 hidden8 a close alternative. B default
    stays Week5 protect-down until a genuinely stronger eligible model exists.
    Do not resubmit a previously evaluated model contrary to the TA's rules.
-2. Obtain R41 evidence/failure JSON and Week5 A's TA error/correct-count
-   feedback before interpreting its0 as model accuracy. A full local score
+2. R41 evidence/failure JSON is received and reviewed. Still obtain Week5 A's
+   TA error/correct-count feedback before interpreting its0 as model accuracy. A full local score
    versus an unexplained external0 is an evaluation question, not an excuse
    to silently alter scores or submitted code.
 3. For A, investigate physically charged capacity/code-assignment changes and
@@ -144,8 +148,11 @@ computation, so do not claim all possible export sensitivity was eliminated.
    then compare directly to Week5. Lossless coding alone has failed this size
    test. Broader learning needs generation-aware selection and a changed
    treatment, not only another hard/anchor ratio or more loss-minimizing steps.
-5. No Round42 construction or narrative checkpoint in this review. These are
-   priorities to refine after actual R41 mathematical failures are inspected.
+5. No Round42 construction or narrative checkpoint in this review. The
+   [post-R41 strategy](../../../docs/research/POST-R41-FRONTIER-STRATEGY.md)
+   proposes a legal budgeted B challenger and an A movable-code/verified-
+   constraint causal matrix. Oracle success unions suggest consolidation worth
+   testing, not deployable ensemble scores or an already-invented algorithm.
 
 New evidence removes three uncertainties: legal A packages exist, fresh-data
 KD explains much of the R40 lift, and sufficiently populated B recovery still

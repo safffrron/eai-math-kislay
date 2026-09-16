@@ -290,6 +290,13 @@ FIELDS: list[dict] = [
                     "gate": "R41 MEASURED LIMITED:847.70MB fits; dev34% ties CE16 and loses lexical nomination, so no main/audit rejection. Common validation improves22.4%, yet all four A final objectives nearly coincide. Relation term~0.00071 vs~0.419 base loss at final block; gradient strength unmeasured. No novelty/frontier claim; a stronger changed treatment would be needed, not identical repetition.",
                 },
                 {
+                    "label": "Verified constraint contrasts with discrete code adaptation (post-R41)",
+                    "status": "OPEN",
+                    "bucket": "A",
+                    "note": "Formal-methods/control-inspired proposal: independently generate symbolically checked valid and single-violation reasoning steps, balance superficial cues, and learn margins while packed code assignments can change. Not R41 Gram geometry and not a claimed novel algorithm.",
+                    "gate": "NOT BUILT. Raw R41 failures change givens, sample spaces and arithmetic. Test fixed/movable assignments crossed with ordinary/constraint supervision at equal data/bytes; held-out template families and natural math must improve. Never train on inspected evaluation questions; no external solver at TA inference. See POST-R41-FRONTIER-STRATEGY.md.",
+                },
+                {
                     "label": "Paired-trajectory disturbance compensation (R35)",
                     "status": "DEAD",
                     "bucket": "B",

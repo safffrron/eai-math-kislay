@@ -1,0 +1,5104 @@
+{
+  "a_ce16_training.json": {
+    "status": "complete",
+    "contract": {
+      "version": 1,
+      "arm": "a_ce16",
+      "spec": {
+        "context": 16384,
+        "steps": 2048,
+        "hidden": 0,
+        "relation": 0
+      },
+      "parent": "4c615ff1e0c0bcc37d6ac1c7910f365351494784844113d5b138bb8d51e264be",
+      "data": "3648202155d23604d9d0e675a76e57311207d37436681c2bcb68529d955a43d8",
+      "train": "dd62647393d82d6f6ee0cda05db088f40d76a8e5b389c11901558e15ddf37535",
+      "val": "aebd7f0a557f93f7ee7301d635df07fc609e8b7a2c2b7f7e6b379212e3a08157",
+      "positions": 128,
+      "vocabulary": "full",
+      "seed": 4103,
+      "lr": 0.00001,
+      "adapter_rank": null
+    },
+    "history": [
+      {
+        "step": 0,
+        "validation": 0.5562874884926714,
+        "strata": {
+          "all": 0.5562874884926714
+        },
+        "validation_rows": {
+          "all": 128
+        }
+      },
+      {
+        "step": 128,
+        "train": {
+          "kl": 0.2650164438819047,
+          "ce": 0.528050915338099,
+          "hidden": 0,
+          "relation": 0,
+          "complete": 1,
+          "positions": 128,
+          "context_tokens": 4993.5859375
+        }
+      },
+      {
+        "step": 256,
+        "train": {
+          "kl": 0.2233249277342111,
+          "ce": 0.4809472189517692,
+          "hidden": 0,
+          "relation": 0,
+          "complete": 1,
+          "positions": 128,
+          "context_tokens": 4995.0234375
+        }
+      },
+      {
+        "step": 384,
+        "train": {
+          "kl": 0.25346868816995993,
+          "ce": 0.5228553800843656,
+          "hidden": 0,
+          "relation": 0,
+          "complete": 1,
+          "positions": 128,
+          "context_tokens": 4685.109375
+        }
+      },
+      {
+        "step": 512,
+        "validation": 0.46301960104028694,
+        "strata": {
+          "all": 0.46301960104028694
+        },
+        "validation_rows": {
+          "all": 128
+        }
+      },
+      {
+        "step": 512,
+        "train": {
+          "kl": 0.2301413266977761,
+          "ce": 0.4911496603162959,
+          "hidden": 0,
+          "relation": 0,
+          "complete": 1,
+          "positions": 128,
+          "context_tokens": 5202.6875
+        }
+      },
+      {
+        "step": 640,
+        "train": {
+          "kl": 0.22388620051788166,
+          "ce": 0.4998647760367021,
+          "hidden": 0,
+          "relation": 0,
+          "complete": 1,
+          "positions": 128,
+          "context_tokens": 4966.7265625
+        }
+      },
+      {
+        "step": 768,
+        "train": {
+          "kl": 0.20266197071759962,
+          "ce": 0.4520334404660389,
+          "hidden": 0,
+          "relation": 0,
+          "complete": 1,
+          "positions": 128,
+          "context_tokens": 4379.0859375
+        }
+      },
+      {
+        "step": 896,
+        "train": {
+          "kl": 0.19727955912821926,
+          "ce": 0.4659862119005993,
+          "hidden": 0,
+          "relation": 0,
+          "complete": 1,
+          "positions": 128,
+          "context_tokens": 4398.9140625
+        }
+      },
+      {
+        "step": 1024,
+        "validation": 0.44396408443572,
+        "strata": {
+          "all": 0.44396408443572
+        },
+        "validation_rows": {
+          "all": 128
+        }
+      },
+      {
+        "step": 1024,
+        "train": {
+          "kl": 0.21210222673835233,
+          "ce": 0.46383234043605626,
+          "hidden": 0,
+          "relation": 0,
+          "complete": 1,
+          "positions": 128,
+          "context_tokens": 5135.28125
+        }
+      },
+      {
+        "step": 1152,
+        "train": {
+          "kl": 0.2277600028901361,
+          "ce": 0.5123222732217982,
+          "hidden": 0,
+          "relation": 0,
+          "complete": 1,
+          "positions": 128,
+          "context_tokens": 4920.65625
+        }
+      },
+      {
+        "step": 1280,
+        "train": {
+          "kl": 0.20540009925025515,
+          "ce": 0.4591351462295279,
+          "hidden": 0,
+          "relation": 0,
+          "complete": 1,
+          "positions": 128,
+          "context_tokens": 4909.421875
+        }
+      },
+      {
+        "step": 1408,
+        "train": {
+          "kl": 0.20930299337487668,
+          "ce": 0.486444020178169,
+          "hidden": 0,
+          "relation": 0,
+          "complete": 1,
+          "positions": 128,
+          "context_tokens": 4967.0078125
+        }
+      },
+      {
+        "step": 1536,
+        "validation": 0.43872607679804787,
+        "strata": {
+          "all": 0.43872607679804787
+        },
+        "validation_rows": {
+          "all": 128
+        }
+      },
+      {
+        "step": 1536,
+        "train": {
+          "kl": 0.2021167159837205,
+          "ce": 0.4798523512436077,
+          "hidden": 0,
+          "relation": 0,
+          "complete": 1,
+          "positions": 128,
+          "context_tokens": 5091.328125
+        }
+      },
+      {
+        "step": 1664,
+        "train": {
+          "kl": 0.19584177315118723,
+          "ce": 0.44804157817270607,
+          "hidden": 0,
+          "relation": 0,
+          "complete": 1,
+          "positions": 128,
+          "context_tokens": 5135.921875
+        }
+      },
+      {
+        "step": 1792,
+        "train": {
+          "kl": 0.20889310777420178,
+          "ce": 0.4477844119537622,
+          "hidden": 0,
+          "relation": 0,
+          "complete": 1,
+          "positions": 128,
+          "context_tokens": 4414.515625
+        }
+      },
+      {
+        "step": 1920,
+        "train": {
+          "kl": 0.20616796473041177,
+          "ce": 0.4798094624420628,
+          "hidden": 0,
+          "relation": 0,
+          "complete": 1,
+          "positions": 128,
+          "context_tokens": 5184.0234375
+        }
+      },
+      {
+        "step": 2048,
+        "validation": 0.43185924881254323,
+        "strata": {
+          "all": 0.43185924881254323
+        },
+        "validation_rows": {
+          "all": 128
+        }
+      },
+      {
+        "step": 2048,
+        "train": {
+          "kl": 0.20645237012649886,
+          "ce": 0.467220191960223,
+          "hidden": 0,
+          "relation": 0,
+          "complete": 1,
+          "positions": 128,
+          "context_tokens": 4770.3203125
+        }
+      }
+    ],
+    "best_step": 2048,
+    "raw_bytes": 900746187,
+    "sha256": "6cdd6c05cbc6af5453c28f41cd8ecd0357c30bb2ffb3b5484c51ff22adabb000",
+    "trainable_parameters": 23756800,
+    "trainable_dtypes": [
+      "torch.float32"
+    ],
+    "pool_unique": 2048,
+    "visited_unique": 2048,
+    "hard_visited_unique": 0,
+    "hard_updates": 0,
+    "memory": "checkpointing + saved-tensor CPU offload + inactive vision CPU; no changed loss/context on OOM",
+    "export": "A exact BF16 codebooks; B FP32 factors with BF16(base + B@A), charged inside payload"
+  },
+  "a_ce8_training.json": {
+    "status": "complete",
+    "contract": {
+      "version": 1,
+      "arm": "a_ce8",
+      "spec": {
+        "context": 8192,
+        "steps": 2048,
+        "hidden": 0,
+        "relation": 0
+      },
+      "parent": "4c615ff1e0c0bcc37d6ac1c7910f365351494784844113d5b138bb8d51e264be",
+      "data": "3648202155d23604d9d0e675a76e57311207d37436681c2bcb68529d955a43d8",
+      "train": "dd62647393d82d6f6ee0cda05db088f40d76a8e5b389c11901558e15ddf37535",
+      "val": "aebd7f0a557f93f7ee7301d635df07fc609e8b7a2c2b7f7e6b379212e3a08157",
+      "positions": 128,
+      "vocabulary": "full",
+      "seed": 4103,
+      "lr": 0.00001,
+      "adapter_rank": null
+    },
+    "history": [
+      {
+        "step": 0,
+        "validation": 0.5562874884926714,
+        "strata": {
+          "all": 0.5562874884926714
+        },
+        "validation_rows": {
+          "all": 128
+        }
+      },
+      {
+        "step": 128,
+        "train": {
+          "kl": 0.2874319680267945,
+          "ce": 0.4440801504533738,
+          "hidden": 0,
+          "relation": 0,
+          "complete": 0.8515625,
+          "positions": 128,
+          "context_tokens": 4574.796875
+        }
+      },
+      {
+        "step": 256,
+        "train": {
+          "kl": 0.23138741415459663,
+          "ce": 0.4395375386811793,
+          "hidden": 0,
+          "relation": 0,
+          "complete": 0.9140625,
+          "positions": 128,
+          "context_tokens": 4754.015625
+        }
+      },
+      {
+        "step": 384,
+        "train": {
+          "kl": 0.2681210456066765,
+          "ce": 0.4578591705067083,
+          "hidden": 0,
+          "relation": 0,
+          "complete": 0.8671875,
+          "positions": 128,
+          "context_tokens": 4433.140625
+        }
+      },
+      {
+        "step": 512,
+        "validation": 0.46352523082168773,
+        "strata": {
+          "all": 0.46352523082168773
+        },
+        "validation_rows": {
+          "all": 128
+        }
+      },
+      {
+        "step": 512,
+        "train": {
+          "kl": 0.2411146607628325,
+          "ce": 0.39291928114835173,
+          "hidden": 0,
+          "relation": 0,
+          "complete": 0.84375,
+          "positions": 128,
+          "context_tokens": 4775.53125
+        }
+      },
+      {
+        "step": 640,
+        "train": {
+          "kl": 0.23168535332661122,
+          "ce": 0.3989656022749841,
+          "hidden": 0,
+          "relation": 0,
+          "complete": 0.8359375,
+          "positions": 128,
+          "context_tokens": 4615.6171875
+        }
+      },
+      {
+        "step": 768,
+        "train": {
+          "kl": 0.19862645224202424,
+          "ce": 0.418530281749554,
+          "hidden": 0,
+          "relation": 0,
+          "complete": 0.9453125,
+          "positions": 128,
+          "context_tokens": 4216.734375
+        }
+      },
+      {
+        "step": 896,
+        "train": {
+          "kl": 0.2094360823102761,
+          "ce": 0.42126085178460926,
+          "hidden": 0,
+          "relation": 0,
+          "complete": 0.90625,
+          "positions": 128,
+          "context_tokens": 4190.6796875
+        }
+      },
+      {
+        "step": 1024,
+        "validation": 0.44282823082176037,
+        "strata": {
+          "all": 0.44282823082176037
+        },
+        "validation_rows": {
+          "all": 128
+        }
+      },
+      {
+        "step": 1024,
+        "train": {
+          "kl": 0.22166983725037426,
+          "ce": 0.3915520808659494,
+          "hidden": 0,
+          "relation": 0,
+          "complete": 0.8359375,
+          "positions": 128,
+          "context_tokens": 4829.3046875
+        }
+      },
+      {
+        "step": 1152,
+        "train": {
+          "kl": 0.22847408780944534,
+          "ce": 0.41510286647826433,
+          "hidden": 0,
+          "relation": 0,
+          "complete": 0.84375,
+          "positions": 128,
+          "context_tokens": 4457.4765625
+        }
+      },
+      {
+        "step": 1280,
+        "train": {
+          "kl": 0.21854078146861866,
+          "ce": 0.39906145876739174,
+          "hidden": 0,
+          "relation": 0,
+          "complete": 0.8671875,
+          "positions": 128,
+          "context_tokens": 4561.59375
+        }
+      },
+      {
+        "step": 1408,
+        "train": {
+          "kl": 0.21607467325520702,
+          "ce": 0.4011132059386,
+          "hidden": 0,
+          "relation": 0,
+          "complete": 0.84375,
+          "positions": 128,
+          "context_tokens": 4615.0859375
+        }
+      },
+      {
+        "step": 1536,
+        "validation": 0.43593553075334057,
+        "strata": {
+          "all": 0.43593553075334057
+        },
+        "validation_rows": {
+          "all": 128
+        }
+      },
+      {
+        "step": 1536,
+        "train": {
+          "kl": 0.2094367876125034,
+          "ce": 0.40090706455521286,
+          "hidden": 0,
+          "relation": 0,
+          "complete": 0.8515625,
+          "positions": 128,
+          "context_tokens": 4644.03125
+        }
+      },
+      {
+        "step": 1664,
+        "train": {
+          "kl": 0.2128356108441949,
+          "ce": 0.36538330581970513,
+          "hidden": 0,
+          "relation": 0,
+          "complete": 0.84375,
+          "positions": 128,
+          "context_tokens": 4861.3125
+        }
+      },
+      {
+        "step": 1792,
+        "train": {
+          "kl": 0.20756570936646312,
+          "ce": 0.40056568023283035,
+          "hidden": 0,
+          "relation": 0,
+          "complete": 0.9140625,
+          "positions": 128,
+          "context_tokens": 4194.71875
+        }
+      },
+      {
+        "step": 1920,
+        "train": {
+          "kl": 0.21794765896629542,
+          "ce": 0.3923430840950459,
+          "hidden": 0,
+          "relation": 0,
+          "complete": 0.84375,
+          "positions": 128,
+          "context_tokens": 4827.65625
+        }
+      },
+      {
+        "step": 2048,
+        "validation": 0.43114336364669725,
+        "strata": {
+          "all": 0.43114336364669725
+        },
+        "validation_rows": {
+          "all": 128
+        }
+      },
+      {
+        "step": 2048,
+        "train": {
+          "kl": 0.2139667532464955,
+          "ce": 0.4101206345949322,
+          "hidden": 0,
+          "relation": 0,
+          "complete": 0.875,
+          "positions": 128,
+          "context_tokens": 4549.328125
+        }
+      }
+    ],
+    "best_step": 2048,
+    "raw_bytes": 900745551,
+    "sha256": "b0988285e4591ed9156277f41c0e92d37432be32ee1d26afa1b538abaa93174a",
+    "trainable_parameters": 23756800,
+    "trainable_dtypes": [
+      "torch.float32"
+    ],
+    "pool_unique": 2048,
+    "visited_unique": 2048,
+    "hard_visited_unique": 0,
+    "hard_updates": 0,
+    "memory": "checkpointing + saved-tensor CPU offload + inactive vision CPU; no changed loss/context on OOM",
+    "export": "A exact BF16 codebooks; B FP32 factors with BF16(base + B@A), charged inside payload"
+  },
+  "a_hidden8_training.json": {
+    "status": "complete",
+    "contract": {
+      "version": 1,
+      "arm": "a_hidden8",
+      "spec": {
+        "context": 8192,
+        "steps": 2048,
+        "hidden": 0.1,
+        "relation": 0
+      },
+      "parent": "4c615ff1e0c0bcc37d6ac1c7910f365351494784844113d5b138bb8d51e264be",
+      "data": "3648202155d23604d9d0e675a76e57311207d37436681c2bcb68529d955a43d8",
+      "train": "dd62647393d82d6f6ee0cda05db088f40d76a8e5b389c11901558e15ddf37535",
+      "val": "aebd7f0a557f93f7ee7301d635df07fc609e8b7a2c2b7f7e6b379212e3a08157",
+      "positions": 128,
+      "vocabulary": "full",
+      "seed": 4103,
+      "lr": 0.00001,
+      "adapter_rank": null
+    },
+    "history": [
+      {
+        "step": 0,
+        "validation": 0.5562874884926714,
+        "strata": {
+          "all": 0.5562874884926714
+        },
+        "validation_rows": {
+          "all": 128
+        }
+      },
+      {
+        "step": 128,
+        "train": {
+          "kl": 0.2880556722811889,
+          "ce": 0.44491641595959663,
+          "hidden": 0.20552663097623736,
+          "relation": 0,
+          "complete": 0.8515625,
+          "positions": 128,
+          "context_tokens": 4574.796875
+        }
+      },
+      {
+        "step": 256,
+        "train": {
+          "kl": 0.23154281280585565,
+          "ce": 0.4405649822438136,
+          "hidden": 0.1892174476524815,
+          "relation": 0,
+          "complete": 0.9140625,
+          "positions": 128,
+          "context_tokens": 4754.015625
+        }
+      },
+      {
+        "step": 384,
+        "train": {
+          "kl": 0.26853403204586357,
+          "ce": 0.4586596308508888,
+          "hidden": 0.18668816331773996,
+          "relation": 0,
+          "complete": 0.8671875,
+          "positions": 128,
+          "context_tokens": 4433.140625
+        }
+      },
+      {
+        "step": 512,
+        "validation": 0.4645030315150507,
+        "strata": {
+          "all": 0.4645030315150507
+        },
+        "validation_rows": {
+          "all": 128
+        }
+      },
+      {
+        "step": 512,
+        "train": {
+          "kl": 0.24155195921775885,
+          "ce": 0.39373970043379813,
+          "hidden": 0.18207337753847241,
+          "relation": 0,
+          "complete": 0.84375,
+          "positions": 128,
+          "context_tokens": 4775.53125
+        }
+      },
+      {
+        "step": 640,
+        "train": {
+          "kl": 0.23232466328772716,
+          "ce": 0.3988998542772606,
+          "hidden": 0.18197169399354607,
+          "relation": 0,
+          "complete": 0.8359375,
+          "positions": 128,
+          "context_tokens": 4615.6171875
+        }
+      },
+      {
+        "step": 768,
+        "train": {
+          "kl": 0.19887610626756214,
+          "ce": 0.41924972692504525,
+          "hidden": 0.1710938384057954,
+          "relation": 0,
+          "complete": 0.9453125,
+          "positions": 128,
+          "context_tokens": 4216.734375
+        }
+      },
+      {
+        "step": 896,
+        "train": {
+          "kl": 0.2097620296990499,
+          "ce": 0.4224583760369569,
+          "hidden": 0.17033233994152397,
+          "relation": 0,
+          "complete": 0.90625,
+          "positions": 128,
+          "context_tokens": 4190.6796875
+        }
+      },
+      {
+        "step": 1024,
+        "validation": 0.44405277477926575,
+        "strata": {
+          "all": 0.44405277477926575
+        },
+        "validation_rows": {
+          "all": 128
+        }
+      },
+      {
+        "step": 1024,
+        "train": {
+          "kl": 0.22162461990956217,
+          "ce": 0.39266978949308395,
+          "hidden": 0.17285033909138292,
+          "relation": 0,
+          "complete": 0.8359375,
+          "positions": 128,
+          "context_tokens": 4829.3046875
+        }
+      },
+      {
+        "step": 1152,
+        "train": {
+          "kl": 0.22848206537310034,
+          "ce": 0.4167754639638588,
+          "hidden": 0.17230696300975978,
+          "relation": 0,
+          "complete": 0.84375,
+          "positions": 128,
+          "context_tokens": 4457.4765625
+        }
+      },
+      {
+        "step": 1280,
+        "train": {
+          "kl": 0.2183836061740294,
+          "ce": 0.399359890492633,
+          "hidden": 0.16984891763422638,
+          "relation": 0,
+          "complete": 0.8671875,
+          "positions": 128,
+          "context_tokens": 4561.59375
+        }
+      },
+      {
+        "step": 1408,
+        "train": {
+          "kl": 0.21593673210009,
+          "ce": 0.401836613425985,
+          "hidden": 0.16660802805563435,
+          "relation": 0,
+          "complete": 0.84375,
+          "positions": 128,
+          "context_tokens": 4615.0859375
+        }
+      },
+      {
+        "step": 1536,
+        "validation": 0.43745969209703617,
+        "strata": {
+          "all": 0.43745969209703617
+        },
+        "validation_rows": {
+          "all": 128
+        }
+      },
+      {
+        "step": 1536,
+        "train": {
+          "kl": 0.20916286288411357,
+          "ce": 0.4015391009161249,
+          "hidden": 0.1665303377667442,
+          "relation": 0,
+          "complete": 0.8515625,
+          "positions": 128,
+          "context_tokens": 4644.03125
+        }
+      },
+      {
+        "step": 1664,
+        "train": {
+          "kl": 0.21303662966238335,
+          "ce": 0.36618905945215374,
+          "hidden": 0.1666946462355554,
+          "relation": 0,
+          "complete": 0.84375,
+          "positions": 128,
+          "context_tokens": 4861.3125
+        }
+      },
+      {
+        "step": 1792,
+        "train": {
+          "kl": 0.20722900569671765,
+          "ce": 0.4006099257385358,
+          "hidden": 0.16470038949046284,
+          "relation": 0,
+          "complete": 0.9140625,
+          "positions": 128,
+          "context_tokens": 4194.71875
+        }
+      },
+      {
+        "step": 1920,
+        "train": {
+          "kl": 0.21780798127292655,
+          "ce": 0.39282367343548685,
+          "hidden": 0.16522968444041908,
+          "relation": 0,
+          "complete": 0.84375,
+          "positions": 128,
+          "context_tokens": 4827.65625
+        }
+      },
+      {
+        "step": 2048,
+        "validation": 0.4315225154859945,
+        "strata": {
+          "all": 0.4315225154859945
+        },
+        "validation_rows": {
+          "all": 128
+        }
+      },
+      {
+        "step": 2048,
+        "train": {
+          "kl": 0.21339053005794995,
+          "ce": 0.4108216759050265,
+          "hidden": 0.16169077611993998,
+          "relation": 0,
+          "complete": 0.875,
+          "positions": 128,
+          "context_tokens": 4549.328125
+        }
+      }
+    ],
+    "best_step": 2048,
+    "raw_bytes": 900748095,
+    "sha256": "851da57c218dae3ca5bd0b2fdc71b27437b7b7e8fd1041509bf720ee23655b78",
+    "trainable_parameters": 23756800,
+    "trainable_dtypes": [
+      "torch.float32"
+    ],
+    "pool_unique": 2048,
+    "visited_unique": 2048,
+    "hard_visited_unique": 0,
+    "hard_updates": 0,
+    "memory": "checkpointing + saved-tensor CPU offload + inactive vision CPU; no changed loss/context on OOM",
+    "export": "A exact BF16 codebooks; B FP32 factors with BF16(base + B@A), charged inside payload"
+  },
+  "a_relation8_training.json": {
+    "status": "complete",
+    "contract": {
+      "version": 1,
+      "arm": "a_relation8",
+      "spec": {
+        "context": 8192,
+        "steps": 2048,
+        "hidden": 0,
+        "relation": 0.1
+      },
+      "parent": "4c615ff1e0c0bcc37d6ac1c7910f365351494784844113d5b138bb8d51e264be",
+      "data": "3648202155d23604d9d0e675a76e57311207d37436681c2bcb68529d955a43d8",
+      "train": "dd62647393d82d6f6ee0cda05db088f40d76a8e5b389c11901558e15ddf37535",
+      "val": "aebd7f0a557f93f7ee7301d635df07fc609e8b7a2c2b7f7e6b379212e3a08157",
+      "positions": 128,
+      "vocabulary": "full",
+      "seed": 4103,
+      "lr": 0.00001,
+      "adapter_rank": null
+    },
+    "history": [
+      {
+        "step": 0,
+        "validation": 0.5562874884926714,
+        "strata": {
+          "all": 0.5562874884926714
+        },
+        "validation_rows": {
+          "all": 128
+        }
+      },
+      {
+        "step": 128,
+        "train": {
+          "kl": 0.2877255577768665,
+          "ce": 0.44410722132306546,
+          "hidden": 0,
+          "relation": 0.03818168881116435,
+          "complete": 0.8515625,
+          "positions": 128,
+          "context_tokens": 4574.796875
+        }
+      },
+      {
+        "step": 256,
+        "train": {
+          "kl": 0.23128939897287637,
+          "ce": 0.44018974946811795,
+          "hidden": 0,
+          "relation": 0.022623738754191436,
+          "complete": 0.9140625,
+          "positions": 128,
+          "context_tokens": 4754.015625
+        }
+      },
+      {
+        "step": 384,
+        "train": {
+          "kl": 0.2675687263836153,
+          "ce": 0.4573178138816729,
+          "hidden": 0,
+          "relation": 0.01847533643740462,
+          "complete": 0.8671875,
+          "positions": 128,
+          "context_tokens": 4433.140625
+        }
+      },
+      {
+        "step": 512,
+        "validation": 0.46451932002673857,
+        "strata": {
+          "all": 0.46451932002673857
+        },
+        "validation_rows": {
+          "all": 128
+        }
+      },
+      {
+        "step": 512,
+        "train": {
+          "kl": 0.24103295238455757,
+          "ce": 0.3927145767956972,
+          "hidden": 0,
+          "relation": 0.013845752662746236,
+          "complete": 0.84375,
+          "positions": 128,
+          "context_tokens": 4775.53125
+        }
+      },
+      {
+        "step": 640,
+        "train": {
+          "kl": 0.23249510250752792,
+          "ce": 0.3997211206005886,
+          "hidden": 0,
+          "relation": 0.012410287381499074,
+          "complete": 0.8359375,
+          "positions": 128,
+          "context_tokens": 4615.6171875
+        }
+      },
+      {
+        "step": 768,
+        "train": {
+          "kl": 0.19886731554288417,
+          "ce": 0.419228428741917,
+          "hidden": 0,
+          "relation": 0.010748313961812528,
+          "complete": 0.9453125,
+          "positions": 128,
+          "context_tokens": 4216.734375
+        }
+      },
+      {
+        "step": 896,
+        "train": {
+          "kl": 0.20921310386620462,
+          "ce": 0.4218838671222329,
+          "hidden": 0,
+          "relation": 0.009647662955103442,
+          "complete": 0.90625,
+          "positions": 128,
+          "context_tokens": 4190.6796875
+        }
+      },
+      {
+        "step": 1024,
+        "validation": 0.4433384382282384,
+        "strata": {
+          "all": 0.4433384382282384
+        },
+        "validation_rows": {
+          "all": 128
+        }
+      },
+      {
+        "step": 1024,
+        "train": {
+          "kl": 0.22139856114517897,
+          "ce": 0.39170235418714583,
+          "hidden": 0,
+          "relation": 0.00954107882353128,
+          "complete": 0.8359375,
+          "positions": 128,
+          "context_tokens": 4829.3046875
+        }
+      },
+      {
+        "step": 1152,
+        "train": {
+          "kl": 0.2283323602459859,
+          "ce": 0.415236831526272,
+          "hidden": 0,
+          "relation": 0.009602291902410798,
+          "complete": 0.84375,
+          "positions": 128,
+          "context_tokens": 4457.4765625
+        }
+      },
+      {
+        "step": 1280,
+        "train": {
+          "kl": 0.21853395231300965,
+          "ce": 0.39863496890757233,
+          "hidden": 0,
+          "relation": 0.008548118363250978,
+          "complete": 0.8671875,
+          "positions": 128,
+          "context_tokens": 4561.59375
+        }
+      },
+      {
+        "step": 1408,
+        "train": {
+          "kl": 0.21599965007044375,
+          "ce": 0.4013344959821552,
+          "hidden": 0,
+          "relation": 0.009381598261825275,
+          "complete": 0.84375,
+          "positions": 128,
+          "context_tokens": 4615.0859375
+        }
+      },
+      {
+        "step": 1536,
+        "validation": 0.43589097599033266,
+        "strata": {
+          "all": 0.43589097599033266
+        },
+        "validation_rows": {
+          "all": 128
+        }
+      },
+      {
+        "step": 1536,
+        "train": {
+          "kl": 0.20945099042728543,
+          "ce": 0.40122990729287267,
+          "hidden": 0,
+          "relation": 0.008350505315320333,
+          "complete": 0.8515625,
+          "positions": 128,
+          "context_tokens": 4644.03125
+        }
+      },
+      {
+        "step": 1664,
+        "train": {
+          "kl": 0.2132651363790501,
+          "ce": 0.3656912720762193,
+          "hidden": 0,
+          "relation": 0.007532413450462627,
+          "complete": 0.84375,
+          "positions": 128,
+          "context_tokens": 4861.3125
+        }
+      },
+      {
+        "step": 1792,
+        "train": {
+          "kl": 0.20758066163398325,
+          "ce": 0.40027147508226335,
+          "hidden": 0,
+          "relation": 0.007526010187575594,
+          "complete": 0.9140625,
+          "positions": 128,
+          "context_tokens": 4194.71875
+        }
+      },
+      {
+        "step": 1920,
+        "train": {
+          "kl": 0.21757208861527033,
+          "ce": 0.39234035136178136,
+          "hidden": 0,
+          "relation": 0.007685842028877232,
+          "complete": 0.84375,
+          "positions": 128,
+          "context_tokens": 4827.65625
+        }
+      },
+      {
+        "step": 2048,
+        "validation": 0.43154421856161207,
+        "strata": {
+          "all": 0.43154421856161207
+        },
+        "validation_rows": {
+          "all": 128
+        }
+      },
+      {
+        "step": 2048,
+        "train": {
+          "kl": 0.21391451641102321,
+          "ce": 0.4106055611046031,
+          "hidden": 0,
+          "relation": 0.007076113211951451,
+          "complete": 0.875,
+          "positions": 128,
+          "context_tokens": 4549.328125
+        }
+      }
+    ],
+    "best_step": 2048,
+    "raw_bytes": 900749367,
+    "sha256": "100365282a0f9244c678b843d00cd8a5cc68c9b1d9ea2298c57a260200b0b473",
+    "trainable_parameters": 23756800,
+    "trainable_dtypes": [
+      "torch.float32"
+    ],
+    "pool_unique": 2048,
+    "visited_unique": 2048,
+    "hard_visited_unique": 0,
+    "hard_updates": 0,
+    "memory": "checkpointing + saved-tensor CPU offload + inactive vision CPU; no changed loss/context on OOM",
+    "export": "A exact BF16 codebooks; B FP32 factors with BF16(base + B@A), charged inside payload"
+  },
+  "acquisition.json": {
+    "status": "READY",
+    "counts": {
+      "train": {
+        "anchor": 1295,
+        "hard": 506
+      },
+      "val": {
+        "anchor": 180,
+        "hard": 67
+      }
+    },
+    "method": "New2048 source problems, verified complete source solutions<=16k, student32k full-vocab outcomes. No old27-ID pool.",
+    "outcomes_sha": "753ff6579257b0e89358000bebfc811d250e2855dbb5550ccbf2ff5f025ab3f4"
+  },
+  "b_balanced_training.json": {
+    "status": "complete",
+    "contract": {
+      "version": 1,
+      "arm": "b_balanced",
+      "spec": {
+        "context": 16384,
+        "steps": 1024,
+        "hidden": 0,
+        "relation": 0
+      },
+      "parent": "c188ad0e9ab98647539ad2dfdea28dacf3830d3e2cfbfd4aab379ab8317d3fce",
+      "data": "3648202155d23604d9d0e675a76e57311207d37436681c2bcb68529d955a43d8",
+      "train": "0719a7fa1f48278e860bfddf45b45707c4b48fcb0d7bd3fb6e49ad60f5f965c6",
+      "val": "0689f07e80323b0af47e63fcc0144effd6f7f8a4e0879063b76d0177c5b04300",
+      "positions": 128,
+      "vocabulary": "full",
+      "seed": 4103,
+      "lr": 0.00001,
+      "adapter_rank": 2
+    },
+    "history": [
+      {
+        "step": 0,
+        "validation": 0.7214605820198445,
+        "strata": {
+          "anchor": 0.6338614163920283,
+          "hard": 0.8090597476476609
+        },
+        "validation_rows": {
+          "anchor": 180,
+          "hard": 67
+        }
+      },
+      {
+        "step": 128,
+        "train": {
+          "kl": 0.3049148386780871,
+          "ce": 0.7710868444992229,
+          "hidden": 0,
+          "relation": 0,
+          "complete": 1,
+          "positions": 128,
+          "context_tokens": 5360.046875
+        }
+      },
+      {
+        "step": 256,
+        "train": {
+          "kl": 0.3307882671360858,
+          "ce": 0.7144701110664755,
+          "hidden": 0,
+          "relation": 0,
+          "complete": 1,
+          "positions": 128,
+          "context_tokens": 5247.7890625
+        }
+      },
+      {
+        "step": 384,
+        "train": {
+          "kl": 0.3086666071321815,
+          "ce": 0.7139074211008847,
+          "hidden": 0,
+          "relation": 0,
+          "complete": 1,
+          "positions": 128,
+          "context_tokens": 5296.046875
+        }
+      },
+      {
+        "step": 512,
+        "validation": 0.5961366663174936,
+        "strata": {
+          "anchor": 0.5221046081123253,
+          "hard": 0.6701687245226619
+        },
+        "validation_rows": {
+          "anchor": 180,
+          "hard": 67
+        }
+      },
+      {
+        "step": 512,
+        "train": {
+          "kl": 0.31781195278745145,
+          "ce": 0.6928731779335067,
+          "hidden": 0,
+          "relation": 0,
+          "complete": 1,
+          "positions": 128,
+          "context_tokens": 5116.4609375
+        }
+      },
+      {
+        "step": 640,
+        "train": {
+          "kl": 0.24510600362555124,
+          "ce": 0.6246875398792326,
+          "hidden": 0,
+          "relation": 0,
+          "complete": 1,
+          "positions": 128,
+          "context_tokens": 5694.7890625
+        }
+      },
+      {
+        "step": 768,
+        "train": {
+          "kl": 0.2462576296820771,
+          "ce": 0.6164854416856542,
+          "hidden": 0,
+          "relation": 0,
+          "complete": 1,
+          "positions": 128,
+          "context_tokens": 5194.046875
+        }
+      },
+      {
+        "step": 896,
+        "train": {
+          "kl": 0.25569571094820276,
+          "ce": 0.6143685474526137,
+          "hidden": 0,
+          "relation": 0,
+          "complete": 1,
+          "positions": 128,
+          "context_tokens": 5281.078125
+        }
+      },
+      {
+        "step": 1024,
+        "validation": 0.5476013386248306,
+        "strata": {
+          "anchor": 0.48112884644005033,
+          "hard": 0.614073830809611
+        },
+        "validation_rows": {
+          "anchor": 180,
+          "hard": 67
+        }
+      },
+      {
+        "step": 1024,
+        "train": {
+          "kl": 0.26209657969593536,
+          "ce": 0.621939885080792,
+          "hidden": 0,
+          "relation": 0,
+          "complete": 1,
+          "positions": 128,
+          "context_tokens": 4750.2578125
+        }
+      }
+    ],
+    "best_step": 1024,
+    "raw_bytes": 1891062271,
+    "sha256": "f0c0275ee672502ae0293584bfda3ea81ec31724a4b012209b0c892e5a2e4145",
+    "trainable_parameters": 3416064,
+    "trainable_dtypes": [
+      "torch.float32"
+    ],
+    "pool_unique": 1801,
+    "visited_unique": 1018,
+    "hard_visited_unique": 506,
+    "hard_updates": 512,
+    "memory": "checkpointing + saved-tensor CPU offload + inactive vision CPU; no changed loss/context on OOM",
+    "export": "A exact BF16 codebooks; B FP32 factors with BF16(base + B@A), charged inside payload"
+  },
+  "b_uniform_training.json": {
+    "status": "complete",
+    "contract": {
+      "version": 1,
+      "arm": "b_uniform",
+      "spec": {
+        "context": 16384,
+        "steps": 1024,
+        "hidden": 0,
+        "relation": 0
+      },
+      "parent": "c188ad0e9ab98647539ad2dfdea28dacf3830d3e2cfbfd4aab379ab8317d3fce",
+      "data": "3648202155d23604d9d0e675a76e57311207d37436681c2bcb68529d955a43d8",
+      "train": "0719a7fa1f48278e860bfddf45b45707c4b48fcb0d7bd3fb6e49ad60f5f965c6",
+      "val": "0689f07e80323b0af47e63fcc0144effd6f7f8a4e0879063b76d0177c5b04300",
+      "positions": 128,
+      "vocabulary": "full",
+      "seed": 4103,
+      "lr": 0.00001,
+      "adapter_rank": 2
+    },
+    "history": [
+      {
+        "step": 0,
+        "validation": 0.7214605820198445,
+        "strata": {
+          "anchor": 0.6338614163920283,
+          "hard": 0.8090597476476609
+        },
+        "validation_rows": {
+          "anchor": 180,
+          "hard": 67
+        }
+      },
+      {
+        "step": 128,
+        "train": {
+          "kl": 0.2697561086388305,
+          "ce": 0.7123444986063987,
+          "hidden": 0,
+          "relation": 0,
+          "complete": 1,
+          "positions": 128,
+          "context_tokens": 5173.875
+        }
+      },
+      {
+        "step": 256,
+        "train": {
+          "kl": 0.3330837586836424,
+          "ce": 0.7209639829816297,
+          "hidden": 0,
+          "relation": 0,
+          "complete": 1,
+          "positions": 128,
+          "context_tokens": 4946.34375
+        }
+      },
+      {
+        "step": 384,
+        "train": {
+          "kl": 0.29221292870352045,
+          "ce": 0.6554818688891828,
+          "hidden": 0,
+          "relation": 0,
+          "complete": 1,
+          "positions": 128,
+          "context_tokens": 4730.09375
+        }
+      },
+      {
+        "step": 512,
+        "validation": 0.60094623746857,
+        "strata": {
+          "anchor": 0.525101024678184,
+          "hard": 0.676791450258956
+        },
+        "validation_rows": {
+          "anchor": 180,
+          "hard": 67
+        }
+      },
+      {
+        "step": 512,
+        "train": {
+          "kl": 0.2759417304187082,
+          "ce": 0.6436577830463648,
+          "hidden": 0,
+          "relation": 0,
+          "complete": 1,
+          "positions": 128,
+          "context_tokens": 5336.421875
+        }
+      },
+      {
+        "step": 640,
+        "train": {
+          "kl": 0.2792666288878536,
+          "ce": 0.6489333573263139,
+          "hidden": 0,
+          "relation": 0,
+          "complete": 1,
+          "positions": 128,
+          "context_tokens": 5033.2734375
+        }
+      },
+      {
+        "step": 768,
+        "train": {
+          "kl": 0.3014110802032519,
+          "ce": 0.659412459935993,
+          "hidden": 0,
+          "relation": 0,
+          "complete": 1,
+          "positions": 128,
+          "context_tokens": 5013.5390625
+        }
+      },
+      {
+        "step": 896,
+        "train": {
+          "kl": 0.24498665392457042,
+          "ce": 0.6296102773630992,
+          "hidden": 0,
+          "relation": 0,
+          "complete": 1,
+          "positions": 128,
+          "context_tokens": 5405.9765625
+        }
+      },
+      {
+        "step": 1024,
+        "validation": 0.547371960845413,
+        "strata": {
+          "anchor": 0.4801728392433789,
+          "hard": 0.614571082447447
+        },
+        "validation_rows": {
+          "anchor": 180,
+          "hard": 67
+        }
+      },
+      {
+        "step": 1024,
+        "train": {
+          "kl": 0.2394358710880624,
+          "ce": 0.5980920303845778,
+          "hidden": 0,
+          "relation": 0,
+          "complete": 1,
+          "positions": 128,
+          "context_tokens": 5237.5546875
+        }
+      }
+    ],
+    "best_step": 1024,
+    "raw_bytes": 1891061298,
+    "sha256": "fa82584054a62d22ec98b054b5380319abddd91b0b345785a6f3e49340f09376",
+    "trainable_parameters": 3416064,
+    "trainable_dtypes": [
+      "torch.float32"
+    ],
+    "pool_unique": 1801,
+    "visited_unique": 1024,
+    "hard_visited_unique": 286,
+    "hard_updates": 286,
+    "memory": "checkpointing + saved-tensor CPU offload + inactive vision CPU; no changed loss/context on OOM",
+    "export": "A exact BF16 codebooks; B FP32 factors with BF16(base + B@A), charged inside payload"
+  },
+  "nomination.json": {
+    "a": [
+      "a_hidden8",
+      "a_ce16"
+    ],
+    "b": [
+      "b_uniform",
+      "b_balanced"
+    ],
+    "rule": "New arms only; dev100 accuracy, lexical tie. Frozen before independent audit. Size labels reported separately, no automatic promotion."
+  },
+  "package_a_ce16.json": {
+    "candidate": "a_ce16",
+    "target": 10,
+    "container_format": "eaimath-week5-lossless-v1",
+    "raw_stream_bytes": 920536232,
+    "ta_tensor_bytes": 847643496,
+    "physical_bytes": 847701088,
+    "conservative_ceiling": 864000000,
+    "margin_bytes": 16298912,
+    "size_frac": 0.09796234076450766,
+    "sha256": "2b7b4dea162cfb74dd22e9851f8fcbed58a3dd46bd45636b0f956462532f9e4c",
+    "exact_roundtrip": true,
+    "status": "SIZE_PASS",
+    "source": "checkpoints/r41/artifacts/a_ce16.pt",
+    "source_sha256": "6cdd6c05cbc6af5453c28f41cd8ecd0357c30bb2ffb3b5484c51ff22adabb000",
+    "submission_status": "NOT_UPLOADED; local research size audit only"
+  },
+  "package_a_ce8.json": {
+    "candidate": "a_ce8",
+    "target": 10,
+    "container_format": "eaimath-week5-lossless-v1",
+    "raw_stream_bytes": 920536232,
+    "ta_tensor_bytes": 847644842,
+    "physical_bytes": 847702434,
+    "conservative_ceiling": 864000000,
+    "margin_bytes": 16297566,
+    "size_frac": 0.09796249632201656,
+    "sha256": "68655d389dc2a32bc5ca7a78273977d3ae122431732ad9aa93ccf4e8e809dd38",
+    "exact_roundtrip": true,
+    "status": "SIZE_PASS",
+    "source": "checkpoints/r41/artifacts/a_ce8.pt",
+    "source_sha256": "b0988285e4591ed9156277f41c0e92d37432be32ee1d26afa1b538abaa93174a",
+    "submission_status": "NOT_UPLOADED; local research size audit only"
+  },
+  "package_a_hidden8.json": {
+    "candidate": "a_hidden8",
+    "target": 10,
+    "container_format": "eaimath-week5-lossless-v1",
+    "raw_stream_bytes": 920536232,
+    "ta_tensor_bytes": 847643145,
+    "physical_bytes": 847700737,
+    "conservative_ceiling": 864000000,
+    "margin_bytes": 16299263,
+    "size_frac": 0.09796230019936233,
+    "sha256": "9f2bf2b431b240b1bbca551ab0549e7c001b74a5fb92ff1aea02e233ba124f9d",
+    "exact_roundtrip": true,
+    "status": "SIZE_PASS",
+    "source": "checkpoints/r41/artifacts/a_hidden8.pt",
+    "source_sha256": "851da57c218dae3ca5bd0b2fdc71b27437b7b7e8fd1041509bf720ee23655b78",
+    "submission_status": "NOT_UPLOADED; local research size audit only"
+  },
+  "package_a_relation8.json": {
+    "candidate": "a_relation8",
+    "target": 10,
+    "container_format": "eaimath-week5-lossless-v1",
+    "raw_stream_bytes": 920536232,
+    "ta_tensor_bytes": 847644734,
+    "physical_bytes": 847702326,
+    "conservative_ceiling": 864000000,
+    "margin_bytes": 16297674,
+    "size_frac": 0.09796248384043338,
+    "sha256": "ddcd06060ead53327ed135a3c7085727e7bae83f7b55e527c4f1b52e37fb3b49",
+    "exact_roundtrip": true,
+    "status": "SIZE_PASS",
+    "source": "checkpoints/r41/artifacts/a_relation8.pt",
+    "source_sha256": "100365282a0f9244c678b843d00cd8a5cc68c9b1d9ea2298c57a260200b0b473",
+    "submission_status": "NOT_UPLOADED; local research size audit only"
+  },
+  "package_b_balanced.json": {
+    "candidate": "b_balanced",
+    "target": 20,
+    "container_format": "eaimath-week5-lossless-v1",
+    "raw_stream_bytes": 1910707304,
+    "ta_tensor_bytes": 1721229618,
+    "physical_bytes": 1721318362,
+    "conservative_ceiling": 1728000000,
+    "margin_bytes": 6681638,
+    "size_frac": 0.19892287638396433,
+    "sha256": "0d9c14c6ea81a44ecf536d9a5da7a03653f84aa16dc61495906fbf0c6d5e86e4",
+    "exact_roundtrip": true,
+    "status": "SIZE_PASS",
+    "source": "checkpoints/r41/artifacts/b_balanced.pt",
+    "source_sha256": "f0c0275ee672502ae0293584bfda3ea81ec31724a4b012209b0c892e5a2e4145",
+    "submission_status": "NOT_UPLOADED; local research size audit only"
+  },
+  "package_b_uniform.json": {
+    "candidate": "b_uniform",
+    "target": 20,
+    "container_format": "eaimath-week5-lossless-v1",
+    "raw_stream_bytes": 1910707304,
+    "ta_tensor_bytes": 1721234220,
+    "physical_bytes": 1721322964,
+    "conservative_ceiling": 1728000000,
+    "margin_bytes": 6677036,
+    "size_frac": 0.19892340823809207,
+    "sha256": "f224b9dc268418672137eb01f066aa3bbe1fca7b0b54c6919c1ba678c74cf662",
+    "exact_roundtrip": true,
+    "status": "SIZE_PASS",
+    "source": "checkpoints/r41/artifacts/b_uniform.pt",
+    "source_sha256": "fa82584054a62d22ec98b054b5380319abddd91b0b345785a6f3e49340f09376",
+    "submission_status": "NOT_UPLOADED; local research size audit only"
+  },
+  "package_r34.json": {
+    "candidate": "r34",
+    "target": 20,
+    "container_format": "eaimath-week5-lossless-v1",
+    "raw_stream_bytes": 2047448168,
+    "ta_tensor_bytes": 1770580540,
+    "physical_bytes": 1770638860,
+    "conservative_ceiling": 1728000000,
+    "margin_bytes": -42638860,
+    "size_frac": 0.20462637303181289,
+    "sha256": "313c1b63d050b2a96b508b7d149069d77ba20f5e3f4d6c5ac004fec3fd449fd0",
+    "exact_roundtrip": true,
+    "status": "SIZE_REJECTED",
+    "source": "checkpoints/r34/artifacts/mlp4_v24k.ptz",
+    "source_sha256": "9232b71633f615a00b807f5acc8f4949c5b3139f05eaf39ca73a90f3f2da4399",
+    "submission_status": "NOT_UPLOADED; local research size audit only"
+  },
+  "package_r39_parent.json": {
+    "candidate": "r39_parent",
+    "target": 10,
+    "container_format": "eaimath-week5-lossless-v1",
+    "raw_stream_bytes": 920536232,
+    "ta_tensor_bytes": 847314379,
+    "physical_bytes": 847371971,
+    "conservative_ceiling": 864000000,
+    "margin_bytes": 16628029,
+    "size_frac": 0.09792430464217848,
+    "sha256": "5e2a7cce4498eca4f5055205099a1e8ceade786a982e6ffb2230603b6f599899",
+    "exact_roundtrip": true,
+    "status": "SIZE_PASS",
+    "source": "checkpoints/r39/artifacts/a_long_kd.pt",
+    "source_sha256": "6a3b5dd4c5e4cce80278c63b6fc92bae41a1152b3cd5ae0b25ff7592b9d9b8d1",
+    "submission_status": "NOT_UPLOADED; local research size audit only"
+  },
+  "package_r40_ce.json": {
+    "candidate": "r40_ce",
+    "target": 10,
+    "container_format": "eaimath-week5-lossless-v1",
+    "raw_stream_bytes": 920536232,
+    "ta_tensor_bytes": 847489741,
+    "physical_bytes": 847547333,
+    "conservative_ceiling": 864000000,
+    "margin_bytes": 16452667,
+    "size_frac": 0.09794457126615685,
+    "sha256": "3f5c50372adb4178a393eec9a5c043638098cc7e74febd1679f3ffe5e0597737",
+    "exact_roundtrip": true,
+    "status": "SIZE_PASS",
+    "source": "checkpoints/r40/artifacts/a_diverse_answer.pt",
+    "source_sha256": "4c615ff1e0c0bcc37d6ac1c7910f365351494784844113d5b138bb8d51e264be",
+    "submission_status": "NOT_UPLOADED; local research size audit only"
+  },
+  "package_r40_diverse.json": {
+    "candidate": "r40_diverse",
+    "target": 10,
+    "container_format": "eaimath-week5-lossless-v1",
+    "raw_stream_bytes": 920536232,
+    "ta_tensor_bytes": 847485091,
+    "physical_bytes": 847542683,
+    "conservative_ceiling": 864000000,
+    "margin_bytes": 16457317,
+    "size_frac": 0.09794403386465882,
+    "sha256": "96a8bff3ad150f397b08a7ca55cb430c8e5b1e2f87ffe4a122d884663ab839bb",
+    "exact_roundtrip": true,
+    "status": "SIZE_PASS",
+    "source": "checkpoints/r40/artifacts/a_diverse_kd.pt",
+    "source_sha256": "d7770aa65617d5820fe0a05816e8e9401c0fd43938d9264f2ac0e9a70bcb88a0",
+    "submission_status": "NOT_UPLOADED; local research size audit only"
+  },
+  "package_r40_hidden.json": {
+    "candidate": "r40_hidden",
+    "target": 10,
+    "container_format": "eaimath-week5-lossless-v1",
+    "raw_stream_bytes": 920536232,
+    "ta_tensor_bytes": 847485583,
+    "physical_bytes": 847543175,
+    "conservative_ceiling": 864000000,
+    "margin_bytes": 16456825,
+    "size_frac": 0.09794409072520441,
+    "sha256": "3fe605cd54eaa0c8e0850df1d3523560ce7c564bd7924816b4d5905483e5d3b1",
+    "exact_roundtrip": true,
+    "status": "SIZE_PASS",
+    "source": "checkpoints/r40/artifacts/a_hidden_kd.pt",
+    "source_sha256": "4c13c0f1d62adfe17c470d26f26802f9fc0e27124c73eac74732e93709a2f5ac",
+    "submission_status": "NOT_UPLOADED; local research size audit only"
+  },
+  "package_week5_b.json": {
+    "candidate": "week5_b",
+    "target": 20,
+    "container_format": "eaimath-week5-lossless-v1",
+    "raw_stream_bytes": 1897043048,
+    "ta_tensor_bytes": 1709509993,
+    "physical_bytes": 1709568249,
+    "conservative_ceiling": 1728000000,
+    "margin_bytes": 18431751,
+    "size_frac": 0.19756843680730268,
+    "sha256": "b8e2172274cc7a068a9b6603a6fe18dc9e6057a920866b27f90b896f5926516a",
+    "exact_roundtrip": true,
+    "status": "SIZE_PASS",
+    "source": "checkpoints/week05-budget/b_budget_protect_down/model.safetensors",
+    "source_sha256": "c188ad0e9ab98647539ad2dfdea28dacf3830d3e2cfbfd4aab379ab8317d3fce",
+    "submission_status": "NOT_UPLOADED; local research size audit only"
+  },
+  "package_x_gdn.json": {
+    "candidate": "x_gdn",
+    "target": 20,
+    "container_format": "eaimath-week5-lossless-v1",
+    "raw_stream_bytes": 2047448168,
+    "ta_tensor_bytes": 1796799472,
+    "physical_bytes": 1796857816,
+    "conservative_ceiling": 1728000000,
+    "margin_bytes": -68857816,
+    "size_frac": 0.2076565006304861,
+    "sha256": "8d53f082f055b8c6f74070f04f1c35582250c57d4b15c22e9a0b7883d902ec7c",
+    "exact_roundtrip": true,
+    "status": "SIZE_REJECTED",
+    "source": "checkpoints/r36/artifacts/x_gdn.ptz",
+    "source_sha256": "0a3bb49aca89437e05e491bbd6c7cff90fe25a61107c47f6393de0173a91599e",
+    "submission_status": "NOT_UPLOADED; local research size audit only"
+  },
+  "restore_a_ce16.json": {
+    "candidate": "a_ce16",
+    "compressed_sha256": "2b7b4dea162cfb74dd22e9851f8fcbed58a3dd46bd45636b0f956462532f9e4c",
+    "research_oversize_override": false,
+    "restored_tensors": 723,
+    "aliases": {
+      "lm_head.weight": "model.language_model.embed_tokens.weight"
+    },
+    "shards": 9,
+    "dtype": "bfloat16",
+    "visual": "zero",
+    "reference_model_loaded": false,
+    "output_vocabulary": "full vocabulary; no research-only token mask",
+    "status": "OFFLINE_RESTORED; vLLM/accuracy test still required"
+  },
+  "restore_a_ce8.json": {
+    "candidate": "a_ce8",
+    "compressed_sha256": "68655d389dc2a32bc5ca7a78273977d3ae122431732ad9aa93ccf4e8e809dd38",
+    "research_oversize_override": false,
+    "restored_tensors": 723,
+    "aliases": {
+      "lm_head.weight": "model.language_model.embed_tokens.weight"
+    },
+    "shards": 9,
+    "dtype": "bfloat16",
+    "visual": "zero",
+    "reference_model_loaded": false,
+    "output_vocabulary": "full vocabulary; no research-only token mask",
+    "status": "OFFLINE_RESTORED; vLLM/accuracy test still required"
+  },
+  "restore_a_hidden8.json": {
+    "candidate": "a_hidden8",
+    "compressed_sha256": "9f2bf2b431b240b1bbca551ab0549e7c001b74a5fb92ff1aea02e233ba124f9d",
+    "research_oversize_override": false,
+    "restored_tensors": 723,
+    "aliases": {
+      "lm_head.weight": "model.language_model.embed_tokens.weight"
+    },
+    "shards": 9,
+    "dtype": "bfloat16",
+    "visual": "zero",
+    "reference_model_loaded": false,
+    "output_vocabulary": "full vocabulary; no research-only token mask",
+    "status": "OFFLINE_RESTORED; vLLM/accuracy test still required"
+  },
+  "restore_a_relation8.json": {
+    "candidate": "a_relation8",
+    "compressed_sha256": "ddcd06060ead53327ed135a3c7085727e7bae83f7b55e527c4f1b52e37fb3b49",
+    "research_oversize_override": false,
+    "restored_tensors": 723,
+    "aliases": {
+      "lm_head.weight": "model.language_model.embed_tokens.weight"
+    },
+    "shards": 9,
+    "dtype": "bfloat16",
+    "visual": "zero",
+    "reference_model_loaded": false,
+    "output_vocabulary": "full vocabulary; no research-only token mask",
+    "status": "OFFLINE_RESTORED; vLLM/accuracy test still required"
+  },
+  "restore_b_balanced.json": {
+    "candidate": "b_balanced",
+    "compressed_sha256": "0d9c14c6ea81a44ecf536d9a5da7a03653f84aa16dc61495906fbf0c6d5e86e4",
+    "research_oversize_override": false,
+    "restored_tensors": 723,
+    "aliases": {
+      "lm_head.weight": "model.language_model.embed_tokens.weight"
+    },
+    "shards": 9,
+    "dtype": "bfloat16",
+    "visual": "zero",
+    "reference_model_loaded": false,
+    "output_vocabulary": "full vocabulary; no research-only token mask",
+    "status": "OFFLINE_RESTORED; vLLM/accuracy test still required"
+  },
+  "restore_b_uniform.json": {
+    "candidate": "b_uniform",
+    "compressed_sha256": "f224b9dc268418672137eb01f066aa3bbe1fca7b0b54c6919c1ba678c74cf662",
+    "research_oversize_override": false,
+    "restored_tensors": 723,
+    "aliases": {
+      "lm_head.weight": "model.language_model.embed_tokens.weight"
+    },
+    "shards": 9,
+    "dtype": "bfloat16",
+    "visual": "zero",
+    "reference_model_loaded": false,
+    "output_vocabulary": "full vocabulary; no research-only token mask",
+    "status": "OFFLINE_RESTORED; vLLM/accuracy test still required"
+  },
+  "restore_r34.json": {
+    "candidate": "r34",
+    "compressed_sha256": "313c1b63d050b2a96b508b7d149069d77ba20f5e3f4d6c5ac004fec3fd449fd0",
+    "research_oversize_override": true,
+    "restored_tensors": 723,
+    "aliases": {
+      "lm_head.weight": "model.language_model.embed_tokens.weight"
+    },
+    "shards": 9,
+    "dtype": "bfloat16",
+    "visual": "zero",
+    "reference_model_loaded": false,
+    "output_vocabulary": "full vocabulary; no research-only token mask",
+    "status": "OFFLINE_RESTORED; vLLM/accuracy test still required"
+  },
+  "restore_r39_parent.json": {
+    "candidate": "r39_parent",
+    "compressed_sha256": "5e2a7cce4498eca4f5055205099a1e8ceade786a982e6ffb2230603b6f599899",
+    "research_oversize_override": false,
+    "restored_tensors": 723,
+    "aliases": {
+      "lm_head.weight": "model.language_model.embed_tokens.weight"
+    },
+    "shards": 9,
+    "dtype": "bfloat16",
+    "visual": "zero",
+    "reference_model_loaded": false,
+    "output_vocabulary": "full vocabulary; no research-only token mask",
+    "status": "OFFLINE_RESTORED; vLLM/accuracy test still required"
+  },
+  "restore_r40_ce.json": {
+    "candidate": "r40_ce",
+    "compressed_sha256": "3f5c50372adb4178a393eec9a5c043638098cc7e74febd1679f3ffe5e0597737",
+    "research_oversize_override": false,
+    "restored_tensors": 723,
+    "aliases": {
+      "lm_head.weight": "model.language_model.embed_tokens.weight"
+    },
+    "shards": 9,
+    "dtype": "bfloat16",
+    "visual": "zero",
+    "reference_model_loaded": false,
+    "output_vocabulary": "full vocabulary; no research-only token mask",
+    "status": "OFFLINE_RESTORED; vLLM/accuracy test still required"
+  },
+  "restore_r40_diverse.json": {
+    "candidate": "r40_diverse",
+    "compressed_sha256": "96a8bff3ad150f397b08a7ca55cb430c8e5b1e2f87ffe4a122d884663ab839bb",
+    "research_oversize_override": false,
+    "restored_tensors": 723,
+    "aliases": {
+      "lm_head.weight": "model.language_model.embed_tokens.weight"
+    },
+    "shards": 9,
+    "dtype": "bfloat16",
+    "visual": "zero",
+    "reference_model_loaded": false,
+    "output_vocabulary": "full vocabulary; no research-only token mask",
+    "status": "OFFLINE_RESTORED; vLLM/accuracy test still required"
+  },
+  "restore_r40_hidden.json": {
+    "candidate": "r40_hidden",
+    "compressed_sha256": "3fe605cd54eaa0c8e0850df1d3523560ce7c564bd7924816b4d5905483e5d3b1",
+    "research_oversize_override": false,
+    "restored_tensors": 723,
+    "aliases": {
+      "lm_head.weight": "model.language_model.embed_tokens.weight"
+    },
+    "shards": 9,
+    "dtype": "bfloat16",
+    "visual": "zero",
+    "reference_model_loaded": false,
+    "output_vocabulary": "full vocabulary; no research-only token mask",
+    "status": "OFFLINE_RESTORED; vLLM/accuracy test still required"
+  },
+  "restore_week5_b.json": {
+    "candidate": "week5_b",
+    "compressed_sha256": "b8e2172274cc7a068a9b6603a6fe18dc9e6057a920866b27f90b896f5926516a",
+    "research_oversize_override": false,
+    "restored_tensors": 723,
+    "aliases": {
+      "lm_head.weight": "model.language_model.embed_tokens.weight"
+    },
+    "shards": 9,
+    "dtype": "bfloat16",
+    "visual": "zero",
+    "reference_model_loaded": false,
+    "output_vocabulary": "full vocabulary; no research-only token mask",
+    "status": "OFFLINE_RESTORED; vLLM/accuracy test still required"
+  },
+  "restore_x_gdn.json": {
+    "candidate": "x_gdn",
+    "compressed_sha256": "8d53f082f055b8c6f74070f04f1c35582250c57d4b15c22e9a0b7883d902ec7c",
+    "research_oversize_override": true,
+    "restored_tensors": 723,
+    "aliases": {
+      "lm_head.weight": "model.language_model.embed_tokens.weight"
+    },
+    "shards": 9,
+    "dtype": "bfloat16",
+    "visual": "zero",
+    "reference_model_loaded": false,
+    "output_vocabulary": "full vocabulary; no research-only token mask",
+    "status": "OFFLINE_RESTORED; vLLM/accuracy test still required"
+  },
+  "a_ce16_dev": {
+    "n": 100,
+    "correct": 34,
+    "accuracy": 0.34,
+    "trunc": 0.13,
+    "mean_tokens": 14746.64,
+    "wrong_taxonomy": {
+      "finished_wrong": 53,
+      "budget_exhausted": 13
+    },
+    "correct_truncated": 0,
+    "paired": {
+      "reference": "r40_ce_dev",
+      "lost_ids": [
+        "deepmath:69712",
+        "deepmath:70083",
+        "deepmath:16455",
+        "deepmath:82748",
+        "deepmath:54531",
+        "deepmath:67639",
+        "deepmath:59789",
+        "deepmath:7871",
+        "deepmath:85056",
+        "deepmath:29177",
+        "deepmath:19720",
+        "deepmath:8714"
+      ],
+      "won_ids": [
+        "deepmath:2597",
+        "deepmath:7544",
+        "deepmath:26410",
+        "deepmath:37759",
+        "deepmath:78519",
+        "deepmath:8859",
+        "deepmath:15892",
+        "deepmath:32787",
+        "deepmath:2637",
+        "deepmath:61001",
+        "deepmath:67255",
+        "deepmath:7265",
+        "deepmath:39949",
+        "deepmath:75524",
+        "deepmath:70431",
+        "deepmath:55551",
+        "deepmath:3265"
+      ]
+    }
+  },
+  "a_ce8_dev": {
+    "n": 100,
+    "correct": 29,
+    "accuracy": 0.29,
+    "trunc": 0.12,
+    "mean_tokens": 15346.52,
+    "wrong_taxonomy": {
+      "finished_wrong": 59,
+      "budget_exhausted": 12
+    },
+    "correct_truncated": 0,
+    "paired": {
+      "reference": "r40_ce_dev",
+      "lost_ids": [
+        "deepmath:31951",
+        "deepmath:49654",
+        "deepmath:69712",
+        "deepmath:16455",
+        "deepmath:82748",
+        "deepmath:54531",
+        "deepmath:67639",
+        "deepmath:59789",
+        "deepmath:7871",
+        "deepmath:85056",
+        "deepmath:42817",
+        "deepmath:13466",
+        "deepmath:20668"
+      ],
+      "won_ids": [
+        "deepmath:37759",
+        "deepmath:40820",
+        "deepmath:78519",
+        "deepmath:1970",
+        "deepmath:76324",
+        "deepmath:15892",
+        "deepmath:32787",
+        "deepmath:30134",
+        "deepmath:39949",
+        "deepmath:75524",
+        "deepmath:70431",
+        "deepmath:55551",
+        "deepmath:46120"
+      ]
+    }
+  },
+  "a_hidden8_dev": {
+    "n": 100,
+    "correct": 36,
+    "accuracy": 0.36,
+    "trunc": 0.05,
+    "mean_tokens": 13727.03,
+    "wrong_taxonomy": {
+      "finished_wrong": 58,
+      "unparsed": 1,
+      "budget_exhausted": 5
+    },
+    "correct_truncated": 0,
+    "paired": {
+      "reference": "r40_ce_dev",
+      "lost_ids": [
+        "deepmath:49654",
+        "deepmath:69712",
+        "deepmath:16455",
+        "deepmath:67639",
+        "deepmath:59789",
+        "deepmath:78132",
+        "deepmath:85056",
+        "deepmath:29177",
+        "deepmath:90935",
+        "deepmath:19720",
+        "deepmath:16815",
+        "deepmath:20668"
+      ],
+      "won_ids": [
+        "deepmath:2597",
+        "deepmath:59922",
+        "deepmath:37759",
+        "deepmath:68387",
+        "deepmath:55124",
+        "deepmath:73836",
+        "deepmath:8859",
+        "deepmath:15892",
+        "deepmath:32787",
+        "deepmath:26514",
+        "deepmath:2637",
+        "deepmath:67427",
+        "deepmath:61001",
+        "deepmath:93547",
+        "deepmath:4607",
+        "deepmath:70431",
+        "deepmath:53595",
+        "deepmath:432",
+        "deepmath:55551"
+      ]
+    }
+  },
+  "a_nominee1_audit_s4110": {
+    "n": 200,
+    "correct": 110,
+    "accuracy": 0.55,
+    "trunc": 0.085,
+    "mean_tokens": 9546.94,
+    "wrong_taxonomy": {
+      "finished_wrong": 71,
+      "budget_exhausted": 17,
+      "unparsed": 2
+    },
+    "correct_truncated": 0,
+    "paired": {
+      "reference": "r40_ce_audit_s4110",
+      "lost_ids": [
+        "omni2:2870",
+        "omni2:3227",
+        "omni2:3012",
+        "omni2:2921",
+        "omni2:3275",
+        "omni2:2799",
+        "omni2:2785",
+        "omni2:2728",
+        "omni2:3133",
+        "omni2:2843",
+        "omni2:2849",
+        "omni2:3127",
+        "omni2:3415",
+        "omni2:2685",
+        "omni2:3474",
+        "omni2:2735",
+        "omni2:2760",
+        "omni2:3175",
+        "omni2:3425",
+        "omni2:3019",
+        "omni2:3092",
+        "omni2:2900",
+        "omni2:3468",
+        "omni2:3097",
+        "omni2:2834"
+      ],
+      "won_ids": [
+        "omni2:2816",
+        "omni2:2753",
+        "omni2:3120",
+        "omni2:2711",
+        "omni2:2837",
+        "omni2:2917",
+        "omni2:3544",
+        "omni2:3495",
+        "omni2:2877",
+        "omni2:3065",
+        "omni2:2732",
+        "omni2:2810",
+        "omni2:3029",
+        "omni2:2951",
+        "omni2:2982",
+        "omni2:2686",
+        "omni2:3850",
+        "omni2:3281",
+        "omni2:2755",
+        "omni2:2681",
+        "omni2:3113",
+        "omni2:2675",
+        "omni2:3054",
+        "omni2:2889",
+        "omni2:2890"
+      ]
+    }
+  },
+  "a_nominee1_audit_s4120": {
+    "n": 200,
+    "correct": 113,
+    "accuracy": 0.565,
+    "trunc": 0.06,
+    "mean_tokens": 9295.855,
+    "wrong_taxonomy": {
+      "finished_wrong": 73,
+      "budget_exhausted": 12,
+      "unparsed": 2
+    },
+    "correct_truncated": 0,
+    "paired": {
+      "reference": "r40_ce_audit_s4120",
+      "lost_ids": [
+        "omni2:2921",
+        "omni2:2702",
+        "omni2:3544",
+        "omni2:2737",
+        "omni2:2785",
+        "omni2:2740",
+        "omni2:2965",
+        "omni2:3029",
+        "omni2:2686",
+        "omni2:3281",
+        "omni2:2872",
+        "omni2:2755",
+        "omni2:3003",
+        "omni2:3507",
+        "omni2:3138",
+        "omni2:3019",
+        "omni2:2890",
+        "omni2:2900",
+        "omni2:3072",
+        "omni2:2834",
+        "omni2:2939"
+      ],
+      "won_ids": [
+        "omni2:2853",
+        "omni2:3012",
+        "omni2:2683",
+        "omni2:2711",
+        "omni2:2687",
+        "omni2:2814",
+        "omni2:2837",
+        "omni2:3210",
+        "omni2:3495",
+        "omni2:3065",
+        "omni2:3021",
+        "omni2:3102",
+        "omni2:64",
+        "omni2:2849",
+        "omni2:3127",
+        "omni2:2815",
+        "omni2:2681",
+        "omni2:3480",
+        "omni2:2760",
+        "omni2:2746",
+        "omni2:2944",
+        "omni2:2689",
+        "omni2:2955",
+        "omni2:3042"
+      ]
+    }
+  },
+  "a_nominee1_main": {
+    "n": 560,
+    "correct": 231,
+    "accuracy": 0.4125,
+    "trunc": 0.11071428571428571,
+    "mean_tokens": 13452.516071428572,
+    "wrong_taxonomy": {
+      "finished_wrong": 266,
+      "budget_exhausted": 62,
+      "unparsed": 1
+    },
+    "correct_truncated": 0,
+    "paired": {
+      "reference": "r40_ce_main",
+      "lost_ids": [
+        "math500:16",
+        "math500:34",
+        "math500:38",
+        "math500:42",
+        "math500:70",
+        "math500:72",
+        "math500:74",
+        "math500:88",
+        "math500:90",
+        "math500:104",
+        "math500:112",
+        "math500:122",
+        "math500:148",
+        "math500:150",
+        "math500:170",
+        "math500:192",
+        "math500:198",
+        "math500:210",
+        "math500:226",
+        "math500:230",
+        "math500:244",
+        "math500:254",
+        "math500:276",
+        "math500:296",
+        "math500:310",
+        "math500:316",
+        "math500:356",
+        "math500:364",
+        "math500:368",
+        "math500:372",
+        "math500:380",
+        "math500:386",
+        "math500:402",
+        "math500:414",
+        "math500:420",
+        "math500:464",
+        "math500:468",
+        "math500:7",
+        "math500:29",
+        "math500:39",
+        "math500:59",
+        "math500:61",
+        "math500:67",
+        "math500:69",
+        "math500:107",
+        "math500:123",
+        "math500:131",
+        "math500:139",
+        "math500:141",
+        "math500:163",
+        "math500:165",
+        "math500:171",
+        "math500:177",
+        "math500:197",
+        "math500:219",
+        "math500:235",
+        "math500:315",
+        "math500:325",
+        "math500:351",
+        "math500:363",
+        "math500:381",
+        "math500:393",
+        "math500:399",
+        "math500:435",
+        "math500:453",
+        "math500:459",
+        "math500:469",
+        "math500:485",
+        "math500:487",
+        "hmmt_feb25:1"
+      ],
+      "won_ids": [
+        "math500:6",
+        "math500:28",
+        "math500:40",
+        "math500:46",
+        "math500:86",
+        "math500:124",
+        "math500:130",
+        "math500:132",
+        "math500:136",
+        "math500:158",
+        "math500:182",
+        "math500:194",
+        "math500:252",
+        "math500:378",
+        "math500:426",
+        "math500:436",
+        "math500:438",
+        "math500:442",
+        "math500:446",
+        "math500:456",
+        "math500:458",
+        "math500:484",
+        "math500:496",
+        "aime25:26",
+        "math500:13",
+        "math500:17",
+        "math500:33",
+        "math500:35",
+        "math500:37",
+        "math500:51",
+        "math500:75",
+        "math500:111",
+        "math500:113",
+        "math500:159",
+        "math500:169",
+        "math500:183",
+        "math500:193",
+        "math500:201",
+        "math500:207",
+        "math500:233",
+        "math500:249",
+        "math500:253",
+        "math500:255",
+        "math500:257",
+        "math500:267",
+        "math500:271",
+        "math500:273",
+        "math500:291",
+        "math500:299",
+        "math500:305",
+        "math500:307",
+        "math500:323",
+        "math500:329",
+        "math500:333",
+        "math500:335",
+        "math500:347",
+        "math500:361",
+        "math500:377",
+        "math500:379",
+        "math500:383",
+        "math500:389",
+        "math500:409",
+        "math500:433",
+        "math500:439",
+        "math500:451",
+        "math500:465",
+        "math500:473",
+        "math500:489",
+        "math500:495"
+      ]
+    }
+  },
+  "a_nominee2_audit_s4110": {
+    "n": 200,
+    "correct": 106,
+    "accuracy": 0.53,
+    "trunc": 0.065,
+    "mean_tokens": 9309.595,
+    "wrong_taxonomy": {
+      "budget_exhausted": 13,
+      "finished_wrong": 81
+    },
+    "correct_truncated": 0,
+    "paired": {
+      "reference": "r40_ce_audit_s4110",
+      "lost_ids": [
+        "omni2:3439",
+        "omni2:3012",
+        "omni2:2752",
+        "omni2:2702",
+        "omni2:2712",
+        "omni2:2785",
+        "omni2:3062",
+        "omni2:3481",
+        "omni2:2714",
+        "omni2:3013",
+        "omni2:3415",
+        "omni2:2685",
+        "omni2:3480",
+        "omni2:3425",
+        "omni2:3196",
+        "omni2:3010",
+        "omni2:3101",
+        "omni2:2900",
+        "omni2:3468",
+        "omni2:3097",
+        "omni2:3042"
+      ],
+      "won_ids": [
+        "omni2:2853",
+        "omni2:3120",
+        "omni2:2711",
+        "omni2:2917",
+        "omni2:3544",
+        "omni2:2732",
+        "omni2:2987",
+        "omni2:3029",
+        "omni2:2951",
+        "omni2:2686",
+        "omni2:3281",
+        "omni2:2755",
+        "omni2:2681",
+        "omni2:3043",
+        "omni2:3054",
+        "omni2:2889",
+        "omni2:2689"
+      ]
+    }
+  },
+  "a_nominee2_audit_s4120": {
+    "n": 200,
+    "correct": 112,
+    "accuracy": 0.56,
+    "trunc": 0.065,
+    "mean_tokens": 9305.415,
+    "wrong_taxonomy": {
+      "finished_wrong": 74,
+      "budget_exhausted": 13,
+      "unparsed": 1
+    },
+    "correct_truncated": 0,
+    "paired": {
+      "reference": "r40_ce_audit_s4120",
+      "lost_ids": [
+        "omni2:3120",
+        "omni2:2921",
+        "omni2:2752",
+        "omni2:2737",
+        "omni2:2712",
+        "omni2:2877",
+        "omni2:2728",
+        "omni2:2965",
+        "omni2:3029",
+        "omni2:2755",
+        "omni2:2750",
+        "omni2:3415",
+        "omni2:3003",
+        "omni2:3474",
+        "omni2:3019",
+        "omni2:3092",
+        "omni2:2900",
+        "omni2:2946",
+        "omni2:3097",
+        "omni2:3072"
+      ],
+      "won_ids": [
+        "omni2:2816",
+        "omni2:3012",
+        "omni2:2683",
+        "omni2:2711",
+        "omni2:2814",
+        "omni2:3210",
+        "omni2:2732",
+        "omni2:2987",
+        "omni2:2843",
+        "omni2:3127",
+        "omni2:2681",
+        "omni2:3480",
+        "omni2:2760",
+        "omni2:2675",
+        "omni2:2821",
+        "omni2:3401",
+        "omni2:3010",
+        "omni2:2927",
+        "omni2:2944",
+        "omni2:2689",
+        "omni2:2955",
+        "omni2:3051"
+      ]
+    }
+  },
+  "a_nominee2_main": {
+    "n": 560,
+    "correct": 211,
+    "accuracy": 0.3767857142857143,
+    "trunc": 0.13214285714285715,
+    "mean_tokens": 13726.576785714286,
+    "wrong_taxonomy": {
+      "finished_wrong": 270,
+      "budget_exhausted": 74,
+      "unparsed": 5
+    },
+    "correct_truncated": 0,
+    "paired": {
+      "reference": "r40_ce_main",
+      "lost_ids": [
+        "math500:34",
+        "math500:38",
+        "math500:44",
+        "math500:58",
+        "math500:66",
+        "math500:70",
+        "math500:72",
+        "math500:90",
+        "math500:104",
+        "math500:112",
+        "math500:120",
+        "math500:144",
+        "math500:150",
+        "math500:170",
+        "math500:192",
+        "math500:198",
+        "math500:218",
+        "math500:226",
+        "math500:230",
+        "math500:238",
+        "math500:244",
+        "math500:254",
+        "math500:258",
+        "math500:278",
+        "math500:300",
+        "math500:304",
+        "math500:312",
+        "math500:336",
+        "math500:354",
+        "math500:356",
+        "math500:372",
+        "math500:376",
+        "math500:380",
+        "math500:402",
+        "math500:404",
+        "math500:434",
+        "math500:452",
+        "math500:472",
+        "math500:492",
+        "math500:7",
+        "math500:29",
+        "math500:47",
+        "math500:53",
+        "math500:57",
+        "math500:59",
+        "math500:61",
+        "math500:69",
+        "math500:73",
+        "math500:81",
+        "math500:85",
+        "math500:107",
+        "math500:123",
+        "math500:125",
+        "math500:141",
+        "math500:163",
+        "math500:175",
+        "math500:177",
+        "math500:195",
+        "math500:203",
+        "math500:219",
+        "math500:269",
+        "math500:289",
+        "math500:297",
+        "math500:313",
+        "math500:339",
+        "math500:351",
+        "math500:373",
+        "math500:381",
+        "math500:393",
+        "math500:399",
+        "math500:405",
+        "math500:411",
+        "math500:441",
+        "math500:469",
+        "math500:485",
+        "hmmt_feb25:1"
+      ],
+      "won_ids": [
+        "math500:0",
+        "math500:6",
+        "math500:28",
+        "math500:30",
+        "math500:40",
+        "math500:78",
+        "math500:86",
+        "math500:118",
+        "math500:132",
+        "math500:182",
+        "math500:190",
+        "math500:196",
+        "math500:252",
+        "math500:274",
+        "math500:320",
+        "math500:348",
+        "math500:394",
+        "math500:424",
+        "math500:426",
+        "math500:442",
+        "math500:484",
+        "math500:486",
+        "math500:75",
+        "math500:89",
+        "math500:105",
+        "math500:111",
+        "math500:113",
+        "math500:151",
+        "math500:159",
+        "math500:169",
+        "math500:201",
+        "math500:213",
+        "math500:221",
+        "math500:233",
+        "math500:241",
+        "math500:245",
+        "math500:253",
+        "math500:267",
+        "math500:281",
+        "math500:291",
+        "math500:305",
+        "math500:321",
+        "math500:341",
+        "math500:347",
+        "math500:371",
+        "math500:379",
+        "math500:389",
+        "math500:403",
+        "math500:415",
+        "math500:429",
+        "math500:451",
+        "math500:461",
+        "math500:465",
+        "math500:493",
+        "math500:495"
+      ]
+    }
+  },
+  "a_relation8_dev": {
+    "n": 100,
+    "correct": 34,
+    "accuracy": 0.34,
+    "trunc": 0.08,
+    "mean_tokens": 14439.05,
+    "wrong_taxonomy": {
+      "finished_wrong": 58,
+      "budget_exhausted": 8
+    },
+    "correct_truncated": 0,
+    "paired": {
+      "reference": "r40_ce_dev",
+      "lost_ids": [
+        "deepmath:31951",
+        "deepmath:16455",
+        "deepmath:54531",
+        "deepmath:67639",
+        "deepmath:59789",
+        "deepmath:78132",
+        "deepmath:7871",
+        "deepmath:85056",
+        "deepmath:29177",
+        "deepmath:19720",
+        "deepmath:13466",
+        "deepmath:8714",
+        "deepmath:20668"
+      ],
+      "won_ids": [
+        "deepmath:2597",
+        "deepmath:26410",
+        "deepmath:37759",
+        "deepmath:40820",
+        "deepmath:73836",
+        "deepmath:78519",
+        "deepmath:1970",
+        "deepmath:76324",
+        "deepmath:8859",
+        "deepmath:15892",
+        "deepmath:28157",
+        "deepmath:61001",
+        "deepmath:7265",
+        "deepmath:4607",
+        "deepmath:75524",
+        "deepmath:70431",
+        "deepmath:432",
+        "deepmath:55551"
+      ]
+    }
+  },
+  "b_acquire": {
+    "n": 2048,
+    "correct": 1475,
+    "accuracy": 0.72021484375,
+    "trunc": 0.00634765625,
+    "mean_tokens": 9758.5986328125,
+    "wrong_taxonomy": {
+      "finished_wrong": 559,
+      "budget_exhausted": 13,
+      "unparsed": 1
+    },
+    "correct_truncated": 0
+  },
+  "b_balanced_dev": {
+    "n": 100,
+    "correct": 73,
+    "accuracy": 0.73,
+    "trunc": 0.01,
+    "mean_tokens": 7704.58,
+    "wrong_taxonomy": {
+      "finished_wrong": 26,
+      "budget_exhausted": 1
+    },
+    "correct_truncated": 0,
+    "paired": {
+      "reference": "week5_b_dev",
+      "lost_ids": [
+        "deepmath:49654",
+        "deepmath:73836",
+        "deepmath:1970",
+        "deepmath:8859",
+        "deepmath:26514",
+        "deepmath:30134",
+        "deepmath:72526",
+        "deepmath:48984",
+        "deepmath:4607",
+        "deepmath:16815",
+        "deepmath:53595"
+      ],
+      "won_ids": [
+        "deepmath:7544",
+        "deepmath:59922",
+        "deepmath:37759",
+        "deepmath:50379",
+        "deepmath:67639",
+        "deepmath:76324",
+        "deepmath:41918",
+        "deepmath:7871",
+        "deepmath:85129",
+        "deepmath:432",
+        "deepmath:20668"
+      ]
+    }
+  },
+  "b_nominee1_audit_s4110": {
+    "n": 200,
+    "correct": 181,
+    "accuracy": 0.905,
+    "trunc": 0.02,
+    "mean_tokens": 4346.92,
+    "wrong_taxonomy": {
+      "finished_wrong": 15,
+      "budget_exhausted": 4
+    },
+    "correct_truncated": 0,
+    "paired": {
+      "reference": "week5_b_audit_s4110",
+      "lost_ids": [
+        "omni2:2968",
+        "omni2:2854",
+        "omni2:64",
+        "omni2:3660",
+        "omni2:3037"
+      ],
+      "won_ids": [
+        "omni2:3107",
+        "omni2:3102",
+        "omni2:3415",
+        "omni2:3474",
+        "omni2:2942"
+      ]
+    }
+  },
+  "b_nominee1_audit_s4120": {
+    "n": 200,
+    "correct": 175,
+    "accuracy": 0.875,
+    "trunc": 0.005,
+    "mean_tokens": 4426.445,
+    "wrong_taxonomy": {
+      "finished_wrong": 24,
+      "budget_exhausted": 1
+    },
+    "correct_truncated": 0,
+    "paired": {
+      "reference": "week5_b_audit_s4120",
+      "lost_ids": [
+        "omni2:3000",
+        "omni2:2868",
+        "omni2:2965",
+        "omni2:64",
+        "omni2:2912",
+        "omni2:3003",
+        "omni2:3474",
+        "omni2:2942",
+        "omni2:3081",
+        "omni2:2821"
+      ],
+      "won_ids": [
+        "omni2:3087",
+        "omni2:3068",
+        "omni2:2935",
+        "omni2:3107",
+        "omni2:2684",
+        "omni2:3519",
+        "omni2:3850"
+      ]
+    }
+  },
+  "b_nominee1_main": {
+    "n": 560,
+    "correct": 492,
+    "accuracy": 0.8785714285714286,
+    "trunc": 0.005357142857142857,
+    "mean_tokens": 5451.426785714286,
+    "wrong_taxonomy": {
+      "finished_wrong": 65,
+      "budget_exhausted": 3
+    },
+    "correct_truncated": 0,
+    "paired": {
+      "reference": "week5_b_main",
+      "lost_ids": [
+        "math500:50",
+        "math500:204",
+        "math500:228",
+        "math500:232",
+        "math500:286",
+        "math500:298",
+        "math500:408",
+        "math500:444",
+        "math500:454",
+        "aime25:4",
+        "aime25:20",
+        "aime25:22",
+        "aime25:24",
+        "hmmt_feb25:6",
+        "math500:33",
+        "math500:43",
+        "math500:295",
+        "math500:349",
+        "math500:419",
+        "math500:425",
+        "math500:475",
+        "aime25:15",
+        "aime25:21",
+        "aime25:23",
+        "hmmt_feb25:3",
+        "hmmt_feb25:5",
+        "hmmt_feb25:11",
+        "hmmt_feb25:15"
+      ],
+      "won_ids": [
+        "math500:64",
+        "math500:110",
+        "math500:126",
+        "math500:166",
+        "math500:168",
+        "math500:214",
+        "math500:246",
+        "math500:308",
+        "hmmt_feb25:2",
+        "hmmt_feb25:10",
+        "math500:11",
+        "math500:177",
+        "math500:219",
+        "math500:473",
+        "aime25:11"
+      ]
+    }
+  },
+  "b_nominee2_audit_s4110": {
+    "n": 200,
+    "correct": 179,
+    "accuracy": 0.895,
+    "trunc": 0.015,
+    "mean_tokens": 4307.755,
+    "wrong_taxonomy": {
+      "finished_wrong": 18,
+      "budget_exhausted": 3
+    },
+    "correct_truncated": 0,
+    "paired": {
+      "reference": "week5_b_audit_s4110",
+      "lost_ids": [
+        "omni2:3087",
+        "omni2:3000",
+        "omni2:2968",
+        "omni2:3850",
+        "omni2:64"
+      ],
+      "won_ids": [
+        "omni2:2983",
+        "omni2:3107",
+        "omni2:3102"
+      ]
+    }
+  },
+  "b_nominee2_audit_s4120": {
+    "n": 200,
+    "correct": 182,
+    "accuracy": 0.91,
+    "trunc": 0.015,
+    "mean_tokens": 4315.59,
+    "wrong_taxonomy": {
+      "budget_exhausted": 3,
+      "finished_wrong": 15
+    },
+    "correct_truncated": 0,
+    "paired": {
+      "reference": "week5_b_audit_s4120",
+      "lost_ids": [
+        "omni2:2868",
+        "omni2:64",
+        "omni2:3474",
+        "omni2:3101"
+      ],
+      "won_ids": [
+        "omni2:3068",
+        "omni2:2968",
+        "omni2:2819",
+        "omni2:3107",
+        "omni2:2684",
+        "omni2:2845",
+        "omni2:3519",
+        "omni2:3850"
+      ]
+    }
+  },
+  "b_nominee2_main": {
+    "n": 560,
+    "correct": 498,
+    "accuracy": 0.8892857142857142,
+    "trunc": 0.005357142857142857,
+    "mean_tokens": 5210.617857142857,
+    "wrong_taxonomy": {
+      "finished_wrong": 60,
+      "budget_exhausted": 2
+    },
+    "correct_truncated": 1,
+    "paired": {
+      "reference": "week5_b_main",
+      "lost_ids": [
+        "math500:32",
+        "math500:60",
+        "math500:150",
+        "math500:164",
+        "math500:184",
+        "math500:204",
+        "math500:228",
+        "math500:232",
+        "math500:420",
+        "math500:444",
+        "aime25:24",
+        "aime25:26",
+        "hmmt_feb25:6",
+        "math500:33",
+        "math500:411",
+        "math500:419",
+        "math500:495",
+        "aime25:7",
+        "aime25:15",
+        "aime25:17",
+        "aime25:21",
+        "hmmt_feb25:5",
+        "hmmt_feb25:11",
+        "hmmt_feb25:15"
+      ],
+      "won_ids": [
+        "math500:64",
+        "math500:108",
+        "math500:110",
+        "math500:166",
+        "math500:308",
+        "hmmt_feb25:2",
+        "hmmt_feb25:10",
+        "hmmt_feb25:26",
+        "math500:11",
+        "math500:103",
+        "math500:177",
+        "math500:219",
+        "math500:447",
+        "math500:473",
+        "aime25:9",
+        "aime25:11",
+        "hmmt_feb25:7"
+      ]
+    }
+  },
+  "b_uniform_dev": {
+    "n": 100,
+    "correct": 80,
+    "accuracy": 0.8,
+    "trunc": 0.01,
+    "mean_tokens": 8079.37,
+    "wrong_taxonomy": {
+      "finished_wrong": 19,
+      "budget_exhausted": 1
+    },
+    "correct_truncated": 0,
+    "paired": {
+      "reference": "week5_b_dev",
+      "lost_ids": [
+        "deepmath:31951",
+        "deepmath:40820",
+        "deepmath:6106",
+        "deepmath:32787",
+        "deepmath:28157",
+        "deepmath:30134",
+        "deepmath:7265",
+        "deepmath:52848"
+      ],
+      "won_ids": [
+        "deepmath:14434",
+        "deepmath:7544",
+        "deepmath:59922",
+        "deepmath:37759",
+        "deepmath:55124",
+        "deepmath:50379",
+        "deepmath:67639",
+        "deepmath:76324",
+        "deepmath:2637",
+        "deepmath:41918",
+        "deepmath:7871",
+        "deepmath:39950",
+        "deepmath:85129",
+        "deepmath:432",
+        "deepmath:20668"
+      ]
+    }
+  },
+  "bf16_audit_s4110": {
+    "n": 200,
+    "correct": 187,
+    "accuracy": 0.935,
+    "trunc": 0.005,
+    "mean_tokens": 3986.515,
+    "wrong_taxonomy": {
+      "budget_exhausted": 1,
+      "finished_wrong": 12
+    },
+    "correct_truncated": 0,
+    "paired": {
+      "reference": "r40_ce_audit_s4110",
+      "lost_ids": [
+        "omni2:3415",
+        "omni2:3474"
+      ],
+      "won_ids": [
+        "omni2:2816",
+        "omni2:2853",
+        "omni2:2805",
+        "omni2:3068",
+        "omni2:2753",
+        "omni2:3120",
+        "omni2:3067",
+        "omni2:2968",
+        "omni2:2711",
+        "omni2:2983",
+        "omni2:2687",
+        "omni2:3154",
+        "omni2:2837",
+        "omni2:2935",
+        "omni2:3023",
+        "omni2:2854",
+        "omni2:2786",
+        "omni2:2917",
+        "omni2:2680",
+        "omni2:3107",
+        "omni2:3544",
+        "omni2:3151",
+        "omni2:2858",
+        "omni2:2797",
+        "omni2:2868",
+        "omni2:3210",
+        "omni2:3495",
+        "omni2:3059",
+        "omni2:2877",
+        "omni2:3065",
+        "omni2:2845",
+        "omni2:3182",
+        "omni2:2932",
+        "omni2:3519",
+        "omni2:2745",
+        "omni2:2732",
+        "omni2:2965",
+        "omni2:2810",
+        "omni2:2773",
+        "omni2:3432",
+        "omni2:2803",
+        "omni2:2987",
+        "omni2:3029",
+        "omni2:2951",
+        "omni2:3021",
+        "omni2:2982",
+        "omni2:2686",
+        "omni2:3131",
+        "omni2:2770",
+        "omni2:3850",
+        "omni2:3281",
+        "omni2:2755",
+        "omni2:3102",
+        "omni2:2912",
+        "omni2:3660",
+        "omni2:2815",
+        "omni2:3003",
+        "omni2:2681",
+        "omni2:2826",
+        "omni2:3176",
+        "omni2:2942",
+        "omni2:3037",
+        "omni2:2775",
+        "omni2:3113",
+        "omni2:3081",
+        "omni2:2746",
+        "omni2:3043",
+        "omni2:2675",
+        "omni2:2821",
+        "omni2:3401",
+        "omni2:2904",
+        "omni2:3054",
+        "omni2:2889",
+        "omni2:2890",
+        "omni2:3482",
+        "omni2:2689",
+        "omni2:3038",
+        "omni2:2754",
+        "omni2:3072"
+      ]
+    }
+  },
+  "bf16_audit_s4120": {
+    "n": 200,
+    "correct": 187,
+    "accuracy": 0.935,
+    "trunc": 0.01,
+    "mean_tokens": 3616.07,
+    "wrong_taxonomy": {
+      "finished_wrong": 11,
+      "budget_exhausted": 2
+    },
+    "correct_truncated": 0,
+    "paired": {
+      "reference": "r40_ce_audit_s4120",
+      "lost_ids": [
+        "omni2:3415",
+        "omni2:3003",
+        "omni2:3474"
+      ],
+      "won_ids": [
+        "omni2:2816",
+        "omni2:2853",
+        "omni2:2805",
+        "omni2:3012",
+        "omni2:3068",
+        "omni2:3394",
+        "omni2:2683",
+        "omni2:3067",
+        "omni2:2968",
+        "omni2:2711",
+        "omni2:2983",
+        "omni2:2687",
+        "omni2:2819",
+        "omni2:2814",
+        "omni2:3082",
+        "omni2:3154",
+        "omni2:2837",
+        "omni2:2935",
+        "omni2:3023",
+        "omni2:2854",
+        "omni2:2786",
+        "omni2:2680",
+        "omni2:3107",
+        "omni2:3151",
+        "omni2:2858",
+        "omni2:2797",
+        "omni2:2868",
+        "omni2:3210",
+        "omni2:2684",
+        "omni2:3495",
+        "omni2:2700",
+        "omni2:3059",
+        "omni2:3065",
+        "omni2:2845",
+        "omni2:3182",
+        "omni2:2932",
+        "omni2:3519",
+        "omni2:2732",
+        "omni2:2810",
+        "omni2:2773",
+        "omni2:2803",
+        "omni2:2987",
+        "omni2:3021",
+        "omni2:3131",
+        "omni2:2770",
+        "omni2:3850",
+        "omni2:2843",
+        "omni2:3102",
+        "omni2:2912",
+        "omni2:2849",
+        "omni2:3660",
+        "omni2:3127",
+        "omni2:2815",
+        "omni2:2681",
+        "omni2:2826",
+        "omni2:3176",
+        "omni2:2942",
+        "omni2:3037",
+        "omni2:3480",
+        "omni2:2775",
+        "omni2:2760",
+        "omni2:3175",
+        "omni2:3081",
+        "omni2:2746",
+        "omni2:3043",
+        "omni2:2675",
+        "omni2:2821",
+        "omni2:3401",
+        "omni2:2904",
+        "omni2:3010",
+        "omni2:2927",
+        "omni2:2944",
+        "omni2:3482",
+        "omni2:2689",
+        "omni2:2955",
+        "omni2:3038",
+        "omni2:3468",
+        "omni2:2754",
+        "omni2:3042",
+        "omni2:3051"
+      ]
+    }
+  },
+  "bf16_main": {
+    "n": 560,
+    "correct": 526,
+    "accuracy": 0.9392857142857143,
+    "trunc": 0.0125,
+    "mean_tokens": 5299.341071428571,
+    "wrong_taxonomy": {
+      "finished_wrong": 27,
+      "budget_exhausted": 7
+    },
+    "correct_truncated": 0,
+    "paired": {
+      "reference": "r40_ce_main",
+      "lost_ids": [
+        "math500:29"
+      ],
+      "won_ids": [
+        "math500:0",
+        "math500:4",
+        "math500:6",
+        "math500:12",
+        "math500:18",
+        "math500:22",
+        "math500:24",
+        "math500:26",
+        "math500:28",
+        "math500:30",
+        "math500:32",
+        "math500:36",
+        "math500:40",
+        "math500:46",
+        "math500:50",
+        "math500:60",
+        "math500:62",
+        "math500:64",
+        "math500:68",
+        "math500:78",
+        "math500:80",
+        "math500:86",
+        "math500:92",
+        "math500:94",
+        "math500:96",
+        "math500:100",
+        "math500:110",
+        "math500:118",
+        "math500:124",
+        "math500:126",
+        "math500:128",
+        "math500:130",
+        "math500:132",
+        "math500:134",
+        "math500:136",
+        "math500:138",
+        "math500:142",
+        "math500:152",
+        "math500:156",
+        "math500:158",
+        "math500:164",
+        "math500:166",
+        "math500:176",
+        "math500:180",
+        "math500:182",
+        "math500:184",
+        "math500:188",
+        "math500:190",
+        "math500:194",
+        "math500:196",
+        "math500:200",
+        "math500:216",
+        "math500:222",
+        "math500:224",
+        "math500:228",
+        "math500:232",
+        "math500:236",
+        "math500:240",
+        "math500:242",
+        "math500:246",
+        "math500:248",
+        "math500:252",
+        "math500:260",
+        "math500:272",
+        "math500:274",
+        "math500:282",
+        "math500:288",
+        "math500:290",
+        "math500:292",
+        "math500:294",
+        "math500:298",
+        "math500:302",
+        "math500:308",
+        "math500:320",
+        "math500:326",
+        "math500:328",
+        "math500:330",
+        "math500:332",
+        "math500:338",
+        "math500:340",
+        "math500:348",
+        "math500:352",
+        "math500:358",
+        "math500:360",
+        "math500:366",
+        "math500:378",
+        "math500:382",
+        "math500:390",
+        "math500:392",
+        "math500:394",
+        "math500:396",
+        "math500:398",
+        "math500:408",
+        "math500:410",
+        "math500:412",
+        "math500:416",
+        "math500:424",
+        "math500:426",
+        "math500:428",
+        "math500:432",
+        "math500:436",
+        "math500:438",
+        "math500:442",
+        "math500:444",
+        "math500:446",
+        "math500:448",
+        "math500:450",
+        "math500:454",
+        "math500:456",
+        "math500:458",
+        "math500:460",
+        "math500:462",
+        "math500:466",
+        "math500:470",
+        "math500:478",
+        "math500:482",
+        "math500:484",
+        "math500:486",
+        "math500:490",
+        "math500:494",
+        "math500:496",
+        "math500:498",
+        "aime25:0",
+        "aime25:2",
+        "aime25:4",
+        "aime25:6",
+        "aime25:8",
+        "aime25:16",
+        "aime25:18",
+        "aime25:20",
+        "aime25:26",
+        "hmmt_feb25:0",
+        "hmmt_feb25:2",
+        "hmmt_feb25:4",
+        "hmmt_feb25:6",
+        "hmmt_feb25:8",
+        "hmmt_feb25:10",
+        "hmmt_feb25:20",
+        "hmmt_feb25:22",
+        "hmmt_feb25:26",
+        "hmmt_feb25:28",
+        "math500:9",
+        "math500:11",
+        "math500:13",
+        "math500:15",
+        "math500:17",
+        "math500:19",
+        "math500:25",
+        "math500:27",
+        "math500:33",
+        "math500:35",
+        "math500:37",
+        "math500:41",
+        "math500:43",
+        "math500:51",
+        "math500:63",
+        "math500:71",
+        "math500:75",
+        "math500:89",
+        "math500:97",
+        "math500:99",
+        "math500:101",
+        "math500:103",
+        "math500:105",
+        "math500:109",
+        "math500:111",
+        "math500:113",
+        "math500:115",
+        "math500:119",
+        "math500:129",
+        "math500:137",
+        "math500:143",
+        "math500:145",
+        "math500:147",
+        "math500:151",
+        "math500:153",
+        "math500:159",
+        "math500:161",
+        "math500:169",
+        "math500:183",
+        "math500:187",
+        "math500:189",
+        "math500:193",
+        "math500:201",
+        "math500:205",
+        "math500:207",
+        "math500:209",
+        "math500:213",
+        "math500:217",
+        "math500:221",
+        "math500:223",
+        "math500:231",
+        "math500:233",
+        "math500:237",
+        "math500:239",
+        "math500:241",
+        "math500:245",
+        "math500:247",
+        "math500:249",
+        "math500:251",
+        "math500:253",
+        "math500:255",
+        "math500:257",
+        "math500:263",
+        "math500:267",
+        "math500:271",
+        "math500:273",
+        "math500:279",
+        "math500:281",
+        "math500:283",
+        "math500:285",
+        "math500:287",
+        "math500:291",
+        "math500:293",
+        "math500:295",
+        "math500:299",
+        "math500:301",
+        "math500:303",
+        "math500:305",
+        "math500:307",
+        "math500:311",
+        "math500:317",
+        "math500:321",
+        "math500:323",
+        "math500:327",
+        "math500:329",
+        "math500:331",
+        "math500:333",
+        "math500:335",
+        "math500:341",
+        "math500:343",
+        "math500:347",
+        "math500:349",
+        "math500:353",
+        "math500:355",
+        "math500:359",
+        "math500:361",
+        "math500:365",
+        "math500:369",
+        "math500:371",
+        "math500:375",
+        "math500:377",
+        "math500:379",
+        "math500:383",
+        "math500:385",
+        "math500:389",
+        "math500:395",
+        "math500:401",
+        "math500:403",
+        "math500:409",
+        "math500:415",
+        "math500:417",
+        "math500:421",
+        "math500:423",
+        "math500:425",
+        "math500:427",
+        "math500:429",
+        "math500:431",
+        "math500:433",
+        "math500:439",
+        "math500:445",
+        "math500:447",
+        "math500:451",
+        "math500:461",
+        "math500:465",
+        "math500:473",
+        "math500:475",
+        "math500:481",
+        "math500:483",
+        "math500:489",
+        "math500:491",
+        "math500:493",
+        "math500:495",
+        "math500:497",
+        "math500:499",
+        "aime25:1",
+        "aime25:3",
+        "aime25:5",
+        "aime25:7",
+        "aime25:11",
+        "aime25:15",
+        "aime25:17",
+        "aime25:21",
+        "aime25:23",
+        "aime25:25",
+        "hmmt_feb25:3",
+        "hmmt_feb25:5",
+        "hmmt_feb25:7",
+        "hmmt_feb25:9",
+        "hmmt_feb25:11",
+        "hmmt_feb25:15",
+        "hmmt_feb25:21",
+        "hmmt_feb25:23",
+        "hmmt_feb25:25",
+        "hmmt_feb25:27"
+      ]
+    }
+  },
+  "legacy_r39_parent_s4010": {
+    "n": 300,
+    "correct": 69,
+    "accuracy": 0.23,
+    "trunc": 0.6266666666666667,
+    "mean_tokens": 28721.75,
+    "wrong_taxonomy": {
+      "budget_exhausted": 186,
+      "finished_wrong": 39,
+      "unparsed": 6
+    },
+    "correct_truncated": 2
+  },
+  "legacy_r39_parent_s4020": {
+    "n": 300,
+    "correct": 64,
+    "accuracy": 0.21333333333333335,
+    "trunc": 0.62,
+    "mean_tokens": 28131,
+    "wrong_taxonomy": {
+      "budget_exhausted": 183,
+      "unparsed": 7,
+      "finished_wrong": 46
+    },
+    "correct_truncated": 3
+  },
+  "legacy_r40_ce_s4010": {
+    "n": 300,
+    "correct": 129,
+    "accuracy": 0.43,
+    "trunc": 0.11666666666666667,
+    "mean_tokens": 20672.736666666668,
+    "wrong_taxonomy": {
+      "finished_wrong": 134,
+      "budget_exhausted": 35,
+      "unparsed": 2
+    },
+    "correct_truncated": 0,
+    "paired": {
+      "reference": "legacy_r39_parent_s4010",
+      "lost_ids": [
+        "deepmath:70955",
+        "deepmath:60931",
+        "deepmath:25836",
+        "deepmath:20632",
+        "deepmath:7312",
+        "deepmath:65940",
+        "deepmath:5529",
+        "deepmath:17683",
+        "deepmath:44103",
+        "deepmath:51335",
+        "deepmath:65464",
+        "deepmath:53950",
+        "deepmath:35326",
+        "deepmath:12180",
+        "deepmath:15805"
+      ],
+      "won_ids": [
+        "deepmath:16052",
+        "deepmath:93758",
+        "deepmath:68958",
+        "deepmath:87648",
+        "deepmath:26235",
+        "deepmath:89336",
+        "deepmath:25372",
+        "deepmath:54280",
+        "deepmath:34605",
+        "deepmath:62950",
+        "deepmath:62456",
+        "deepmath:64870",
+        "deepmath:34954",
+        "deepmath:25977",
+        "deepmath:41057",
+        "deepmath:53640",
+        "deepmath:26228",
+        "deepmath:22780",
+        "deepmath:26658",
+        "deepmath:51503",
+        "deepmath:89314",
+        "deepmath:2413",
+        "deepmath:90161",
+        "deepmath:78247",
+        "deepmath:10579",
+        "deepmath:90146",
+        "deepmath:18452",
+        "deepmath:4412",
+        "deepmath:3840",
+        "deepmath:13349",
+        "deepmath:17866",
+        "deepmath:76080",
+        "deepmath:76876",
+        "deepmath:34433",
+        "deepmath:84064",
+        "deepmath:1911",
+        "deepmath:52804",
+        "deepmath:21700",
+        "deepmath:21190",
+        "deepmath:18226",
+        "deepmath:33356",
+        "deepmath:11168",
+        "deepmath:31866",
+        "deepmath:75392",
+        "deepmath:22065",
+        "deepmath:15701",
+        "deepmath:80435",
+        "deepmath:87574",
+        "deepmath:324",
+        "deepmath:1825",
+        "deepmath:27037",
+        "deepmath:53553",
+        "deepmath:44428",
+        "deepmath:23218",
+        "deepmath:54671",
+        "deepmath:18050",
+        "deepmath:40205",
+        "deepmath:44928",
+        "deepmath:46865",
+        "deepmath:94064",
+        "deepmath:32592",
+        "deepmath:66739",
+        "deepmath:91295",
+        "deepmath:74631",
+        "deepmath:49102",
+        "deepmath:84267",
+        "deepmath:3285",
+        "deepmath:15396",
+        "deepmath:80979",
+        "deepmath:54618",
+        "deepmath:59459",
+        "deepmath:15912",
+        "deepmath:55194",
+        "deepmath:4203",
+        "deepmath:41998"
+      ]
+    }
+  },
+  "legacy_r40_ce_s4020": {
+    "n": 300,
+    "correct": 104,
+    "accuracy": 0.3466666666666667,
+    "trunc": 0.11,
+    "mean_tokens": 18972.66,
+    "wrong_taxonomy": {
+      "budget_exhausted": 32,
+      "finished_wrong": 150,
+      "unparsed": 14
+    },
+    "correct_truncated": 1,
+    "paired": {
+      "reference": "legacy_r39_parent_s4020",
+      "lost_ids": [
+        "deepmath:61147",
+        "deepmath:70955",
+        "deepmath:15116",
+        "deepmath:2413",
+        "deepmath:701",
+        "deepmath:75794",
+        "deepmath:44951",
+        "deepmath:66739",
+        "deepmath:20428",
+        "deepmath:49102",
+        "deepmath:1430",
+        "deepmath:15098",
+        "deepmath:8354",
+        "deepmath:80979",
+        "deepmath:72331"
+      ],
+      "won_ids": [
+        "deepmath:68958",
+        "deepmath:26235",
+        "deepmath:14895",
+        "deepmath:28189",
+        "deepmath:25977",
+        "deepmath:53640",
+        "deepmath:3201",
+        "deepmath:22780",
+        "deepmath:26658",
+        "deepmath:51503",
+        "deepmath:64641",
+        "deepmath:78247",
+        "deepmath:40762",
+        "deepmath:10579",
+        "deepmath:4412",
+        "deepmath:47752",
+        "deepmath:52296",
+        "deepmath:38297",
+        "deepmath:68014",
+        "deepmath:21190",
+        "deepmath:18226",
+        "deepmath:33356",
+        "deepmath:15701",
+        "deepmath:61626",
+        "deepmath:87574",
+        "deepmath:1825",
+        "deepmath:27037",
+        "deepmath:44975",
+        "deepmath:71890",
+        "deepmath:23218",
+        "deepmath:54671",
+        "deepmath:11750",
+        "deepmath:44103",
+        "deepmath:44928",
+        "deepmath:56250",
+        "deepmath:46865",
+        "deepmath:32592",
+        "deepmath:5636",
+        "deepmath:37510",
+        "deepmath:74631",
+        "deepmath:84267",
+        "deepmath:24332",
+        "deepmath:91706",
+        "deepmath:3285",
+        "deepmath:92909",
+        "deepmath:34412",
+        "deepmath:45779",
+        "deepmath:20916",
+        "deepmath:54618",
+        "deepmath:59459",
+        "deepmath:15912",
+        "deepmath:15805",
+        "deepmath:4203",
+        "deepmath:56731",
+        "deepmath:41998"
+      ]
+    }
+  },
+  "legacy_r40_diverse_s4010": {
+    "n": 300,
+    "correct": 109,
+    "accuracy": 0.36333333333333334,
+    "trunc": 0.22333333333333333,
+    "mean_tokens": 24058.123333333333,
+    "wrong_taxonomy": {
+      "budget_exhausted": 63,
+      "finished_wrong": 123,
+      "unparsed": 5
+    },
+    "correct_truncated": 4,
+    "paired": {
+      "reference": "legacy_r39_parent_s4010",
+      "lost_ids": [
+        "deepmath:38481",
+        "deepmath:20632",
+        "deepmath:5529",
+        "deepmath:85415",
+        "deepmath:38297",
+        "deepmath:58125",
+        "deepmath:44951",
+        "deepmath:48701",
+        "deepmath:59215",
+        "deepmath:47098",
+        "deepmath:51335",
+        "deepmath:43525",
+        "deepmath:53950",
+        "deepmath:91706",
+        "deepmath:1430",
+        "deepmath:22675",
+        "deepmath:45779",
+        "deepmath:8354",
+        "deepmath:47439"
+      ],
+      "won_ids": [
+        "deepmath:74793",
+        "deepmath:16052",
+        "deepmath:68958",
+        "deepmath:26235",
+        "deepmath:14895",
+        "deepmath:54280",
+        "deepmath:73940",
+        "deepmath:62456",
+        "deepmath:64870",
+        "deepmath:25977",
+        "deepmath:41057",
+        "deepmath:53640",
+        "deepmath:50554",
+        "deepmath:9792",
+        "deepmath:87351",
+        "deepmath:26228",
+        "deepmath:3201",
+        "deepmath:26658",
+        "deepmath:51503",
+        "deepmath:89314",
+        "deepmath:2413",
+        "deepmath:22798",
+        "deepmath:78247",
+        "deepmath:4412",
+        "deepmath:52296",
+        "deepmath:92669",
+        "deepmath:13349",
+        "deepmath:17866",
+        "deepmath:76080",
+        "deepmath:8011",
+        "deepmath:701",
+        "deepmath:34433",
+        "deepmath:1911",
+        "deepmath:41593",
+        "deepmath:21190",
+        "deepmath:33356",
+        "deepmath:31866",
+        "deepmath:20664",
+        "deepmath:80435",
+        "deepmath:324",
+        "deepmath:1825",
+        "deepmath:27037",
+        "deepmath:53553",
+        "deepmath:44428",
+        "deepmath:44928",
+        "deepmath:66739",
+        "deepmath:92551",
+        "deepmath:37510",
+        "deepmath:49102",
+        "deepmath:3285",
+        "deepmath:92909",
+        "deepmath:15098",
+        "deepmath:15396",
+        "deepmath:14227",
+        "deepmath:32751",
+        "deepmath:54618",
+        "deepmath:15912",
+        "deepmath:55194",
+        "deepmath:4203"
+      ]
+    }
+  },
+  "legacy_r40_diverse_s4020": {
+    "n": 300,
+    "correct": 111,
+    "accuracy": 0.37,
+    "trunc": 0.22333333333333333,
+    "mean_tokens": 22979.94,
+    "wrong_taxonomy": {
+      "budget_exhausted": 63,
+      "finished_wrong": 113,
+      "unparsed": 13
+    },
+    "correct_truncated": 4,
+    "paired": {
+      "reference": "legacy_r39_parent_s4020",
+      "lost_ids": [
+        "deepmath:61147",
+        "deepmath:25836",
+        "deepmath:38481",
+        "deepmath:22798",
+        "deepmath:37919",
+        "deepmath:76080",
+        "deepmath:76876",
+        "deepmath:58125",
+        "deepmath:40773",
+        "deepmath:44951",
+        "deepmath:17683",
+        "deepmath:20664",
+        "deepmath:22065",
+        "deepmath:55118",
+        "deepmath:20428",
+        "deepmath:43525",
+        "deepmath:49102",
+        "deepmath:80979",
+        "deepmath:72331",
+        "deepmath:47439"
+      ],
+      "won_ids": [
+        "deepmath:74793",
+        "deepmath:26235",
+        "deepmath:14895",
+        "deepmath:62950",
+        "deepmath:73940",
+        "deepmath:62456",
+        "deepmath:47748",
+        "deepmath:64870",
+        "deepmath:34954",
+        "deepmath:25977",
+        "deepmath:53640",
+        "deepmath:9792",
+        "deepmath:26228",
+        "deepmath:7312",
+        "deepmath:56103",
+        "deepmath:51503",
+        "deepmath:92044",
+        "deepmath:90161",
+        "deepmath:78247",
+        "deepmath:64409",
+        "deepmath:10579",
+        "deepmath:4412",
+        "deepmath:3840",
+        "deepmath:17866",
+        "deepmath:8011",
+        "deepmath:66631",
+        "deepmath:38297",
+        "deepmath:19643",
+        "deepmath:62436",
+        "deepmath:21700",
+        "deepmath:21190",
+        "deepmath:33356",
+        "deepmath:15701",
+        "deepmath:48701",
+        "deepmath:1825",
+        "deepmath:44975",
+        "deepmath:71890",
+        "deepmath:23218",
+        "deepmath:54671",
+        "deepmath:11750",
+        "deepmath:44103",
+        "deepmath:40205",
+        "deepmath:44928",
+        "deepmath:56250",
+        "deepmath:46865",
+        "deepmath:94064",
+        "deepmath:51335",
+        "deepmath:32592",
+        "deepmath:92551",
+        "deepmath:91295",
+        "deepmath:68105",
+        "deepmath:5636",
+        "deepmath:37510",
+        "deepmath:74631",
+        "deepmath:84267",
+        "deepmath:70823",
+        "deepmath:3285",
+        "deepmath:92909",
+        "deepmath:34412",
+        "deepmath:22675",
+        "deepmath:45779",
+        "deepmath:80115",
+        "deepmath:15396",
+        "deepmath:14227",
+        "deepmath:21141",
+        "deepmath:4203",
+        "deepmath:41998"
+      ]
+    }
+  },
+  "r34_audit_s4110": {
+    "n": 200,
+    "correct": 177,
+    "accuracy": 0.885,
+    "trunc": 0.02,
+    "mean_tokens": 4484.58,
+    "wrong_taxonomy": {
+      "finished_wrong": 18,
+      "budget_exhausted": 4,
+      "unparsed": 1
+    },
+    "correct_truncated": 0,
+    "paired": {
+      "reference": "week5_b_audit_s4110",
+      "lost_ids": [
+        "omni2:3082",
+        "omni2:3154",
+        "omni2:3023",
+        "omni2:2868",
+        "omni2:64",
+        "omni2:2912",
+        "omni2:2930",
+        "omni2:3054"
+      ],
+      "won_ids": [
+        "omni2:3107",
+        "omni2:3432",
+        "omni2:3102",
+        "omni2:2942"
+      ]
+    }
+  },
+  "r34_audit_s4120": {
+    "n": 200,
+    "correct": 178,
+    "accuracy": 0.89,
+    "trunc": 0.015,
+    "mean_tokens": 4371.96,
+    "wrong_taxonomy": {
+      "budget_exhausted": 3,
+      "finished_wrong": 19
+    },
+    "correct_truncated": 0,
+    "paired": {
+      "reference": "week5_b_audit_s4120",
+      "lost_ids": [
+        "omni2:3000",
+        "omni2:3154",
+        "omni2:2868",
+        "omni2:64",
+        "omni2:3474"
+      ],
+      "won_ids": [
+        "omni2:3068",
+        "omni2:2968",
+        "omni2:3107",
+        "omni2:3519",
+        "omni2:3850"
+      ]
+    }
+  },
+  "r34_dev": {
+    "n": 100,
+    "correct": 77,
+    "accuracy": 0.77,
+    "trunc": 0,
+    "mean_tokens": 7570.06,
+    "wrong_taxonomy": {
+      "finished_wrong": 23
+    },
+    "correct_truncated": 0,
+    "paired": {
+      "reference": "week5_b_dev",
+      "lost_ids": [
+        "deepmath:69577",
+        "deepmath:14847",
+        "deepmath:30134",
+        "deepmath:72526",
+        "deepmath:67255",
+        "deepmath:16399"
+      ],
+      "won_ids": [
+        "deepmath:26410",
+        "deepmath:37759",
+        "deepmath:55124",
+        "deepmath:50379",
+        "deepmath:67639",
+        "deepmath:70826",
+        "deepmath:41918",
+        "deepmath:7871",
+        "deepmath:39950",
+        "deepmath:432"
+      ]
+    }
+  },
+  "r34_main": {
+    "n": 560,
+    "correct": 506,
+    "accuracy": 0.9035714285714286,
+    "trunc": 0.010714285714285714,
+    "mean_tokens": 5477.426785714286,
+    "wrong_taxonomy": {
+      "finished_wrong": 48,
+      "budget_exhausted": 6
+    },
+    "correct_truncated": 0,
+    "paired": {
+      "reference": "week5_b_main",
+      "lost_ids": [
+        "math500:96",
+        "math500:172",
+        "math500:210",
+        "math500:286",
+        "math500:326",
+        "aime25:2",
+        "aime25:22",
+        "hmmt_feb25:6",
+        "hmmt_feb25:8",
+        "math500:29",
+        "math500:33",
+        "math500:93",
+        "math500:187",
+        "aime25:23",
+        "aime25:25"
+      ],
+      "won_ids": [
+        "math500:18",
+        "math500:108",
+        "math500:168",
+        "math500:242",
+        "math500:308",
+        "math500:400",
+        "aime25:8",
+        "hmmt_feb25:12",
+        "hmmt_feb25:14",
+        "hmmt_feb25:28",
+        "math500:11",
+        "math500:177",
+        "math500:219",
+        "math500:473",
+        "aime25:11",
+        "hmmt_feb25:27"
+      ]
+    }
+  },
+  "r39_parent_audit_s4110": {
+    "n": 200,
+    "correct": 95,
+    "accuracy": 0.475,
+    "trunc": 0.265,
+    "mean_tokens": 15231.725,
+    "wrong_taxonomy": {
+      "budget_exhausted": 53,
+      "finished_wrong": 50,
+      "unparsed": 2
+    },
+    "correct_truncated": 0,
+    "paired": {
+      "reference": "r40_ce_audit_s4110",
+      "lost_ids": [
+        "omni2:2870",
+        "omni2:3394",
+        "omni2:2921",
+        "omni2:2690",
+        "omni2:2752",
+        "omni2:3188",
+        "omni2:2785",
+        "omni2:2700",
+        "omni2:3481",
+        "omni2:2714",
+        "omni2:2872",
+        "omni2:2843",
+        "omni2:2849",
+        "omni2:3127",
+        "omni2:2685",
+        "omni2:3474",
+        "omni2:2735",
+        "omni2:3480",
+        "omni2:2760",
+        "omni2:3425",
+        "omni2:3403",
+        "omni2:3019",
+        "omni2:2944",
+        "omni2:2900",
+        "omni2:2829",
+        "omni2:2906",
+        "omni2:3468",
+        "omni2:3093",
+        "omni2:2946",
+        "omni2:3097"
+      ],
+      "won_ids": [
+        "omni2:2853",
+        "omni2:3120",
+        "omni2:3544",
+        "omni2:3495",
+        "omni2:3065",
+        "omni2:2732",
+        "omni2:2987",
+        "omni2:2951",
+        "omni2:2686",
+        "omni2:3281",
+        "omni2:2755",
+        "omni2:3660",
+        "omni2:3113",
+        "omni2:2889",
+        "omni2:2890"
+      ]
+    }
+  },
+  "r39_parent_audit_s4120": {
+    "n": 200,
+    "correct": 109,
+    "accuracy": 0.545,
+    "trunc": 0.245,
+    "mean_tokens": 15466.48,
+    "wrong_taxonomy": {
+      "finished_wrong": 42,
+      "budget_exhausted": 49
+    },
+    "correct_truncated": 0,
+    "paired": {
+      "reference": "r40_ce_audit_s4120",
+      "lost_ids": [
+        "omni2:2870",
+        "omni2:3227",
+        "omni2:3120",
+        "omni2:2828",
+        "omni2:2877",
+        "omni2:2728",
+        "omni2:2965",
+        "omni2:3090",
+        "omni2:3029",
+        "omni2:3281",
+        "omni2:2755",
+        "omni2:3003",
+        "omni2:2685",
+        "omni2:2735",
+        "omni2:3040",
+        "omni2:3425",
+        "omni2:3403",
+        "omni2:3019",
+        "omni2:2900",
+        "omni2:2906",
+        "omni2:2724",
+        "omni2:3072"
+      ],
+      "won_ids": [
+        "omni2:2853",
+        "omni2:3012",
+        "omni2:2683",
+        "omni2:2711",
+        "omni2:2814",
+        "omni2:3210",
+        "omni2:2700",
+        "omni2:3065",
+        "omni2:2732",
+        "omni2:2810",
+        "omni2:3432",
+        "omni2:3850",
+        "omni2:3480",
+        "omni2:2760",
+        "omni2:3175",
+        "omni2:2675",
+        "omni2:2927",
+        "omni2:2944",
+        "omni2:2955",
+        "omni2:3042",
+        "omni2:3051"
+      ]
+    }
+  },
+  "r39_parent_dev": {
+    "n": 100,
+    "correct": 34,
+    "accuracy": 0.34,
+    "trunc": 0.37,
+    "mean_tokens": 24481.4,
+    "wrong_taxonomy": {
+      "budget_exhausted": 37,
+      "finished_wrong": 29
+    },
+    "correct_truncated": 0,
+    "paired": {
+      "reference": "r40_ce_dev",
+      "lost_ids": [
+        "deepmath:88883",
+        "deepmath:69712",
+        "deepmath:70083",
+        "deepmath:80038",
+        "deepmath:16455",
+        "deepmath:82748",
+        "deepmath:54531",
+        "deepmath:78132",
+        "deepmath:7871",
+        "deepmath:85056",
+        "deepmath:29177",
+        "deepmath:42817",
+        "deepmath:19720",
+        "deepmath:13466",
+        "deepmath:8714",
+        "deepmath:20668"
+      ],
+      "won_ids": [
+        "deepmath:2597",
+        "deepmath:59922",
+        "deepmath:37759",
+        "deepmath:68387",
+        "deepmath:55124",
+        "deepmath:40820",
+        "deepmath:78519",
+        "deepmath:1970",
+        "deepmath:15892",
+        "deepmath:32766",
+        "deepmath:28157",
+        "deepmath:2637",
+        "deepmath:33695",
+        "deepmath:93547",
+        "deepmath:7265",
+        "deepmath:47459",
+        "deepmath:70431",
+        "deepmath:53595",
+        "deepmath:432",
+        "deepmath:55551",
+        "deepmath:46120"
+      ]
+    }
+  },
+  "r39_parent_main": {
+    "n": 560,
+    "correct": 211,
+    "accuracy": 0.3767857142857143,
+    "trunc": 0.36607142857142855,
+    "mean_tokens": 19828.089285714286,
+    "wrong_taxonomy": {
+      "finished_wrong": 143,
+      "budget_exhausted": 204,
+      "unparsed": 2
+    },
+    "correct_truncated": 1,
+    "paired": {
+      "reference": "r40_ce_main",
+      "lost_ids": [
+        "math500:8",
+        "math500:66",
+        "math500:70",
+        "math500:72",
+        "math500:74",
+        "math500:82",
+        "math500:88",
+        "math500:104",
+        "math500:108",
+        "math500:120",
+        "math500:150",
+        "math500:162",
+        "math500:170",
+        "math500:192",
+        "math500:198",
+        "math500:202",
+        "math500:210",
+        "math500:226",
+        "math500:234",
+        "math500:238",
+        "math500:250",
+        "math500:254",
+        "math500:258",
+        "math500:266",
+        "math500:270",
+        "math500:296",
+        "math500:342",
+        "math500:346",
+        "math500:356",
+        "math500:372",
+        "math500:376",
+        "math500:380",
+        "math500:386",
+        "math500:402",
+        "math500:420",
+        "math500:464",
+        "math500:472",
+        "math500:474",
+        "math500:7",
+        "math500:29",
+        "math500:53",
+        "math500:61",
+        "math500:83",
+        "math500:107",
+        "math500:123",
+        "math500:125",
+        "math500:149",
+        "math500:163",
+        "math500:165",
+        "math500:167",
+        "math500:177",
+        "math500:179",
+        "math500:219",
+        "math500:261",
+        "math500:265",
+        "math500:297",
+        "math500:315",
+        "math500:319",
+        "math500:325",
+        "math500:339",
+        "math500:351",
+        "math500:357",
+        "math500:381",
+        "math500:399",
+        "math500:411",
+        "math500:437",
+        "math500:485",
+        "hmmt_feb25:1"
+      ],
+      "won_ids": [
+        "math500:0",
+        "math500:6",
+        "math500:28",
+        "math500:30",
+        "math500:40",
+        "math500:46",
+        "math500:78",
+        "math500:132",
+        "math500:180",
+        "math500:182",
+        "math500:188",
+        "math500:196",
+        "math500:232",
+        "math500:248",
+        "math500:352",
+        "math500:360",
+        "math500:366",
+        "math500:424",
+        "math500:438",
+        "math500:442",
+        "math500:456",
+        "math500:482",
+        "math500:484",
+        "math500:496",
+        "math500:498",
+        "math500:35",
+        "math500:89",
+        "math500:113",
+        "math500:169",
+        "math500:183",
+        "math500:201",
+        "math500:213",
+        "math500:257",
+        "math500:271",
+        "math500:291",
+        "math500:299",
+        "math500:321",
+        "math500:341",
+        "math500:377",
+        "math500:379",
+        "math500:389",
+        "math500:415",
+        "math500:417",
+        "math500:429",
+        "math500:461",
+        "math500:465",
+        "math500:493"
+      ]
+    }
+  },
+  "r40_ce_audit_s4110": {
+    "n": 200,
+    "correct": 110,
+    "accuracy": 0.55,
+    "trunc": 0.05,
+    "mean_tokens": 9890.565,
+    "wrong_taxonomy": {
+      "finished_wrong": 79,
+      "budget_exhausted": 10,
+      "unparsed": 1
+    },
+    "correct_truncated": 0
+  },
+  "r40_ce_audit_s4120": {
+    "n": 200,
+    "correct": 110,
+    "accuracy": 0.55,
+    "trunc": 0.06,
+    "mean_tokens": 10140.34,
+    "wrong_taxonomy": {
+      "finished_wrong": 77,
+      "budget_exhausted": 12,
+      "unparsed": 1
+    },
+    "correct_truncated": 0
+  },
+  "r40_ce_dev": {
+    "n": 100,
+    "correct": 29,
+    "accuracy": 0.29,
+    "trunc": 0.06,
+    "mean_tokens": 16392.12,
+    "wrong_taxonomy": {
+      "finished_wrong": 65,
+      "budget_exhausted": 6
+    },
+    "correct_truncated": 0
+  },
+  "r40_ce_main": {
+    "n": 560,
+    "correct": 232,
+    "accuracy": 0.4142857142857143,
+    "trunc": 0.1,
+    "mean_tokens": 14107.607142857143,
+    "wrong_taxonomy": {
+      "finished_wrong": 272,
+      "budget_exhausted": 56
+    },
+    "correct_truncated": 0
+  },
+  "r40_diverse_dev": {
+    "n": 100,
+    "correct": 35,
+    "accuracy": 0.35,
+    "trunc": 0.07,
+    "mean_tokens": 18489.58,
+    "wrong_taxonomy": {
+      "finished_wrong": 58,
+      "budget_exhausted": 7
+    },
+    "correct_truncated": 0,
+    "paired": {
+      "reference": "r40_ce_dev",
+      "lost_ids": [
+        "deepmath:31951",
+        "deepmath:49654",
+        "deepmath:16455",
+        "deepmath:54531",
+        "deepmath:67639",
+        "deepmath:20339",
+        "deepmath:14847",
+        "deepmath:85056",
+        "deepmath:19720",
+        "deepmath:13466",
+        "deepmath:20668",
+        "deepmath:17721"
+      ],
+      "won_ids": [
+        "deepmath:2597",
+        "deepmath:59922",
+        "deepmath:68387",
+        "deepmath:50379",
+        "deepmath:40820",
+        "deepmath:8859",
+        "deepmath:15892",
+        "deepmath:50074",
+        "deepmath:26514",
+        "deepmath:2637",
+        "deepmath:52030",
+        "deepmath:61001",
+        "deepmath:93547",
+        "deepmath:67255",
+        "deepmath:7265",
+        "deepmath:75524",
+        "deepmath:432",
+        "deepmath:3265"
+      ]
+    }
+  },
+  "r40_hidden_audit_s4110": {
+    "n": 200,
+    "correct": 108,
+    "accuracy": 0.54,
+    "trunc": 0.09,
+    "mean_tokens": 12217.75,
+    "wrong_taxonomy": {
+      "finished_wrong": 74,
+      "budget_exhausted": 18
+    },
+    "correct_truncated": 0,
+    "paired": {
+      "reference": "r40_ce_audit_s4110",
+      "lost_ids": [
+        "omni2:3394",
+        "omni2:2690",
+        "omni2:2752",
+        "omni2:2814",
+        "omni2:2700",
+        "omni2:2843",
+        "omni2:3198",
+        "omni2:2849",
+        "omni2:3127",
+        "omni2:3415",
+        "omni2:3474",
+        "omni2:2735",
+        "omni2:3175",
+        "omni2:3425",
+        "omni2:3010",
+        "omni2:3138",
+        "omni2:2944",
+        "omni2:2900",
+        "omni2:2829",
+        "omni2:3468",
+        "omni2:3042"
+      ],
+      "won_ids": [
+        "omni2:2853",
+        "omni2:2711",
+        "omni2:2837",
+        "omni2:2680",
+        "omni2:3544",
+        "omni2:3210",
+        "omni2:3495",
+        "omni2:2877",
+        "omni2:3432",
+        "omni2:2987",
+        "omni2:3029",
+        "omni2:2951",
+        "omni2:2982",
+        "omni2:2912",
+        "omni2:2681",
+        "omni2:2746",
+        "omni2:3054",
+        "omni2:2889",
+        "omni2:2890"
+      ]
+    }
+  },
+  "r40_hidden_audit_s4120": {
+    "n": 200,
+    "correct": 118,
+    "accuracy": 0.59,
+    "trunc": 0.075,
+    "mean_tokens": 11790.355,
+    "wrong_taxonomy": {
+      "finished_wrong": 66,
+      "budget_exhausted": 15,
+      "unparsed": 1
+    },
+    "correct_truncated": 0,
+    "paired": {
+      "reference": "r40_ce_audit_s4120",
+      "lost_ids": [
+        "omni2:2753",
+        "omni2:2921",
+        "omni2:2690",
+        "omni2:2752",
+        "omni2:2785",
+        "omni2:2877",
+        "omni2:2751",
+        "omni2:2740",
+        "omni2:2755",
+        "omni2:2685",
+        "omni2:3474",
+        "omni2:2735",
+        "omni2:3113",
+        "omni2:3403",
+        "omni2:2900",
+        "omni2:2829",
+        "omni2:3097",
+        "omni2:3072",
+        "omni2:3158"
+      ],
+      "won_ids": [
+        "omni2:2853",
+        "omni2:3012",
+        "omni2:3394",
+        "omni2:2683",
+        "omni2:2814",
+        "omni2:3151",
+        "omni2:3495",
+        "omni2:2700",
+        "omni2:3059",
+        "omni2:3065",
+        "omni2:2732",
+        "omni2:2987",
+        "omni2:2849",
+        "omni2:3660",
+        "omni2:3127",
+        "omni2:2681",
+        "omni2:3480",
+        "omni2:2760",
+        "omni2:3175",
+        "omni2:2746",
+        "omni2:3043",
+        "omni2:2927",
+        "omni2:2944",
+        "omni2:2689",
+        "omni2:2955",
+        "omni2:3042",
+        "omni2:3051"
+      ]
+    }
+  },
+  "r40_hidden_dev": {
+    "n": 100,
+    "correct": 35,
+    "accuracy": 0.35,
+    "trunc": 0.06,
+    "mean_tokens": 19813.31,
+    "wrong_taxonomy": {
+      "finished_wrong": 59,
+      "budget_exhausted": 6
+    },
+    "correct_truncated": 0,
+    "paired": {
+      "reference": "r40_ce_dev",
+      "lost_ids": [
+        "deepmath:49654",
+        "deepmath:69712",
+        "deepmath:16455",
+        "deepmath:67639",
+        "deepmath:78132",
+        "deepmath:14847",
+        "deepmath:7871",
+        "deepmath:85056",
+        "deepmath:29177",
+        "deepmath:19720",
+        "deepmath:16815",
+        "deepmath:20668"
+      ],
+      "won_ids": [
+        "deepmath:14434",
+        "deepmath:7544",
+        "deepmath:68387",
+        "deepmath:55124",
+        "deepmath:40820",
+        "deepmath:8859",
+        "deepmath:15892",
+        "deepmath:32766",
+        "deepmath:2637",
+        "deepmath:30134",
+        "deepmath:61001",
+        "deepmath:93547",
+        "deepmath:7265",
+        "deepmath:47459",
+        "deepmath:53793",
+        "deepmath:75524",
+        "deepmath:432",
+        "deepmath:55551"
+      ]
+    }
+  },
+  "r40_hidden_main": {
+    "n": 560,
+    "correct": 207,
+    "accuracy": 0.36964285714285716,
+    "trunc": 0.1767857142857143,
+    "mean_tokens": 17343.917857142857,
+    "wrong_taxonomy": {
+      "finished_wrong": 253,
+      "budget_exhausted": 99,
+      "unparsed": 1
+    },
+    "correct_truncated": 0,
+    "paired": {
+      "reference": "r40_ce_main",
+      "lost_ids": [
+        "math500:38",
+        "math500:44",
+        "math500:54",
+        "math500:66",
+        "math500:70",
+        "math500:72",
+        "math500:82",
+        "math500:90",
+        "math500:104",
+        "math500:112",
+        "math500:114",
+        "math500:120",
+        "math500:140",
+        "math500:144",
+        "math500:150",
+        "math500:170",
+        "math500:186",
+        "math500:202",
+        "math500:210",
+        "math500:226",
+        "math500:230",
+        "math500:234",
+        "math500:244",
+        "math500:250",
+        "math500:254",
+        "math500:256",
+        "math500:262",
+        "math500:270",
+        "math500:276",
+        "math500:314",
+        "math500:336",
+        "math500:346",
+        "math500:354",
+        "math500:356",
+        "math500:372",
+        "math500:380",
+        "math500:414",
+        "math500:418",
+        "math500:420",
+        "math500:464",
+        "math500:468",
+        "math500:480",
+        "math500:488",
+        "math500:3",
+        "math500:7",
+        "math500:29",
+        "math500:47",
+        "math500:59",
+        "math500:61",
+        "math500:69",
+        "math500:83",
+        "math500:123",
+        "math500:125",
+        "math500:133",
+        "math500:135",
+        "math500:141",
+        "math500:149",
+        "math500:165",
+        "math500:177",
+        "math500:179",
+        "math500:203",
+        "math500:211",
+        "math500:243",
+        "math500:309",
+        "math500:325",
+        "math500:351",
+        "math500:363",
+        "math500:373",
+        "math500:381",
+        "math500:393",
+        "math500:411",
+        "math500:437",
+        "math500:453",
+        "math500:459",
+        "math500:469",
+        "math500:485",
+        "hmmt_feb25:1"
+      ],
+      "won_ids": [
+        "math500:0",
+        "math500:6",
+        "math500:28",
+        "math500:46",
+        "math500:86",
+        "math500:94",
+        "math500:124",
+        "math500:182",
+        "math500:190",
+        "math500:252",
+        "math500:282",
+        "math500:290",
+        "math500:378",
+        "math500:390",
+        "math500:410",
+        "math500:424",
+        "math500:426",
+        "math500:436",
+        "math500:438",
+        "math500:442",
+        "math500:446",
+        "math500:456",
+        "math500:458",
+        "math500:486",
+        "math500:496",
+        "math500:13",
+        "math500:15",
+        "math500:75",
+        "math500:97",
+        "math500:105",
+        "math500:111",
+        "math500:113",
+        "math500:143",
+        "math500:169",
+        "math500:201",
+        "math500:209",
+        "math500:233",
+        "math500:241",
+        "math500:249",
+        "math500:335",
+        "math500:341",
+        "math500:361",
+        "math500:377",
+        "math500:383",
+        "math500:389",
+        "math500:415",
+        "math500:417",
+        "math500:427",
+        "math500:439",
+        "math500:461",
+        "math500:465",
+        "math500:493"
+      ]
+    }
+  },
+  "week5_b_audit_s4110": {
+    "n": 200,
+    "correct": 181,
+    "accuracy": 0.905,
+    "trunc": 0.005,
+    "mean_tokens": 4409.875,
+    "wrong_taxonomy": {
+      "finished_wrong": 18,
+      "budget_exhausted": 1
+    },
+    "correct_truncated": 0
+  },
+  "week5_b_audit_s4120": {
+    "n": 200,
+    "correct": 178,
+    "accuracy": 0.89,
+    "trunc": 0.015,
+    "mean_tokens": 4420.325,
+    "wrong_taxonomy": {
+      "finished_wrong": 19,
+      "budget_exhausted": 3
+    },
+    "correct_truncated": 0
+  },
+  "week5_b_dev": {
+    "n": 100,
+    "correct": 73,
+    "accuracy": 0.73,
+    "trunc": 0,
+    "mean_tokens": 9328.33,
+    "wrong_taxonomy": {
+      "finished_wrong": 27
+    },
+    "correct_truncated": 0
+  },
+  "week5_b_main": {
+    "n": 560,
+    "correct": 505,
+    "accuracy": 0.9017857142857143,
+    "trunc": 0.0125,
+    "mean_tokens": 5991.071428571428,
+    "wrong_taxonomy": {
+      "finished_wrong": 47,
+      "unparsed": 1,
+      "budget_exhausted": 7
+    },
+    "correct_truncated": 0
+  },
+  "x_gdn_audit_s4110": {
+    "n": 200,
+    "correct": 179,
+    "accuracy": 0.895,
+    "trunc": 0.005,
+    "mean_tokens": 4325.84,
+    "wrong_taxonomy": {
+      "finished_wrong": 20,
+      "budget_exhausted": 1
+    },
+    "correct_truncated": 0,
+    "paired": {
+      "reference": "week5_b_audit_s4110",
+      "lost_ids": [
+        "omni2:3087",
+        "omni2:2854",
+        "omni2:2684",
+        "omni2:2965",
+        "omni2:3850",
+        "omni2:64",
+        "omni2:2912"
+      ],
+      "won_ids": [
+        "omni2:3107",
+        "omni2:2745",
+        "omni2:3102",
+        "omni2:3415",
+        "omni2:2942"
+      ]
+    }
+  },
+  "x_gdn_audit_s4120": {
+    "n": 200,
+    "correct": 178,
+    "accuracy": 0.89,
+    "trunc": 0.005,
+    "mean_tokens": 4078.145,
+    "wrong_taxonomy": {
+      "budget_exhausted": 1,
+      "finished_wrong": 21
+    },
+    "correct_truncated": 0,
+    "paired": {
+      "reference": "week5_b_audit_s4120",
+      "lost_ids": [
+        "omni2:3000",
+        "omni2:3067",
+        "omni2:2868",
+        "omni2:3003",
+        "omni2:3474",
+        "omni2:2942",
+        "omni2:3081"
+      ],
+      "won_ids": [
+        "omni2:3087",
+        "omni2:3068",
+        "omni2:3063",
+        "omni2:3107",
+        "omni2:2684",
+        "omni2:3519",
+        "omni2:3850"
+      ]
+    }
+  },
+  "x_gdn_dev": {
+    "n": 100,
+    "correct": 78,
+    "accuracy": 0.78,
+    "trunc": 0,
+    "mean_tokens": 7005.13,
+    "wrong_taxonomy": {
+      "finished_wrong": 22
+    },
+    "correct_truncated": 0,
+    "paired": {
+      "reference": "week5_b_dev",
+      "lost_ids": [
+        "deepmath:49654",
+        "deepmath:69577",
+        "deepmath:16455",
+        "deepmath:15892",
+        "deepmath:52848"
+      ],
+      "won_ids": [
+        "deepmath:7544",
+        "deepmath:26410",
+        "deepmath:37759",
+        "deepmath:50379",
+        "deepmath:67639",
+        "deepmath:76324",
+        "deepmath:2637",
+        "deepmath:41918",
+        "deepmath:39950",
+        "deepmath:432"
+      ]
+    }
+  },
+  "x_gdn_main": {
+    "n": 560,
+    "correct": 512,
+    "accuracy": 0.9142857142857143,
+    "trunc": 0.0017857142857142857,
+    "mean_tokens": 5118.126785714286,
+    "wrong_taxonomy": {
+      "finished_wrong": 47,
+      "budget_exhausted": 1
+    },
+    "correct_truncated": 0,
+    "paired": {
+      "reference": "week5_b_main",
+      "lost_ids": [
+        "math500:136",
+        "math500:138",
+        "math500:204",
+        "math500:444",
+        "aime25:22",
+        "aime25:24",
+        "hmmt_feb25:6",
+        "math500:187",
+        "math500:349",
+        "hmmt_feb25:5"
+      ],
+      "won_ids": [
+        "math500:64",
+        "math500:94",
+        "math500:108",
+        "math500:166",
+        "math500:242",
+        "math500:284",
+        "math500:308",
+        "hmmt_feb25:2",
+        "hmmt_feb25:10",
+        "hmmt_feb25:26",
+        "math500:11",
+        "math500:103",
+        "math500:177",
+        "math500:219",
+        "math500:473",
+        "aime25:13",
+        "hmmt_feb25:27"
+      ]
+    }
+  },
+  "paired_question_clusters": {
+    "a_nominee1": {
+      "mean_delta": 0.0075,
+      "question_bootstrap_95": [
+        -0.04,
+        0.055
+      ],
+      "n_unique": 200,
+      "method": "two fixed seeds averaged within each question;50k clustered draws, not independent2n"
+    },
+    "a_nominee2": {
+      "mean_delta": -0.005,
+      "question_bootstrap_95": [
+        -0.0525,
+        0.0425
+      ],
+      "n_unique": 200,
+      "method": "two fixed seeds averaged within each question;50k clustered draws, not independent2n"
+    },
+    "b_nominee1": {
+      "mean_delta": -0.0075,
+      "question_bootstrap_95": [
+        -0.0325,
+        0.0175
+      ],
+      "n_unique": 200,
+      "method": "two fixed seeds averaged within each question;50k clustered draws, not independent2n"
+    },
+    "b_nominee2": {
+      "mean_delta": 0.005,
+      "question_bootstrap_95": [
+        -0.0175,
+        0.0275
+      ],
+      "n_unique": 200,
+      "method": "two fixed seeds averaged within each question;50k clustered draws, not independent2n"
+    },
+    "bf16": {
+      "mean_delta": 0.385,
+      "question_bootstrap_95": [
+        0.3225,
+        0.4475
+      ],
+      "n_unique": 200,
+      "method": "two fixed seeds averaged within each question;50k clustered draws, not independent2n"
+    },
+    "r34": {
+      "mean_delta": -0.01,
+      "question_bootstrap_95": [
+        -0.0375,
+        0.015
+      ],
+      "n_unique": 200,
+      "method": "two fixed seeds averaged within each question;50k clustered draws, not independent2n"
+    },
+    "r39_parent": {
+      "mean_delta": -0.04,
+      "question_bootstrap_95": [
+        -0.0875,
+        0.0075
+      ],
+      "n_unique": 200,
+      "method": "two fixed seeds averaged within each question;50k clustered draws, not independent2n"
+    },
+    "r40_hidden": {
+      "mean_delta": 0.015,
+      "question_bootstrap_95": [
+        -0.03,
+        0.0625
+      ],
+      "n_unique": 200,
+      "method": "two fixed seeds averaged within each question;50k clustered draws, not independent2n"
+    },
+    "x_gdn": {
+      "mean_delta": -0.005,
+      "question_bootstrap_95": [
+        -0.0275,
+        0.0175
+      ],
+      "n_unique": 200,
+      "method": "two fixed seeds averaged within each question;50k clustered draws, not independent2n"
+    }
+  }
+}

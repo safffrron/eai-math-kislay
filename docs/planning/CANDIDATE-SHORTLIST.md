@@ -1,6 +1,6 @@
 # Retained candidate shortlist
 
-Updated after R41 terminal review, **17 September 2026**. Maintain this
+Updated after R41 exact evidence/failure review, **17 September 2026**. Maintain this
 file after every round alongside the experiment trees. Purpose: distinguish
 the best research model from the strongest eligible submission. Nothing
 here authorizes uploading or replacing a frozen weekly submission.
@@ -26,11 +26,15 @@ score. No new upload in this review; previously submitted repos stay frozen.
 | B R41 uniform |492/560 =87.86%|89.00%|1,721,322,964|Fits, loses main13 net |
 
 Same-policy comparison, not a cross-bucket ranking. Two audit seeds share200
-questions; nomination names follow the dev rule, receipt pending. All intervals
+questions; nomination receipt confirms the names shown. All intervals
 for new-arm audit gains include zero. Other retained A: R40 plain KD dev35%,
 R41 relational8 dev34%, R41 CE8 dev29%, all size-passing but no new main/audit.
 [R41 analysis](../../experiments/rounds/r41_solution_transfer/ANALYSIS.md) records
 all13 packages and legacy controls. No padded top15 or invented test results.
+The [raw failure review](../../experiments/rounds/r41_solution_transfer/FAILURE-REVIEW.md)
+does not change the ranking: R40 CE is default A, no new B dominance established.
+Complementary correct answers across models are research evidence for training-
+only consolidation, not a new candidate or a legal ensemble score.
 
 Week5 public rows checked16 September confirm Genya A0/B6.4, Track2 requested
 but Track2 scores/remarks blank; Itachi also B6.4. Old "ready, form not confirmed"

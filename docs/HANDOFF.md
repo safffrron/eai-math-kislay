@@ -17,10 +17,15 @@ R40 attribution: fresh-data continuation explains much of the recipe gain.
 **User policy:** submit strongest eligible, verified candidates from now on;
 no strategic withholding. No uploads or new checkpoint in this review. Frozen
 Week5 A/B were graded0/6.4 (public records checked16 September); Itachi tied B.
-A zero's cause remains unknown, remarks blank. Full R41 `evidence.json` and
-`failure-examples.json` requested for hashes, nomination receipt and math
-failure inspection; terminal results are archived with explicit precision limits.
-Do not claim raw examples have been read. Existing submissions stay unchanged.
+A zero's cause remains unknown, remarks blank. Exact R41 evidence and failure
+excerpts are now received, archived and [reviewed](../experiments/rounds/r41_solution_transfer/FAILURE-REVIEW.md).
+All53 count/taxonomy checks reconcile; nominees confirmed; independent clustered
+intervals still cross zero for new arms. R40 CE has272 finished parsed errors
+and56 wrong truncations: premise binding/arithmetic is central, not just EOS.
+Hidden8/CE oracle union301/560 motivates training-only consolidation, not an
+ensemble claim. [Forward strategy](research/POST-R41-FRONTIER-STRATEGY.md): legal
+budgeted x_gdn plus A verified-constraint supervision with movable assignments.
+Research proposal only; no new suite or uploads. Existing submissions unchanged.
 
 ## Earlier construction note (completed)
 

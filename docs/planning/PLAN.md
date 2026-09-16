@@ -7,11 +7,16 @@ Working document. Every claim should be traceable to `RESULTS.md`,
 Complete91 stages/32.8h,53 evaluations. No new clear frontier; A packages now
 locally eligible, x_gdn/R34 size-rejected. Plain diverse KD explains much of
 R40's gain. B506 hard IDs eliminates the prior tiny-pool explanation but new
-arms lose main13/7 net. Pending raw failure/evidence JSON, prioritize changed
-A capacity/assignments or generation-aware learning and budgeted x_gdn.
+arms lose main13/7 net. Exact JSON/excerpts now received: [failure review](../../experiments/rounds/r41_solution_transfer/FAILURE-REVIEW.md)
+finds arithmetic/premise drift and loss of old correct solutions, not merely
+truncation. [Next research proposal](../research/POST-R41-FRONTIER-STRATEGY.md):
+two actual-byte x_gdn budget treatments; A fixed/movable codes crossed with
+ordinary/verified-constraint supervision, using generation-aware selection.
+No outcome promised; prior OPD/QAT attempts are distinguished from these changes.
 Owner requests strongest eligible future submissions, no strategic withholding.
 Default A R40 CE; no stronger eligible B established. No upload/new round or
-narrative checkpoint in this review.
+narrative checkpoint in this review. Both supplied files are accounted for;
+only TA feedback on the unexplained external A0 remains an external question.
 
 **Historical R41 construction:** [solution-transfer plan](../../experiments/rounds/r41_solution_transfer/ROUND.md).
 Four A codebook-learning arms from R40 CE; two physically charged rank-2 B
