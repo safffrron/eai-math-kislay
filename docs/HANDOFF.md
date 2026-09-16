@@ -1,4 +1,28 @@
-# Handoff — Round 41 built; Round 40 remains latest measured evidence
+# Handoff — Round 41 complete; best-eligible submission strategy
+
+**17 September2026:** [R41 analysis](../experiments/rounds/r41_solution_transfer/ANALYSIS.md)
+records91/91 stages in32.8h,53 evaluations/15,708 responses. No rerun needed.
+All eight A containers pass864MB; R40 CE232/560 main and55% fresh Omni mean
+remains the conservative submission candidate. R41 hidden8 is close231/560,
+55.75%, with paired audit gain CI[-4,+5.5]pp, not a new frontier. BF16 teacher
+526/560 and93.5% audit rules out A benchmark saturation.
+
+B Week5 protect-down505/560 remains strongest eligible main reference;
+new uniform492/balanced498 lose main despite506 hard training IDs and~24%
+validation-loss reduction. x_gdn512/560 is68.86MB over TA20%, R34 is42.64MB
+over, after exact lossless coding. These are not legal20% reserves yet.
+Legacy plain diverse KD36.67% versus CE38.83% and parent22.17% revises the
+R40 attribution: fresh-data continuation explains much of the recipe gain.
+
+**User policy:** submit strongest eligible, verified candidates from now on;
+no strategic withholding. No uploads or new checkpoint in this review. Frozen
+Week5 A/B were graded0/6.4 (public records checked16 September); Itachi tied B.
+A zero's cause remains unknown, remarks blank. Full R41 `evidence.json` and
+`failure-examples.json` requested for hashes, nomination receipt and math
+failure inspection; terminal results are archived with explicit precision limits.
+Do not claim raw examples have been read. Existing submissions stay unchanged.
+
+## Earlier construction note (completed)
 
 **Round 41 built, not run:** [solution transfer suite](../experiments/rounds/r41_solution_transfer/ROUND.md)
 has four A learning arms (solution CE, hidden, relational, longer context) from

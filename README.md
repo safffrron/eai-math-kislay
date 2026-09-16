@@ -17,8 +17,8 @@ Project documentation is organized under **[docs/](docs/README.md)**:
 | Current handoff | [docs/HANDOFF.md](docs/HANDOFF.md) |
 | Candidate shortlist / submission history | [Per-bucket reserves and trial alternatives](docs/planning/CANDIDATE-SHORTLIST.md) (updated every round) |
 | Round 27 reset | [experiments/rounds/r27_measurement_reset/ROUND.md](experiments/rounds/r27_measurement_reset/ROUND.md) |
-| Latest analysis | [Round 40 response review — gains, constraints and data defects](experiments/rounds/r40_assignment_data_frontier/FAILURE-REVIEW.md) |
-| Current suite | [Round 41 — solution transfer and physically eligible learning](experiments/rounds/r41_solution_transfer/ROUND.md), built, not run;91 stages |
+| Latest analysis | [Round 41 — sizes, matched transfer and corrected attribution](experiments/rounds/r41_solution_transfer/ANALYSIS.md) |
+| Current suite | [Round 41 — solution transfer and physically eligible learning](experiments/rounds/r41_solution_transfer/ROUND.md), complete;91 stages in32.8h |
 | Latest fully finalized research checkpoint | [Round 36 / Checkpoint 17](docs/checkpoints/CHECKPOINT-17.md) |
 | Next-frontier research | [Round 38: actual-weight learning, global codebooks and matched repair](docs/research/ROUND38-LEARNED-REPRESENTATION.md) |
 
@@ -37,8 +37,9 @@ No scorer, submission or narrative checkpoint changed. The supplied raw
 mathematical failures and per-ID flips are now [reviewed](experiments/rounds/r39_horizon_residual/FAILURE-REVIEW.md).
 R40 is complete: A solution CE38.83%/hidden KD35.33% versus the same-run
 parent22.17% on its numeric DeepMath audit; B unchanged. Current TA-size
-eligibility of the new models remains unmeasured. R41 tests independent
-transfer, richer solution learning and a genuinely larger B hard-data pool.
+eligibility was then unmeasured. R41 now confirms all A packages fit864MB,
+but no clear new accuracy frontier; B's larger hard-data pool still loses main.
+x_gdn/R34 exceed TA20% after lossless packing. See the current analysis above.
 The roughly900.75MB A fits mentioned in historical summaries below refer to
 the old research ceiling, not the current864MB submission ceiling.
 

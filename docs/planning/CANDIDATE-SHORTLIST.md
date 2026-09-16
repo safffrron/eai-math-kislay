@@ -1,9 +1,41 @@
 # Retained candidate shortlist
 
-Updated after R40 response review and Week5 verification, **15 September 2026**. Maintain this
+Updated after R41 terminal review, **17 September 2026**. Maintain this
 file after every round alongside the experiment trees. Purpose: distinguish
-the best research model from an optional close-competitor submission. Nothing
+the best research model from the strongest eligible submission. Nothing
 here authorizes uploading or replacing a frozen weekly submission.
+
+## Current selection policy and R41 panel
+
+The owner now wants **best models submitted, not held in strategic reserve**.
+Best means measured accuracy under the relevant policy, actual target-size
+compliance and official evaluation compatibility, not the highest isolated
+score. No new upload in this review; previously submitted repos stay frozen.
+
+| Candidate | Main560 | Fresh Omni mean | Complete package bytes | Current decision |
+|---|---:|---:|---:|---|
+| A R40 solution CE |232/560 =41.43%|55.00%|847,547,333|Default next A candidate; official smoke pending |
+| A R41 hidden8 |231/560 =41.25%|55.75%|847,700,737|Close contender, paired gain inconclusive |
+| A R40 hidden KD |207/560 =36.96%|56.50%|847,543,175|Audit/main trade-off, not universal winner |
+| A R41 CE16 |211/560 =37.68%|54.50%|847,701,088|No gain over R40 CE |
+| A R39 long-KD |211/560 =37.68%|51.00%|847,371,971 repack|**Submitted Week5**, official score0, cause unreported |
+| B x_gdn |512/560 =91.43%|89.25%|1,796,857,816|**Over20% by68,857,816B**, not eligible |
+| B R34 |506/560 =90.36%|88.75%|1,770,638,860|**Over20% by42,638,860B**, not eligible |
+| B Week5 protect-down |505/560 =90.18%|89.75%|1,709,568,249 repack|**Submitted Week5**, score6.4; strongest eligible main reference |
+| B R41 balanced |498/560 =88.93%|90.25%|1,721,318,362|Fits, but no demonstrated overall improvement |
+| B R41 uniform |492/560 =87.86%|89.00%|1,721,322,964|Fits, loses main13 net |
+
+Same-policy comparison, not a cross-bucket ranking. Two audit seeds share200
+questions; nomination names follow the dev rule, receipt pending. All intervals
+for new-arm audit gains include zero. Other retained A: R40 plain KD dev35%,
+R41 relational8 dev34%, R41 CE8 dev29%, all size-passing but no new main/audit.
+[R41 analysis](../../experiments/rounds/r41_solution_transfer/ANALYSIS.md) records
+all13 packages and legacy controls. No padded top15 or invented test results.
+
+Week5 public rows checked16 September confirm Genya A0/B6.4, Track2 requested
+but Track2 scores/remarks blank; Itachi also B6.4. Old "ready, form not confirmed"
+statuses below are superseded. Frozen uploads remain847,371,973B and
+1,709,568,267B; container metadata explains small research repack differences.
 
 **Week5 eligibility warning (2026-09-13):** the newly supplied public TA
 evaluator uses an 8.0585 GiB **text-only** denominator, not the full-HF research
@@ -54,8 +86,8 @@ its former unmeasured status without overwriting prior observations.
   strict TA size_frac and conservative complete-file ceilings A864,000,000 /
   B1,728,000,000 bytes. Only explicitly measured Week5 packages are certified;
   a historical B contender may fall into40% under the updated rules.
-- **RESERVE** means do not propose automatic submission. The user chooses any
-  trial model. Before packaging, check actual retained files or reconstruct,
+- **RESERVE** below is a historical designation, not an instruction to withhold
+  a stronger eligible model. Before packaging, check retained files or reconstruct,
   hash and charge the complete representation, then smoke-test decompression.
   Historical successful evaluation does not prove the artifact still exists
   on Pandu after cleanup. Do not keep every BF16 restore solely for this list.

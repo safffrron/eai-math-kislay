@@ -7,15 +7,20 @@ source of truth.
 
 ## Navigation
 
-Latest review: [Round 40](../experiments/rounds/r40_assignment_data_frontier/ROUND.md),
+Latest: [R41 completed analysis](../experiments/rounds/r41_solution_transfer/ANALYSIS.md),
+91 stages/32.8h. A packaging confirmed, no new clear accuracy winner; B larger
+pool loses main and retained reserves exceed TA20%. Best-eligible submission
+policy replaces strategic withholding. Full R41 failure/evidence JSON pending.
+
+Previous review: [Round 40](../experiments/rounds/r40_assignment_data_frontier/ROUND.md),
 eight completed training arms/49 evaluations. A solution-CE38.83% and hidden
 KD35.33% beat the matched parent22.17% on fresh numeric DeepMath; B unchanged.
 New packages require current TA-size measurement. Supplied failures are
 [reviewed](../experiments/rounds/r40_assignment_data_frontier/FAILURE-REVIEW.md).
 [R1–40 global retrospective](research/POST-R40-GLOBAL-RETROSPECTIVE.md) identifies
 the productive learned-A direction and remaining data/objective limitations.
-Next suite: [Round 41](../experiments/rounds/r41_solution_transfer/ROUND.md), built
-not run; six learning arms, actual-size audits and independent transfer.
+Completed suite: [Round 41](../experiments/rounds/r41_solution_transfer/ROUND.md),
+six learning arms, actual-size audits and independent transfer.
 No new narrative checkpoint.
 
 - [`HANDOFF.md`](HANDOFF.md): current factual handoff and retained frontier.

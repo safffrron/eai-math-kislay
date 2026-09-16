@@ -287,7 +287,7 @@ FIELDS: list[dict] = [
                     "status": "BUILT",
                     "bucket": "A",
                     "note": "Learn codebooks while matching off-diagonal token cosine-Gram structure from BF16 teacher, on top of full-vocab KL and complete-solution CE. Same data/parent/steps as CE and hidden-state controls. RKD-inspired variant, not a new-algorithm claim or explicit logical constraint enforcement.",
-                    "gate": "BUILT NOT RUN. Require actual864MB lossless package and matched fresh Omni transfer; more finishing or smaller representation loss alone is insufficient. Numeric-only audit and multiple comparisons remain limitations.",
+                    "gate": "R41 MEASURED LIMITED:847.70MB fits; dev34% ties CE16 and loses lexical nomination, so no main/audit rejection. Common validation improves22.4%, yet all four A final objectives nearly coincide. Relation term~0.00071 vs~0.419 base loss at final block; gradient strength unmeasured. No novelty/frontier claim; a stronger changed treatment would be needed, not identical repetition.",
                 },
                 {
                     "label": "Paired-trajectory disturbance compensation (R35)",

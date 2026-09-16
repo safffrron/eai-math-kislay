@@ -3,7 +3,17 @@
 Working document. Every claim should be traceable to `RESULTS.md`,
 `EXPERIMENTS.md`, or a cited paper. Updated as results land.
 
-**R41 BUILT, not run:** [solution-transfer plan](../../experiments/rounds/r41_solution_transfer/ROUND.md).
+**R41 reviewed17 September:** [analysis](../../experiments/rounds/r41_solution_transfer/ANALYSIS.md).
+Complete91 stages/32.8h,53 evaluations. No new clear frontier; A packages now
+locally eligible, x_gdn/R34 size-rejected. Plain diverse KD explains much of
+R40's gain. B506 hard IDs eliminates the prior tiny-pool explanation but new
+arms lose main13/7 net. Pending raw failure/evidence JSON, prioritize changed
+A capacity/assignments or generation-aware learning and budgeted x_gdn.
+Owner requests strongest eligible future submissions, no strategic withholding.
+Default A R40 CE; no stronger eligible B established. No upload/new round or
+narrative checkpoint in this review.
+
+**Historical R41 construction:** [solution-transfer plan](../../experiments/rounds/r41_solution_transfer/ROUND.md).
 Four A codebook-learning arms from R40 CE; two physically charged rank-2 B
 arms from Week5 protect-down. New2048 B acquisition, source-separated Omni200,
 missing plain-KD diagnostic and final-size audits.91 stages, no checkpoint or

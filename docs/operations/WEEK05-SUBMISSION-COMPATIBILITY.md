@@ -1,7 +1,10 @@
 # Week 5 submission compatibility audit
 
-Reviewed 2026-09-14. **Both models uploaded/hash-verified and both official local
-eval.sh checks PASSED. Ready for the owner to submit; no form receipt confirmed.**
+Updated2026-09-17. **Both models were submitted and graded:** Genya Track1
+10%=0,20%=6.4 in the public Week5 records checked16 September. Track2 scores
+and remarks are blank; A's zero cause remains unresolved. Local official
+eval.sh checks PASSED, but their2/2 sample is not hidden-test evidence.
+[Public grading source](https://apd10.github.io/CS6013_Fall26/leaderboard/assets/cs6013ProjectGrading%20-%20Week5%28Anon%29.csv).
 Week 1/2 remain frozen. This is an operational code/packaging
 record, not the course's midterm/endterm project report.
 

@@ -1,7 +1,11 @@
 # Round 41 — solution transfer and physically eligible learning
 
-Status: **BUILT, NOT RUN**, 15 September 2026. No accuracy, novelty or submission
-claim. This implements the [R1–40 retrospective](../../../docs/research/POST-R40-GLOBAL-RETROSPECTIVE.md).
+Status: **COMPLETE**, reviewed17 September2026:91 stages in32.8h,53 evaluations.
+[Analysis and decisions](ANALYSIS.md) and [terminal evidence](reviewed-terminal-evidence.json)
+supersede the pre-run status below. All A packages fit; x_gdn/R34 miss TA20%;
+new learning arms do not establish a new accuracy frontier. Full raw-evidence
+and failure JSON remain requested. The construction plan below is historical.
+This implements the [R1–40 retrospective](../../../docs/research/POST-R40-GLOBAL-RETROSPECTIVE.md).
 No narrative checkpoint or upload is scheduled.
 
 ## Why this round
