@@ -7,6 +7,13 @@ the strongest eligible submissions, not strategic reserves. Existing uploads
 remain frozen; previously evaluated models must not be resubmitted contrary to
 TA rules.
 
+**Implementation follow-up:** [Round42](../../experiments/rounds/r42_constraint_codes/ROUND.md)
+now implements the four-arm A contrast with two rollout waves and three B
+controls (adds tile-weight to isolate granularity). B's implemented importance
+is diagonal activation-weighted output error, not a constraint-gradient score.
+The construction document specifies the actual treatment and limitations;
+the proposal below retains its original research motivation. No measured gain.
+
 ## What must change
 
 We have not exhausted compression or reached A's accuracy ceiling. We have

@@ -5,6 +5,10 @@ file after every round alongside the experiment trees. Purpose: distinguish
 the best research model from the strongest eligible submission. Nothing
 here authorizes uploading or replacing a frozen weekly submission.
 
+[Round42](../../experiments/rounds/r42_constraint_codes/ROUND.md) is built but
+unmeasured. Its four A/three B arms are experiments, not additions to this
+ranked list until actual scores and final package sizes arrive.
+
 ## Current selection policy and R41 panel
 
 The owner now wants **best models submitted, not held in strategic reserve**.

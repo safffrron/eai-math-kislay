@@ -24,6 +24,7 @@ def main():
     p.add_argument('--shard', type=int, default=0)
     p.add_argument('--shards', type=int, default=1)
     p.add_argument('--seed', type=int, default=42)
+    p.add_argument('--save-token-ids', action='store_true', help='Retain exact IDs for training-only rollout reuse')
     args = p.parse_args()
     from transformers import AutoTokenizer
     from vllm import LLM, SamplingParams
@@ -51,6 +52,8 @@ def main():
             prediction=answer, correct=bool(answer is not None and answers_match(answer, row['answer'])),
             text=out.text, finished=out.finish_reason != 'length', tokens=len(out.token_ids),
             finish_reason=out.finish_reason, stop_reason=out.stop_reason, final_token_ids=list(out.token_ids[-16:])))
+        if args.save_token_ids:
+            results[-1].update(prompt_token_ids=list(response.prompt_token_ids), generated_token_ids=list(out.token_ids))
     if len(results) != len(rows):
         raise RuntimeError('Incomplete output; do not mark shard complete')
     args.output.mkdir(parents=True, exist_ok=True)

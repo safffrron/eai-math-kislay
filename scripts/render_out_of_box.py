@@ -290,11 +290,11 @@ FIELDS: list[dict] = [
                     "gate": "R41 MEASURED LIMITED:847.70MB fits; dev34% ties CE16 and loses lexical nomination, so no main/audit rejection. Common validation improves22.4%, yet all four A final objectives nearly coincide. Relation term~0.00071 vs~0.419 base loss at final block; gradient strength unmeasured. No novelty/frontier claim; a stronger changed treatment would be needed, not identical repetition.",
                 },
                 {
-                    "label": "Verified constraint contrasts with discrete code adaptation (post-R41)",
-                    "status": "OPEN",
+                    "label": "Verified constraint contrasts with discrete code adaptation (R42)",
+                    "status": "BUILT",
                     "bucket": "A",
                     "note": "Formal-methods/control-inspired proposal: independently generate symbolically checked valid and single-violation reasoning steps, balance superficial cues, and learn margins while packed code assignments can change. Not R41 Gram geometry and not a claimed novel algorithm.",
-                    "gate": "NOT BUILT. Raw R41 failures change givens, sample spaces and arithmetic. Test fixed/movable assignments crossed with ordinary/constraint supervision at equal data/bytes; held-out template families and natural math must improve. Never train on inspected evaluation questions; no external solver at TA inference. See POST-R41-FRONTIER-STRATEGY.md.",
+                    "gate": "BUILT, NOT RUN. Four arms,6144 updates/two refreshed rollout waves, six persistent assignment sweeps. All arms see positive symbolic examples; only treated arms see invalid-step gradients. Main560, fresh Omni256 x2, untrained composition families; exact physical packages and equal-final-step factorial contrasts. No benchmark-answer training or external solver at inference. No measured novelty/frontier yet.",
                 },
                 {
                     "label": "Paired-trajectory disturbance compensation (R35)",

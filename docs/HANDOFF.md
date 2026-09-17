@@ -1,4 +1,15 @@
-# Handoff — Round 41 complete; best-eligible submission strategy
+# Handoff — Round 42 built; R41 remains latest measured evidence
+
+**17 September2026: [R42 built](../experiments/rounds/r42_constraint_codes/ROUND.md), not run.**
+Four A arms cross fixed/persistent assignments with ordinary/verified-constraint
+learning,6144 steps in two policy waves. Three B x_gdn derivatives separate
+whole-matrix, tile-weight and tile-activation budgeting.121 stages; all final
+A endpoints get matched tests, plus the best dev-selected eligible snapshot.
+Full-vocabulary TA-style32000, existing eai,92% vLLM memory, physical GPUs as
+arguments. Plan3–5 days on two48GB GPUs;350GB temporary disk. Run
+`setup_round42.sh`, then `run_round42.sh 2,3 data/traces.jsonl`; resume same
+command. Seven substantive arms, not121 algorithms. No new measured frontier,
+submission or narrative checkpoint. Official Week5 A0 still needs TA feedback.
 
 **17 September2026:** [R41 analysis](../experiments/rounds/r41_solution_transfer/ANALYSIS.md)
 records91/91 stages in32.8h,53 evaluations/15,708 responses. No rerun needed.

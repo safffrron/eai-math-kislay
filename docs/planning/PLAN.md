@@ -3,6 +3,14 @@
 Working document. Every claim should be traceable to `RESULTS.md`,
 `EXPERIMENTS.md`, or a cited paper. Updated as results land.
 
+**R42 built,17 September:** [construction and commands](../../experiments/rounds/r42_constraint_codes/ROUND.md).
+Four matched A treatments: persistent code updates x verified constraint steps,
+two3072-step waves with refreshed student rollouts. Three measured B x_gdn
+budget derivatives isolate granularity and activation weighting.121 stages,
+final-step factorial comparisons plus generation-selected eligible A, fresh
+Omni256 x2, main560, untrained symbolic compositions.92% vLLM memory, no
+environment changes. No result or submission claim; R41 remains measured state.
+
 **R41 reviewed17 September:** [analysis](../../experiments/rounds/r41_solution_transfer/ANALYSIS.md).
 Complete91 stages/32.8h,53 evaluations. No new clear frontier; A packages now
 locally eligible, x_gdn/R34 size-rejected. Plain diverse KD explains much of

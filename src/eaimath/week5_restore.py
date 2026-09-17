@@ -19,6 +19,11 @@ from .embedding_predictor import predict_token_rows
 
 def decode_entry(entry):
     kind = entry['kind']
+    if kind == 'row_mixture':
+        value = torch.cat([decode_entry(part) for part in entry['parts']], dim=0)
+        if tuple(value.shape) != tuple(entry['shape']):
+            raise ValueError('Row-mixture shape mismatch')
+        return value
     if kind == 'learned_centroids':
         count = math.prod(entry['shape'])
         if entry['levels'] == 3:

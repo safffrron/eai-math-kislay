@@ -19,7 +19,7 @@ Project documentation is organized under **[docs/](docs/README.md)**:
 | Round 27 reset | [experiments/rounds/r27_measurement_reset/ROUND.md](experiments/rounds/r27_measurement_reset/ROUND.md) |
 | Latest analysis | [Round 41 — sizes, matched transfer and corrected attribution](experiments/rounds/r41_solution_transfer/ANALYSIS.md) |
 | Failure review and next direction | [R41 mathematical failures](experiments/rounds/r41_solution_transfer/FAILURE-REVIEW.md), [A/B frontier strategy](docs/research/POST-R41-FRONTIER-STRATEGY.md) (proposal, not built) |
-| Current suite | [Round 41 — solution transfer and physically eligible learning](experiments/rounds/r41_solution_transfer/ROUND.md), complete;91 stages in32.8h |
+| Current suite | [Round 42 — verified constraints and persistent codes](experiments/rounds/r42_constraint_codes/ROUND.md), built; seven arms/121 stages, not run |
 | Latest fully finalized research checkpoint | [Round 36 / Checkpoint 17](docs/checkpoints/CHECKPOINT-17.md) |
 | Next-frontier research | [Round 38: actual-weight learning, global codebooks and matched repair](docs/research/ROUND38-LEARNED-REPRESENTATION.md) |
 
