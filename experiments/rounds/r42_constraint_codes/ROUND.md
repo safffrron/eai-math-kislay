@@ -1,6 +1,6 @@
 # Round 42 — verified constraints and persistent discrete learning
 
-Status: **BUILT, NOT RUN** — 17 September 2026. No new measured frontier,
+Status: **SETUP PASSED; DATA FAILURE FIXED, AWAITING RESUME** — 17 September 2026. No new measured frontier,
 submission, or narrative checkpoint. Builds the
 [post-R41 strategy](../../../docs/research/POST-R41-FRONTIER-STRATEGY.md), with
 an extra B tile-weight control to separate granularity from importance scoring.
@@ -35,7 +35,13 @@ arbitrary natural-language solutions or a claimed novel algorithm.
 ## Data, outcome preservation and two policy waves
 
 - Freeze2048 fresh DeepMath source solutions and64 held-out validation rows,
-  with disjoint128-question development and256-question Omni confirmation.
+  with disjoint128-question development and256-question DeepMath confirmation.
+  The numeric Omni pool had only6 unused questions after historical exclusions
+  on Pandu, so the run stopped before any training. The fix reserves256 numeric
+  DeepMath problems (difficulty6.5–8.5) **before** dev/training selection, with
+  unchanged overlap exclusions. This is same-source held-out evaluation, not
+  cross-source transfer; its accuracy must not be compared directly to prior
+  Omni results. All R42 references are evaluated on the new population.
   Historical local problem text is excluded. Natural solutions are checked
   against final answers, not certified as full proofs or pretraining-clean.
 - Generate2048 independent symbolic training instances across linear equations,
@@ -123,7 +129,7 @@ size-passing B variants receive the same tests:
 
 - exposed main560;
 - held-out symbolic composition128;
-- fresh Omni256 at seeds4220 and4230, clustered by question;
+- fresh DeepMath256 at seeds4220 and4230, clustered by question;
 - short2500 BF16 teacher and immutable A CE/A hidden/B Week5/x_gdn references.
 
 If the globally selected A equals an already tested endpoint, identical
@@ -191,6 +197,14 @@ experiments/rounds/r42_constraint_codes/runtime/final-evidence.txt
 
 These runtime paths are ignored by Git. Reviewed archives use different names
 so later pulls cannot collide with generated files.
+
+### September 17 data-stage repair
+
+The first Pandu invocation passed setup/native smoke (1/121 stages), then
+stopped with `Fresh Omni audit has only 6/256`. No candidate training or
+generation started. The corrected data builder records audit source, pool
+counts and limitations in `runtime/data_population.json`, included by the
+collector. Pull and rerun the same command; keep progress and retained files.
 
 ## Local verification
 

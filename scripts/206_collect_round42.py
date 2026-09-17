@@ -10,6 +10,7 @@ from eaimath.frontier42 import *
 def main():
     evidence={p.name:json.loads(p.read_text()) for p in sorted(EVIDENCE.glob('*.json')) if p.name not in ('evidence.json','failure-examples.json')}
     raw={};failures={};lines=['ROUND 42 EVIDENCE','Four A causal arms/two training waves; three actual-byte B controls. No submission/checkpoint implied.']
+    lines.append('AUDIT POPULATION '+json.dumps(evidence.get('data_population.json',{}).get('audit',{'source':'legacy manifest; inspect data/r42/manifest.json'})))
     for p in sorted(EVIDENCE.glob('package_*.json')):
         r=json.loads(p.read_text());lines.append(f'{r["candidate"]}: {r["status"]}; {r["physical_bytes"]:,} bytes; margin {r["margin_bytes"]:,}')
     for p in sorted(EVIDENCE.glob('train_*.json')):

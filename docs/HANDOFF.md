@@ -1,6 +1,11 @@
 # Handoff — Round 42 built; R41 remains latest measured evidence
 
-**17 September2026: [R42 built](../experiments/rounds/r42_constraint_codes/ROUND.md), not run.**
+**17 September2026: [R42 setup passed; data-stage repair ready](../experiments/rounds/r42_constraint_codes/ROUND.md).**
+Pandu stopped at1/121: only6 fresh numeric Omni questions remained under the
+configured exclusions. Before any training, switch confirmation to256 fresh
+numeric DeepMath questions reserved before dev/training; exclusions unchanged.
+Same-source held-out evaluation, not cross-source Omni transfer. Pull/resume;
+no cleanup required. Population provenance is included in the final evidence.
 Four A arms cross fixed/persistent assignments with ordinary/verified-constraint
 learning,6144 steps in two policy waves. Three B x_gdn derivatives separate
 whole-matrix, tile-weight and tile-activation budgeting.121 stages; all final

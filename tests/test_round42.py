@@ -14,6 +14,37 @@ from eaimath.week5_restore import decode_entry
 from eaimath.pack import pack_bits
 
 
+def test_replacement_audit_reserved_before_training_without_reusing_history():
+    from eaimath.frontier42 import script
+    prep=script('201_prepare_round42');ordering=script('161_prepare_round38')
+    class Exclusion:
+        def __init__(self):self.seen={'old question'}
+        def contains(self,q):return q in self.seen
+        def add(self,q):self.seen.add(q)
+    ex=Exclusion()
+    rows=[dict(example_id=f'deepmath:{i}',problem='old question' if i==0 else f'question {i}',
+        answer='2/3',solutions=['must not enter audit'],source='DeepMath-103K',
+        metadata=dict(topic='algebra',difficulty=7.)) for i in range(310)]
+    rows += [{**rows[1],'example_id':'duplicate'},
+             {**rows[2],'example_id':'non-numeric','problem':'non numeric','answer':'sqrt(2)'},
+             {**rows[3],'example_id':'too-easy','problem':'too easy','metadata':dict(topic='algebra',difficulty=5.5)}]
+    audit,report=prep.reserve_audit(rows,ex,ordering)
+    assert len(audit)==len({r['problem'] for r in audit})==256
+    assert not {'old question','non numeric','too easy'} & {r['problem'] for r in audit}
+    assert all('solutions' not in r and ex.contains(r['problem']) for r in audit)
+    remaining=[r for r in rows if not ex.contains(r['problem'])]
+    assert not {r['example_id'] for r in audit} & {r['example_id'] for r in remaining}
+    assert report['source']=='DeepMath-103K' and report['selected']==256
+
+
+def test_audit_shortage_reports_pool_instead_of_reusing_old_questions():
+    import pytest
+    from eaimath.frontier42 import script
+    prep=script('201_prepare_round42');ordering=script('161_prepare_round38')
+    with pytest.raises(RuntimeError,match='numeric pool=0'):
+        prep.reserve_audit([],ordering.Exclusion(),ordering)
+
+
 def test_distinct_symbolic_families_and_exact_certificates():
     train=constraint_set(2048,4203);held=constraint_set(128,4204,heldout=True)
     assert len({r['example_id'] for r in train})==2048

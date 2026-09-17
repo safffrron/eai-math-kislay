@@ -7,13 +7,38 @@ from collections import Counter
 from eaimath.frontier42 import *
 
 
+def reserve_audit(eligible, exclusion, prep, count=256):
+    """Reserve unseen DeepMath confirmation BEFORE selecting dev/training.
+
+    The previous numeric Omni pool had only six unused items on Pandu. This
+    deliberately changes source, not overlap thresholds or the sample count.
+    """
+    pool=[r for r in eligible if 6.5<=r['metadata']['difficulty']<=8.5
+          and re.fullmatch(r'-?\d+(?:/\d+)?',r['answer'].strip())]
+    audit=[];rejected=Counter()
+    for row in prep.balanced(pool,len(pool),4201):
+        if exclusion.contains(row['problem']):
+            rejected['historical_or_within_audit_overlap']+=1;continue
+        audit.append({k:v for k,v in row.items() if k!='solutions'})
+        exclusion.add(row['problem'])
+        if len(audit)==count:break
+    if len(audit)!=count:
+        raise RuntimeError(f'Fresh DeepMath audit has {len(audit)}/{count}; numeric pool={len(pool)}, rejections={dict(rejected)}. No exposed-set substitution.')
+    return audit,dict(source='DeepMath-103K',difficulty=[6.5,8.5],numeric_answers=True,
+        eligible_numeric_pool=len(pool),selected=len(audit),rejected=dict(rejected),
+        reason='Configured fresh numeric Omni pool exhausted: Pandu found6/256 before any R42 training.',
+        limitation='Same dataset source as training, with disjoint problems; not cross-source transfer or pretraining-clean. Compare same-run controls, not earlier Omni accuracy.')
+
+
 def prepare():
     manifest=DATA/'manifest.json'
     if manifest.exists():
         saved=json.loads(manifest.read_text())
         if not all(Path(p).is_file() and sha(p)==h for p,h in saved['files'].items()):
             raise RuntimeError('Frozen R42 data changed')
-        print('R42 frozen data verified');return
+        print('R42 frozen data verified');
+        atomic_json(EVIDENCE/'data_population.json',saved)
+        return
     from datasets import load_dataset
     from eaimath.model import load_tokenizer
     from eaimath.answers import extract_answer,answers_match
@@ -25,27 +50,15 @@ def prepare():
             if q:ex.add(q)
         history[str(p)]=sha(p)
     revisions=json.loads(Path('data/r38/source-revisions.json').read_text())
-    ds=load_dataset('martheballon/Omni-MATH-2',revision=revisions['martheballon/Omni-MATH-2'],split='train')
-    eligible=[]
-    for r in ds:
-        answer=str(r['answer']).strip();problem=r['problem']
-        if r.get('tags') or re.search(r'aime|hmmt|math.?500',str(r.get('source','')),re.I):continue
-        if not re.fullmatch(r'-?\d+(?:/\d+)?',answer) or quality_flags(problem,answer) or ex.contains(problem):continue
-        eligible.append(dict(example_id=f"omni2:{r['id']}",problem=problem,answer=answer,
-            metadata=dict(topic=str(r['domain']),difficulty=float(r['difficulty']))))
-    audit=[]
-    for r in prep.balanced(eligible,len(eligible),4201):
-        if ex.contains(r['problem']):continue
-        audit.append(r);ex.add(r['problem'])
-        if len(audit)==256:break
-    if len(audit)!=256:raise RuntimeError(f'Fresh Omni audit has only {len(audit)}/256. No exposed-set substitution.')
     ds=load_dataset('zwhe99/DeepMath-103K',revision=revisions['zwhe99/DeepMath-103K'],split='train')
     eligible=[]
     for i,r in enumerate(ds):
         if not 5.5<=float(r['difficulty'])<=9.5 or quality_flags(r['question'],str(r['final_answer'])):continue
         eligible.append(dict(example_id=f'deepmath:{i}',problem=r['question'],answer=str(r['final_answer']),
-            solutions=[r.get(f'r1_solution_{j}','') for j in (1,2,3)],
+            solutions=[r.get(f'r1_solution_{j}','') for j in (1,2,3)],source='DeepMath-103K',
             metadata=dict(topic=str(r.get('topic','math')),difficulty=float(r['difficulty']))))
+    audit,audit_report=reserve_audit(eligible,ex,prep)
+    print('[R42 audit] '+json.dumps(audit_report),flush=True)
     tokenizer=load_tokenizer(str(SOURCE));natural=[];dev=[];reject=Counter()
     for r in prep.balanced(eligible,len(eligible),4202):
         if ex.contains(r['problem']):continue
@@ -67,10 +80,12 @@ def prepare():
         'rollout512.jsonl':[{k:r[k] for k in ('example_id','problem','answer')} for r in natural[64:576]],
         'dev128.jsonl':dev,'audit256.jsonl':audit,'main.jsonl':read_rows('data/r40/main.jsonl')}
     for name,rows in files.items():write_rows(DATA/name,rows)
-    atomic_json(manifest,dict(version=1,revisions=revisions,historical_exclusions=history,
+    population=dict(version=2,revisions=revisions,historical_exclusions=history,audit=audit_report,
         rejected=dict(reject),counts={k:len(v) for k,v in files.items()},
         files={str(DATA/k):sha(DATA/k) for k in files},
-        warning='Natural source solutions final-answer verified, not proof-certified. Synthetic steps exactly constructed. Fresh audit may overlap model pretraining.'))
+        warning='Natural source solutions final-answer verified, not proof-certified. Synthetic steps exactly constructed. DeepMath audit shares source with training, not question IDs/text; may overlap pretraining.')
+    atomic_json(manifest,population)
+    atomic_json(EVIDENCE/'data_population.json',population)
 
 
 def assemble(arm=None):

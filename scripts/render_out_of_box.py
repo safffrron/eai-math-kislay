@@ -294,7 +294,7 @@ FIELDS: list[dict] = [
                     "status": "BUILT",
                     "bucket": "A",
                     "note": "Formal-methods/control-inspired proposal: independently generate symbolically checked valid and single-violation reasoning steps, balance superficial cues, and learn margins while packed code assignments can change. Not R41 Gram geometry and not a claimed novel algorithm.",
-                    "gate": "BUILT, NOT RUN. Four arms,6144 updates/two refreshed rollout waves, six persistent assignment sweeps. All arms see positive symbolic examples; only treated arms see invalid-step gradients. Main560, fresh Omni256 x2, untrained composition families; exact physical packages and equal-final-step factorial contrasts. No benchmark-answer training or external solver at inference. No measured novelty/frontier yet.",
+                    "gate": "BUILT; setup passed, data shortage repaired before training. Four arms,6144 updates/two refreshed rollout waves, six persistent assignment sweeps. All arms see positive symbolic examples; only treated arms see invalid-step gradients. Main560, fresh DeepMath256 x2 (same-source holdout; numeric Omni exhausted), untrained composition families; exact physical packages and equal-final-step factorial contrasts. No benchmark-answer training or external solver at inference. No measured novelty/frontier yet.",
                 },
                 {
                     "label": "Paired-trajectory disturbance compensation (R35)",
