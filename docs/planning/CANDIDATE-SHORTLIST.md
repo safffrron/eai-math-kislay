@@ -1,15 +1,39 @@
 # Retained candidate shortlist
 
-Updated after R41 exact evidence/failure review, **17 September 2026**. Maintain this
+Updated after R42 exact evidence/failure review, **22 September 2026**. Maintain this
 file after every round alongside the experiment trees. Purpose: distinguish
 the best research model from the strongest eligible submission. Nothing
 here authorizes uploading or replacing a frozen weekly submission.
 
-[Round42](../../experiments/rounds/r42_constraint_codes/ROUND.md) is built but
-unmeasured. Its four A/three B arms are experiments, not additions to this
-ranked list until actual scores and final package sizes arrive.
+## Current R42 matched panel
 
-## Current selection policy and R41 panel
+[Round42 review](../../experiments/rounds/r42_constraint_codes/ANALYSIS.md):
+all new containers size-pass. Main560/full-vocab TA-style; audit is now fresh
+DeepMath256 averaged over2 seeds, **not R41 Omni**. No R42 submission or official
+eval.sh test. Highest main is a contender, not proof of superior hidden accuracy.
+
+| Candidate | Main /560 | Fresh DeepMath mean | Physical bytes | Selection/submission |
+|---|---:|---:|---:|---|
+| A R40 CE parent |222 (39.64%)|41.21%|847,547,335|Default A; not submitted |
+| A R41 hidden8 |215 (38.39%)|42.38%|847,700,737|Close alternate; not submitted |
+| A R42 fixed+constraint |222 (39.64%)|36.13%|847,934,469|Dev nominee; no promotion, audit regression |
+| A R42 fixed |210 (37.50%)|32.23%|847,923,198|No promotion |
+| A R42 movable |1 (0.18%)|2.73%|856,394,353|Collapsed; do not submit |
+| A R42 movable+constraint |1 (0.18%)|0.98%|856,607,574|Collapsed; do not submit |
+| B R42 whole-weight |515 (91.96%)|81.25%|1,716,313,745|New eligible main-strong challenger; not submitted |
+| B R42 tile-weight |508 (90.71%)|82.23%|1,715,523,389|Balanced new alternative; not submitted |
+| B Week5 protect-down |507 (90.54%)|83.98%|1,709,568,252 repack|**Submitted Week5**, official6.4; strongest current dev/audit |
+| B R42 tile-activation |499 (89.11%)|80.86%|1,715,373,841|No promotion |
+| B x_gdn reference |513 (91.61%)|82.62%|1,796,857,816|Over20%; not eligible |
+
+Whole vs Week5 main18wins/10losses, paired p=.185; audit−2.73pp interval
+[−5.86,+0.39]. Do not displace the submitted control solely on exposed-main
+selection. A Week5 long-KD remains the submitted A (official0, cause unknown),
+not replayed in R42. Earlier retained contenders/rankings below retain their
+original panels; do not mix them into this new audit. [Failure review](../../experiments/rounds/r42_constraint_codes/FAILURE-REVIEW.md)
+flags semantic question/answer mismatches without changing scores.
+
+## Selection policy and historical R41 panel
 
 The owner now wants **best models submitted, not held in strategic reserve**.
 Best means measured accuracy under the relevant policy, actual target-size

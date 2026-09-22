@@ -1,0 +1,508 @@
+{
+  "status": "COMPLETE_REVIEWED",
+  "stages": 121,
+  "elapsed_hours": 102.3,
+  "reported_runs": 74,
+  "executed_generation_runs": 70,
+  "response_rows": 19904,
+  "reused_rows": 1200,
+  "generated_tokens": 273998667,
+  "movable_arm_generated_tokens": 101928136,
+  "main_paired": {
+    "a_fixed_constraint_main": {
+      "mean_delta": 0.0,
+      "question_bootstrap95": [
+        -0.04107142857142857,
+        0.04107142857142857
+      ],
+      "lost": 69,
+      "won": 69,
+      "mcnemar_exact_two_sided": 1.0
+    },
+    "a_fixed_main": {
+      "mean_delta": -0.02142857142857143,
+      "question_bootstrap95": [
+        -0.06428571428571428,
+        0.02142857142857143
+      ],
+      "lost": 79,
+      "won": 67,
+      "mcnemar_exact_two_sided": 0.3626787630876769
+    },
+    "a_hidden_main": {
+      "mean_delta": -0.0125,
+      "question_bootstrap95": [
+        -0.05357142857142857,
+        0.02857142857142857
+      ],
+      "lost": 71,
+      "won": 64,
+      "mcnemar_exact_two_sided": 0.6057422651905525
+    },
+    "a_move_constraint_main": {
+      "mean_delta": -0.39464285714285713,
+      "question_bootstrap95": [
+        -0.4357142857142857,
+        -0.3535714285714286
+      ],
+      "lost": 222,
+      "won": 1,
+      "mcnemar_exact_two_sided": 3.3234487110159296e-65
+    },
+    "a_move_main": {
+      "mean_delta": -0.39464285714285713,
+      "question_bootstrap95": [
+        -0.4357142857142857,
+        -0.3535714285714286
+      ],
+      "lost": 221,
+      "won": 0,
+      "mcnemar_exact_two_sided": 5.934729841099874e-67
+    },
+    "a_selected_main": {
+      "mean_delta": 0.0,
+      "question_bootstrap95": [
+        -0.04107142857142857,
+        0.04107142857142857
+      ],
+      "lost": 69,
+      "won": 69,
+      "mcnemar_exact_two_sided": 1.0
+    },
+    "b_tile_activation_main": {
+      "mean_delta": -0.014285714285714285,
+      "question_bootstrap95": [
+        -0.033928571428571426,
+        0.0035714285714285713
+      ],
+      "lost": 18,
+      "won": 10,
+      "mcnemar_exact_two_sided": 0.1849333420395851
+    },
+    "b_tile_weight_main": {
+      "mean_delta": 0.0017857142857142857,
+      "question_bootstrap95": [
+        -0.019642857142857142,
+        0.023214285714285715
+      ],
+      "lost": 17,
+      "won": 18,
+      "mcnemar_exact_two_sided": 1.0
+    },
+    "b_whole_weight_main": {
+      "mean_delta": 0.014285714285714285,
+      "question_bootstrap95": [
+        -0.0035714285714285713,
+        0.03214285714285714
+      ],
+      "lost": 10,
+      "won": 18,
+      "mcnemar_exact_two_sided": 0.1849333420395851
+    },
+    "bf16_main": {
+      "mean_delta": 0.5375,
+      "question_bootstrap95": [
+        0.49642857142857144,
+        0.5785714285714286
+      ],
+      "lost": 1,
+      "won": 302,
+      "mcnemar_exact_two_sided": 3.730911033626272e-89
+    },
+    "x_gdn_main": {
+      "mean_delta": 0.010714285714285714,
+      "question_bootstrap95": [
+        -0.007142857142857143,
+        0.02857142857142857
+      ],
+      "lost": 11,
+      "won": 17,
+      "mcnemar_exact_two_sided": 0.34492845088243484
+    }
+  },
+  "audit_paired_recomputed": {
+    "a_fixed_audit_s4220": {
+      "mean_delta": -0.08984375,
+      "question_bootstrap95": [
+        -0.13671875,
+        -0.044921875
+      ]
+    },
+    "a_fixed_constraint_audit_s4220": {
+      "mean_delta": -0.05078125,
+      "question_bootstrap95": [
+        -0.099609375,
+        -0.00390625
+      ]
+    },
+    "a_hidden_audit_s4220": {
+      "mean_delta": 0.01171875,
+      "question_bootstrap95": [
+        -0.03515625,
+        0.05859375
+      ]
+    },
+    "a_move_audit_s4220": {
+      "mean_delta": -0.384765625,
+      "question_bootstrap95": [
+        -0.4375,
+        -0.333984375
+      ]
+    },
+    "a_move_constraint_audit_s4220": {
+      "mean_delta": -0.40234375,
+      "question_bootstrap95": [
+        -0.453125,
+        -0.3515625
+      ]
+    },
+    "a_selected_audit_s4220": {
+      "mean_delta": -0.05078125,
+      "question_bootstrap95": [
+        -0.099609375,
+        -0.00390625
+      ]
+    },
+    "b_tile_activation_audit_s4220": {
+      "mean_delta": -0.03125,
+      "question_bootstrap95": [
+        -0.064453125,
+        0.001953125
+      ]
+    },
+    "b_tile_weight_audit_s4220": {
+      "mean_delta": -0.017578125,
+      "question_bootstrap95": [
+        -0.048828125,
+        0.013671875
+      ]
+    },
+    "b_whole_weight_audit_s4220": {
+      "mean_delta": -0.02734375,
+      "question_bootstrap95": [
+        -0.05859375,
+        0.00390625
+      ]
+    },
+    "bf16_audit_s4220": {
+      "mean_delta": 0.44921875,
+      "question_bootstrap95": [
+        0.390625,
+        0.5078125
+      ]
+    },
+    "x_gdn_audit_s4220": {
+      "mean_delta": -0.013671875,
+      "question_bootstrap95": [
+        -0.044921875,
+        0.017578125
+      ]
+    }
+  },
+  "b_vs_xgdn_audit": {
+    "b_whole_weight": {
+      "mean_delta": -0.013671875,
+      "question_bootstrap95": [
+        -0.044921875,
+        0.017578125
+      ]
+    },
+    "b_tile_weight": {
+      "mean_delta": -0.00390625,
+      "question_bootstrap95": [
+        -0.03515625,
+        0.02734375
+      ]
+    },
+    "b_tile_activation": {
+      "mean_delta": -0.017578125,
+      "question_bootstrap95": [
+        -0.048828125,
+        0.013671875
+      ]
+    }
+  },
+  "training": {
+    "a_fixed_constraint": {
+      "first_step": {
+        "step": 256,
+        "train": {
+          "kl": 0.27383397991070524,
+          "ce": 0.6188973041134886,
+          "contrast": 0.3138641953119077,
+          "valid_minus_invalid": 0.21506854228209704,
+          "complete": 0.96875,
+          "ce_enabled": 0.94921875,
+          "context_tokens": 3272.91015625,
+          "positions": 88.46484375
+        },
+        "teacher_forced_validation": 0.45605881605297327,
+        "cumulative_code_changes": {
+          "changed": 0,
+          "count": 0,
+          "decoded_changed": 0,
+          "absolute_change": 0.0
+        }
+      },
+      "last_step": {
+        "step": 6144,
+        "train": {
+          "kl": 0.18181301155709662,
+          "ce": 0.44785608336678706,
+          "contrast": 0.11672016337358215,
+          "valid_minus_invalid": 2.313165311701596,
+          "complete": 0.96875,
+          "ce_enabled": 0.953125,
+          "context_tokens": 3068.05859375,
+          "positions": 89.80859375
+        },
+        "teacher_forced_validation": 0.4071498094126582,
+        "cumulative_code_changes": {
+          "changed": 0,
+          "count": 0,
+          "decoded_changed": 0,
+          "absolute_change": 0.0
+        }
+      },
+      "first_reported_validation": 0.45605881605297327,
+      "final_validation": 0.4071498094126582,
+      "code_changes": {
+        "changed": 0,
+        "count": 0,
+        "decoded_changed": 0,
+        "absolute_change": 0.0
+      },
+      "weighted_change": 0.0,
+      "exposures": {
+        "natural": {
+          "updates": 2436,
+          "unique": 1713
+        },
+        "student": {
+          "updates": 636,
+          "unique": 435
+        },
+        "constraint": {
+          "updates": 3072,
+          "unique": 1918
+        }
+      }
+    },
+    "a_fixed": {
+      "first_step": {
+        "step": 256,
+        "train": {
+          "kl": 0.27119648263033014,
+          "ce": 0.616915138612967,
+          "contrast": 0.3541506991023198,
+          "valid_minus_invalid": 0.09255432744976133,
+          "complete": 0.96875,
+          "ce_enabled": 0.94921875,
+          "context_tokens": 3272.91015625,
+          "positions": 88.46484375
+        },
+        "teacher_forced_validation": 0.4569935407489538,
+        "cumulative_code_changes": {
+          "changed": 0,
+          "count": 0,
+          "decoded_changed": 0,
+          "absolute_change": 0.0
+        }
+      },
+      "last_step": {
+        "step": 6144,
+        "train": {
+          "kl": 0.17031425288587343,
+          "ce": 0.4453541951079387,
+          "contrast": 0.34058437787462026,
+          "valid_minus_invalid": 0.11839431547559798,
+          "complete": 0.96484375,
+          "ce_enabled": 0.953125,
+          "context_tokens": 2998.13671875,
+          "positions": 89.80859375
+        },
+        "teacher_forced_validation": 0.40647783502936363,
+        "cumulative_code_changes": {
+          "changed": 0,
+          "count": 0,
+          "decoded_changed": 0,
+          "absolute_change": 0.0
+        }
+      },
+      "first_reported_validation": 0.4569935407489538,
+      "final_validation": 0.40647783502936363,
+      "code_changes": {
+        "changed": 0,
+        "count": 0,
+        "decoded_changed": 0,
+        "absolute_change": 0.0
+      },
+      "weighted_change": 0.0,
+      "exposures": {
+        "natural": {
+          "updates": 2436,
+          "unique": 1713
+        },
+        "student": {
+          "updates": 636,
+          "unique": 435
+        },
+        "constraint": {
+          "updates": 3072,
+          "unique": 1918
+        }
+      }
+    },
+    "a_move_constraint": {
+      "first_step": {
+        "step": 256,
+        "train": {
+          "kl": 0.304463761873194,
+          "ce": 0.6497452041367069,
+          "contrast": 0.3233735929825343,
+          "valid_minus_invalid": 0.18065615778323263,
+          "complete": 0.96875,
+          "ce_enabled": 0.94921875,
+          "context_tokens": 3272.91015625,
+          "positions": 88.46484375
+        },
+        "teacher_forced_validation": 0.590537266805768,
+        "cumulative_code_changes": {
+          "changed": 10042788,
+          "count": 891289600,
+          "decoded_changed": 10042695,
+          "absolute_change": 61720.4657831192
+        }
+      },
+      "last_step": {
+        "step": 6144,
+        "train": {
+          "kl": 0.7618390091374749,
+          "ce": 1.0116738453507423,
+          "contrast": 0.2982900154493109,
+          "valid_minus_invalid": 0.36691596743185073,
+          "complete": 0.91015625,
+          "ce_enabled": 0.8984375,
+          "context_tokens": 3398.171875,
+          "positions": 89.80859375
+        },
+        "teacher_forced_validation": 2.174512766301632,
+        "cumulative_code_changes": {
+          "changed": 821405082,
+          "count": 21390950400,
+          "decoded_changed": 821376379,
+          "absolute_change": 7425989.339420319
+        }
+      },
+      "first_reported_validation": 0.590537266805768,
+      "final_validation": 2.174512766301632,
+      "code_changes": {
+        "changed": 821405082,
+        "count": 21390950400,
+        "decoded_changed": 821376379,
+        "absolute_change": 7425989.339420319
+      },
+      "weighted_change": 0.03839965343475342,
+      "exposures": {
+        "natural": {
+          "updates": 2436,
+          "unique": 1713
+        },
+        "student": {
+          "updates": 636,
+          "unique": 435
+        },
+        "constraint": {
+          "updates": 3072,
+          "unique": 1918
+        }
+      }
+    },
+    "a_move": {
+      "first_step": {
+        "step": 256,
+        "train": {
+          "kl": 0.2958510016906075,
+          "ce": 0.6371289008529857,
+          "contrast": 0.35896982334088534,
+          "valid_minus_invalid": 0.08197702746838331,
+          "complete": 0.96875,
+          "ce_enabled": 0.94921875,
+          "context_tokens": 3272.91015625,
+          "positions": 88.46484375
+        },
+        "teacher_forced_validation": 0.5815881844609976,
+        "cumulative_code_changes": {
+          "changed": 9752086,
+          "count": 891289600,
+          "decoded_changed": 9752006,
+          "absolute_change": 59834.92767715454
+        }
+      },
+      "last_step": {
+        "step": 6144,
+        "train": {
+          "kl": 0.7184213538344011,
+          "ce": 0.9824191600782797,
+          "contrast": 0.3758249927777797,
+          "valid_minus_invalid": 0.04558478225953877,
+          "complete": 0.90625,
+          "ce_enabled": 0.8984375,
+          "context_tokens": 3465.5859375,
+          "positions": 89.80859375
+        },
+        "teacher_forced_validation": 2.0752575397491455,
+        "cumulative_code_changes": {
+          "changed": 800634457,
+          "count": 21390950400,
+          "decoded_changed": 800604813,
+          "absolute_change": 7212689.417717934
+        }
+      },
+      "first_reported_validation": 0.5815881844609976,
+      "final_validation": 2.0752575397491455,
+      "code_changes": {
+        "changed": 800634457,
+        "count": 21390950400,
+        "decoded_changed": 800604813,
+        "absolute_change": 7212689.417717934
+      },
+      "weighted_change": 0.03742865286621393,
+      "exposures": {
+        "natural": {
+          "updates": 2436,
+          "unique": 1713
+        },
+        "student": {
+          "updates": 636,
+          "unique": 435
+        },
+        "constraint": {
+          "updates": 3072,
+          "unique": 1918
+        }
+      }
+    }
+  },
+  "limitations": [
+    "Counts/taxonomies/paired IDs internally reconciled, not independently rescored from full generations.",
+    "Failure excerpts are stratified; cannot estimate prevalence or repair full scores from them.",
+    "Audit is same-source numeric DeepMath256, not previous Omni; seeds share questions.",
+    "No multiple-comparison adjustment; one training seed per arm; main is repeatedly exposed.",
+    "Some numeric-source labels mismatch yes/no questions. Frozen verifier scores unchanged."
+  ],
+  "sources": {
+    "evidence": {
+      "bytes": 545784,
+      "sha256": "c2ded86e99551bea88591f8aba4819f784f95ae2510da235b68142e0a33962c4"
+    },
+    "failures": {
+      "bytes": 10326117,
+      "sha256": "01dfb9f2bb6de88a6e027ccf3d83865bed1829fd2a8a0c5f99fb8f9a5da13da1"
+    },
+    "terminal": {
+      "bytes": 112910,
+      "sha256": "2770a61d6f93db3bba9a87b449488d080af1e773c2b993f01e4b966977d5ec08"
+    }
+  }
+}

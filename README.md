@@ -17,15 +17,22 @@ Project documentation is organized under **[docs/](docs/README.md)**:
 | Current handoff | [docs/HANDOFF.md](docs/HANDOFF.md) |
 | Candidate shortlist / submission history | [Per-bucket reserves and trial alternatives](docs/planning/CANDIDATE-SHORTLIST.md) (updated every round) |
 | Round 27 reset | [experiments/rounds/r27_measurement_reset/ROUND.md](experiments/rounds/r27_measurement_reset/ROUND.md) |
-| Latest analysis | [Round 41 — sizes, matched transfer and corrected attribution](experiments/rounds/r41_solution_transfer/ANALYSIS.md) |
-| Failure review and next direction | [R41 mathematical failures](experiments/rounds/r41_solution_transfer/FAILURE-REVIEW.md), [A/B frontier strategy](docs/research/POST-R41-FRONTIER-STRATEGY.md) (proposal, not built) |
-| Current suite | [Round 42 — verified constraints and persistent codes](experiments/rounds/r42_constraint_codes/ROUND.md), built; seven arms/121 stages, not run |
+| Latest analysis | [Round 42 — eligible B challenger, A collapse/transfer diagnosis](experiments/rounds/r42_constraint_codes/ANALYSIS.md) |
+| Failure review and next direction | [R42 mathematical failures and scorer mismatches](experiments/rounds/r42_constraint_codes/FAILURE-REVIEW.md); next decisions in the analysis |
+| Completed suite | [Round 42 — verified constraints and persistent codes](experiments/rounds/r42_constraint_codes/ROUND.md), seven arms/121 stages,102.3h |
 | Latest fully finalized research checkpoint | [Round 36 / Checkpoint 17](docs/checkpoints/CHECKPOINT-17.md) |
 | Next-frontier research | [Round 38: actual-weight learning, global codebooks and matched repair](docs/research/ROUND38-LEARNED-REPRESENTATION.md) |
 
 `docs/generated/RESULTS.md` and `docs/generated/EXPERIMENTS.md` are ignored,
 reproducible views. Build them with `python scripts/results.py` and
 `python scripts/render_tree.py` respectively.
+
+R42 now supplies eligible B whole-weight at1.716GB/515 of560 versus the
+matched Week5 control507, but fresh DeepMath confirmation favors Week5.
+A fixed+constraint ties parent main while losing audit; persistent code updates
+collapse despite real weight changes. No new global frontier, submission or
+narrative checkpoint. See the current analysis and shortlist above; the older
+summaries below retain their original evaluation populations and size rules.
 
 R39's **long-KD A fits at900,750,143 bytes** and reaches67/68 versus its parent
 50/47 out of300 on a fresh numeric audit:22.50% versus16.17% mean seed accuracy.

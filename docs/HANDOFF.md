@@ -1,4 +1,27 @@
-# Handoff — Round 42 built; R41 remains latest measured evidence
+# Handoff — Round 42 complete; eligible B challenger, no new A frontier
+
+**22 September2026:** [R42 analysis](../experiments/rounds/r42_constraint_codes/ANALYSIS.md)
+and [failures](../experiments/rounds/r42_constraint_codes/FAILURE-REVIEW.md) are
+logged from all three supplied attachments.121 stages/102.3h,70 generation
+runs/19,904 responses/274.00M tokens;4 reused aliases excluded. No rerun needed.
+B whole-weight fits1,716,313,745B (11,686,255B spare), main515/560 vs Week5's507;
+audit81.25% vs83.98%, dev97/128 vs108. Keep as main-strong challenger, not proven
+overall winner (main paired p=.185). Tile-weight508/560,82.23% audit also fits.
+All new packages eligible by bytes, none officially smoke-tested/submitted.
+
+A parent222/560 and41.21% audit remains default; hidden8 has215/560 and42.38%.
+New fixed+constraint222/560 but36.13% audit; both movable treatments1/560,
+validation diverges and output degenerates despite real code changes.
+Stop identical long code-update recipe; changed bounded-update research remains
+open. Fixed-code losses improve but do not transfer. Audit now DeepMath256,
+not previous Omni; numeric labels include yes/no semantic mismatches. Frozen
+scores unchanged. See analysis before claiming saturation or new superiority.
+No new narrative checkpoint, round build or upload authorized by this review.
+R42 runner removed only its expanded restores/optimizer state; packed artifacts
+and evidence retained. Next: clean blinded question audit/B contender confirmation,
+then shorter loss-accepted discrete-update and constraint-transfer experiments.
+
+## Earlier R42 construction and repair (now completed)
 
 **17 September2026: [R42 setup passed; data-stage repair ready](../experiments/rounds/r42_constraint_codes/ROUND.md).**
 Pandu stopped at1/121: only6 fresh numeric Omni questions remained under the

@@ -291,10 +291,10 @@ FIELDS: list[dict] = [
                 },
                 {
                     "label": "Verified constraint contrasts with discrete code adaptation (R42)",
-                    "status": "BUILT",
+                    "status": "OPEN",
                     "bucket": "A",
                     "note": "Formal-methods/control-inspired proposal: independently generate symbolically checked valid and single-violation reasoning steps, balance superficial cues, and learn margins while packed code assignments can change. Not R41 Gram geometry and not a claimed novel algorithm.",
-                    "gate": "BUILT; setup passed, data shortage repaired before training. Four arms,6144 updates/two refreshed rollout waves, six persistent assignment sweeps. All arms see positive symbolic examples; only treated arms see invalid-step gradients. Main560, fresh DeepMath256 x2 (same-source holdout; numeric Omni exhausted), untrained composition families; exact physical packages and equal-final-step factorial contrasts. No benchmark-answer training or external solver at inference. No measured novelty/frontier yet.",
+                    "gate": "R42 COMPLETE: fixed+constraint222/560 ties parent but audit36.13 vs41.21%, formal67 vs73/128; gap objective improves without reliable transfer. Both movable arms1/560 despite800M+ actual code changes per cumulative visits; validation diverges before export. Reject exact long constant-LR schedule, not bounded discrete learning or all constraint supervision. Early collapse gates needed: movable arms used37.2% of output tokens. Fresh DeepMath has yes/no numeric-label mismatches; frozen scores unchanged. No new algorithm/frontier claim.",
                 },
                 {
                     "label": "Paired-trajectory disturbance compensation (R35)",

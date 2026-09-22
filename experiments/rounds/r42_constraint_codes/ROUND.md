@@ -1,7 +1,10 @@
 # Round 42 — verified constraints and persistent discrete learning
 
-Status: **SETUP PASSED; DATA FAILURE FIXED, AWAITING RESUME** — 17 September 2026. No new measured frontier,
-submission, or narrative checkpoint. Builds the
+Status: **COMPLETE, reviewed22 September2026:121/121 stages,102.3h.**
+[Analysis](ANALYSIS.md) and [failure review](FAILURE-REVIEW.md): B whole-weight
+fits1,716,313,745B and scores515/560 vs Week5's507, but loses fresh confirmation.
+A fixed+constraint ties main222/560 and loses audit; both movable arms collapse
+to1/560. No overall frontier claim, submission, or narrative checkpoint. Built from the
 [post-R41 strategy](../../../docs/research/POST-R41-FRONTIER-STRATEGY.md), with
 an extra B tile-weight control to separate granularity from importance scoring.
 

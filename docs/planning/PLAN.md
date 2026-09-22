@@ -3,6 +3,19 @@
 Working document. Every claim should be traceable to `RESULTS.md`,
 `EXPERIMENTS.md`, or a cited paper. Updated as results land.
 
+**R42 reviewed22 September:** [analysis](../../experiments/rounds/r42_constraint_codes/ANALYSIS.md).
+Complete121 stages/102.3h. Eligible B whole-weight515/560 vs Week5's507, but
+audit81.25 vs83.98 and dev97 vs108; no global promotion yet. All3 B fit.
+A fixed+constraint ties parent222 main but loses audit5.08pp; persistent code
+updates collapse1/560, already obvious at midpoint. Close exact recipes, not
+all discrete learning. Next proposals: blinded data-semantics audit, B matched
+replication/official compatibility, bounded loss-accepted code moves with early
+abort, and complete-solution condition fidelity rather than easy template
+discrimination. Numeric-only DeepMath still contains yes/no target mismatch;
+do not silently rescore. No next round or narrative checkpoint built here.
+
+### Historical R42 construction
+
 **R42 built,17 September:** [construction and commands](../../experiments/rounds/r42_constraint_codes/ROUND.md).
 Four matched A treatments: persistent code updates x verified constraint steps,
 two3072-step waves with refreshed student rollouts. Three measured B x_gdn

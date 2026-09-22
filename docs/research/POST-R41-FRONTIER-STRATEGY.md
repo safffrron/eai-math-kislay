@@ -1,5 +1,13 @@
 # Post-R41 strategy — build a defensible A/B lead
 
+**Outcome update22 September2026:** this proposal was implemented as R42 and is
+now [reviewed](../../experiments/rounds/r42_constraint_codes/ANALYSIS.md).
+Eligible B whole-weight515/560 is a main challenger but loses fresh confirmation.
+A fixed+constraint ties parent main and regresses on audit; persistent updates
+collapse despite real code changes. Do not rerun the exact recipes. See the
+analysis for changed-treatment/early-stop proposals and scorer-quality limits.
+The following preserves the pre-experiment hypotheses, not current claims.
+
 17 September 2026. **Research proposal, not a built Round42 or a promise of
 victory.** Based on exact R41 evidence, mathematical failure excerpts, existing
 R1–40 retrospective and a primary-source literature review. The owner now wants

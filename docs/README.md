@@ -7,10 +7,14 @@ source of truth.
 
 ## Navigation
 
-Latest: [R41 completed analysis](../experiments/rounds/r41_solution_transfer/ANALYSIS.md),
-91 stages/32.8h. A packaging confirmed, no new clear accuracy winner; B larger
-pool loses main and retained reserves exceed TA20%. Best-eligible submission
-policy replaces strategic withholding. Full R41 failure/evidence JSON pending.
+Latest: [R42 completed analysis](../experiments/rounds/r42_constraint_codes/ANALYSIS.md),
+121 stages/102.3h. B whole-weight fits20% and scores515/560, but fresh audit
+favors Week5. A code updates collapse; fixed+constraint fails to improve its
+parent overall. [Failure review](../experiments/rounds/r42_constraint_codes/FAILURE-REVIEW.md)
+identifies condition/arithmetic damage and question/answer semantic mismatches.
+Exact evidence/selected excerpts archived; no upload or narrative checkpoint.
+Earlier [R41 analysis](../experiments/rounds/r41_solution_transfer/ANALYSIS.md)
+and raw-evidence review remain available with their original Omni population.
 
 Previous review: [Round 40](../experiments/rounds/r40_assignment_data_frontier/ROUND.md),
 eight completed training arms/49 evaluations. A solution-CE38.83% and hidden
