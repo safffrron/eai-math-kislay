@@ -1,4 +1,27 @@
-# Handoff — Round 42 complete; eligible B challenger, no new A frontier
+# Handoff — Round43 built; R42 question audit complete
+
+**22 September2026: [R43 ready](../experiments/rounds/r43_accepted_discrete/ROUND.md).**
+Six new treatments /117 stages: A accepted sparse code edits (all/MLP/GDN),
+bounded centroid control, and B exact-byte MLP precision exchanges (KL/CE).
+192-transaction A pilots precede768-transaction continuations with collapse
+gates; no STE masters or new synthetic contrast mix. Independent GSM-Symbolic
+base/P2 panel, matched original families with2 seeds;32k TA-style policy,
+92% vLLM reservation, current eai unchanged. No result/submission claim.
+
+[All256 audit questions reviewed](../experiments/rounds/r42_constraint_codes/QUESTION-AUDIT.md):
+77 flagged for answer contract/premises/ambiguity/math review;179 unflagged but
+not proof-certified. Post-hoc, not blinded. Original R42 scores unchanged.
+B whole-weight's audit net−14 over2 seeds becomes−2 on unflagged questions;
+12 net losses are on flagged rows. A fixed+constraint still loses12 net there.
+This strengthens independent B confirmation, not selective global promotion.
+
+Commands: `./scripts/setup_round43.sh`, then
+`./scripts/run_round43.sh 2,3 data/traces.jsonl`. Same command resumes.
+Retain R42 packages, budget-option receipts and data until R43 completes.
+No new upload or narrative checkpoint. Future submissions use strongest
+eligible evidence-backed candidates; old weekly repositories stay frozen.
+
+## Completed R42 review
 
 **22 September2026:** [R42 analysis](../experiments/rounds/r42_constraint_codes/ANALYSIS.md)
 and [failures](../experiments/rounds/r42_constraint_codes/FAILURE-REVIEW.md) are
@@ -16,10 +39,10 @@ Stop identical long code-update recipe; changed bounded-update research remains
 open. Fixed-code losses improve but do not transfer. Audit now DeepMath256,
 not previous Omni; numeric labels include yes/no semantic mismatches. Frozen
 scores unchanged. See analysis before claiming saturation or new superiority.
-No new narrative checkpoint, round build or upload authorized by this review.
+The R42 review itself made no narrative checkpoint or upload.
 R42 runner removed only its expanded restores/optimizer state; packed artifacts
-and evidence retained. Next: clean blinded question audit/B contender confirmation,
-then shorter loss-accepted discrete-update and constraint-transfer experiments.
+and evidence retained. The subsequent question audit is explicitly post-hoc;
+R43 now builds independent confirmation and loss-accepted optimization.
 
 ## Earlier R42 construction and repair (now completed)
 

@@ -5,6 +5,14 @@ file after every round alongside the experiment trees. Purpose: distinguish
 the best research model from the strongest eligible submission. Nothing
 here authorizes uploading or replacing a frozen weekly submission.
 
+**Audit follow-up / R43 build:** [all256 questions reviewed](../../experiments/rounds/r42_constraint_codes/QUESTION-AUDIT.md).
+77 flagged,179 without obvious statement/answer-contract issues (not certified
+gold). B whole-weight's post-hoc unflagged paired deficit is only2 across358
+responses versus Week5; no selective score replacement or global promotion.
+R43 will compare both and tile-weight on external symbolic word problems.
+Six newly built R43 treatments have **no accuracy yet** and do not enter this
+ranked shortlist until measured. A default/alternate and submitted flags unchanged.
+
 ## Current R42 matched panel
 
 [Round42 review](../../experiments/rounds/r42_constraint_codes/ANALYSIS.md):

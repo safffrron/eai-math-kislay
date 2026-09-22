@@ -297,6 +297,13 @@ FIELDS: list[dict] = [
                     "gate": "R42 COMPLETE: fixed+constraint222/560 ties parent but audit36.13 vs41.21%, formal67 vs73/128; gap objective improves without reliable transfer. Both movable arms1/560 despite800M+ actual code changes per cumulative visits; validation diverges before export. Reject exact long constant-LR schedule, not bounded discrete learning or all constraint supervision. Early collapse gates needed: movable arms used37.2% of output tokens. Fresh DeepMath has yes/no numeric-label mismatches; frozen scores unchanged. No new algorithm/frontier claim.",
                 },
                 {
+                    "label": "Transactional accepted code edits and precision exchange (R43)",
+                    "status": "BUILT",
+                    "bucket": "A/B",
+                    "note": "Control/optimization transfer: propose small native-gradient integer-code edits or actual MLP3/4 exchanges, measure end-to-end loss, backtrack/reject before committing. A targets all/MLP/GDN plus bounded centroid control; B contrasts KL and KL+complete CE. Probe data are optimized, not a hidden holdout. PV-inspired adaptation, not claimed algorithmic novelty.",
+                    "gate": "BUILT UNRUN: A192->768 transactions only with physical fit/noncollapse; B96 transactions and exact<=1720MB. Main/formal plus external GSM-Symbolic base/P2 clustered by original family.77 R42 audit questions quarantined for diagnostic follow-up, historical scores unchanged. Accepted calibration loss alone cannot promote a frontier.",
+                },
+                {
                     "label": "Paired-trajectory disturbance compensation (R35)",
                     "status": "DEAD",
                     "bucket": "B",

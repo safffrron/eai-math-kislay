@@ -20,6 +20,8 @@ Project documentation is organized under **[docs/](docs/README.md)**:
 | Latest analysis | [Round 42 — eligible B challenger, A collapse/transfer diagnosis](experiments/rounds/r42_constraint_codes/ANALYSIS.md) |
 | Failure review and next direction | [R42 mathematical failures and scorer mismatches](experiments/rounds/r42_constraint_codes/FAILURE-REVIEW.md); next decisions in the analysis |
 | Completed suite | [Round 42 — verified constraints and persistent codes](experiments/rounds/r42_constraint_codes/ROUND.md), seven arms/121 stages,102.3h |
+| Next suite | [Round43 — accepted discrete updates and precision exchanges](experiments/rounds/r43_accepted_discrete/ROUND.md), six new arms/117 stages |
+| Full audit review | [R42 all256 questions:77 flagged, original scores preserved](experiments/rounds/r42_constraint_codes/QUESTION-AUDIT.md) |
 | Latest fully finalized research checkpoint | [Round 36 / Checkpoint 17](docs/checkpoints/CHECKPOINT-17.md) |
 | Next-frontier research | [Round 38: actual-weight learning, global codebooks and matched repair](docs/research/ROUND38-LEARNED-REPRESENTATION.md) |
 

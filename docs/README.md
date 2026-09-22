@@ -7,6 +7,11 @@ source of truth.
 
 ## Navigation
 
+Ready: [Round43 accepted discrete optimization](../experiments/rounds/r43_accepted_discrete/ROUND.md),
+six treatments/117 stages; [research rationale](research/ROUND43-ACCEPTED-DISCRETE.md).
+[R42 question audit](../experiments/rounds/r42_constraint_codes/QUESTION-AUDIT.md)
+reviews all256 rows, flags77, and preserves every historical score.
+
 Latest: [R42 completed analysis](../experiments/rounds/r42_constraint_codes/ANALYSIS.md),
 121 stages/102.3h. B whole-weight fits20% and scores515/560, but fresh audit
 favors Week5. A code updates collapse; fixed+constraint fails to improve its

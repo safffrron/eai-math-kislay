@@ -50,6 +50,7 @@ experiments/rounds/r37_hart_checkpoint/revision2/
 experiments/rounds/r38_learned_representation/runtime/
 experiments/rounds/r39_horizon_residual/runtime/
 experiments/rounds/r42_constraint_codes/runtime/
+experiments/rounds/r43_accepted_discrete/runtime/
 # Weekly machine evidence is generated on the GPU box, then distilled into the
 # tracked WEEKLY-CHECKPOINT markdown. Ignoring it prevents a later pull from
 # colliding with the immutable local precommit/evidence files.

@@ -3,6 +3,16 @@
 Working document. Every claim should be traceable to `RESULTS.md`,
 `EXPERIMENTS.md`, or a cited paper. Updated as results land.
 
+**R43 built22 September:** [run plan](../../experiments/rounds/r43_accepted_discrete/ROUND.md),
+[research rationale](../research/ROUND43-ACCEPTED-DISCRETE.md).
+Four A accepted-coordinate arms, two B accepted precision-exchange arms,
+117 stages with pilot collapse gates. External GSM-Symbolic main/P2
+confirmation joins main560/formal128; full R42 question review quarantines77
+rows from new confirmation but never changes historical scores. Unflagged
+R42 subset is diagnostic only. Multi-day two-GPU run; no new environments,
+uploads, or narrative checkpoint. Native tiny-Qwen gradients, exports and
+resume path tested; full4B GPU runtime remains Pandu's test.
+
 **R42 reviewed22 September:** [analysis](../../experiments/rounds/r42_constraint_codes/ANALYSIS.md).
 Complete121 stages/102.3h. Eligible B whole-weight515/560 vs Week5's507, but
 audit81.25 vs83.98 and dev97 vs108; no global promotion yet. All3 B fit.
@@ -12,7 +22,7 @@ all discrete learning. Next proposals: blinded data-semantics audit, B matched
 replication/official compatibility, bounded loss-accepted code moves with early
 abort, and complete-solution condition fidelity rather than easy template
 discrimination. Numeric-only DeepMath still contains yes/no target mismatch;
-do not silently rescore. No next round or narrative checkpoint built here.
+do not silently rescore. See the later R43 construction above.
 
 ### Historical R42 construction
 
