@@ -429,8 +429,8 @@ BUCKET_TREES: dict[str, dict] = {
         ],
     },
     "B": {
-        "label": "BUCKET B — 20% — R34 .9054 PROVISIONAL; R13 .8804 SMALLER FALLBACK",
-        "note": "Round 34 mlp4_v24k reaches 507/560 vs deterministic R13 493/560, under explicit floor(20% x 9,319,828,096)=1,863,965,619 bytes. Provisional expanded-budget candidate; historical ceiling and R13 fallback remain unchanged",
+        "label": "BUCKET B — TA20% conservative 1,728MB — tile/KL contenders; midsemester pause",
+        "note": "R43 main tile515/560, KL510, Week5 control503; fresh GSM84.875/85.875/85.375%. No overall dominance, main gain MATH500-led. All current packages fit, official verification pending. R34/x_gdn historical research reserves exceed current TA20%; older nodes preserve their original contract",
         "status": "ADOPTED",
         "children": [
             {"key": "all3", "label": "all3 (RTN 3-bit)", "note": "0.000 at every penalty from 1.10 to 1.50 — decoding is exhausted here", "status": "DEAD"},
@@ -704,19 +704,19 @@ BUCKET_TREES: dict[str, dict] = {
                 "status": "OPEN",
             },
             {"label": "Round 41 larger failure population within TA20%", "note": "R41 COMPLETE:506 hard train/67val, uniform visits286 and balanced506 hard IDs. Both fit1721.32MB and reduce validation24%, but main492/498 vs Week5 parent505; audit differences inconclusive. Close exact treatment as promotion, not all B recovery. x_gdn512 main but1796.86MB and R341770.64MB are TA20%-rejected after lossless packing; need measured budgeted derivatives", "status": "OPEN"},
-            {"label": "Accepted end-to-end precision exchange (R43)", "note": "BUILT, UNRUN: start eligible R42 whole-weight; KL versus KL+.5CE accept/reject up to8 actual MLP precision swaps per transaction for96 transactions. Protect GDN/down/attention/embeddings, charge exact<=1720MB. Full R42 audit flags77/256; whole B deficit shrinks from14 to2 net on179 unflagged questions across2 seeds, post-hoc only. Confirm against Week5/whole/tile on external GSM-Symbolic matched base/P2 families, no benchmark-selected swaps.", "status": "OPEN"},
+            {"label": "Accepted end-to-end precision exchange (R43)", "note": "MEASURED: KL70/96 swaps,24 net changed matrices; CE69/96,30 net. Both1716.3MB, no rollback. KL main510/GSM85.875 vs whole501/84.625 and Week5 503/85.375; all fresh gain intervals cross zero. CE501/84.5 despite9.3% validation reduction. Retain KL alternative, no global promotion. Collector zero-symbol counter was A-only, not a B no-op. Research paused for midsemester", "status": "OPEN"},
             {"label": "Measured x_gdn row-tile derivatives (R42)", "note": "COMPLETE: all3 fit TA20%. Whole1716.31MB/main515 vs Week5 507, but DeepMath audit81.25 vs83.98 and dev97 vs108; paired main p=.185, no global promotion. Tile-weight508/82.23%, activation499/80.86%. Whole cuts36MLPs (26up/10gate), no GDN/down/attention/embedding changes. Retain eligible challengers; no evidence finer tiles or diagonal activation proxy wins. Confirm on clean holdout, not another identical allocation sweep", "status": "OPEN"},
             {"label": "Round 39 complete-solution versus later-prefix repair", "note": "MEASURED: full-solution rank8 fits1,857,143,781B; numeric audit +6/+8 but main -5 and Qwen -4 vs x_gdn, all inconclusive. Retain mixed trial, not B reserve. Repair UNTRAINED:20 complete matched pairs; full training16 hard+512 anchors.260/374 verified attempts rejected by length/label filter. Separate full-only/repair-only/matched data before more retries; no claim adequately populated repair exhausted", "status": "OPEN"},
             {"label": "Round 40 independent failure populations and hard-balanced learning", "note": "MEASURED UNDERPOWERED:27 full/28 repair hard train IDs;4/6 hard-val. Uniform only10/216 hard updates;50%-hard oversampling does not add diversity. Fresh DeepMath mean uniform75.50%, balanced72.00%, x_gdn76.67%; paired deltas -1.17pp inconclusive and -4.67pp CI[-7.83,-1.50]. Keep x_gdn reserve. New B packages1,857,143,781B are TA20%-unchecked; historical budget only. Reopen with genuinely larger useful population, not a sampler/rank sweep", "status": "OPEN"},
         ],
     },
     "A": {
-        "label": "BUCKET A — ≤10% (931,982,809 bytes resolved; historical cap840MB)",
-        "note": "R41 exact packages847.37–847.70MB now fit TA864MB; no new clear frontier. R40 CE232/560 and55% Omni mean is default A candidate, hidden8 main231/audit55.75% is close. Teacher audit93.5%; most A errors finish but break arithmetic/premises. Next proposal tests verified constraints and movable codes, not another identical centroid sweep. Official Week5 A0 remains unexplained; no new submission yet",
+        "label": "BUCKET A — TA10% conservative 864MB — hidden8 preferred; midsemester pause",
+        "note": "R43 retained hidden8 main230/560,GSM30%,formal82/128 vs CE217/23.375%/64. Fresh50-family gain+6.625pp CI[2.625,10.875] supports existing hidden candidate, not new algorithm claim. Most errors finish but break arithmetic/conditions; BF16 GSM92.875% rules out saturation. New R43 arms regress. Official Week5 A0 remains unexplained; await TA docs before release",
         "status": "OPEN",
         "children": [
             {"label": "Round 41 physical solution transfer", "note": "R41 COMPLETE: exact JSON confirms all A packages847.37–847.70MB fit864MB. Hidden8 main231 vs R40 CE232/560; audit55.75 vs55%, CI[-4,+5.5]pp. CE16 main211. Plain diverse KD legacy36.67 vs CE38.83/parent22.17 revises attribution. Relational34% dev not nominated. Raw CE failures272 finished wrong/56 budget: premise binding and arithmetic errors. No frontier; BF16 audit93.5% rules out A saturation", "status": "OPEN"},
-            {"label": "Accepted native sparse code updates (R43)", "note": "BUILT, UNRUN: native BF16 gradients rank at most0.1% actual code moves; measured probe-loss acceptance with backtracking, no persistent STE masters. All/MLP/GDN targets plus fixed-code bounded center control.192 pilot->768 transactions only if noncollapsed, valid physical container and dev gate; external matched-family GSM confirmation. PV-inspired adaptation, no novelty or guaranteed frontier claim. No50% synthetic mix; across-round optimizer attribution remains confounded.", "status": "OPEN"},
+            {"label": "Accepted native sparse code updates (R43)", "note": "EXACT RECIPE REJECTED: all-code pilot21/128 stops; MLP continuation stops288, selected pilot main113/560,GSM9.25%; GDN selected pilot169/13.25%. Bounded centers validation-10.4% yet main184 vs parent217,GSM21 vs23.375%. Real accepted edits fail free-generation transfer; 4-probe transactions overfit/forget despite local acceptance. No STE/no-op explanation, no claim all discrete learning exhausted. Preserve packages, pause for midsemester", "status": "DEAD"},
             {"label": "Verified constraints x movable codes (R42)", "note": "COMPLETE: fixed+constraint main222 ties parent, fresh DeepMath36.13 vs41.21%, formal67 vs73/128. Better than fixed210/32.23%, not parent. Both movable arms1/560, validation~.59->2.1 and real3.74–3.84% code changes per parameter-visit. Exact long constant-LR recipe rejected, not all discrete learning. Contrast gap improves but composition/arithmetic fails. Numeric audit has yes/no label mismatch; preserve frozen scores. Next requires changed bounded updates/data semantics and early collapse gates, not identical repetitions", "status": "OPEN"},
             {"label": "Round 38 hybrid-group actual-weight/centroid QAT", "note": "MEASURED FEASIBILITY: direct local1/24, global2/24 then13/100 and29/300;900750531 bytes. All group repacks exact. Progressive final0/24;2bit bridge23/100 but145MB over A. No causal global-KL claim from tiny screen; retain direct and test changed long-prefix/completion objective, not another cold codec", "status": "OPEN"},
             {"label": "Round 39 horizon/termination plus charged GDN capacity", "note": "MEASURED: longKD900,750,143B provisional numeric-audit reference67/68 vs parent50/47 out of300, net+17/+21 (paired p=.004551/.000753). Same300 questions across seeds; not comparable to R38 broad Omni9.67%. Gate24 vs12, dev7 vs9. ShortKD gate19/dev11; CE20/14; residual19/13 with18.48MB extra payload. Response review: clustered gain CI+3.50 to+9.33pp, wrong finished37->72, constraint/counterexample failures. Continued learning works narrowly; horizon alone not isolated, residual rank escalation unsupported, CE trade-off retained", "status": "ADOPTED"},
@@ -857,12 +857,14 @@ def main() -> None:
         "`[~]` built, not run &nbsp; `[ ]` queued\n\n"
         "Nodes marked RETRACTED are conclusions a later round overturned. They stay\n"
         "in the tree on purpose; later evidence can overturn earlier interpretations.\n"
-        "R40 is reviewed: source-scoped A gains, B reserve unchanged; current TA-size\n"
-        "eligibility is separate from historical research bucket labels.\n\n"
+        "R43 is reviewed; research paused for midsemester. Hidden8 earns fresh A\n"
+        "transfer evidence; B tile/KL remain complementary eligible contenders.\n"
+        "Current TA-size eligibility is separate from historical bucket labels.\n\n"
         + body + "\n\n"
         "## Current evaluation and accounting contract\n\n"
         "- Current research uses single-process non-eager vLLM, thinking,\n"
-        "  temperature1 and32,768 output tokens under named neutral/Qwen policies.\n"
+        "  R41–43 full-vocabulary BF16, T1/p.95/k20/pp1.5/rp1 and32,000 tokens.\n"
+        "  Earlier32,768-token masked neutral/Qwen policies are historical.\n"
         "  Greedy/rp1.20 and65k results are historical diagnostics, not matched controls.\n"
         "  Repeated stochastic seeds share questions; do not treat them as new problems.\n"
         "- Round 34 explicitly uses the 9,319,828,096-byte official BF16\n"
@@ -877,7 +879,7 @@ def main() -> None:
         "- Week5 supersedes old research size eligibility: conservative complete-file\n"
         "  caps A864,000,000/B1,728,000,000 bytes; actual TA size_frac classifies.\n"
         "  Only explicitly verified packages are certified. Research vocabulary\n"
-        "  masking/32,768 tokens differ from the full-vocabulary official contract.\n"
+        "  masking/32,768-token history differs from current full-vocabulary runs.\n"
     )
     print(f"wrote {OUTPUT}")
     print(body)

@@ -3,6 +3,17 @@
 Working document. Every claim should be traceable to `RESULTS.md`,
 `EXPERIMENTS.md`, or a cited paper. Updated as results land.
 
+**4 October2026 — research pause for mid-semester.** [R43 reviewed](../../experiments/rounds/r43_accepted_discrete/ANALYSIS.md):
+65 runs, all14 packages fit. No new R43 treatment establishes a general frontier;
+retained hidden8 earns stronger fresh-transfer evidence and becomes preferred A.
+Tile-weight and KL exchange are complementary B contenders; the main gains
+over Week5 are MATH500-led, not a demonstrated contest gain. Keep all packaged
+models. [Mid-semester inventory and cleanup](MIDSEMESTER-STATUS.md) records
+exact paths/hashes and safe removal commands. Next action is reviewing new TA
+instructions, then official verification/selection; **no R44 build or upload now**.
+
+### Historical R43 construction (completed)
+
 **R43 built22 September:** [run plan](../../experiments/rounds/r43_accepted_discrete/ROUND.md),
 [research rationale](../research/ROUND43-ACCEPTED-DISCRETE.md).
 Four A accepted-coordinate arms, two B accepted precision-exchange arms,

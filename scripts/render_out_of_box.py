@@ -301,7 +301,7 @@ FIELDS: list[dict] = [
                     "status": "BUILT",
                     "bucket": "A/B",
                     "note": "Control/optimization transfer: propose small native-gradient integer-code edits or actual MLP3/4 exchanges, measure end-to-end loss, backtrack/reject before committing. A targets all/MLP/GDN plus bounded centroid control; B contrasts KL and KL+complete CE. Probe data are optimized, not a hidden holdout. PV-inspired adaptation, not claimed algorithmic novelty.",
-                    "gate": "BUILT UNRUN: A192->768 transactions only with physical fit/noncollapse; B96 transactions and exact<=1720MB. Main/formal plus external GSM-Symbolic base/P2 clustered by original family.77 R42 audit questions quarantined for diagnostic follow-up, historical scores unchanged. Accepted calibration loss alone cannot promote a frontier.",
+                    "gate": "R43 MEASURED: all-code pilot stopped; MLP continuation stops288. Selected MLP/GDN/center main113/169/184 vs CE217; centers validation-10.4% still loses33 answers. Reject exact A recipes, not all discrete learning. B KL70 swaps gives510main/85.875% GSM vs whole501/84.625; clustered gain inconclusive. CE69 swaps no gain. Both fit1716.3MB without rollback. Retained hidden8's independent transfer improves A shortlist; no new algorithmic frontier. Research paused for midsemester.",
                 },
                 {
                     "label": "Paired-trajectory disturbance compensation (R35)",

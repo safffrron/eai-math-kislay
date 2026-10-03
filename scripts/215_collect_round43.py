@@ -26,7 +26,11 @@ def main():
         r=json.loads(p.read_text());h=r['history']
         accepted=sum(bool(x.get('accepted',x.get('commit'))) for x in h)
         changes=sum(a['changes'] for x in h for a in x.get('attempts',[]) if a.get('accepted'))
-        lines.append(f'{p.stem}: {accepted}/{len(h)} transactions accepted; {changes:,} committed symbol/center changes; stopped={r["stopped"]}')
+        if 'final_low' in r:
+            net=len(set(r['original_low']) ^ set(r['final_low']))
+            lines.append(f'{p.stem}: {accepted}/{len(h)} precision exchanges accepted; {net} net changed matrix precisions; stopped={r["stopped"]}')
+        else:
+            lines.append(f'{p.stem}: {accepted}/{len(h)} transactions accepted; {changes:,} cumulative committed symbol/center changes; stopped={r["stopped"]}')
         lines.append('VALIDATION '+json.dumps([dict(step=x['step'],**x['validation']) for x in h if 'validation' in x]))
         if 'physical_measurements' in r:lines.append('EXCHANGE PHYSICAL '+json.dumps(r['physical_measurements']))
     for path in sorted(EVIDENCE.glob('*/generations.jsonl')):

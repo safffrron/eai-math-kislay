@@ -1,19 +1,40 @@
 # Retained candidate shortlist
 
-Updated after R42 exact evidence/failure review, **22 September 2026**. Maintain this
+Updated after R43 exact evidence/failure review, **4 October 2026**. Maintain this
 file after every round alongside the experiment trees. Purpose: distinguish
 the best research model from the strongest eligible submission. Nothing
 here authorizes uploading or replacing a frozen weekly submission.
 
-**Audit follow-up / R43 build:** [all256 questions reviewed](../../experiments/rounds/r42_constraint_codes/QUESTION-AUDIT.md).
-77 flagged,179 without obvious statement/answer-contract issues (not certified
-gold). B whole-weight's post-hoc unflagged paired deficit is only2 across358
-responses versus Week5; no selective score replacement or global promotion.
-R43 will compare both and tile-weight on external symbolic word problems.
-Six newly built R43 treatments have **no accuracy yet** and do not enter this
-ranked shortlist until measured. A default/alternate and submitted flags unchanged.
+## Current R43 matched panel — research paused for mid-semester
 
-## Current R42 matched panel
+[Full review](../../experiments/rounds/r43_accepted_discrete/ANALYSIS.md),
+[exact retained package paths/hashes](MIDSEMESTER-STATUS.md).
+GSM mean averages two seeds on400 questions in50 original families, not800
+independent questions. Diagnostic179 is post-hoc, not the old full audit256.
+No new upload or official eval.sh certification; awaiting the TA instructions.
+
+| Candidate | Main /560 | Fresh GSM mean | Formal /128 | Diagnostic /179 | Selection/submission |
+|---|---:|---:|---:|---:|---|
+| A R41 hidden8 |230 (41.07%)|30.00%|82 (64.06%)|62 (34.64%)|**Preferred A**, not submitted;847,700,737B |
+| A R40 solution-CE |217 (38.75%)|23.38%|64 (50%)|65 (36.31%)|Alternate A, not submitted;847,547,335B |
+| A R43 centers s768 |184 (32.86%)|21.00%|65 (50.78%)|67 (37.43%)|No promotion |
+| A R43 GDN codes s192 |169 (30.18%)|13.25%|25 (19.53%)|50 (27.93%)|No promotion |
+| A R43 MLP codes s192 |113 (20.18%)|9.25%|20 (15.62%)|50 (27.93%)|No promotion; longer run early-stopped |
+| B R42 tile-weight |515 (91.96%)|84.88%|128 (100%)|162 (90.50%)|**Main-priority contender**, not submitted;1,715,523,380B |
+| B R43 KL exchange |510 (91.07%)|85.88%|128 (100%)|161 (89.94%)|Transfer alternative, not submitted;1,716,293,263B |
+| B Week5 protect-down |503 (89.82%)|85.38%|127 (99.22%)|167 (93.30%)|**Submitted Week5**, official6.4;1,709,568,252B research repack |
+| B R42 whole-weight |501 (89.46%)|84.62%|128 (100%)|162 (90.50%)|Retained alternate;1,716,313,736B |
+| B R43 KL+CE exchange |501 (89.46%)|84.50%|128 (100%)|158 (88.27%)|No promotion;1,716,311,514B |
+
+Hidden's GSM gain over CE is+6.625pp, reported family interval[+2.625,+10.875];
+main gain alone is inconclusive. B tile/Week5 main p=.0501; tile GSM−0.5pp
+with interval crossing zero. Tile gains13 MATH500 but loses1 HMMT; KL gains11
+MATH500 but loses4 HMMT. No dominant B across panels/contest distributions.
+Old Week5 A long-KD remains **submitted**, official0 with unexplained cause;
+not replayed in R43. C unchanged, historical table below. Do not pad to15
+with unmatched or invalid models. All fourteen R43 containers remain retained.
+
+## Historical R42 matched panel (superseded for current selection)
 
 [Round42 review](../../experiments/rounds/r42_constraint_codes/ANALYSIS.md):
 all new containers size-pass. Main560/full-vocab TA-style; audit is now fresh

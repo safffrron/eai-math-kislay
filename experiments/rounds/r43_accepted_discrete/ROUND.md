@@ -1,6 +1,14 @@
 # Round43 — accepted discrete optimization
 
-Built22 September2026; **not yet run on Pandu**. Six new treatments plus six
+**Reviewed 4 October 2026:** [results and decisions](ANALYSIS.md),
+[failure review](FAILURE-REVIEW.md). All expected surviving panels supplied:
+65 generation runs,19,617 responses; all14 packages size-pass. No new R43
+algorithmic frontier. Hidden8 transfer evidence improves A selection; B tile
+and KL are complementary contenders. Research pauses for mid-semester;
+[cleanup/submission inventory](../../../docs/planning/MIDSEMESTER-STATUS.md).
+The original design below is historical, not a request to restart the round.
+
+Built22 September2026. Six new treatments plus six
 controls (BF16, two A parents, three eligible B contenders).117 scheduled stages;
 conditional skips count as resolved stages, not experiments. No submission or
 narrative checkpoint is produced.

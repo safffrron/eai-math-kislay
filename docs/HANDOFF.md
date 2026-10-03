@@ -1,4 +1,33 @@
-# Handoff — Round43 built; R42 question audit complete
+# Handoff — R43 reviewed; research paused for mid-semester
+
+**4 October 2026:** [analysis](../experiments/rounds/r43_accepted_discrete/ANALYSIS.md),
+[failure review](../experiments/rounds/r43_accepted_discrete/FAILURE-REVIEW.md),
+[retention/submission inventory](planning/MIDSEMESTER-STATUS.md).
+65 generation runs /19,617 responses /157,654,930 tokens; all14 containers
+size-pass, every surviving panel supplied. Final runner cleanup/wall time not
+attached, so do not invent117/117 completion timing. No rerun needed for analysis.
+
+Prefer retained **A hidden8**: main230/560 (41.07%), GSM240/800 (30%),
+formal82/128; CE217/560, GSM187/800, formal64/128. Main gain inconclusive,
+but GSM+6.625pp with50-family interval[+2.625,+10.875]pp. Keep CE alternate.
+New A center/code recipes regress; MLP s768 stopped at288, not full768.
+Center validation−10.4% but main−33 answers; acceptance isn't correctness.
+
+**B tile**515/560 /84.875% GSM and **KL exchange**510/560 /85.875% GSM
+are provisional contenders; Week5 control503/560 /85.375% and best diagnostic.
+Tile vs Week5 main+12 is MATH500+13/HMMT−1, not a demonstrated contest gain.
+B KL commits70 precision swaps (24 net changed matrices); old CLI zero-code
+counter was misleading and is fixed. No new algorithmic frontier proven.
+
+User explicitly pauses research for midsemester: await TA documents before
+selecting/preparing/verifying/submitting. Do not build R44 or change prior
+uploads. Preserve all R43 packages, sources and evidence. Cleanup:
+`python scripts/218_cleanup_midsemester.py`, inspect, then add `--apply`.
+It removes only completed R40–43 restores/training state plus package-backed
+R42/R43 raw exports; no entire round, source, adapter or package deletion.
+Old raw-byte/optimizer resumes may require recomputation; models survive.
+
+## Historical R43 construction
 
 **22 September2026: [R43 ready](../experiments/rounds/r43_accepted_discrete/ROUND.md).**
 Six new treatments /117 stages: A accepted sparse code edits (all/MLP/GDN),

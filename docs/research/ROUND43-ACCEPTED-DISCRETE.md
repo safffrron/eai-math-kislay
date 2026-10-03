@@ -1,5 +1,12 @@
 # R43 research decision: optimize real edits, not latent displacement
 
+**Outcome, 4 October2026:** [measured review](../../experiments/rounds/r43_accepted_discrete/ANALYSIS.md).
+The accepted-update methods did not establish a new frontier. A's center
+loss improved while generation regressed; code edits were real and harmful.
+B exchanges fit and make real allocation changes, but gains are inconclusive.
+Retained A hidden8 benefits from new independent transfer evidence. Research
+pauses for mid-semester; the following is the original rationale, not success evidence.
+
 22 September2026. Built, awaiting GPU evidence.
 
 ## Evidence and hypothesis

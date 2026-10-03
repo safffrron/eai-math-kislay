@@ -17,10 +17,10 @@ Project documentation is organized under **[docs/](docs/README.md)**:
 | Current handoff | [docs/HANDOFF.md](docs/HANDOFF.md) |
 | Candidate shortlist / submission history | [Per-bucket reserves and trial alternatives](docs/planning/CANDIDATE-SHORTLIST.md) (updated every round) |
 | Round 27 reset | [experiments/rounds/r27_measurement_reset/ROUND.md](experiments/rounds/r27_measurement_reset/ROUND.md) |
-| Latest analysis | [Round 42 — eligible B challenger, A collapse/transfer diagnosis](experiments/rounds/r42_constraint_codes/ANALYSIS.md) |
-| Failure review and next direction | [R42 mathematical failures and scorer mismatches](experiments/rounds/r42_constraint_codes/FAILURE-REVIEW.md); next decisions in the analysis |
-| Completed suite | [Round 42 — verified constraints and persistent codes](experiments/rounds/r42_constraint_codes/ROUND.md), seven arms/121 stages,102.3h |
-| Next suite | [Round43 — accepted discrete updates and precision exchanges](experiments/rounds/r43_accepted_discrete/ROUND.md), six new arms/117 stages |
+| Latest analysis | [Round 43 — A hidden transfer; B candidates, no new algorithmic frontier](experiments/rounds/r43_accepted_discrete/ANALYSIS.md) |
+| Failure review | [R43 arithmetic, condition binding and loss/accuracy mismatch](experiments/rounds/r43_accepted_discrete/FAILURE-REVIEW.md) |
+| Completed suite | [Round 43 — accepted discrete updates and precision exchanges](experiments/rounds/r43_accepted_discrete/ROUND.md), six new arms, 65 actual generation runs |
+| Current priority | [Mid-semester pause, shortlist and safe cleanup](docs/planning/MIDSEMESTER-STATUS.md); no next round/submission yet |
 | Full audit review | [R42 all256 questions:77 flagged, original scores preserved](experiments/rounds/r42_constraint_codes/QUESTION-AUDIT.md) |
 | Latest fully finalized research checkpoint | [Round 36 / Checkpoint 17](docs/checkpoints/CHECKPOINT-17.md) |
 | Next-frontier research | [Round 38: actual-weight learning, global codebooks and matched repair](docs/research/ROUND38-LEARNED-REPRESENTATION.md) |
@@ -29,12 +29,15 @@ Project documentation is organized under **[docs/](docs/README.md)**:
 reproducible views. Build them with `python scripts/results.py` and
 `python scripts/render_tree.py` respectively.
 
-R42 now supplies eligible B whole-weight at1.716GB/515 of560 versus the
-matched Week5 control507, but fresh DeepMath confirmation favors Week5.
-A fixed+constraint ties parent main while losing audit; persistent code updates
-collapse despite real weight changes. No new global frontier, submission or
-narrative checkpoint. See the current analysis and shortlist above; the older
-summaries below retain their original evaluation populations and size rules.
+**4 October 2026: research pauses for mid-semester evaluation.** R43 evidence
+is analyzed and logged: A hidden8 has41.07% main /30.00% fresh GSM, versus
+CE38.75%/23.38%; family-clustered GSM gain supports hidden8 as the preferred A
+candidate. B tile-weight leads main91.96%, KL exchange leads B GSM85.88%,
+but neither establishes across-panel dominance over Week5. New A updates
+regress despite accepted edits. All14 R43 packages fit; official smoke tests
+and new TA instructions are still pending. Cleanup commands preserve packaged
+models and evidence. No upload, next round or new narrative checkpoint.
+Older summaries below retain their original populations and size rules.
 
 R39's **long-KD A fits at900,750,143 bytes** and reaches67/68 versus its parent
 50/47 out of300 on a fresh numeric audit:22.50% versus16.17% mean seed accuracy.
