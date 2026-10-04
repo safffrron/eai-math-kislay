@@ -96,3 +96,33 @@ performed by this analysis; the user runs the reviewed command there.
 4. Only then upload/freeze the authorized new submissions and record links.
 
 No research or submission work is scheduled automatically during this pause.
+
+## Pandu storage follow-up
+
+First cleanup completed:17 package-backed raw exports removed,16.16GiB,
+receipt `.work/retention/midsemester-e3daix74`. User-reported workspace216G:
+checkpoints183G, experiments19G, .work14G, data997M. The previous allow-list
+did not include old Week5 restore workspaces, so its modest reduction was expected.
+
+The supplied inventory identifies **43G** at `checkpoints/week05-budget/restores`
+and **8.5G** at `checkpoints/week05-staging/restores`. These are expanded copies,
+not compressed releases. Official verifier workspaces total14G; removable `.venv`
+environments are measured separately so logs/results/receipts survive.
+
+```bash
+git pull
+python scripts/218_cleanup_midsemester.py --week5-caches
+python scripts/218_cleanup_midsemester.py --week5-caches --apply
+du -h --max-depth=1 . | sort -h
+```
+
+Inspect the preview first. Expect roughly51.5GiB from expanded Week5 copies,
+plus whatever the preview identifies as scratch environments (not necessarily
+the entire14G). Hash-check original containers, preserve Week2 adapter inputs,
+refuse active budget/evaluation workers. Normal Python symlinks inside scratch
+venvs are unlinked, never followed; the venv root/ancestors may not be symlinks.
+The conda `eai` environment, all submitted files, all candidate packages, and
+all results stay intact. Venvs are reproducible with the verifier's pinned uv
+setup; verification evidence remains. Hard links/shared caches can make freed
+filesystem blocks differ from summed logical bytes. No Pandu deletion has
+been performed by the assistant; this follow-up is code/commands only.
