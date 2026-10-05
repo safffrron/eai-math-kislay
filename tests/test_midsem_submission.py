@@ -73,3 +73,30 @@ def test_selection_and_midsem_urls():
     assert '/25M2111/Week08/Compression_40/Submission01' in verify.urls(40)[0]
     assert '25M2111-Week08-Compression10-Submission01' in verify.urls(10)[1]
     assert not hasattr(verify, 'adapt_midsem_names')
+    c=selected['40']
+    assert c['candidate']=='c_r18_tail'
+    assert c['original_bytes']==3359426040
+    assert c['original_sha256']=='fce48abc65e13f86308f6886417c640fb72ea6b48389818b75574221f5717dd0'
+
+
+def test_c_reproduction_uses_nested_tail_recipe(monkeypatch,tmp_path):
+    pipeline=load(ROOT/'submissions/midsem/compression/pipeline.py','c_pipeline')
+    calls=[]
+    monkeypatch.setattr(pipeline,'load_script',lambda name:name)
+    monkeypatch.setattr(pipeline,'invoke',lambda module,argv:calls.append((module,argv)))
+    monkeypatch.setattr(torch,'load',lambda *a,**k:{'test':True})
+    pipeline.train_c(tmp_path/'source',tmp_path/'data',tmp_path/'work','cuda:0')
+    assert [m for m,_ in calls]==['30_capture_sensitivity','33_build_block_adaptive_c',
+        '51_capture_fisher_sensitivity','33_build_block_adaptive_c','36_pack_block_adaptive_c']
+    base=calls[1][1];tail=calls[2][1];nested=calls[3][1]
+    assert base[base.index('--budget')+1]==3350000000
+    assert tail[tail.index('--seed')+1]==1801 and tail[tail.index('--tail-tokens')+1]==128
+    assert nested[nested.index('--budget')+1]==3359000000
+    assert nested[nested.index('--base-allocation')+1]==tmp_path/'work/base-allocation/block_adaptive_report.json'
+
+
+def test_c_prepare_is_repackage_not_retraining():
+    source=(ROOT/'scripts/219_prepare_midsem.py').read_text()
+    assert "'--learned_artifact', str(original)" in source
+    assert "CUDA_VISIBLE_DEVICES=''" in source
+    assert "'--calibration_dir'" not in source and "'--work_dir'" not in source

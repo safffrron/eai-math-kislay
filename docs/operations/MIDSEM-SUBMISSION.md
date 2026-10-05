@@ -1,9 +1,14 @@
 # Midsem release preparation — 5 October 2026
 
-Status: code prepared; **Pandu build/comparison, HF uploads and actual evaluator
-runs are pending**. No form has been submitted. Previous weekly submissions
+Status: the owner reports the entire A/B preparation/upload/official-verification
+block completed successfully. Exact receipts/scores have not been pasted;
+do not invent their sample accuracies. **C repackage/upload/verification remains
+pending.** No form receipt has been supplied. Previous weekly submissions
 are frozen. The owner authorized new Midsem releases for all three targets.
-Week08 code is published in `safffrron/CS6013` at commit `5d5d89c`.
+Initial Week08 code was published in `safffrron/CS6013` at commit `5d5d89c`.
+The owner now selects exact Week2 C instead of a new C experiment. Only the
+unverified Week08/Compression_40 code is being updated; verified A/B code stays frozen.
+C-only release commit: `173426b`.
 Old Week01/Week02/Week05 subtrees are unchanged. The unsubmitted local Midsem
 draft was not pushed. The internal LaTeX reference is not in the submission repo.
 
@@ -21,23 +26,26 @@ the model file and managed .gitattributes. No report is uploaded by these tools.
 
 | Target | Selection | Local R43 main | Complete model bytes | Status |
 |---|---|---:|---:|---|
-|10%|R41 hidden8, R43 `a_hidden`|230/560 (41.07%)|847,700,737|exact retained package; verify next|
-|20%|R42 tile-weight, R43 `b_tile`|515/560 (91.96%)|1,715,523,380|exact retained package; verify next|
-|40%|R16 seed1501/raw-scale rebuild|not yet measured|not yet measured|distinct from old submissions; build/compare first|
+|10%|R41 hidden8, R43 `a_hidden`|230/560 (41.07%)|847,700,737|owner reports upload/eval success|
+|20%|R42 tile-weight, R43 `b_tile`|515/560 (91.96%)|1,715,523,380|owner reports upload/eval success|
+|40%|Exact Week2 R18 nested-tail|R23 historical91.8%|original3,359,426,040; new container pending|lossless repackage, then official eval.sh|
 
 The complete-file conservative ceilings are864,000,000 /1,728,000,000 /
 3,456,000,000B. The course's actual size_frac determines classification;
 the verifier rejects any overshoot, not just rounded display percentages.
 A main alone does not prove superiority to CE; its stronger R43 GSM transfer
-supports selection. B tile wins main but not every panel. C historical R16
-93.2% became91.8% in R23; Week2 R18 tied that main and won holdout60.3% vs52.4%.
-No claim that the newly rebuilt C is already better. See the shortlist and
-R43 analysis for population and sampling caveats.
+supports selection. B tile wins main but not every panel. C now reuses the
+Week2 R18 model: R23 main91.8%, holdout60.3%; R27 reset91.6%. It is a known
+submission, not an established universally best C. The old 94.6% maximum is
+not a current-policy promise. Repack changes the file format, not the decoded
+BF16 text weights. No new training, calibration or bake-off is requested.
 
 ## Normal Pandu commands
 
 Use one free physical GPU for each evaluator. These commands do not mutate eai.
 The official evaluator builds a separate disposable uv environment, as before.
+The following A/B block has already succeeded per the owner; **do not rerun it**
+just because C changed. It is retained here as an operational record.
 
 ```bash
 cd ~/projects/eai-math-kislay
@@ -57,22 +65,22 @@ code repository, not our offline decoder. Never paste credentials in chat.
 TAs use their own authorized repository access. Their offline compute node
 needs only downloaded code and the self-contained HF checkpoint.
 
-Build and compare the distinct C on a free GPU (replace3 as needed):
+For C, repackage the exact retained Week2 artifact on CPU, then upload and run
+official verification on a free physical GPU (replace3 as needed):
 
 ```bash
-python scripts/219_prepare_midsem.py 40 --gpu 3
-python scripts/223_compare_midsem_c.py 3
-```
-
-The comparison is two sequential560-question evaluations under the same
-full-vocabulary TA-style local policy. It is not official certification.
-Send `experiments/midsem/runtime/c-comparison/comparison.json` before deciding
-whether to submit it. After selecting C:
-
-```bash
+git pull
+python scripts/219_prepare_midsem.py 40
 python scripts/221_upload_midsem.py 40
 python scripts/222_verify_midsem_eval.py 40 3
 ```
+
+The original3,359,426,040-byte artifact must match SHA256
+`fce48abc65e13f86308f6886417c640fb72ea6b48389818b75574221f5717dd0`.
+The repack checks every decoded BF16 text tensor against the original decoder
+before publication. Tokenizer/config assets come from the retained R14 source,
+not downloaded base weights. The original Week2 artifact/upload is untouched.
+The abandoned C comparison helper now refuses to run for this selection.
 
 Send `experiments/midsem/runtime/official-10.json`, `official-20.json` and
 eventually `official-40.json`. Do not mark a form verified on upload success
@@ -93,9 +101,9 @@ Each verification records the script hash, unchanged-script check and the
 established cu129 wheel source selection (avoids the PyPI CUDA13 runtime
 mismatch). Prompts, scoring, model loading and size calculation are not
 patched. A successful receipt is `PASS_OFFICIAL_RUNTIME`, with `verified`
-and `unmodified_official_eval_pass` true. No such receipt exists yet.
+and `unmodified_official_eval_pass` true. A/B success is owner-reported; C is pending.
 
-Local checks:76 codec/export/evaluator/round-regression tests pass. The official
+Local checks:78 codec/export/evaluator/round-regression tests pass. The official
 Week08 naming validator is also tested directly for all targets and rejected
 mismatches. These do not establish full-model CUDA compatibility or a hidden
 test score; Pandu verification remains required.

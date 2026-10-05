@@ -21,6 +21,9 @@ def module(path,name):
 
 
 def main():
+    selected=json.loads((ROOT/'submissions/midsem/selection.json').read_text())['40']
+    if selected['candidate'] != 'c_seed1501_raw':
+        raise SystemExit('C selection is now the exact Week2 model; no comparison is needed. Use scripts/219_prepare_midsem.py 40, then upload and scripts/222_verify_midsem_eval.py 40 GPU.')
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('gpu',type=int);a=p.parse_args()
     if a.gpu<0:p.error('Use a nonnegative physical GPU ID')
     os.chdir(ROOT)

@@ -107,13 +107,20 @@ def train_b(source, data, work, device):
 
 def train_c(source, data, work, device):
     import torch
-    sensitivity = work/'sensitivity.pt'; allocation = work/'allocation'; artifact = work/'c_seed1501_raw.pt'
+    sensitivity = work/'sensitivity.pt'; base = work/'base-allocation'
+    allocation = work/'tail-allocation'; artifact = work/'c_r18_tail.pt'; fisher = work/'tail-fisher.pt'
     invoke(load_script('30_capture_sensitivity'), ['--model', source, '--traces', data/'traces.jsonl',
         '--num-samples', 96, '--max-length', 4096, '--seed', 1501, '--position-region', 'sequence',
         '--completion-window', 512, '--device', device, '--out', sensitivity])
     invoke(load_script('33_build_block_adaptive_c'), ['--model', source, '--sensitivity-cache', sensitivity,
         '--objective', 'activation', '--budget', 3350000000, '--row-block', 64, '--group-size', 128,
-        '--device', device, '--report-only', '--out', allocation])
+        '--device', device, '--report-only', '--out', base])
+    invoke(load_script('51_capture_fisher_sensitivity'), ['--model', source, '--traces', data/'traces.jsonl',
+        '--num-samples', 32, '--max-length', 1024, '--seed', 1801, '--loss-region', 'tail',
+        '--tail-tokens', 128, '--device', device, '--out', fisher])
+    invoke(load_script('33_build_block_adaptive_c'), ['--model', source, '--sensitivity-cache', fisher,
+        '--objective', 'fisher', '--budget', 3359000000, '--row-block', 64, '--group-size', 128,
+        '--base-allocation', base/'block_adaptive_report.json', '--device', device, '--report-only', '--out', allocation])
     invoke(load_script('36_pack_block_adaptive_c'), ['--model', source, '--allocation-report',
         allocation/'block_adaptive_report.json', '--scale-normalization', 'none', '--out', artifact])
     return torch.load(artifact, map_location='cpu', weights_only=True)
@@ -166,9 +173,13 @@ def run(args):
             if not torch.equal(original[name].view(torch.int16), decode_entry(entry).view(torch.int16)):
                 raise ValueError(f'C decoder changed BF16 values: {name}')
         del original
+        if args.learned_artifact and args.learned_artifact.is_file():
+            from eaimath.week5_container import file_sha
+            payload['source_artifact_sha256'] = file_sha(args.learned_artifact)
+        print('C schema conversion PASS: all decoded BF16 text weights exactly preserved.', flush=True)
     else:
         payload = {k: raw[k] for k in ('format', 'entries', 'state_dict', 'aliases', 'keep_ids',
-                   'embedding_predictor', 'input_embedding_extension') if k in raw}
+                   'embedding_predictor', 'input_embedding_extension', 'source_artifact_sha256') if k in raw}
     report = write_container(payload, runtime_assets(source), out, target=target, candidate=selection['candidate'])
     report['mode'] = 'packaging_only' if args.learned_artifact else 'full_reproduction'
     report['official_verified'] = False

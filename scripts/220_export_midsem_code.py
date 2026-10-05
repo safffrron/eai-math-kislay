@@ -11,7 +11,8 @@ ROOT = Path(__file__).resolve().parents[1]
 TRAINING = ('09_brevity_sft', '07_make_checkpoint', '10_build_gptq', '14_pack_submission',
             '140_build_round35', '162_learn_round38_a', '170_train_round39_a',
             '178_train_round40_a', '195_train_round41', '188_eval_week5_budget',
-            '30_capture_sensitivity', '33_build_block_adaptive_c', '36_pack_block_adaptive_c')
+            '30_capture_sensitivity', '33_build_block_adaptive_c', '36_pack_block_adaptive_c',
+            '51_capture_fisher_sensitivity')
 
 
 def export(target, out):
@@ -62,6 +63,10 @@ def export(target, out):
 
 
 def readme(target, selection):
+    identity = ('This is the exact previously submitted Week02 R18 nested-tail model in a new offline container.\n'
+                'The preparation verifies the original SHA256 and exact decoded BF16 text-weight equivalence;\n'
+                'there is no new training or calibration for the submitted file. Official Week08 verification is still required.\n'
+                if target == 40 else '')
     dtype = {10: 'learned ternary MLP/GDN indices and eight-level attention indices with BF16 group centroids',
              20: 'packed GPTQ W3/W4 codes, protected higher-precision tensors and group scales',
              40: 'row-block mixed-width integer codes, FP16 group scales and BF16 protected tensors'}[target]
@@ -74,6 +79,7 @@ Do not mark the form verified until a successful receipt for these exact URLs ex
 Per the TA's 5 October clarification, verify with week 8 and submit these same Week08 URLs.
 The official eval.sh is not patched. The verifier records the compatible cu129 dependency source.
 Previous-week submissions are unchanged.
+{identity}
 
 Base dtype: **torch.bfloat16**. Compressed representation: **{dtype}**,
 stored losslessly in a self-contained uint8 safetensors container.

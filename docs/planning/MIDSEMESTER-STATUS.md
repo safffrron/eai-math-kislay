@@ -8,8 +8,9 @@ new experimental checkpoint or submission certification.
 **5 October update:** the owner has now authorized Midsem submission preparation.
 [Release operations](../operations/MIDSEM-SUBMISSION.md) supersede the old
 waiting-for-instructions action list below. A hidden8/B tile are selected;
-a distinct C rebuild awaits matched comparison. No new official-runtime pass,
-HF upload, or form receipt is claimed. Research remains paused.
+the owner reports their upload and official-runtime verification block succeeded.
+C now reuses exact Week2 R18 nested-tail in a new offline container, not a new
+experiment. C verification is pending; no form receipt supplied. Research remains paused.
 
 ## What we have now
 

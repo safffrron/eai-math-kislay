@@ -2,11 +2,14 @@
 
 **5 October 2026 submission preparation:** new releases use `25M2111/Week08/`
 per the latest 15:53 TA clarification; old Week01/02/05 trees stay frozen. Selected exact
-R43 packages: A hidden8 and B tile-weight. New C is a rebuild of the unsubmitted
-R16 seed1501/raw-scale recipe, requiring a fresh comparison with Week2 R18.
+R43 packages: A hidden8 and B tile-weight. Owner now reports the complete A/B
+upload/eval.sh block succeeded; exact receipts not pasted, no score invented.
+C selection changed to the **exact Week2 R18 nested-tail** artifact, repackaged
+without calibration/training and with all decoded BF16 text weights checked.
 See [operational commands/status](operations/MIDSEM-SUBMISSION.md). Scripts219–223
-prepare, export, upload, verify and compare; nothing is form-submitted or
-Pandu-verified yet. Current public eval.sh only accepts WeekNN; the TA explicitly
+prepare, export, upload and verify; the old C comparison is disabled. No form
+receipt supplied; C eval.sh pending. Verified A/B code remains unchanged.
+Current public eval.sh only accepts WeekNN; the TA explicitly
 authorizes verification with8 and submission of those same Week08 URLs. The
 proposed Midsem adapter has been removed; eval.sh will remain unchanged.
 The requested LaTeX technical reference is AI-generated internal learning
