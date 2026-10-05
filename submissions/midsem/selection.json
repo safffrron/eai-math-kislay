@@ -1,0 +1,30 @@
+{
+  "10": {
+    "candidate": "a_hidden",
+    "source": "checkpoints/r43/packages/a_hidden/model.safetensors",
+    "bytes": 847700737,
+    "sha256": "53291b40e522f6d4b4dd8f646a310049939cdb30c8ff0025712215c6dcba9105",
+    "ceiling": 864000000,
+    "status": "SELECTED_PENDING_OFFICIAL_EVAL",
+    "main_correct": 230,
+    "main_n": 560
+  },
+  "20": {
+    "candidate": "b_tile",
+    "source": "checkpoints/r43/packages/b_tile/model.safetensors",
+    "bytes": 1715523380,
+    "sha256": "84a9987de001bf622585e517764751a310d1f640f5a80587917b132cf8f64482",
+    "ceiling": 1728000000,
+    "status": "SELECTED_PENDING_OFFICIAL_EVAL",
+    "main_correct": 515,
+    "main_n": 560
+  },
+  "40": {
+    "candidate": "c_seed1501_raw",
+    "source": "checkpoints/midsem/packages/c_seed1501_raw/model.safetensors",
+    "ceiling": 3456000000,
+    "status": "REBUILD_AND_CURRENT_POLICY_EVALUATION_REQUIRED",
+    "historical_main_accuracy": 0.918,
+    "historical_note": "R23 matched historical policy; never submitted. Not a score for the rebuilt container. Week2 R18 tied main but beat this candidate on holdout."
+  }
+}

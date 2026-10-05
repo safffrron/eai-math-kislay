@@ -1,5 +1,18 @@
 # Handoff — R43 reviewed; research paused for mid-semester
 
+**5 October 2026 submission preparation:** new releases use `25M2111/Week08/`
+per the latest 15:53 TA clarification; old Week01/02/05 trees stay frozen. Selected exact
+R43 packages: A hidden8 and B tile-weight. New C is a rebuild of the unsubmitted
+R16 seed1501/raw-scale recipe, requiring a fresh comparison with Week2 R18.
+See [operational commands/status](operations/MIDSEM-SUBMISSION.md). Scripts219–223
+prepare, export, upload, verify and compare; nothing is form-submitted or
+Pandu-verified yet. Current public eval.sh only accepts WeekNN; the TA explicitly
+authorizes verification with8 and submission of those same Week08 URLs. The
+proposed Midsem adapter has been removed; eval.sh will remain unchanged.
+The requested LaTeX technical reference is AI-generated internal learning
+material, **not** the strictly no-AI course report. Do not place it in the
+submission GitHub/HF trees or represent paraphrasing it as policy compliance.
+
 **4 October 2026:** [analysis](../experiments/rounds/r43_accepted_discrete/ANALYSIS.md),
 [failure review](../experiments/rounds/r43_accepted_discrete/FAILURE-REVIEW.md),
 [retention/submission inventory](planning/MIDSEMESTER-STATUS.md).

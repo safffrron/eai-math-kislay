@@ -57,6 +57,7 @@ experiments/rounds/r43_accepted_discrete/runtime/
 experiments/weekly/**/selection-precommit.json
 experiments/weekly/**/evidence.json
 experiments/weekly/week05/runtime/
+experiments/midsem/runtime/
 hf_cache/
 
 # Editors / OS

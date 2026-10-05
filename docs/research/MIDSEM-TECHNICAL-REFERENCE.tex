@@ -1,0 +1,859 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,longtable,array,tabularx}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue]{hyperref}
+\usepackage{fancyhdr}
+\setlength{\headheight}{15pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{Qwen3.5 compression: internal technical reference}
+\fancyhead[R]{5 October 2026}
+\fancyfoot[L]{AI-generated learning material; not a course report}
+\fancyfoot[R]{\thepage}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setlength{\emergencystretch}{3em}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\src}[1]{\par{\small\textit{Repository evidence:} \path{#1}}\par}
+\newcommand{\method}[1]{\subsection{#1}}
+\title{Understanding Our Compression Experiments\\
+\large A technical learning reference through Round 43}
+\author{AI-generated for the project owner's private understanding}
+\date{5 October 2026}
+\begin{document}
+\maketitle
+
+\begin{center}
+\fbox{\begin{minipage}{0.9\linewidth}
+\textbf{Not the assessed report.} This document was generated with AI. The
+course explicitly prohibits AI use in the submitted report. Rewording these
+paragraphs, reusing these tables, or translating them into first-person prose
+does not automatically comply. Use this as an internal explanation of the
+existing research; keep the assessed report independent unless the instructor
+expressly permits this use. Do not upload this document to the submission
+GitHub or Hugging Face repositories.
+\end{minipage}}
+\end{center}
+
+\textbf{Scope.} This is a mechanism-level explanation, not a claim to reproduce
+every command from 43 rounds. It groups the work into five method families per
+bucket, preserves negative results, explains evaluation changes, and separates
+measured accuracy from prospective Track 2 implementation. Exact experiment
+records and code remain authoritative. Research is paused for midsemester;
+the new submission packages have not yet passed their Pandu verification runs.
+
+\tableofcontents
+\newpage
+
+\section{The project in one page}
+
+The task is to compress Qwen3.5-4B while retaining mathematical performance.
+Bucket A, B and C mean a checkpoint occupying at most approximately 10\%,
+20\% and 40\% of the specified reference size, respectively. They do not mean
+10\%, 20\% and 40\% of weights removed. The actual grader's size fraction is
+authoritative; a displayed 20.0\% rounded from 20.01\% is not eligible for B.
+
+The central empirical finding is that the three regimes need different
+strategies. C can preserve a comparatively healthy model by allocating bits
+carefully. B needs calibrated low-bit weights, selective protection and careful
+physical accounting. A loses basic coherence under extreme training-free
+compression and needed a learned representation plus model-level learning.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabularx}{\linewidth}{lrrX}
+\toprule
+Target & Conservative bytes & Current candidate & Meaning of the evidence\\
+\midrule
+A /10\% &864,000,000 &847,700,737 &R41 hidden8, replayed in R43: 230/560 main; stronger GSM transfer than the CE parent.\\
+B /20\% &1,728,000,000 &1,715,523,380 &R42 tile-weight, replayed in R43: 515/560 main; not best on every distribution.\\
+C /40\% &3,456,000,000 &Pending rebuild &New submission candidate is the unsubmitted R16 raw-scale recipe. Fresh comparison with Week2 R18 is pending.\\
+\bottomrule
+\end{tabularx}
+\caption{Present submission preparation, not three completed official verifications.
+Bytes are decimal bytes, not GiB. A/B sizes are complete self-contained files.}
+\end{table}
+
+There are three distinct deliverables in any compression experiment:
+\begin{enumerate}
+\item A representation that physically fits: weights, indices, scales,
+codebooks, residuals, selectors and necessary reconstruction assets all count.
+\item A decoder that reconstructs the intended model, offline and without
+silently loading missing reference weights.
+\item A model that actually solves unseen questions. Passing the first two
+conditions does not establish the third.
+\end{enumerate}
+\src{docs/planning/MIDSEMESTER-STATUS.md}
+\src{docs/operations/MIDSEM-SUBMISSION.md}
+
+\section{Architecture and notation}
+
+The inspected Qwen3.5-4B configuration is a dense hybrid text decoder: 32
+layers, hidden width 2560 and MLP intermediate width 9216. Twenty-four layers
+use linear attention/Gated DeltaNet and every fourth layer uses full attention.
+It should not be described as a sparse-MoE 4B model merely because some larger
+members of the family use MoE. The submission restores the multimodal class
+required by the evaluator; our retained compressed content is for text math,
+with unused vision tensors reconstructed as zero. It is not a vision-quality
+claim. See the upstream configuration in Reference~\ref{ref:qwen}.
+
+The recurring weight groups have different roles:
+\begin{itemize}
+\item \textbf{MLP:} large gate, up and down projections dominate many of the
+weight bytes. Quantizing them buys a large budget reduction.
+\item \textbf{GDN:} projections feed gates, a short convolution and recurrent
+state updates. Small local errors can alter later generation trajectories.
+\item \textbf{Full attention:} periodic attention layers provide another
+interaction mechanism; they need not tolerate the MLP's bit width.
+\item \textbf{Embeddings/output head:} the large vocabulary is expensive.
+Tying, selected rows and predictive reconstruction affect its storage cost.
+\end{itemize}
+
+The architecture motivates component-aware experiments, but does not prove
+that every failure is caused by recurrence. For example, wrong arithmetic,
+answer-format errors and truncated reasoning can have several causes.
+
+\subsection{The three compression layers}
+
+A simple grouped scalar quantizer approximates a weight by
+\[
+ \widehat w_{ij}=s_{g(i,j)}(q_{ij}-z_{g(i,j)}),\qquad
+ q_{ij}\in\{0,\ldots,2^b-1\}.
+\]
+Codes consume roughly $b$ bits per weight, plus scale/zero-point overhead.
+For learned codebooks the reconstruction becomes
+\[
+ \widehat w_{ij}=c_{g(i,j),z_{ij}},\qquad z_{ij}\in\{0,\ldots,K-1\}.
+\]
+The centers $c$ are learned numerical values, not necessarily $-1,0,1$.
+Three levels have an ideal code rate of $\log_2 3\approx1.585$ bits per weight;
+the implemented trit packing puts five ternary symbols in one byte, or 1.6
+bits before codebook and other overhead. This is not a claim of a 1.585-bit
+complete model.
+
+\textbf{Lossy quantization} changes the weights. \textbf{Bit packing} stores
+the chosen discrete representation densely. \textbf{Lossless coding} compresses
+that representation further without changing it. An exact codec round trip
+means recovery of the quantized model, not recovery of the original BF16 model.
+
+\src{src/eaimath/frontier38.py}
+\src{src/eaimath/pack.py}
+\src{src/eaimath/week5_container.py}
+
+\section{How to read the scores without misleading yourself}
+
+\subsection{Several evaluation eras exist}
+
+Early rounds commonly used 32,768 output tokens, greedy or repetition-penalty
+settings and, for some representations, a restricted generation vocabulary.
+Later rounds exposed non-exact replay and changed the measurement contract.
+Current R41--43 results use full vocabulary, BF16, thinking enabled,
+temperature 1, top-$p=.95$, top-$k=20$, presence penalty 1.5, repetition penalty
+1 and \textbf{32,000 tokens per question}. Research serving uses vLLM0.19.1;
+the course verification environment uses vLLM0.22.0+cu129. Neither an old gate
+percentage nor a successful local restoration is a substitute for that test.
+
+The main set has 560 questions and is heavily weighted toward MATH500. It has
+been used repeatedly, so it is a development-like comparison, not a permanently
+unseen test. Gates are small screening subsets, not additional independent
+evidence. Some hard panels changed from Omni to DeepMath, then to GSM-Symbolic.
+Their scores are not points on a single chronological accuracy curve.
+
+\subsection{Latest common panel}
+
+\begin{table}[ht]
+\centering\small
+\begin{tabularx}{\linewidth}{Xrrrr}
+\toprule
+R43 model & Main /560 & GSM mean & Formal /128 & Diagnostic /179\\
+\midrule
+A hidden8 &230 (41.07\%)&30.00\%&82 (64.06\%)&62 (34.64\%)\\
+A solution-CE &217 (38.75\%)&23.38\%&64 (50.00\%)&65 (36.31\%)\\
+A centers s768 &184 (32.86\%)&21.00\%&65 (50.78\%)&67 (37.43\%)\\
+A GDN codes s192 &169 (30.18\%)&13.25\%&25 (19.53\%)&50 (27.93\%)\\
+A MLP codes s192 &113 (20.18\%)&9.25\%&20 (15.62\%)&50 (27.93\%)\\
+\midrule
+B tile-weight &515 (91.96\%)&84.88\%&128 (100\%)&162 (90.50\%)\\
+B KL exchange &510 (91.07\%)&85.88\%&128 (100\%)&161 (89.94\%)\\
+B Week5 protect-down &503 (89.82\%)&85.38\%&127 (99.22\%)&167 (93.30\%)\\
+B whole-weight &501 (89.46\%)&84.62\%&128 (100\%)&162 (90.50\%)\\
+B KL+CE exchange &501 (89.46\%)&84.50\%&128 (100\%)&158 (88.27\%)\\
+\midrule
+BF16 short2500 teacher &522 (93.21\%)&92.88\%&127 (99.22\%)&173 (96.65\%)\\
+\bottomrule
+\end{tabularx}
+\caption{One comparable local panel, not official leaderboard results.
+GSM averages two seeds on the same 400 questions in 50 original families;
+800 responses are not 800 independent questions. Diagnostic179 is post-hoc,
+not a new sealed holdout. BF16 is not A/B-size eligible.}
+\end{table}
+
+For paired comparisons, count both models' correct answers on the same IDs.
+If the new model gains $g$ formerly wrong questions and loses $\ell$ formerly
+correct questions, its net gain is $g-\ell$, but the churn is $g+\ell$.
+A tie can hide large behavioral changes. Confidence intervals should respect
+repeated questions and question families. Most reported significance checks
+are exploratory and not corrected for the many comparisons made.
+
+Example: hidden8 gains 69 and loses 56 main questions relative to CE, a net
+13, with exploratory paired $p=.283$. Main alone is inconclusive. GSM adds
+53/800 correct responses, with a 50-family clustered difference of
+$+6.625$ percentage points, interval $[+2.625,+10.875]$. That transfer evidence,
+not simply the largest main score, motivates the current A choice.
+
+\src{experiments/rounds/r43_accepted_discrete/ANALYSIS.md}
+
+\section{Bucket A: five method families}
+
+\method{A1. Cold extreme quantization: scalar, sparse and vector codebooks}
+
+\textbf{Idea.} Reach the aggressive budget immediately by replacing most
+weights with a tiny alphabet, or storing a coarse base plus a few corrections.
+Early experiments included ternary/binary allocations, two-bit GPTQ controls,
+sparse residual variants and small vector-codebook representations.
+
+\textbf{What happened.} R11 screened twelve candidates: ten nominal A
+representations and two oversized calibrated two-bit controls. All scored
+0/12. For the A representations, parsing was zero. This was not only a
+termination failure: one vector-codebook candidate finished 11/12 responses
+but answered none correctly. In R14, locally trained GSQ ternary and binary
+representations still scored 0/12; the four-level control was larger than A
+and also answered none correctly.
+
+\textbf{Interpretation.} A low distortion or small file is not enough to keep
+the model in a useful autoregressive regime. This evidence rejects the tested
+initializations and recovery schedules, not every possible ternary network or
+all published vector quantization methods. The small gates also do not prove
+an exact zero population accuracy.
+
+\textbf{Track 2.} Fixed-width codes and small codebooks are compatible in
+principle with packed CUDA matrix operations or fused codebook lookup and
+multiply. Arbitrary vector codebooks and sparse exceptions require extra
+addressing and may reduce kernel efficiency. Learned ternary values with BF16
+activations do not automatically become an XNOR/popcount operation.
+\src{docs/checkpoints/CHECKPOINT-5.md}
+
+\method{A2. Rotations, learned butterfly transforms and sparse exceptions}
+
+\textbf{Idea.} Change the coordinate system before quantization so that a
+low-bit alphabet represents the important directions better. A butterfly
+transform composes sparse, structured mixing stages rather than storing a
+dense rotation. Alternatively, retain selected residual corrections where a
+coarse approximation makes its most consequential errors.
+
+\textbf{Evidence.} R26 tested an actual scalar control and four physical
+promotions of the butterfly/sparse premises. The representative held-out
+bridge showed approximately 42.85\% activation-MSE improvement for learned
+butterfly and 68.95\% for the best sparse residual comparison. Nevertheless,
+all five full models scored 0/12, parsed nothing and exhausted the 32,768-token
+budget. Both bridge numbers describe particular local comparisons, not a
+whole-model accuracy improvement or an equal-rate theorem.
+
+\textbf{Interpretation.} The local proxy was genuinely improved; the desired
+global behavior was not. Summing useful layerwise approximations need not
+preserve the recurrent trajectory of a severely compressed model. Repeating
+only the transform seed or exception count was therefore low priority.
+
+\textbf{Track 2.} Structured rotations can be implemented as staged GPU
+mixing, and a sparse correction can be fused or executed as a second branch.
+However, transform work, irregular gathers and residual metadata are real
+costs. A speed benefit requires the savings in the main low-bit multiplication
+to exceed those costs; it was not measured here.
+\src{docs/research/TECHNIQUE-RETROSPECTIVE.md}
+
+\method{A3. Learn the actual deployed codebooks, then distill the model}
+
+\textbf{Idea.} Instead of asking a cold quantizer to preserve reasoning,
+train the compressed representation itself. R38 used three-level codebooks
+for eligible MLP/GDN projections, eight-level codebooks for full attention,
+and group size512. Small protected tensors and embeddings remain separately
+accounted. Codes and BF16 centers are exported, rather than retaining an
+uncharged dense master model as the deployed artifact.
+
+The direct schedule used the low-rate representation across model-wide sweeps;
+the progressive schedule changed its representation over stages. Local
+distillation was followed by global codebook refinement. A generic teacher
+distribution objective is
+\[
+ \mathcal L_{\rm KD}=\frac1{|P|}\sum_{t\in P}
+ D_{\rm KL}\!\left(p_T(\cdot\mid x_{\le t})\,\|\,
+ p_S(\cdot\mid x_{\le t})\right).
+\]
+The concrete scripts specify which positions and vocabulary are used;
+``KD'' alone is not a full experimental description.
+
+\textbf{Results.} R38's direct-plus-global model became a coherent but weak
+reference: the R39 matched numeric audit scored 50/300 and47/300. R39 long-KD
+scored67/300 and68/300, a mean22.50\%. The two runs share questions and must
+not be treated as600 independent examples. This was a meaningful advance
+from universal cold-start failure, not yet strong reasoning preservation.
+The selected Week5 A was this long-KD model. Its reported official score was
+zero, despite later nonzero local replays; the supplied feedback does not
+establish why. It would be wrong to invent a decoder failure or to equate the
+external zero with the matched local accuracy.
+
+\textbf{Track 2.} Training changes the codebook contents, not the basic
+inference operation. A kernel can decode small groups into registers/shared
+memory while multiplying, avoiding a persistent dense weight copy. The teacher,
+optimizer and distillation loss are absent at inference. Runtime centroids,
+indices and any embedding reconstruction state must still be counted.
+\src{docs/planning/CANDIDATE-SHORTLIST.md}
+\src{src/eaimath/frontier38.py}
+
+\method{A4. Complete solutions and hidden-state transfer: current preference}
+
+\textbf{Idea.} Improve the data and the object being preserved. Short prefixes
+can teach a plausible beginning without teaching how to finish a derivation.
+R40 added diverse verified solutions and compared token-distribution learning
+with solution CE and hidden-state learning. R41 continued the retained
+solution-CE model and included a hidden-state cosine term.
+
+For R41 hidden8, the implemented objective is
+\[
+ \mathcal L=\mathcal L_{\rm KL}+0.5\mathcal L_{\rm CE}
+   +0.1\left(1-\cos(h_S,h_T)\right).
+\]
+The hidden states come from the final language normalization at sampled
+completion positions. CE is applied only when the encoded solution is
+complete within the context limit. The label \textbf{hidden8 means an8192-token
+training context}, not a rank-8 LoRA adapter. This A arm learns existing
+centroids with fixed assignments; no extra hidden-state network is deployed.
+
+\textbf{Causal caution.} R40 CE obtained38.83\% on its numeric DeepMath audit
+versus22.17\% for the long-KD parent. But the later missing control, plain
+diverse KD, obtained36.67\%. Much of the gain could therefore come from the
+new data/horizon rather than CE specifically. Do not attribute the full gain
+to a single term of the objective.
+
+\textbf{Current evidence.} R43 hidden8 scores41.07\% main,30.00\% GSM and64.06\%
+formal, versus38.75\%,23.38\% and50.00\% for CE. Across R41/R42/R43, main
+counts hidden8/CE were231/232,215/222 and230/217. Hidden8 is the preferred
+current submission candidate because of broader latest transfer support,
+not because it wins every repeated run. Its complete package is847,700,737B.
+
+\textbf{Track 2.} Same packed codebook inference as A3. Hidden-state matching
+is a training-only cost. Do not claim an inference speedup from using a
+shorter training context or from the hidden loss itself.
+\src{scripts/195_train_round41.py}
+\src{experiments/rounds/r41_solution_transfer/ANALYSIS.md}
+\src{experiments/rounds/r43_accepted_discrete/ANALYSIS.md}
+
+\method{A5. Movable assignments, constraints and accepted discrete updates}
+
+\textbf{Idea.} Fixed assignments may limit capacity: learning center values
+cannot change which weights share a center. R42 therefore compared fixed
+and movable codes, with and without a verified-constraint objective. R43
+instead proposed discrete edits with local acceptance checks, inspired by
+discrete/continuous optimization ideas but not a faithful PV-Tuning replication
+(Reference~\ref{ref:pv}).
+
+\begin{table}[ht]\centering\small
+\begin{tabular}{lrrr}
+\toprule
+R42 A treatment &Main /560 &DeepMath mean &Formal /128\\
+\midrule
+Unchanged CE parent &222&41.21\%&73\\
+Fixed centers continuation &210&32.23\%&56\\
+Fixed + constraints &222&36.13\%&67\\
+Movable codes &1&2.73\%&1\\
+Movable + constraints &1&0.98\%&0\\
+\bottomrule
+\end{tabular}
+\caption{Matched R42 panel; its DeepMath population is not R43 GSM.}
+\end{table}
+
+Real assignment motion occurred, so ``the weights never changed'' is not an
+adequate explanation. The movable arms' validation losses rose strongly
+before export, consistent with optimization damage. For the fixed arms,
+validation improved but generation regressed: a different failure mode.
+
+In R43, accepting edits on a few rotating probe examples prevented the same
+catastrophic collapse but did not establish transfer. Center learning reduced
+validation loss about10.4\%, yet main fell217 to184. Wrong truncated answers
+fell53 to14 while finished parsed mistakes rose289 to357. Faster, cleaner
+answers can still contain worse mathematics. The probe rule guarantees only
+its tested local condition, not non-increasing loss on every other example or
+correct long-horizon generation.
+
+\textbf{Track 2.} Accepted assignment edits leave the same compact inference
+format. The acceptance machinery is training-only. Algorithmic failure here
+is about accuracy, not lack of a conceivable GPU implementation.
+\src{experiments/rounds/r42_constraint_codes/ANALYSIS.md}
+\src{experiments/rounds/r43_accepted_discrete/ANALYSIS.md}
+
+\section{Bucket B: five method families}
+
+\method{B1. Calibrated mixed-precision GPTQ}
+
+\textbf{Idea.} Choose different bit widths for different components and use
+calibration activations to decide low-bit weights, rather than rounding all
+matrices identically. GPTQ is an established post-training quantization method
+(Reference~\ref{ref:gptq}); the project's contribution is the measured recipe
+and its combination with storage and adaptation, not invention of GPTQ.
+
+The shorthand \code{m3l4a8e8} means MLP3-bit, linear-attention4-bit,
+full-attention8-bit and embedding8-bit treatment, with protected tensors and
+metadata handled separately. The old R13 physical artifact occupied
+1,626,481,790B and scored87.9\% on its historical560-question protocol. This
+was the Week1 B model. That old score must not be put next to R43's full-vocab
+temperature-one result as if only weights changed.
+
+Very low-bit calibration controls failed in A, while healthier mixed widths
+worked in B. Raising bits indiscriminately was not a universal improvement:
+more attention precision or expanded input vocabulary could exceed the budget
+or reduce accuracy under the tested allocation. Uniform INT8 is not a sufficient
+standalone route to a20\% BF16 size target: before overhead, eight bits versus
+sixteen already imply about50\% for the affected parameters. We do not invent
+an INT8 math score where the current evidence does not provide one.
+
+\textbf{Track 2.} Packed weight-only kernels can load fewer weight bytes and
+dequantize groups close to their use. W3 may need specialized packing rather
+than a stock tensor-core mode; W4/W8 have different practical support. The
+benefit depends on shape, batch size, memory bandwidth and unpack overhead.
+\src{docs/checkpoints/CHECKPOINT-5.md}
+\src{scripts/10_build_gptq.py}
+
+\method{B2. Vocabulary representation plus exact lossless coding}
+
+\textbf{Idea.} Preserve important embedding rows explicitly, and predict
+other rows using compact token-string side information. The historical
+predictor used701,760B and a held-out cosine near1.000000 with relative
+RMSE0.000557. That is an embedding-reconstruction metric, not model accuracy.
+The same prediction idea also helps the learned A representation.
+
+Early experiments sometimes constrained generation to a selected vocabulary.
+The current offline submission restores the \textbf{full vocabulary}: explicit
+rows and predicted rows produce a conventional HF model, with no research-only
+output mask. Different vocabulary policies are a major reason not to merge
+old and new score tables.
+
+\textbf{Lossless layer.} R13 used zlib savings of164,461,394B to make a
+healthier body allocation physically affordable. Later work tried alternative
+entropy/container formats. Yes, we already tried the principle of ``zip after
+lossy compression.'' It can exploit nonuniform codes or repeated metadata,
+but recompressing a well-compressed stream does not promise another large
+gain. R37's outer-codec sweep saved only about3.98MB. In R41 the exact measured
+container still left x\_gdn68,857,816B above the20\% ceiling; no speculative
+second ZIP pass should be counted as available budget.
+
+\textbf{Track 2.} File entropy coding itself is not a CUDA matrix-multiplication
+speedup. A defensible design decodes that outer stream at load time into a
+packed low-bit runtime representation, then uses compressed-weight kernels.
+Predictive embeddings may be reconstructed once or selectively, with costs
+and memory accounted. If everything is expanded permanently to BF16, the
+serving path does not achieve the checkpoint's compression ratio in VRAM.
+\src{src/eaimath/embedding_predictor.py}
+\src{src/eaimath/week5_restore.py}
+\src{experiments/rounds/r41_solution_transfer/ANALYSIS.md}
+
+\method{B3. Post-quantization adapters and behavioral recovery}
+
+\textbf{Idea.} Add a small learned residual to repair a compressed model:
+$\widehat W x+BAx$. Experiments varied ranks, attention/GDN versus MLP targets,
+KL/JSD-like teacher losses, sequence regions, preference signals and hard/anchor
+data mixtures. Adapter factors must be charged when they are part of the
+submitted representation. Merging into BF16 for evaluation is a runtime path,
+not a license to omit the factors from the compressed model.
+
+\textbf{Evidence.} R18's JSD rank8 model was submitted for Week2. It initially
+appeared stronger than R13, but the R27 reset reversed the frozen ordering:
+R13 approximately88.0\%, R18 approximately85.2\%. Same-request B replays were
+also unstable before the later harness fix. Historical maxima therefore do
+not establish a robust adapter advantage.
+
+Later negative results were more informative. In R41, uniform and balanced
+recovery had enough hard examples, and validation losses improved roughly24\%.
+Nevertheless main was492/560 and498/560 versus505/560 for the matched Week5
+control. Earlier one-pair preference experiments were underpowered and should
+not be cited as refuting DPO/SimPO broadly. Objective fit, data adequacy and
+deployment correctness are separate issues.
+
+\textbf{Track 2.} Low-rank additions can run as two small matrix products
+alongside the packed base or in a fused kernel. Their extra compute and factor
+storage can erode speed/memory gains. Teacher losses do not execute at
+inference. No measured speedup was established for these adapters.
+\src{docs/research/TECHNIQUE-RETROSPECTIVE.md}
+\src{experiments/rounds/r41_solution_transfer/ANALYSIS.md}
+
+\method{B4. Learned rounding and architecture-aware crossover}
+
+\textbf{Idea.} AutoRound adjusts rounding decisions using calibration
+reconstruction (Reference~\ref{ref:autoround}). Rather than adopt all changes,
+the project spliced exact entries by component or depth between a GPTQ parent
+and an AutoRound-treated model. The GDN-only variant, x\_gdn, isolates a coherent
+architectural region rather than making unrelated per-weight choices.
+
+\textbf{Evidence.} R36's early-depth nominee looked favorable on reused
+metrics but lost the new RIMO audit129/335 to149/335. GDN-only remained a
+plausible missed contender; R37's preplanned audits then favored it under
+neutral-temperature-one evaluation. Policy changes affected ordering: it was
+not superior on every sampler or dataset. By R41, x\_gdn was512/560 main
+against505/560 for Week5, but its complete package was1,796,857,816B and
+therefore \textbf{not B-eligible under the current ceiling}.
+
+This is why a high research score and an eligible submission frontier can
+diverge. The subsequent problem was to preserve x\_gdn-like behavior while
+removing enough bytes, not to relabel an oversized artifact as20\%.
+
+\textbf{Track 2.} Crossover adds no inference branch: it chooses which already
+quantized tensor is stored. The runtime still uses the resulting packed
+matrix formats. Different components can dispatch different kernels; the
+choice itself is not a runtime search.
+\src{docs/research/QWEN35-ROUND36-ARCHITECTURE-NOTE.md}
+\src{experiments/rounds/r41_solution_transfer/ANALYSIS.md}
+
+\method{B5. Strict physical budgeting: whole matrices, tiles and exchanges}
+
+\textbf{Idea.} Spend a limited physical byte budget where it does least
+damage. R42 built cheaper derivatives of x\_gdn by replacing selected MLP
+weights with the lower-bit source. Whole-weight chooses entire matrices;
+tile-weight uses256-output-row tiles. A sorted weight-error-per-saving proxy
+or activation-weighted counterpart proposes substitutions, with protected
+regions and the actual container size controlling the final result.
+
+The general constrained allocation is
+\[
+ \min_{q_1,\ldots,q_m}\sum_j D_j(q_j)
+ \quad\text{subject to}\quad B_{\rm actual}(q_1,\ldots,q_m)\le B_{\max}.
+\]
+Entropy makes $B_{\rm actual}$ more complicated than a pure sum of nominal
+bit widths. R43 exchanged upgrades and downgrades using measured losses and
+actual-size checks, rather than assuming every nominally equal swap is free.
+
+\textbf{Evidence.} R42 whole-weight won that main run515/560, versus tile508
+and Week5 507. In R43 the order changed: tile515, whole501, Week5 503. R43's
+new KL exchange scored510 and slightly led GSM; tile led main. Tile's main
+net gain over Week5 was22 gains/10 losses, and decomposed as MATH500+13,
+AIME25 unchanged and HMMT$-1$. Its GSM difference was$-0.5$pp with an interval
+crossing zero. Select tile for the stated main-priority submission policy,
+not because it is an established winner on every hidden math distribution.
+
+\textbf{Track 2.} Group rows by bit width and run corresponding packed
+kernels, writing each result to its original row positions. Tile-level
+selectors are stored and charged. More granular tiles improve allocation
+flexibility but can fragment work, increase launches and impair locality.
+The256-row B tiles are not the64-row C allocation blocks.
+\src{src/eaimath/frontier42.py}
+\src{experiments/rounds/r42_constraint_codes/ANALYSIS.md}
+\src{experiments/rounds/r43_accepted_discrete/ANALYSIS.md}
+
+\section{Bucket C: five method families}
+
+\method{C1. Short-solution source adaptation and a fixed mixed-bit recipe}
+
+\textbf{Idea.} Adapt the BF16 source to verified shorter solutions before
+compression. The retained short2500 run used229 examples and15 optimizer
+steps. It is a learned source prior, not a runtime rule that stops all answers
+at2500 tokens. The normal evaluation output budget remains much larger.
+
+R12's short2500 C recipe \code{m5l6a8e4} scored91.6\% on the historical560
+panel, versus the recorded prior90.5\%. Balanced6000 and other source/transform
+variants did not establish a stronger general choice. Shorter reasoning can
+reduce truncation, but fewer generated tokens are only useful when correctness
+survives. The same source became the parent for much of the later A/B work.
+
+\textbf{Track 2.} SFT is performed once and merged; it adds no runtime adapter
+to the chosen source. Fewer output tokens could reduce end-to-end work on a
+matched evaluation, but that is distinct from a compressed CUDA kernel speedup.
+The fixed mixed-bit weights provide the prospective kernel route.
+\src{docs/checkpoints/CHECKPOINT-5.md}
+\src{scripts/09_brevity_sft.py}
+
+\method{C2. Rate--distortion allocation with weight or activation importance}
+
+\textbf{Idea.} Test possible widths for a tensor and choose a budgeted
+combination. Plain weight error treats input directions equally. Activation
+weighting estimates how much error occurs in frequently used input directions:
+\[
+ D(W,\widehat W)\approx\sum_{i,j}(W_{ij}-\widehat W_{ij})^2
+     \mathbb E[x_j^2].
+\]
+This diagonal approximation avoids a full covariance matrix but misses
+cross-feature correlations and downstream compensation.
+
+On the short2500 source, R13 activation allocation scored92.3\% versus91.4\%
+for weight allocation. On the original source, activation scored90.2\%
+versus weight90.7\%. The interaction matters: ``activation always beats
+weight error'' is not supported. Nor does a lower allocation objective prove
+better mathematical reasoning.
+
+\textbf{Track 2.} Tensor-level mixed precision permits a straightforward
+kernel choice per layer. Calibration statistics and the allocator are not
+needed at inference; only chosen packed weights and their metadata are used.
+\src{docs/checkpoints/CHECKPOINT-5.md}
+
+\method{C3. Block64 allocation: the Week1 C design}
+
+\textbf{Idea.} A whole matrix need not have one width. Partition its output
+rows into blocks, compare candidate widths for each block and allocate bytes
+using the calibration objective. Block64 assigns a width per64 output rows;
+the group size for quantization inside the block is a separate concept.
+
+\begin{table}[ht]\centering\small
+\begin{tabular}{rrrr}
+\toprule
+R14 block rows &Selector bytes &Allocation bytes &Historical main\\
+\midrule
+64 &17,664&3,349,966,080&92.9\%\\
+16 &70,656&3,349,992,448&92.5\%\\
+4 &282,624&3,349,999,616&92.1\%\\
+\bottomrule
+\end{tabular}
+\caption{Historical R14 allocation measurements. These are not the current
+Midsem self-contained HF file sizes or a fresh TA-policy comparison.}
+\end{table}
+
+Making blocks finer increases flexibility but also increases metadata and
+the number of decisions estimated from limited calibration data. The observed
+ordering favored64, but does not causally prove overfitting or a universal
+optimal block size. This was the Week1 C design, not a newly invented category
+of quantization.
+
+\textbf{Track 2.} Group equal-width row blocks for coalesced packed-weight
+execution; dispatch by width and restore row order. Selector overhead and
+small-fragment inefficiency must be included. Mixed widths are not magically
+supported by a single stock INT4 kernel.
+\src{docs/weekly/WEEKLY-CHECKPOINT-1.md}
+\src{scripts/33_build_block_adaptive_c.py}
+
+\method{C4. Calibration robustness and physical scale storage}
+
+\textbf{Idea.} Test whether block64 generalizes across calibration seeds,
+larger trace sets and scale encodings. R15 compared sequence, consensus and
+boundary statistics. R16 explicitly packed physical artifacts and compared
+ordinary FP16 scales against power-of-two normalization.
+
+\textbf{Evidence.} The R15 seed1501/1502 allocations scored93.0\%/92.7\%;
+the sequence consensus block64 scored92.0\%, and boundary blend91.2\%.
+More calibration or blended signals did not monotonically help. R16 raw-scale
+physical C scored93.2\% historically, versus92.3\% for the power-of-two
+alternative. Changing scale storage can change the deployed BF16 weights:
+a simulated allocation is not sufficient proof of a physically packed model's
+accuracy.
+
+The distinct C proposed for Midsem is a rebuild of R16's seed1501/raw-scale
+recipe. In R23 its historical matched main was91.8\%, tied with Week2 R18,
+but holdout was52.4\% versus60.3\%. It is reasonable to test as an unsubmitted
+alternative, not to announce it as already superior. New container conversion
+must preserve every decoded BF16 text tensor, then be evaluated again.
+
+\textbf{Track 2.} FP16 scales can be read and applied inside the kernel.
+Power-of-two scales permit different arithmetic implementations, but this
+experiment did not demonstrate their practical speed or accuracy advantage.
+Both need scale bytes and conversion overhead counted.
+\src{docs/planning/CANDIDATE-SHORTLIST.md}
+\src{scripts/run_round16.sh}
+
+\method{C5. Fisher-weighted and nested precision enhancement}
+
+\textbf{Idea.} Use output-gradient importance, sometimes focused on answer
+tails, to prioritize extra precision. A diagonal Fisher-like score multiplies
+weight error by input activity and output sensitivity. Nested allocation
+retains or increases the parent's block widths instead of globally reshuffling
+all precision; it is a constrained enhancement, not a new free residual model.
+
+R17's physical Fisher variants did not beat the R16 reference: historical
+main ranged91.2--92.5\% for the reported Fisher treatments. R18's answer-tail
+nested artifact reached94.6\% historically and became Week2 C. But R23
+measured91.8\%, and the R27 reset91.6\%. Later tail/consensus/EOS recipes did
+not reliably reproduce the94.6\% maximum. Preserve the exact useful artifact
+without claiming that its allocator is a universally better rule.
+
+\textbf{Track 2.} Fisher statistics affect offline allocation only. The
+resulting model uses the same packed row-block kernel strategy as C3.
+Nested allocation adds no sequential ``base then enhancement'' network if
+the final chosen codes directly encode each block. No empirical kernel
+benchmark was performed.
+\src{docs/research/TECHNIQUE-RETROSPECTIVE.md}
+\src{docs/weekly/WEEKLY-CHECKPOINT-2.md}
+
+\section{Track 2: what we can justify, and what we cannot}
+
+Track1 checkpoint bytes, Track2 realizability and Track2+ measured CUDA speed
+are different claims. The course permits a principle-level CUDA explanation
+for Track2. The existing official path decompresses to ordinary BF16; passing
+it shows compatibility and model behavior, not packed-runtime memory or speed.
+
+\begin{longtable}{p{0.20\linewidth}p{0.37\linewidth}p{0.34\linewidth}}
+\toprule
+Method family &Plausible CUDA route &Qualification\\
+\midrule\endhead
+Grouped scalar/GPTQ &Load packed weights; unpack and scale within tiled GEMM/GEMV. &Less weight traffic can help bandwidth-bound decode. Unpacking, width support and shape matter.\\
+Learned centroids &Decode small codebooks per group in registers/shared memory, fused with multiply. &Arbitrary centers with BF16 activations are not automatically binary arithmetic. Group metadata remains.\\
+Mixed rows/blocks &Batch equal-width tiles; execute kernels by format and scatter rows back. &Selectors, irregular shapes, launch count and locality can offset savings.\\
+Low-rank residuals &Compressed base plus two low-rank products, potentially fused. &Additional factor bytes and work; no guarantee that larger rank pays for itself.\\
+Structured sparsity &Use a supported sparse layout with sparse tensor-core or gather-based kernels. &Our arbitrary exceptions are not automatically hardware2:4 sparsity. Negative accuracy results still matter.\\
+Butterfly/rotation &Structured staged mixing plus low-bit product, with possible fusion. &Transform overhead must be amortized; merely storing a transform proves no speedup.\\
+Predictive embeddings &Reconstruct rows once or on demand; cache requested rows. &Large reconstructed caches can consume the saved memory. Original full-vocab semantics must survive.\\
+Entropy/ZIP container &Decode at load time to the packed runtime format. &A storage optimization, not by itself a faster matrix multiplication.\\
+SFT/KD/Fisher selection &No teacher or allocator at inference; use the learned compact weights. &Training improvement supports accuracy, while the underlying representation supplies the CUDA case.\\
+\bottomrule
+\end{longtable}
+
+For memory-bound decoding, a rough intuition is
+\[
+ t_{\rm weights}\gtrsim
+ \frac{\text{weight bytes actually transferred per decoding step}}
+      {\text{effective memory bandwidth}}.
+\]
+This is not a latency model for the whole system. KV cache, GDN state,
+activations, embedding buffers, batch size and compute also matter. If weights
+are unpacked into global-memory BF16 before every multiplication, the extra
+traffic may eliminate the intended advantage. A useful future Track2+ test
+would benchmark identical shapes, precision semantics and batch/context
+conditions, reporting kernel time, end-to-end time and peak allocated memory.
+
+For the current selections: A uses codebook lookup; B uses calibrated mixed
+GPTQ/tile formats; C uses grouped row-block formats. These are plausible
+Track2 submissions under the supplied in-principle rule, \textbf{not measured
+10\%/20\%/40\% inference-memory implementations}. Final acceptance remains
+the TA's determination.
+
+\section{Why the frontier appeared stuck}
+
+\subsection{A repeated local proxy was being mistaken for the objective}
+Weight MSE, activation MSE, validation KL and finished-response rate each
+measure something useful, but none equals math accuracy. R26 improved local
+activation error while coherence stayed zero. R43 center learning reduced
+validation loss while finished wrong answers increased. These are direct
+examples of proxy improvement without the desired deployment outcome.
+
+\subsection{Measurement and accounting changed the answer}
+Before the reset, identical B requests could change response strings and
+correctness. Later tests isolated a serving configuration yielding exact
+greedy replay. Temperature-one generation still requires matched controls and
+appropriate repeated-seed analysis. Historical improvements smaller than the
+observed replay variation deserve weaker conclusions.
+
+The size denominator also changed interpretation. Historical full-HF research
+budgets permitted models later rejected by the TA's text-only denominator.
+R34 and x\_gdn were useful research references but needed cheaper derivatives.
+Byte accounting was a genuine restriction, not an irrelevant implementation
+detail; it determined which accuracy points were actually eligible.
+
+\subsection{The development population hid the hard problem}
+MATH500 dominates main560. In R43, B tile's entire positive main net came from
+MATH500, with no AIME gain and a HMMT loss. Early failure-repair data sometimes
+contained only a few genuine negatives; one preference split left a single
+training pair. Those experiments cannot close broad published method classes.
+Later larger hard pools removed that particular shortage, but not the mismatch
+between teacher-forced objectives and free-running reasoning.
+
+\subsection{Failure inspection changed the interpretation}
+R42's DeepMath question audit flagged77/256 rows for semantic, premise or
+answer-contract concerns. Some yes/no questions had numeric expected labels.
+The historical scores were not silently corrected. The179 unflagged rows
+were retained as a post-hoc diagnostic, not relabeled as a pristine holdout.
+Clean formal probes and project-fresh GSM supplied additional evidence.
+
+Useful failure categories are: budget exhausted; no parsable final answer;
+finished but mathematically wrong; and possible question/verifier mismatch.
+Within mathematical failures, inspect premise preservation, arithmetic,
+recurrence/state updates, composition and unsupported final conclusions.
+Examples help generate hypotheses; a handful of excerpts cannot estimate a
+population cause fraction or justify correcting only favored candidates.
+
+\subsection{We have not exhausted mathematics or all compression research}
+A hidden8 gets30\% GSM while the teacher gets92.88\%; there is enormous
+remaining headroom. B formal128 is essentially saturated, but B GSM remains
+below the teacher. We have closed many \emph{specific recipes} under their
+tested settings, not proved impossibility of extreme compression or superiority
+to all papers. Publication comparisons would require matched models, true
+physical budgets, datasets, samplers and implementation effort. Project-native
+combinations and engineering improvements are not automatically novel algorithms.
+\src{docs/research/POST-R40-GLOBAL-RETROSPECTIVE.md}
+\src{experiments/rounds/r43_accepted_discrete/FAILURE-REVIEW.md}
+
+\section{Submissions, provenance and the next operational step}
+
+\begin{table}[ht]\centering\small
+\begin{tabularx}{\linewidth}{llX}
+\toprule
+Release &Target &What was actually selected\\
+\midrule
+Week1 &20\% &R13 mixed GPTQ body with predictive embeddings and lossless packing.\\
+Week1 &40\% &R14 short2500 block64 activation allocation.\\
+Week2 &20\% &R18 grouped-JSD rank8 residual over the R13 base.\\
+Week2 &40\% &R18 nested answer-tail allocation.\\
+Week5 &10\% &R39 long-KD, not the later solution-CE or hidden8 models.\\
+Week5 &20\% &Budgeted protect-down; not oversized AutoRound/x\_gdn.\\
+Midsem preparation &10\% /20\% &Exact retained R43 hidden8/tile-weight packages; verification pending.\\
+Midsem preparation &40\% &Distinct R16 recipe rebuild; comparison and verification pending.\\
+\bottomrule
+\end{tabularx}
+\caption{Submission identity is separate from later research replays/repackages.
+Old weekly releases must remain immutable.}
+\end{table}
+
+Reported leaderboard values are scores out of10, not automatically accuracy
+percentages. The user reported Week1 5.377 and Week2 6.4 in B/C, and Week5
+A0/B6.4. We do not reverse-engineer hidden correct counts from those values
+or infer wrongdoing from competitors' scores.
+
+For Midsem, the TA's latest reply on5 October at15:53 explicitly permits
+verification with week8 and submission using those same \textbf{Week08} URLs.
+This supersedes the earlier Midsem-naming instruction. The proposed naming
+adapter was removed before publication. The prepared wrapper runs unchanged
+official eval.sh with week8 and discloses the compatible cu129 wheel source.
+Name validation, model loading, score computation and size classification are
+not patched. Actual Pandu verification is still pending.
+
+The next evidence needed is operational: actual uploaded file hashes, fresh
+official-runtime receipts, and the matched C comparison. A successful tiny
+sample is integration evidence, not proof of hidden-test superiority. No new
+model result is claimed by preparing code, and no form is submitted by these
+scripts. The report-writing task remains separate and subject to the strict
+no-AI rule stated on page1 of this reference.
+
+\section{Source map for independent checking}
+
+All project paths are relative to the research repository. These are the
+records to read when checking a claim, not replacements for original code
+or generation logs. Some historical documents contain superseded decisions;
+their dated updates and matched panels must be retained together.
+
+\begin{longtable}{p{0.27\linewidth}p{0.66\linewidth}}
+\toprule
+Question &Primary project record\\\midrule\endhead
+Current contenders &\path{docs/planning/CANDIDATE-SHORTLIST.md}\\
+Current exact packages &\path{docs/planning/MIDSEMESTER-STATUS.md}\\
+Midsem commands/status &\path{docs/operations/MIDSEM-SUBMISSION.md}\\
+Early A/B/C mechanisms &\path{docs/checkpoints/CHECKPOINT-5.md}\\
+Prior submissions &\path{docs/weekly/WEEKLY-CHECKPOINT-1.md}; \path{docs/weekly/WEEKLY-CHECKPOINT-2.md}\\
+R1--37 synthesis &\path{docs/research/TECHNIQUE-RETROSPECTIVE.md}\\
+R40 broader interpretation &\path{docs/research/POST-R40-GLOBAL-RETROSPECTIVE.md}\\
+Architecture consequences &\path{docs/research/QWEN35-ROUND36-ARCHITECTURE-NOTE.md}\\
+R41 evidence &\path{experiments/rounds/r41_solution_transfer/ANALYSIS.md}\\
+R42 evidence &\path{experiments/rounds/r42_constraint_codes/ANALYSIS.md}\\
+R43 results/failures &\path{experiments/rounds/r43_accepted_discrete/ANALYSIS.md}; \path{experiments/rounds/r43_accepted_discrete/FAILURE-REVIEW.md}\\
+A representation/training &\path{src/eaimath/frontier38.py}; \path{scripts/195_train_round41.py}\\
+B row-tile representation &\path{src/eaimath/frontier42.py}\\
+C allocation/physical pack &\path{scripts/33_build_block_adaptive_c.py}; \path{scripts/36_pack_block_adaptive_c.py}\\
+Offline submitted decoder &\path{src/eaimath/week5_restore.py}\\
+\bottomrule
+\end{longtable}
+
+\subsection*{Primary external references consulted for this explanation}
+\begin{enumerate}
+\item\label{ref:qwen} Qwen, Qwen3.5-4B configuration:
+\url{https://huggingface.co/Qwen/Qwen3.5-4B/blob/main/config.json}.
+Used for architecture facts, not for the project's accuracy claims.
+\item\label{ref:gptq} Frantar et al., \emph{GPTQ: Accurate Post-Training
+Quantization for Generative Pre-trained Transformers}:
+\url{https://arxiv.org/abs/2210.17323}.
+\item\label{ref:autoround} Cheng et al., \emph{Optimize Weight Rounding via
+Signed Gradient Descent for the Quantization of LLMs}:
+\url{https://arxiv.org/abs/2309.05516}.
+\item\label{ref:pv} Malinovskii et al., \emph{PV-Tuning: Beyond Straight-Through
+Estimation for Extreme LLM Compression}:
+\url{https://arxiv.org/abs/2405.14852}. Project code is inspired by related
+ideas; this document does not claim a faithful implementation or a matched
+head-to-head result.
+\item Course submission contract:
+\url{https://apd10.github.io/CS6013_Fall26/course_lectures/project/updated_instructions.pdf}.
+The supplied newer TA BF16 and Week08-for-Midsem clarifications govern the current
+operational plan where the PDF/public script is stale.
+\end{enumerate}
+
+\end{document}

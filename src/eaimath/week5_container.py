@@ -20,7 +20,7 @@ from safetensors.torch import save_file
 
 FORMAT = "eaimath-week5-lossless-v1"
 # Conservative rounded-down ceilings, including the complete HF directory.
-CEILINGS = {10: 864_000_000, 20: 1_728_000_000}
+CEILINGS = {10: 864_000_000, 20: 1_728_000_000, 40: 3_456_000_000}
 DTYPES = {str(v).removeprefix('torch.'): v for v in (
     torch.uint8, torch.int8, torch.int16, torch.int32, torch.int64,
     torch.float16, torch.bfloat16, torch.float32, torch.float64, torch.bool)}

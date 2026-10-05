@@ -38,6 +38,13 @@ Completed suite: [Round 41](../experiments/rounds/r41_solution_transfer/ROUND.md
 six learning arms, actual-size audits and independent transfer.
 No new narrative checkpoint.
 
+- [Midsem release commands/status](operations/MIDSEM-SUBMISSION.md): selected
+  A/B packages, distinct C comparison, offline releases and disclosed
+  unmodified Week08 official verification. Actual Pandu verification remains pending.
+- [AI-generated internal technical reference](research/MIDSEM-TECHNICAL-REFERENCE.tex):
+  five method families per bucket, measured tables and prospective Track2
+  applicability. **Not the no-AI assessed report; do not submit or paraphrase
+  it into that report without instructor permission.**
 - [`HANDOFF.md`](HANDOFF.md): current factual handoff and retained frontier.
 - [Week 5 submission compatibility](operations/WEEK05-SUBMISSION-COMPATIBILITY.md):
   new TA entrypoints, offline reconstruction, text-only size accounting and

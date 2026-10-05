@@ -1,9 +1,15 @@
 # Mid-semester research pause — 4 October 2026
 
 User requested analysis and cleanup before sharing the latest TA instructions.
-**No new round or submission is authorized by this review.** Earlier weekly
+**Historical review status:** no new round or submission was authorized by this review. Earlier weekly
 repositories/checkpoints remain frozen. This is a working inventory, not a
 new experimental checkpoint or submission certification.
+
+**5 October update:** the owner has now authorized Midsem submission preparation.
+[Release operations](../operations/MIDSEM-SUBMISSION.md) supersede the old
+waiting-for-instructions action list below. A hidden8/B tile are selected;
+a distinct C rebuild awaits matched comparison. No new official-runtime pass,
+HF upload, or form receipt is claimed. Research remains paused.
 
 ## What we have now
 

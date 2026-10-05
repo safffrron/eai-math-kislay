@@ -1,4 +1,4 @@
-"""Offline BF16 reconstruction of the two selected Week5 candidate formats.
+"""Offline BF16 reconstruction of Week5 and Midsem candidate formats.
 
 No from_pretrained model weights, remote identifiers, GPU or reference cache.
 Instantiate a meta-device architecture for shape/key validation, then stream
@@ -19,6 +19,22 @@ from .embedding_predictor import predict_token_rows
 
 def decode_entry(entry):
     kind = entry['kind']
+    if kind == 'block_adaptive_rows':
+        value = torch.empty(entry['shape'], dtype=torch.bfloat16)
+        widths = entry['widths'].long().repeat_interleave(entry['block'])[:entry['shape'][0]]
+        covered = torch.zeros(entry['shape'][0], dtype=torch.bool)
+        if len(widths) != len(covered):
+            raise ValueError('Incomplete adaptive row selectors')
+        for bits, part in entry['groups'].items():
+            ids = (widths == int(bits)).nonzero().flatten()
+            rows = decode_entry(part).bfloat16()
+            if len(ids) != len(rows):
+                raise ValueError('Adaptive row count mismatch')
+            value.index_copy_(0, ids, rows)
+            covered[ids] = True
+        if not covered.all():
+            raise ValueError('Uncovered adaptive rows')
+        return value
     if kind == 'row_mixture':
         value = torch.cat([decode_entry(part) for part in entry['parts']], dim=0)
         if tuple(value.shape) != tuple(entry['shape']):
