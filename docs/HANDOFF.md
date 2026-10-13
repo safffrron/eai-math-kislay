@@ -1,8 +1,9 @@
 # Current handoff — after midterm
 
 Updated **13 October 2026**. The owner reports midterm evaluation is over.
-The current task is repository cleanup, not building Round 44. Latest research
-is [R43](../experiments/rounds/r43_accepted_discrete/ANALYSIS.md).
+Latest completed research is [R43](../experiments/rounds/r43_accepted_discrete/ANALYSIS.md).
+[Round44](../experiments/rounds/r44_prefix_recovery/ROUND.md) is built, not measured:
+12 physically charged recovery paths across A/B/C plus uniform6-bit C.
 No midterm leaderboard results or form receipts have been supplied here.
 
 ## Models and evidence
@@ -37,7 +38,10 @@ the assessed course report.
 
 ## Next research boundary
 
-No new round is scheduled. Focus remains A/B. Consult the
+The owner explicitly reopened C alongside A/B. R44 compares reference, frozen
+student and refreshed student prefixes, with JSD/reverse-KL controls over frozen
+compressed parents. Read the [research rationale](research/ROUND44-PREFIX-RECOVERY.md).
+Consult the
 [current plan](planning/PLAN.md), research trees and
 `python scripts/experiment_lookup.py "premise"` before designing a treatment.
 Keep matched policies and physical-size accounting; closed recipes need an
@@ -48,9 +52,13 @@ models, so better calibration loss alone is not a promotion criterion.
 
 - Existing Pandu `eai` stack stays unchanged. Official verification uses its
   separate scratch environment, not a research-stack upgrade.
-- Keep all candidate packages, required sources/adapters, data and evidence.
+- Keep published models, distinct shortlist, R44 parents/source, data and evidence.
+- `228_cleanup_postmidterm.py` previews exact-package deduplication;
+  `--drop-rejected` also lists discarded losing models and old training caches.
+  Only `--apply` deletes. Read the receipt: this deliberately ends exact resume
+  of rejected old experiments. It never targets R44 outputs or published paths.
 - `python scripts/99_workspace_audit.py` previews safe cache/log housekeeping;
-  `--apply` performs it. No checkpoint deletion is part of this refresh.
+  `--apply` performs it. This housekeeping is separate from checkpoint retention.
 - [Script guide](../scripts/README.md), [library map](../src/eaimath/README.md),
   [audit and server commands](operations/REPOSITORY-AUDIT-2026-10-13.md).
 

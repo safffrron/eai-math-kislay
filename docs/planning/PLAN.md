@@ -1,7 +1,8 @@
 # Research plan — post-midterm
 
-Updated **13 October 2026**. Midterm is over per the owner. First refresh the
-repository; **no Round 44 experiment is authorized or scheduled by this plan**.
+Updated **13 October 2026**. Midterm is over; repository refresh completed.
+The owner authorized a new A/B/C run: [Round44](../../experiments/rounds/r44_prefix_recovery/ROUND.md)
+is built, pending Pandu evidence. No submission or frontier claim is implied.
 
 ## Starting point
 
@@ -17,7 +18,24 @@ receipts from owner-reported verification and unknown hidden scores.
 - **B:** physical mixed-precision budgeting works. Tile-weight, KL exchange and
   Week5 protect-down are complementary, with no proven all-panel winner.
   Improvements on MATH500 alone do not establish a contest-math advantage.
-- **C:** retain the known submission. No new C sweep is currently requested.
+- **C:** owner reopens this bucket after reporting classmates' leaderboard10s.
+  Replay the known model, add full-vocabulary uniform6-bit compression and
+  matched recovery. Leaderboard10 does not imply100% on our benchmarks.
+
+## Round44 decision
+
+Four treatments per bucket: reference-prefix JSD, fixed student-prefix JSD,
+refreshed student-prefix JSD, refreshed reverse KL. Use physically charged
+merged-BF16 low-rank corrections (A4/B2/C16), same questions/optimizer schedule,
+and common reference anchors. Reuse identical first-pass controls. Confirm
+up to two nominees per bucket against same-run parents/BF16, including recent
+contest math and two GSM seeds with family clustering.
+
+This changes trainable capacity and prefix refresh relative to R42/R43; it
+does not claim to invent on-policy distillation or exhaust published methods.
+[Evidence and research basis](../research/ROUND44-PREFIX-RECOVERY.md).
+Maintain the172-stage run's physical packages, raw failures and learning curves;
+checkpoint only after a genuine advance is established, per owner preference.
 
 ## Requirements for the next proposal
 

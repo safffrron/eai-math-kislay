@@ -196,10 +196,10 @@ def active_workers():
     return found
 
 
-def apply(root, rows):
+def apply(root, rows, *, retention='All packages, older raw sources, adapters, data and experiments retained', recovery_note=None):
     parent = root/'.work/retention'; parent.mkdir(parents=True, exist_ok=True)
     dest = Path(tempfile.mkdtemp(prefix='midsemester-', dir=parent))
-    receipt = dict(planned=rows, removed=[], retention='All packages, older raw sources, adapters, data and experiments retained')
+    receipt = dict(planned=rows, removed=[], retention=retention)
     for row in rows:
         p = safe(root, row['path'], environment=row.get('environment', False))
         if size(p) != row['bytes']:
@@ -221,8 +221,11 @@ def apply(root, rows):
         (dest/'receipt.json').write_text(json.dumps(receipt, indent=2)+'\n')
         print('REMOVED', row['path'], flush=True)
     print('Receipt:', dest.relative_to(root))
-    print('Not sent to trash. Models can be restored from retained packages; training-state resume needs recomputation.')
-    print('Raw .pt serialization/metadata is not byte-identically recreated by decoding; learned model payload is retained.')
+    if recovery_note is None:
+        print('Not sent to trash. Models can be restored from retained packages; training-state resume needs recomputation.')
+        print('Raw .pt serialization/metadata is not byte-identically recreated by decoding; learned model payload is retained.')
+    else:
+        print(recovery_note)
 
 
 def main():

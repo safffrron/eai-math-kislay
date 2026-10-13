@@ -1,7 +1,8 @@
 # Documentation guide
 
 **Current as of 13 October 2026:** midterm evaluation is over; research remains
-at Round 43. This refresh changes organization, not experimental results.
+complete through Round43; [Round44](../experiments/rounds/r44_prefix_recovery/ROUND.md)
+is built but not measured. Recorded scores are unchanged.
 No new midterm leaderboard scores have been supplied.
 
 ## Read first
@@ -13,7 +14,7 @@ No new midterm leaderboard scores have been supplied.
 | What did the last round teach us? | [R43 analysis](../experiments/rounds/r43_accepted_discrete/ANALYSIS.md), [failures](../experiments/rounds/r43_accepted_discrete/FAILURE-REVIEW.md) |
 | What was packaged for midterm? | [Week08 release operations](operations/MIDSEM-SUBMISSION.md) |
 | What do we research next? | [Current plan](planning/PLAN.md) |
-| What can I safely clean? | [Naming/retention](operations/NAMING-CONVENTIONS.md), [midterm inventory](planning/MIDSEMESTER-STATUS.md) |
+| What can I safely clean? | [Post-midterm retention](operations/POST-MIDTERM-RETENTION.md), [naming/retention](operations/NAMING-CONVENTIONS.md) |
 | What changed in the refresh? | [Repository audit](operations/REPOSITORY-AUDIT-2026-10-13.md) |
 
 ## Durable research memory

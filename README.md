@@ -7,7 +7,8 @@ releases live in [CS6013](https://github.com/safffrron/CS6013).
 ## Current state
 
 Midterm evaluation is over (13 October 2026, owner update). Research is recorded
-through **Round 43**; no next round has been built. Week08 selections are
+through **Round 43**; [Round44](experiments/rounds/r44_prefix_recovery/ROUND.md)
+is built for A/B/C recovery, awaiting Pandu results. Week08 selections are
 A **hidden8**, B **tile-weight**, and C **Week2 nested-tail**, repackaged without
 changing its decoded text weights. Local research scores are not TA scores.
 
@@ -29,6 +30,11 @@ git pull
 python scripts/experiment_lookup.py "method or candidate"
 python scripts/99_workspace_audit.py
 ```
+
+Next run: `./scripts/setup_round44.sh`, then
+`./scripts/run_round44.sh 2,3 data/traces.jsonl`. Optional checkpoint cleanup:
+`python scripts/228_cleanup_postmidterm.py --drop-rejected` previews the scope;
+read it before adding `--apply` (discarded losing weights are not recoverable).
 
 Each round's `ROUND.md` records its commands, inputs and evaluation policy.
 For local development: `python -m pytest -q`. Tests need the project dependencies

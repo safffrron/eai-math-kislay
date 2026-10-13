@@ -14,6 +14,8 @@ refer to them. A completed round is not a recommendation to rerun it.
 | Apply the previewed housekeeping | `python scripts/99_workspace_audit.py --apply` |
 | Rebuild legacy score/tree views | `python scripts/results.py`; `python scripts/render_tree.py` |
 | Preview package-backed checkpoint cleanup | `python scripts/218_cleanup_midsemester.py` |
+| Preview lean post-midterm retention | `python scripts/228_cleanup_postmidterm.py --drop-rejected` |
+| Run the new A/B/C recovery suite | `./scripts/run_round44.sh 2,3 data/traces.jsonl` |
 | Unit/CPU tests | `python -m pytest -q` |
 
 The inventory reads **tracked files only** without importing experiment code or
@@ -32,6 +34,8 @@ clutter. Never use `git clean -fdx`: ignored model/data/evidence paths are valua
 | 210–217 | R43 accepted updates, precision exchange, evaluation and review |
 | 218 | Guarded midterm checkpoint/scratch cleanup (dry-run by default) |
 | 219–222 | Week08 prepare/export/upload/official verification |
+| 224–227,229 | R44 data/C baseline, charged recovery, runner, analysis, native smoke |
+| 228 | Lean retention: exact deduplication; optional explicit losing-weight deletion |
 
 **223 was removed:** its abandoned C comparison was disabled after selection
 changed to the exact Week2 model. There was no completed experiment to preserve.
