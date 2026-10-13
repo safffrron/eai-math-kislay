@@ -6,7 +6,6 @@ datasets, raw generations and all historical submission payloads are retained.
 Do not use while resuming any R34--38 computation.
 """
 import argparse
-import contextlib
 import fcntl
 import hashlib
 import json

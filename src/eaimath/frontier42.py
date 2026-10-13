@@ -178,7 +178,7 @@ def gptq_arrays(entry):
 def crop_gptq(entry,start,stop,arrays=None):
     """Slice output rows, preserving calibrated scales/zero-points and g_idx."""
     import torch
-    from eaimath.pack import unpack_bits,pack_bits
+    from eaimath.pack import pack_bits
     if entry['kind']!='gptq_codes':raise ValueError('Only calibrated GPTQ entries can be tiled')
     ins,outs=entry['code_shape']
     if not 0<=start<stop<=outs:raise ValueError('Invalid row interval')

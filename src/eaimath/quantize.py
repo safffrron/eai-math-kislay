@@ -4,8 +4,10 @@ Simulated ("fake") quantization: weights are quantized then dequantized back to
 bf16, so the saved checkpoint is still a normal HF model that vLLM and
 `transformers` load unchanged. That is not a hack — it mirrors the submission
 pipeline exactly, where ``convert_to_hf_checkpoint`` must emit a full bf16 model.
-The *scored* size is computed analytically from the recipe, not from the bytes on
-disk.
+The early *research estimate* is computed analytically from the recipe, not
+from the bytes on disk. Current submission size must instead be measured from
+the complete physical container by the official evaluator. A saved BF16
+fake-quantized checkpoint is not itself a compressed submission.
 
 This lets us answer the question that decides our compression ceiling — how far
 can each layer group be pushed before long chain-of-thought breaks — without

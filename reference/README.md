@@ -1,13 +1,9 @@
-# efficient_ai_CS6013_2026Fall
+# Starter examples only
 
-## Evaluate a submission
+These are the original provided examples, retained for historical context.
+They are **not** the authoritative project statement or the current submission
+contract. Do not copy their environment assumptions or size rules into a new
+release without checking the latest TA instructions.
 
-```bash
-python evaluation/eval_submission.py \
-  --submission sample_submission/code.py \
-  --model Qwen/Qwen3-4B-Instruct-2507
-```
-
-This compresses the model with the submission, restores it to HF format, then
-runs GPQA Diamond and MMLU-Pro (default: 10 samples each). Use `--limit 1` for a
-smoke test.
+Current project navigation: [documentation](../docs/README.md).
+Recorded Week08 contract and verification: [release operations](../docs/operations/MIDSEM-SUBMISSION.md).

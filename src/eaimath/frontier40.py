@@ -58,9 +58,8 @@ def training_order(rows, balanced, seed=4007):
 
 def begin_block(module):
     """Open a latent full-weight path at identical BF16 forward values."""
-    import torch
     from types import SimpleNamespace
-    from eaimath.frontier38 import make_qlinear, _ste_ops
+    from eaimath.frontier38 import make_qlinear
     # Construct directly from decoded current codes: no random/cold initialization.
     weight=module.centers.detach().bfloat16().gather(1,module.codes.long()).reshape(module.out_features,module.in_features)
     dummy=SimpleNamespace(weight=weight,bias=module.bias,in_features=module.in_features,out_features=module.out_features)
@@ -70,7 +69,6 @@ def begin_block(module):
 
 
 def end_block(module, original):
-    import torch
     from types import SimpleNamespace
     from eaimath.frontier38 import make_centroid_linear, nearest
     codes=nearest(module.master.detach().reshape(-1,module.group),module.centers.detach().bfloat16().float())

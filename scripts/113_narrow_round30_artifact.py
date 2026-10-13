@@ -9,7 +9,6 @@ import shutil
 import time
 from pathlib import Path
 
-import torch
 
 from eaimath.artifact import load_artifact, save_artifact
 from eaimath.frontier_physical import pack_structured_axis, unpack_structured_axis

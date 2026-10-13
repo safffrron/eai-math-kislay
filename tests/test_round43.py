@@ -3,7 +3,6 @@ import copy
 import json
 import math
 from pathlib import Path
-import numpy as np
 import pytest
 import torch
 from eaimath import frontier43 as f

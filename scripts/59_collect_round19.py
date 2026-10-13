@@ -4,11 +4,11 @@
 from __future__ import annotations
 
 import json
-import math
 import re
 from pathlib import Path
 
 from eaimath.workspace import round_log_files
+from eaimath.legacy_evidence import predictions as predictions, exact_binomial as exact_binomial
 
 ROUND = "r19_replication_distillation"
 ROOT = Path("experiments/rounds") / ROUND
@@ -37,25 +37,6 @@ def deepest(tag: str) -> tuple[str, dict, dict] | None:
         if payload:
             return label, payload["overall"], payload.get("by_source", {})
     return None
-
-
-def predictions(root: Path, tag: str) -> dict[str, bool] | None:
-    path = root / f"{tag}_checkpoint_t32768_rp120" / "generations.jsonl"
-    if not path.is_file():
-        return None
-    rows = {}
-    for line in path.read_text().splitlines():
-        row = json.loads(line)
-        rows[str(row["example_id"])] = bool(row["correct"])
-    return rows
-
-
-def exact_binomial(left: int, right: int) -> float:
-    n = left + right
-    if not n:
-        return 1.0
-    low = min(left, right)
-    return min(1.0, 2 * sum(math.comb(n, index) for index in range(low + 1)) / 2**n)
 
 
 def paired(tag: str, band: str) -> dict | None:

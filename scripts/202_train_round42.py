@@ -6,7 +6,7 @@ import time
 import torch
 import torch.nn.functional as F
 from eaimath.frontier42 import *
-from eaimath.frontier38 import language,set_module,make_centroid_linear,cpu_tree
+from eaimath.frontier38 import set_module,make_centroid_linear,cpu_tree
 from eaimath.frontier39 import install_payload
 from eaimath.model import load_model,load_tokenizer
 

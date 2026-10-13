@@ -29,7 +29,6 @@ def main():
     from eaimath.week5_restore import reconstruct, decode_entry
     from eaimath.frontier38 import make_qlinear, unpack_entry
     from eaimath.artifact import unpack_gptq_entry
-    from eaimath.frontier35 import exact_rounding_entry
     torch.set_num_threads(2)
     torch.manual_seed(5005)
     with script('145_smoke_round35').cpu_qwen35_kernels(), tempfile.TemporaryDirectory(prefix='week5-native-') as root:

@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """R43 paired generation, GSM family clusters and accepted-update diagnostics."""
 import json
-from collections import Counter
 import numpy as np
 from eaimath.frontier43 import *
 

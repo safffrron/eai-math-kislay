@@ -118,6 +118,13 @@ def document_entries() -> list[Entry]:
     # Reviewed imports must not collide with a server collector's runtime file.
     paths += sorted((ROOT / "experiments/rounds").glob("*/reviewed-evidence.json"))
     paths += sorted((ROOT / "docs/checkpoints").glob("CHECKPOINT-*.md"))
+    # Detailed reviews and archived decisions contain information absent from
+    # ROUND.md/collector JSON. Keep them searchable after navigation cleanup.
+    for pattern in ("*/ANALYSIS.md", "*/FAILURE-REVIEW.md", "*/QUESTION-AUDIT.md"):
+        paths += sorted((ROOT / "experiments/rounds").glob(pattern))
+    for area in ("planning", "history", "research"):
+        paths += sorted((ROOT / "docs" / area).glob("*.md"))
+    paths.append(ROOT / "docs/HANDOFF.md")
     for path in paths:
         text = path.read_text(errors="replace")
         if path.suffix == ".json":
@@ -131,8 +138,11 @@ def document_entries() -> list[Entry]:
             label = first
             status_match = re.search(r"(?im)^status:\s*\*\*([^*]+)", text)
             status = compact(status_match.group(1), 80) if status_match else "DOCUMENTED"
+            if path.parent == ROOT / "docs/history":
+                status = "HISTORICAL"
             detail = compact(" ".join(text.splitlines()[1:8]))
-            kind = "round" if path.name == "ROUND.md" else "checkpoint"
+            kind = ("round" if path.name == "ROUND.md" else
+                    "checkpoint" if path.name.startswith("CHECKPOINT-") else "document")
         rows.append(
             Entry(
                 kind=kind,
@@ -167,6 +177,7 @@ def search_entries(
     return sorted(
         matches,
         key=lambda row: (
+            row.status == "HISTORICAL",
             normalized(row.label) != query_norm,
             not normalized(row.label).startswith(query_norm),
             {"method": 0, "record": 1, "archive": 2, "round": 3, "checkpoint": 4}.get(row.kind, 9),
@@ -178,7 +189,7 @@ def search_entries(
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("query", help="Words that must all occur in an entry")
-    parser.add_argument("--kind", choices=("method", "record", "archive", "round", "checkpoint"), default="")
+    parser.add_argument("--kind", choices=("method", "record", "archive", "round", "checkpoint", "document"), default="")
     parser.add_argument("--status", default="", help="Exact status filter, for example DEAD or OPEN")
     parser.add_argument("--limit", type=int, default=30)
     parser.add_argument("--json", action="store_true")

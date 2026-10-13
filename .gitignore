@@ -1,5 +1,8 @@
 # Python
 __pycache__/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
 *.py[cod]
 *.egg-info/
 .eggs/
@@ -51,6 +54,8 @@ experiments/rounds/r38_learned_representation/runtime/
 experiments/rounds/r39_horizon_residual/runtime/
 experiments/rounds/r42_constraint_codes/runtime/
 experiments/rounds/r43_accepted_discrete/runtime/
+# All future rounds follow the same runtime/reviewed-evidence separation.
+experiments/rounds/**/runtime/
 # Weekly machine evidence is generated on the GPU box, then distilled into the
 # tracked WEEKLY-CHECKPOINT markdown. Ignoring it prevents a later pull from
 # colliding with the immutable local precommit/evidence files.
@@ -77,7 +82,6 @@ experiments/log-archives/
 /logs/
 # Frozen Week-1 runner completion marker; the submission freeze is tracked.
 /.weekly-w01/
-/checkpoints/
 data/
 .round11/
 .round12/

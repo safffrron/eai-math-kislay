@@ -8,7 +8,7 @@
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[L]{Qwen3.5 compression: internal technical reference}
-\fancyhead[R]{5 October 2026}
+\fancyhead[R]{13 October 2026}
 \fancyfoot[L]{AI-generated learning material; not a course report}
 \fancyfoot[R]{\thepage}
 \setlength{\parindent}{0pt}
@@ -20,7 +20,7 @@
 \title{Understanding Our Compression Experiments\\
 \large A technical learning reference through Round 43}
 \author{AI-generated for the project owner's private understanding}
-\date{5 October 2026}
+\date{13 October 2026; research through Round 43}
 \begin{document}
 \maketitle
 
@@ -40,9 +40,10 @@ GitHub or Hugging Face repositories.
 every command from 43 rounds. It groups the work into five method families per
 bucket, preserves negative results, explains evaluation changes, and separates
 measured accuracy from prospective Track 2 implementation. Exact experiment
-records and code remain authoritative. Research is paused for midsemester;
-the owner reports A/B upload and Pandu verification success. C verification
-is pending, and no form receipt is recorded here.
+records and code remain authoritative. The owner reports midterm evaluation
+is over; no new research round or midterm leaderboard results are recorded.
+A/B upload and Pandu verification success are owner-reported. The pasted C
+receipt confirms successful official verification; no form receipt is recorded.
 
 \tableofcontents
 \newpage
@@ -69,11 +70,12 @@ Target & Conservative bytes & Current candidate & Meaning of the evidence\\
 \midrule
 A /10\% &864,000,000 &847,700,737 &R41 hidden8, replayed in R43: 230/560 main; stronger GSM transfer than the CE parent.\\
 B /20\% &1,728,000,000 &1,715,523,380 &R42 tile-weight, replayed in R43: 515/560 main; not best on every distribution.\\
-C /40\% &3,456,000,000 &Pending repack &Reuse exact Week2 R18 nested-tail. No new experiment; repackage and run official verification.\\
+C /40\% &3,456,000,000 &3,171,971,637 &Exact Week2 R18 nested-tail; decoded BF16 text weights preserved. Official runtime verification passed.\\
 \bottomrule
 \end{tabularx}
-\caption{Present submission preparation; C is not yet officially verified.
-Bytes are decimal bytes, not GiB. A/B sizes are complete self-contained files.}
+\caption{Selected Week08 packages. Bytes are decimal bytes, not GiB.
+All sizes are complete self-contained model files; runtime certification is
+distinct from hidden-benchmark accuracy.}
 \end{table}
 
 There are three distinct deliverables in any compression experiment:
@@ -637,7 +639,8 @@ R16's seed1501/raw-scale recipe was initially considered for Midsem. In R23
 its historical matched main was91.8\%, tied with Week2 R18, but holdout
 was52.4\% versus60.3\%. The owner has now chosen to avoid another experiment
 and reuse the exact Week2 R18 model instead. Container conversion must preserve
-every decoded BF16 text tensor; the new offline format still needs eval.sh.
+every decoded BF16 text tensor. That check and official eval.sh verification
+have now passed; no new C accuracy experiment was performed.
 
 \textbf{Track 2.} FP16 scales can be read and applied inside the kernel.
 Power-of-two scales permit different arithmetic implementations, but this
@@ -780,7 +783,7 @@ Week2 &40\% &R18 nested answer-tail allocation.\\
 Week5 &10\% &R39 long-KD, not the later solution-CE or hidden8 models.\\
 Week5 &20\% &Budgeted protect-down; not oversized AutoRound/x\_gdn.\\
 Midsem preparation &10\% /20\% &Exact retained R43 hidden8/tile-weight packages; owner reports upload/verification success.\\
-Midsem preparation &40\% &Exact Week2 R18 model; lossless format repack and official verification pending.\\
+Midsem / Week08 &40\% &Exact Week2 R18 model; lossless format repack and official runtime verification passed.\\
 \bottomrule
 \end{tabularx}
 \caption{Submission identity is separate from later research replays/repackages.
@@ -798,14 +801,29 @@ This supersedes the earlier Midsem-naming instruction. The proposed naming
 adapter was removed before publication. The prepared wrapper runs unchanged
 official eval.sh with week8 and discloses the compatible cu129 wheel source.
 Name validation, model loading, score computation and size classification are
-not patched. The owner reports successful A/B verification; C remains pending.
+not patched. The owner reports successful A/B verification; their exact sample
+scores have not been independently read here. C's pasted receipt confirms
+\code{PASS_OFFICIAL_RUNTIME}, exit code0, unchanged eval.sh and measured size
+fraction0.366574 (36.6574\%). Its two-question sample scored1/2, with both
+answers parsed. This is integration evidence, not a hidden-test estimate or
+a result comparable to main560.
 
-The next evidence needed is operational: C's new uploaded file hash and fresh
-official-runtime receipt. No new C comparison is requested. A successful tiny
-sample is integration evidence, not proof of hidden-test superiority. No new
-model result is claimed by preparing code, and no form is submitted by these
-scripts. The report-writing task remains separate and subject to the strict
-no-AI rule stated on page1 of this reference.
+The uploaded C file is3,171,971,637B; its SHA256 is
+\path{b87eb09f25996dd69b455ab52a00a6a494aed03d75e7905106366cacff922c68}.
+Its Hugging Face revision is
+\path{9c335e234d27ce1887f4b4ad7fe32c51c68081f1}.
+All three Week08 GitHub paths and public HF hashes/sizes were checked on
+5 October. Published releases remain frozen; the post-midterm repository
+refresh does not modify them or imply a new form submission.
+
+\textbf{Offline boundary.} Downloading code/checkpoints and installing
+dependencies require internet or pre-provisioned files/caches. Once those and
+the evaluation data are available, our decompressor uses local configuration,
+tokenizer and packed weights only; inference calls the local vLLM server.
+No reference-weight download or external model API is needed. The successful
+end-to-end verification was not a network-isolated test of the entire setup.
+The report-writing task remains separate and subject to the strict no-AI rule
+stated on page1 of this reference.
 
 \section{Source map for independent checking}
 

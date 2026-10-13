@@ -45,3 +45,15 @@ def test_lookup_preserves_r37_reviewed_gain_and_underpowered_hart():
     assert any(row.source.endswith("r37_hart_checkpoint/reviewed-evidence.json") for row in archive)
     hart = LOOKUP.search_entries(entries, "HART v0", status="OPEN")
     assert any("UNDERPOWERED" in row.detail for row in hart)
+
+
+def test_lookup_covers_reviewed_failures_and_preserved_history():
+    entries = LOOKUP.document_entries()
+    sources = {row.source for row in entries}
+    assert "docs/history/PLAN-THROUGH-MIDSEM.md" in sources
+    assert "docs/history/HANDOFF-THROUGH-MIDSEM.md" in sources
+    assert "docs/HANDOFF.md" in sources
+    assert all(row.status == "HISTORICAL" for row in entries if row.source.startswith("docs/history/"))
+    assert "experiments/rounds/r43_accepted_discrete/FAILURE-REVIEW.md" in sources
+    assert any(row.source.endswith("r43_accepted_discrete/ANALYSIS.md")
+               for row in LOOKUP.search_entries(entries, "hidden8", kind="document"))

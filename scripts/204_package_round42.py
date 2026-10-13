@@ -7,7 +7,7 @@ import tempfile
 import torch
 from eaimath.frontier42 import *
 from eaimath.artifact import load_artifact
-from eaimath.week5_container import write_container,read_container,assert_exact,CEILINGS
+from eaimath.week5_container import write_container,read_container
 
 
 def main():

@@ -11,7 +11,7 @@ from pathlib import Path
 import torch
 
 from eaimath.frontier38 import *
-from eaimath.artifact import EXCLUDED, load_artifact
+from eaimath.artifact import EXCLUDED
 from eaimath.embedding_predictor import predict_token_rows
 from eaimath.model import load_model, load_tokenizer, save_checkpoint
 from eaimath.pack import pack_tensor, unpack_tensor

@@ -1,13 +1,11 @@
 import json
-import math
-import random
 import runpy
 from fractions import Fraction
 from pathlib import Path
 from types import SimpleNamespace
 import numpy as np
 import torch
-from eaimath.frontier42 import (constraint_set,constraint_problem,crop_gptq,mixed_rows,budget_select,
+from eaimath.frontier42 import (constraint_set,crop_gptq,mixed_rows,budget_select,
                                make_persistent_linear,A_ARMS,B_ARMS,SNAPSHOTS)
 from eaimath.frontier38 import make_qlinear,make_centroid_linear
 from eaimath.week5_restore import decode_entry

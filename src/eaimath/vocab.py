@@ -1,4 +1,8 @@
-"""Vocabulary trimming — 285 MB, the single largest untouched lever.
+"""Historical vocabulary restriction experiments and storage estimates.
+
+The rationale below describes the early masked-vocabulary protocol. Current
+Week08 submissions restore full vocabulary through week5_restore; this module
+does not define that release contract. Coverage is not reasoning accuracy.
 
 The tied embedding is 635.7 M params, 15.1% of the model. A math-only model does
 not need 248,320 tokens: a 13 k vocabulary retains 98.6% coverage on MATH-500 and

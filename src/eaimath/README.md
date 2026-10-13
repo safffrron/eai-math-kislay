@@ -1,0 +1,31 @@
+# Library map
+
+Modules remain import-compatible with historical runners and standalone release
+exporters. **Do not rename codecs or delete a round module just because the
+round finished:** retained artifacts and later training often depend on it.
+
+| Area | Modules |
+|---|---|
+| Model and evaluation | `model`, `data`, `answers`, `evaluate`, `generate`, `vllm_backend`, `gptq_backend` |
+| Quantization and physical encoding | `quantize`, `pack`, `artifact`, `adaptive_artifact`, `artifact_refine`, `rate_distortion` |
+| Current offline release path | `week5_container`, `week5_restore`, `week5_budget`, `embedding_predictor` |
+| Structural/low-bit research | `sharing`, `delta_sharing`, `gauge`, `extreme_quant`, `a_promotion`, `frontier_physical` |
+| Training research | `code_qat`, `qad_grid`, `structured_qad`, `recurrent37`, `peft_compat` |
+| Historical bounded screens | `frontier_closure`, `tree_exhaustion` |
+| R35–43 contracts/helpers | `frontier35` through `frontier43` |
+| Records and workspace | `ledger`, `buckets`, `workspace`, `legacy_evidence` |
+
+`buckets`/early fake-quantization sizes describe legacy research conventions;
+current submissions require actual container bytes and the TA's denominator.
+`legacy_evidence` intentionally preserves the R17–22 filename/pairing contract;
+newer evaluators have different populations and policies.
+
+The R39–43 modules also re-export helpers consumed by `import *` in frozen
+runners. Some lint “unused import” reports are real compatibility interfaces,
+not dead code. Avoid broad automated import cleanup in those modules. New code
+should use explicit imports and small shared helpers instead of extending this
+chain. The duplication inside `submissions/` supports self-contained releases.
+
+Tests under `tests/` cover codecs, tiny models and workflow contracts. Full4B
+CUDA behavior and actual byte sizes still need Pandu validation; a CPU test
+pass alone is not an official submission verification.

@@ -429,8 +429,8 @@ BUCKET_TREES: dict[str, dict] = {
         ],
     },
     "B": {
-        "label": "BUCKET B — TA20% conservative 1,728MB — tile/KL contenders; midsemester pause",
-        "note": "R43 main tile515/560, KL510, Week5 control503; fresh GSM84.875/85.875/85.375%. No overall dominance, main gain MATH500-led. All current packages fit, official verification pending. R34/x_gdn historical research reserves exceed current TA20%; older nodes preserve their original contract",
+        "label": "BUCKET B — TA20% conservative 1,728MB — tile/KL contenders; Week08 tile selected",
+        "note": "R43 main tile515/560, KL510, Week5 control503; fresh GSM84.875/85.875/85.375%. No overall dominance, main gain MATH500-led. Current packages fit; Week08 tile official-script verification reported successful, not a new TA score. R34/x_gdn historical research reserves exceed current TA20%; older nodes preserve their original contract",
         "status": "ADOPTED",
         "children": [
             {"key": "all3", "label": "all3 (RTN 3-bit)", "note": "0.000 at every penalty from 1.10 to 1.50 — decoding is exhausted here", "status": "DEAD"},
@@ -711,8 +711,8 @@ BUCKET_TREES: dict[str, dict] = {
         ],
     },
     "A": {
-        "label": "BUCKET A — TA10% conservative 864MB — hidden8 preferred; midsemester pause",
-        "note": "R43 retained hidden8 main230/560,GSM30%,formal82/128 vs CE217/23.375%/64. Fresh50-family gain+6.625pp CI[2.625,10.875] supports existing hidden candidate, not new algorithm claim. Most errors finish but break arithmetic/conditions; BF16 GSM92.875% rules out saturation. New R43 arms regress. Official Week5 A0 remains unexplained; await TA docs before release",
+        "label": "BUCKET A — TA10% conservative 864MB — hidden8 selected for Week08",
+        "note": "R43 retained hidden8 main230/560,GSM30%,formal82/128 vs CE217/23.375%/64. Fresh50-family gain+6.625pp CI[2.625,10.875] supports existing hidden candidate, not new algorithm claim. Most errors finish but break arithmetic/conditions; BF16 GSM92.875% rules out saturation. New R43 arms regress. Official Week5 A0 remains unexplained; Week08 hidden8 official-script verification reported successful, not a new TA score",
         "status": "OPEN",
         "children": [
             {"label": "Round 41 physical solution transfer", "note": "R41 COMPLETE: exact JSON confirms all A packages847.37–847.70MB fit864MB. Hidden8 main231 vs R40 CE232/560; audit55.75 vs55%, CI[-4,+5.5]pp. CE16 main211. Plain diverse KD legacy36.67 vs CE38.83/parent22.17 revises attribution. Relational34% dev not nominated. Raw CE failures272 finished wrong/56 budget: premise binding and arithmetic errors. No frontier; BF16 audit93.5% rules out A saturation", "status": "OPEN"},
@@ -857,7 +857,7 @@ def main() -> None:
         "`[~]` built, not run &nbsp; `[ ]` queued\n\n"
         "Nodes marked RETRACTED are conclusions a later round overturned. They stay\n"
         "in the tree on purpose; later evidence can overturn earlier interpretations.\n"
-        "R43 is reviewed; research paused for midsemester. Hidden8 earns fresh A\n"
+        "R43 is reviewed; midterm is over and the next round is not built. Hidden8 earns fresh A\n"
         "transfer evidence; B tile/KL remain complementary eligible contenders.\n"
         "Current TA-size eligibility is separate from historical bucket labels.\n\n"
         + body + "\n\n"

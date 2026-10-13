@@ -1,22 +1,17 @@
-"""Submission buckets — three per week, scored on accuracy *within* a band.
+"""Legacy research-band accounting, retained for historical ledger compatibility.
 
-The leaderboard ranks by accuracy inside each compression band, not on the
-size/accuracy frontier. That inverts the optimization: there is **no reward for
-being smaller than your bucket allows**, so every submission should sit as close
-to its upper size limit as it can. A 2.0 GB model and a 3.3 GB model compete on
-equal terms in bucket C; the 3.3 GB one simply gets more bits to spend.
-
-Three bands × two tracks = six submissions selected at the end of each week.
+These constants and strict-upper-bound semantics predate the current grader.
+They are NOT submission eligibility certification or a specification of the
+leaderboard's reward formula. Current packages use week5_container.CEILINGS
+for conservative building; the official evaluator's size_frac is authoritative.
+Do not change old ledger classification silently during repository cleanup.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
 
-# Conservative denominator: the text-only weight budget we actually compress.
-# If the graders measure against the full HF repo (9.31 GB, vision tower
-# included) every limit below is ~11% more generous -- worth confirming, but
-# aiming at the tighter number can only be safe.
+# Historical denominator estimates; retained rather than rewriting old records.
 ORIGINAL_GB = 8.412
 ORIGINAL_GB_FULL_REPO = 9.313
 
@@ -83,9 +78,8 @@ def describe() -> str:
         )
     lines.append("")
     lines.append(
-        f"Scored on accuracy within a band, so aim at the ceiling — being "
-        f"smaller earns nothing.\nDenominator: {ORIGINAL_GB} GB (text-only). "
-        f"If graders use the full repo ({ORIGINAL_GB_FULL_REPO} GB) every limit "
-        f"is ~11% looser."
+        f"Legacy research denominator: {ORIGINAL_GB} GB; historical full-repo "
+        f"estimate: {ORIGINAL_GB_FULL_REPO} GB. Not current TA eligibility. "
+        "Use actual package bytes and the official size_frac for submission."
     )
     return "\n".join(lines)

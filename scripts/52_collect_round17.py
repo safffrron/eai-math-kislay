@@ -8,6 +8,7 @@ import re
 from pathlib import Path
 
 from eaimath.workspace import round_log_files
+from eaimath.legacy_evidence import predictions as predictions
 
 ROUND = "r17_fisher_physical"
 ROOT = Path("experiments/rounds") / ROUND
@@ -32,17 +33,6 @@ def deepest(tag: str):
         if payload:
             return label, payload["overall"]
     return None
-
-
-def predictions(root: Path, tag: str) -> dict[str, bool] | None:
-    path = root / f"{tag}_checkpoint_t32768_rp120" / "generations.jsonl"
-    if not path.is_file():
-        return None
-    rows = {}
-    for line in path.read_text().splitlines():
-        row = json.loads(line)
-        rows[str(row["example_id"])] = bool(row["correct"])
-    return rows
 
 
 def paired(tag: str) -> str | None:

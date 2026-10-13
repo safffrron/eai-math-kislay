@@ -15,7 +15,7 @@ from safetensors import safe_open
 from eaimath.artifact import load_artifact, save_artifact, unpack_gptq_entry
 from eaimath.frontier35 import body_names, tree_hash
 from eaimath.frontier36 import (AR200, CEILING, CHALLENGERS, EVIDENCE, FIXED_GRAFTS,
-                                LEARNED_GRAFTS, R34, ROOT, SOURCE, atomic_json,
+                                R34, ROOT, SOURCE, atomic_json,
                                 fixed_choice, layer_index, resolve_safetensor_files,
                                 role, sha256, viterbi_binary)
 from eaimath.pack import state_dict_bytes

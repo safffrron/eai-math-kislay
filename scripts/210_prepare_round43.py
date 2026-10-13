@@ -2,7 +2,6 @@
 """Freeze R43 training/acceptance pools and untouched external transfer questions."""
 import json
 import re
-from collections import Counter
 from huggingface_hub import hf_hub_download
 from eaimath.frontier43 import *
 

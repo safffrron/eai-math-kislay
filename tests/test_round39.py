@@ -1,6 +1,5 @@
 import argparse
 import json
-from pathlib import Path
 import pytest
 import torch
 from eaimath.frontier39 import script,supervision,selected_positions,trainable_linear,unpack

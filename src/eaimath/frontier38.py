@@ -323,7 +323,6 @@ def capture_group(model, ids, start, stop, targets=True):
 
 
 def group_loss(layers, record, device):
-    import torch
     x = record["student_input"].to(device)
     losses = []
     for i, layer in enumerate(layers):

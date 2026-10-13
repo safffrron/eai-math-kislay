@@ -5,12 +5,19 @@ User requested analysis and cleanup before sharing the latest TA instructions.
 repositories/checkpoints remain frozen. This is a working inventory, not a
 new experimental checkpoint or submission certification.
 
-**5 October update:** the owner has now authorized Midsem submission preparation.
+**13 October update:** the owner reports midterm evaluation is over. The repo
+is being refreshed before new research; no new scores or form receipts supplied.
+C's pasted official verification now passes (exit0, size_frac0.366574, sample1/2);
+its exact offline container is3,171,971,637B. A/B passes remain owner-reported.
+The current [handoff](../HANDOFF.md) and [plan](PLAN.md) supersede historical
+waiting-for-instructions actions below. No Round44 is scheduled.
+
+**5 October preparation:** the owner authorized Midsem submission preparation.
 [Release operations](../operations/MIDSEM-SUBMISSION.md) supersede the old
 waiting-for-instructions action list below. A hidden8/B tile are selected;
 the owner reports their upload and official-runtime verification block succeeded.
 C now reuses exact Week2 R18 nested-tail in a new offline container, not a new
-experiment. C verification is pending; no form receipt supplied. Research remains paused.
+experiment. C verification was pending at that point; see the update above.
 
 ## What we have now
 

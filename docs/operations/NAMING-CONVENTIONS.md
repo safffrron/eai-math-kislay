@@ -17,6 +17,7 @@ docs/
   planning/
   research/
   operations/
+  history/                   # dated, superseded long plans/handoffs
   generated/                 # ignored, rebuilt from tracked sources
 
 experiments/
@@ -82,6 +83,12 @@ or timestamps as identity. A resumable experiment needs one stable name; status
 belongs in its summary or manifest.
 
 ## Retention
+
+Post-midterm housekeeping: `python scripts/repository_inventory.py` audits
+every tracked file without running experiments; `python scripts/99_workspace_audit.py`
+previews machine-local caches and legacy logs. Add `--apply` only to the latter
+after inspecting its list. Neither command removes model checkpoints.
+Current entry points are in [the script guide](../../scripts/README.md).
 
 - Keep compressed submission artifacts, their sidecars, selected training or
   calibration sources, sensitivity caches needed by the next round, records,

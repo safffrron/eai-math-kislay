@@ -1,52 +1,78 @@
-# Script index
+# Script guide
 
-Scripts remain in one flat directory because round runners, checkpoint records,
-submission packages, and server resume commands refer to these stable paths.
-Moving historical entry points into subdirectories would create compatibility
-risk without improving experimental evidence.
+Run commands from the repository root. Numbered scripts and round wrappers keep
+their historical paths because runners, exports, tests and resume receipts
+refer to them. A completed round is not a recommendation to rerun it.
 
-## Families
+## Everyday entry points
 
-- `00_`–`46_`: shared evaluation/compression primitives, rounds 0–14, Week 1,
-  and legacy workspace hygiene.
-- `47_`–`72_`: rounds 15–23, Week-2 packaging, validation, and cleanup.
-- `73_`–`93_`: known-space closure in rounds 24–26.
-- `94_`–`98_`: Round-27 reset, immutable provenance, runtime smoke testing,
-  comparisons, and collection.
-- `99_workspace_audit.py`: current read-only repository/server audit; add
-  `--apply` only after reviewing its exact safe-clutter list.
-- `100_`–`126_`: Rounds 28–32 global-frontier, structural-recovery,
-  on-policy-distillation, reliability, and failure-inspection pipelines.
-- `127_`–`131_`: Round-33 verifier-grounded preferences, training, replay
-  comparison, promotion, and evidence collection. Checkpoint 15 documents its
-  one-pair training-split failure; these are not validated preference recipes.
-- `132_`–`138_`: Round-34 module-precision plans, explicit resolved-HF-weight
-  denominator audit, deterministic promotion, paired evidence collection,
-  exact packed-layout/runtime checks, and validated CPU-only finalization.
-  After the report-stage interruption, use `./scripts/run_round34.sh --finalize-only`
-  to finish without GPU initialization or re-evaluation.
-- `139_`–`151_`: Rounds 35–36 paired-state capture, architecture grafting,
-  policy-matched evaluation, and dry-run-first cleanup of the superseded
-  Round 27–33 checkpoint payloads. The cleanup is allow-listed and does not
-  touch any live Round-36 input or output.
-- `setup_roundNN.sh`, `run_roundNN.sh`: resumable per-round server entry points.
-- `152_`–`160_`: Round-37 full-prefix recovery and physical/native-Qwen checks.
-- `161_`–`167_`: Round-38 learned representations, verified repair and evidence.
-- `168_`–`175_`: Round-39 read-only verifier audit, frozen data, longer-horizon
-  A continuation, later-prefix B repair, physical runner, evidence and tiny smoke.
-- `176_cleanup_completed_training.py`: dry-run-first cleanup of completed
-  R34–38 restores/quantization intermediates and R38 latent training snapshots.
-  Retains all packed candidates, adapters, source data/evidence and all R39
-  paths. Requires validated final R38 exports before applying; old training
-  must not be active. Lightweight JSON metadata is archived in `.work/retention/`.
-- `render_*.py`, `results.py`: documentation views derived from tracked sources.
-- Unnumbered compatibility tools (`run_sharded.sh`, `fix_g64_dirs.py`, and
-  similar files) predate the numbered pipeline and retain their names.
+| Task | Command |
+|---|---|
+| Search prior work | `python scripts/experiment_lookup.py "method or candidate"` |
+| File-by-file code/data-format audit | `python scripts/repository_inventory.py --json-out .work/repository-inventory.json` |
+| Preview safe cache/log cleanup | `python scripts/99_workspace_audit.py` |
+| Apply the previewed housekeeping | `python scripts/99_workspace_audit.py --apply` |
+| Rebuild legacy score/tree views | `python scripts/results.py`; `python scripts/render_tree.py` |
+| Preview package-backed checkpoint cleanup | `python scripts/218_cleanup_midsemester.py` |
+| Unit/CPU tests | `python -m pytest -q` |
 
-## Rule for new scripts
+The inventory reads **tracked files only** without importing experiment code or
+running training. The workspace audit separately inspects machine-local
+clutter. Never use `git clean -fdx`: ignored model/data/evidence paths are valuable.
 
-Use the next unused numeric prefix for an ordered pipeline stage. A new round's
-setup and runner use `setup_roundNN.sh` and `run_roundNN.sh`; do not encode
-timestamps, GPU IDs, or words such as `latest` and `final_final` into filenames.
-Historical scripts are not renamed after their command has been given to the
-GPU server.
+## Latest research and release tools
+
+| Prefix | Purpose |
+|---|---|
+| 177–182 | R40 assignment/data frontier |
+| 183–192 | Week5 preparation, budget derivatives, upload and official verification |
+| 193 | R40 evidence review |
+| 194–200 | R41 solution transfer, packaging, evaluation and review |
+| 201–209 | R42 constraints, budget allocation, failure/question audit |
+| 210–217 | R43 accepted updates, precision exchange, evaluation and review |
+| 218 | Guarded midterm checkpoint/scratch cleanup (dry-run by default) |
+| 219–222 | Week08 prepare/export/upload/official verification |
+
+**223 was removed:** its abandoned C comparison was disabled after selection
+changed to the exact Week2 model. There was no completed experiment to preserve.
+The source remains in Git history.
+
+Release tools are publishing/reproduction operations, not housekeeping. Do not
+run them against submitted repositories to “refresh” code. Follow
+[release operations](../docs/operations/MIDSEM-SUBMISSION.md).
+
+## Historical families (preserved for reproduction)
+
+| Prefix | Scope |
+|---|---|
+| 00–46 | Shared evaluation/packing, R0–14, Week1 and early migrations |
+| 47–72 | R15–23, progress, distillation and Week2 releases |
+| 73–93 | R24–26 bounded closure and physical A promotions |
+| 94–98 | R27 reset/provenance/replay |
+| 99 | Workspace organization audit |
+| 100–126 | R28–32 structural, on-policy and reliability experiments |
+| 127–131 | R33 preferences/replay; see its underpowered-data audit |
+| 132–138 | R34 size/precision contracts, runtime and finalization |
+| 139–151 | R35–36 paired-state/grafts and closed-round cleanup |
+| 152–160 | R37 prefix recovery/native-Qwen smoke |
+| 161–167 | R38 learned representations |
+| 168–175 | R39 continuation/repair/audit |
+| 176 | Completed R34–38 training/intermediate cleanup |
+
+Each [round directory](../experiments/rounds/) contains its contract and evidence.
+`setup_roundNN.sh` and `run_roundNN.sh` belong to that contract; do not upgrade
+their dependencies or silently change their policies during cleanup.
+
+## Special cases
+
+- `run_sharded.sh`: physical GPU-list evaluation helper, not tensor parallelism.
+- `organize_experiments.py`, `fix_g64_dirs.py`, `rebuild_records.py`:
+  historical migrations/repairs; preview and read their scope before applying.
+- `render_out_of_box.py`: rebuilds the **tracked** cross-domain research tree;
+  review its diff. Main score/tree views are ignored derived files.
+- `round29_tile_rans.cpp`: bounded codec experiment, not a shipped CUDA kernel.
+- `bench_generate.py`, `plan_configs.py`, `status.py`: legacy diagnostics.
+
+Keep existing paths stable. Future scripts should use explicit imports,
+shared tested helpers and ignored round-local runtime output. Do not add another
+round without a changed research premise and a matched evaluation plan.
