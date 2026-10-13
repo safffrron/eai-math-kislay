@@ -36,6 +36,20 @@ experiments/rounds/**/final-evidence.txt.tmp
 experiments/rounds/**/live-archive.json.tmp
 experiments/rounds/**/failure-analysis.json
 experiments/rounds/**/failure-analysis.md
+# Legacy runtime receipts reported by Pandu: preserve locally, not deletions.
+# Reviewed evidence uses separate archived/reviewed filenames.
+experiments/rounds/r28_global_frontier/breadth/
+experiments/rounds/r29_physical_frontier/tile-rans-report.json
+experiments/rounds/r31_onpolicy_frontier/teacher-*.json
+experiments/rounds/r32_reliability_opd/teacher-*.json
+experiments/rounds/r32_reliability_opd/rescue-mixture.json
+experiments/rounds/r33_outcome_preference/preference-report.json
+experiments/rounds/r33_outcome_preference/replay/
+experiments/rounds/r36_policy_architecture_frontier/contract.json
+experiments/rounds/r36_policy_architecture_frontier/nomination.json
+experiments/rounds/r36_policy_architecture_frontier/physical/
+experiments/rounds/r36_policy_architecture_frontier/proxy.json
+experiments/rounds/r36_policy_architecture_frontier/screen.json
 # Round-34 machine evidence; only manually reviewed archived evidence is tracked.
 experiments/rounds/r34_resolved_precision/physical/
 experiments/rounds/r34_resolved_precision/denominator-audit.json

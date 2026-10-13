@@ -6,6 +6,7 @@ with a hash-verified, exactly round-tripped replacement package are eligible.
 Older source models, adapters, all packages, data and experiments are untouched.
 --week5-caches additionally removes old Week5 expanded restores and evaluator
 .venv environments, never their logs/results/receipts or the research eai env.
+--midsem-caches additionally removes only Midsem official-test .venvs.
 """
 import argparse
 import contextlib
@@ -42,8 +43,8 @@ def safe(root, relative, environment=False):
         # venv/bin/python normally links outside the venv. rmtree unlinks
         # descendants without following them, but the target/ancestors may not
         # be symlinks. Restrict this exception to this exact scratch layout.
-        if not re.fullmatch(r'\.work/week05-official/compression(?:10|20)-[a-z0-9_]+/evaluator/\.venv', str(relative)):
-            raise ValueError(f'Not a Week5 scratch environment: {relative}')
+        if not re.fullmatch(r'\.work/(?:week05-official/compression(?:10|20)|midsem-official/compression(?:10|20|40))-[a-z0-9_]+/evaluator/\.venv', str(relative)):
+            raise ValueError(f'Not a Week5 or Midsem scratch environment: {relative}')
         config = p/'pyvenv.cfg'
         if not config.is_file() or config.is_symlink():
             raise ValueError(f'No regular pyvenv.cfg in {p}')
@@ -150,14 +151,23 @@ def week5_inventory(root, verify=False):
                 source = Path('checkpoints/week05-staging')/child.name
                 check_package(source, json.loads(safe(root, source.with_suffix('.json')).read_text()))
         rows.append(dict(path=relative, bytes=size(p), reason='Week5 BF16 copies; compressed originals retained'))
+    rows.extend(official_environments(root, 'week05'))
+    return rows
+
+
+def official_environments(root, period):
+    if period not in ('week05', 'midsem'):
+        raise ValueError(f'Unsupported evaluator period: {period}')
+    rows = []
     # Only enumerate this parent; it is never a deletion target. Its children
     # may contain normal venv symlinks, checked separately below.
-    parent = root/'.work/week05-official'
+    parent = root/f'.work/{period}-official'
     if parent.is_symlink() or parent.resolve() != parent.absolute():
         raise ValueError(f'Symlink or redirected path: {parent}')
     if parent.exists():
         for run in sorted(parent.iterdir()):
-            if not re.fullmatch(r'compression(?:10|20)-[a-z0-9_]+', run.name):
+            pattern = r'compression(?:10|20|40)-[a-z0-9_]+' if period == 'midsem' else r'compression(?:10|20)-[a-z0-9_]+'
+            if not re.fullmatch(pattern, run.name):
                 continue
             relative = str(run.relative_to(root)/'evaluator/.venv')
             env = root/relative
@@ -179,7 +189,9 @@ def active_workers():
             continue
         if any(re.search(r'(round(?:40|41|42|43)|(?:183|184|187|188|192|194|195|196|201|202|203|204|210|211|212|213|214)_).*\.(py|sh)$', s) for s in scripts):
             found.append(line)
-        elif any(w in line for w in ('.work/week05-official/', 'checkpoints/week05-budget/restores', 'checkpoints/week05-staging/restores')):
+        elif any(s in ('219_prepare_midsem.py', '221_upload_midsem.py', '222_verify_midsem_eval.py') for s in scripts):
+            found.append(line)
+        elif any(w in line for w in ('.work/week05-official/', '.work/midsem-official/', 'checkpoints/week05-budget/restores', 'checkpoints/week05-staging/restores')):
             found.append(line)
     return found
 
@@ -217,6 +229,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--apply', action='store_true')
     p.add_argument('--week5-caches', action='store_true', help='Also remove old Week5 BF16 copies and official-test .venvs, retaining all evidence')
+    p.add_argument('--midsem-caches', action='store_true', help='Also remove Midsem official-test .venvs only; keep evaluator code, logs, results and receipts')
     args = p.parse_args(); root = Path.cwd().resolve()
     if not (root/'pyproject.toml').is_file() or not (root/'.git').exists():
         raise SystemExit('Run in eai-math-kislay')
@@ -240,11 +253,13 @@ def main():
         rows, notes = inventory(root, verify=args.apply)
         if args.week5_caches:
             rows += week5_inventory(root, verify=args.apply)
+        if args.midsem_caches:
+            rows += official_environments(root, 'midsem')
         for note in notes:
             print(note)
         for r in rows:
             print(f'  {r["bytes"]/2**30:8.2f} GiB  {r["path"]} — {r["reason"]}')
-        print(f'Total reclaimable logical size: {sum(r["bytes"] for r in rows)/2**30:.2f} GiB')
+        print(f'Total candidate logical size: {sum(r["bytes"] for r in rows)/2**30:.2f} GiB (not guaranteed disk recovery; hardlinks may share storage)')
         print('KEEP every compressed package, R13/R14/R18, older raw artifacts, adapters, data/, experiments/, submission logs/results/receipts.')
         if args.apply and rows:
             apply(root, rows)

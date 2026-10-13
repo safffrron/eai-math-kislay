@@ -99,3 +99,28 @@ git status --short --untracked-files=all
 This is read-only. Physical disk usage can be lower than summed logical file
 sizes when environments use hardlinks; use `du` rather than promising the sum
 of cleanup candidates as space actually recovered.
+
+## Pandu follow-up inventory
+
+After the organization pass, the owner reports `du` totals of167G overall,
+135G checkpoints,19G experiments and13G `.work`. The audit's logical byte
+counts differ from `du`; evaluator environments can contain shared hardlinks.
+Eight root GPTQ logs were moved, not deleted. The untracked R28–36 JSON files
+are runtime evidence; explicit ignore rules now preserve them without Git noise.
+
+The remaining Midsem evaluator environments are reproducible. With no
+verification or experiment running, preview then apply:
+
+```bash
+python scripts/218_cleanup_midsemester.py --midsem-caches
+python scripts/218_cleanup_midsemester.py --midsem-caches --apply
+```
+
+Only the exact `.work/midsem-official/compression*/evaluator/.venv` directories
+are additionally eligible. Research `eai`, evaluator logs/results/receipts,
+downloaded/decoded models, and every compressed package remain intact.
+Reverification must recreate the removed environment (network required during
+provisioning); this does not change offline model decoding/inference.
+No135G checkpoint purge is authorized by a directory-size listing alone.
+Several cross-round packages may duplicate payloads, but hashes and retained
+source dependencies must be checked before removing or deduplicating them.

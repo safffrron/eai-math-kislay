@@ -108,8 +108,44 @@ def test_week5_missing_package_or_arbitrary_env_path_is_rejected(tmp_path):
     (tmp_path/'checkpoints/week05-budget/b_budget_protect_down/model.safetensors').unlink()
     with pytest.raises(ValueError, match='package/roundtrip missing'):
         m['week5_inventory'](tmp_path, verify=True)
-    with pytest.raises(ValueError, match='Not a Week5 scratch environment'):
+    with pytest.raises(ValueError, match='Not a Week5 or Midsem scratch environment'):
         m['safe'](tmp_path, 'eai', environment=True)
+
+
+@pytest.mark.parametrize('target', [10, 20, 40])
+def test_midsem_env_cleanup_preserves_receipts_models_and_symlink_targets(tmp_path, target):
+    m = fixture(tmp_path)
+    run = tmp_path/f'.work/midsem-official/compression{target}-test123'
+    env = run/'evaluator/.venv'
+    (env/'bin').mkdir(parents=True)
+    (env/'pyvenv.cfg').write_text('home=/usr/bin\n')
+    outside = tmp_path/'python'; outside.write_bytes(b'keep')
+    (env/'bin/python').symlink_to(outside)
+    for name in ('receipt.json', 'evaluator/logs/run.log', 'evaluator/Week08.results.csv',
+                 'evaluator/decoded/model.safetensors'):
+        path = run/name; path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(b'keep')
+    rows = m['official_environments'](tmp_path, 'midsem')
+    assert [r['path'] for r in rows] == [str(env.relative_to(tmp_path))]
+    m['apply'](tmp_path, rows)
+    assert not env.exists() and outside.read_bytes() == b'keep'
+    for name in ('receipt.json', 'evaluator/logs/run.log', 'evaluator/Week08.results.csv',
+                 'evaluator/decoded/model.safetensors'):
+        assert (run/name).read_bytes() == b'keep'
+
+
+def test_midsem_env_requires_real_venv_and_rejects_redirected_parent(tmp_path):
+    m = fixture(tmp_path)
+    parent = tmp_path/'.work/midsem-official'
+    env = parent/'compression20-test123/evaluator/.venv'
+    env.mkdir(parents=True)
+    with pytest.raises(ValueError, match='pyvenv.cfg'):
+        m['official_environments'](tmp_path, 'midsem')
+    (env/'pyvenv.cfg').write_text('home=/usr/bin\n')
+    moved = tmp_path/'keep'; parent.rename(moved)
+    parent.symlink_to(moved, target_is_directory=True)
+    with pytest.raises(ValueError, match='Symlink or redirected'):
+        m['official_environments'](tmp_path, 'midsem')
 
 
 def test_week5_environment_root_symlink_is_rejected(tmp_path):
