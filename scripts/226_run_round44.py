@@ -91,6 +91,12 @@ class Runner:
         jobs=[j for j in jobs if j[0] not in self.state['done']]
         for start in range(0,len(jobs),len(self.gpus)):
             self.wait({k:self.launch(k,c,g) for (k,c),g in zip(jobs[start:start+len(self.gpus)],self.gpus)})
+    def learn(self,arms,phase):
+        pending=[arm for arm in arms if 'train_'+f.arm_name(arm,phase) not in self.state['done']]
+        for band in dict.fromkeys(f.ARMS[arm]['band'] for arm in pending):
+            self.restore(band)
+        self.parallel([('train_'+f.arm_name(arm,phase),
+                       [sys.executable,'scripts/225_train_round44.py','train',arm,phase]) for arm in pending])
     def skip(self,key,reason):
         if key not in self.state['done']:self.mark(key,'SKIPPED: '+reason)
     def fits(self,name):
@@ -115,19 +121,52 @@ class Runner:
     def evaluate(self,key,name,dataset,seed=4410,ids=False):
         if key in self.state['done']:return
         model=f.SOURCE if name=='bf16' else f.ROOT/'restores'/name
-        wanted=f.read_rows(f.DATA/dataset);count=min(len(wanted),len(self.gpus))
-        base=f.EVIDENCE/'shards'/key/f'n{count}';jobs={}
-        for i,gpu in enumerate(self.gpus[:count]):
-            dest=base/f'shard{i}';expected={r['example_id'] for r in wanted[i::count]}
+        wanted=f.read_rows(f.DATA/dataset)
+        if not wanted:raise ValueError('Empty evaluation '+key)
+        shard_root=f.EVIDENCE/'shards'/key
+        def complete(count,index):
+            dest=shard_root/f'n{count}'/f'shard{index}';expected={r['example_id'] for r in wanted[index::count]}
             if (dest/'generations.jsonl').exists():
                 try:cached=f.read_rows(dest/'generations.jsonl')
                 except (ValueError,KeyError):cached=[]
-                if len(cached)==len(expected) and {r['example_id'] for r in cached}==expected and (not ids or all('generated_token_ids' in r for r in cached)):continue
+                return (len(cached)==len(expected) and all(isinstance(r,dict) for r in cached)
+                        and all({'example_id','problem','expected','prediction','text','correct','finished','tokens'}<=r.keys() for r in cached)
+                        and {r.get('example_id') for r in cached}==expected
+                        and (not ids or all('generated_token_ids' in r and 'prompt_token_ids' in r for r in cached)))
+            return False
+        # Freeze logical partitions, not physical GPUs. Adopt valid legacy nN
+        # outputs once, so a two-GPU interruption can resume on one free GPU.
+        contract=dict(model=name,dataset=dataset,source_sha256=f.sha(f.DATA/dataset),seed=seed,token_ids=ids)
+        plan_path=shard_root/'plan.json'
+        if plan_path.exists():
+            plan=json.loads(plan_path.read_text())
+            if plan['contract']!=contract:raise ValueError('Evaluation resume contract changed: '+key)
+            count=plan['shards']
+            if type(count) is not int or not 1<=count<=len(wanted):raise ValueError('Invalid shard plan')
+        else:
+            count=min(len(wanted),len(self.gpus));best=0
+            for path in sorted(shard_root.glob('n*')):
+                if not path.is_dir() or not path.name[1:].isdigit():continue
+                n=int(path.name[1:])
+                if not 1<=n<=len(wanted):continue
+                saved=sum(len(wanted[i::n]) for i in range(n) if complete(n,i))
+                if saved>best:best=saved;count=n
+            f.atomic_json(plan_path,dict(contract=contract,shards=count))
+        base=shard_root/f'n{count}';pending=[]
+        for i in range(count):
+            if complete(count,i):continue
+            dest=base/f'shard{i}'
             cmd=[sys.executable,'scripts/188_eval_week5_budget.py','--model',model,'--examples',f.DATA/dataset,
                  '--output',dest,'--shard',i,'--shards',count,'--seed',seed]
             if ids:cmd+=['--save-token-ids']
-            jobs[f'{key}_shard{i}']=self.launch(f'{key}_shard{i}',cmd,gpu)
-        self.wait(jobs,False);merged=[]
+            pending.append((f'{key}_shard{i}',cmd))
+        if pending:
+            print(f'[R44 resume] {key}: {count-len(pending)}/{count} shards cached; '
+                  f'{len(pending)} pending on physical GPUs '+','.join(self.gpus),flush=True)
+            if name!='bf16':self.restore(name)
+            for start in range(0,len(pending),len(self.gpus)):
+                self.wait({k:self.launch(k,c,g) for (k,c),g in zip(pending[start:start+len(self.gpus)],self.gpus)},False)
+        merged=[]
         for i in range(count):
             for r in f.read_rows(base/f'shard{i}/generations.jsonl'):
                 row=dict(example_id=r['example_id'],problem=r['problem'],gold=r['expected'],predicted=r['prediction'],
@@ -144,6 +183,7 @@ class Runner:
         self.mark(key)
     def endpoint(self,arm,phase):
         name=f.arm_name(arm,phase)
+        if 'dev_'+name in self.state['done']:return
         if not self.trained(name):
             for action in ('package','restore','dev'):self.skip(action+'_'+name,'training collapse/rejection')
             return
@@ -151,7 +191,7 @@ class Runner:
         if not self.fits(name):
             for action in ('restore','dev'):self.skip(action+'_'+name,'physical size rejected')
             return
-        self.restore(name);self.evaluate('dev_'+name,name,'dev.jsonl');self.evict(name)
+        self.evaluate('dev_'+name,name,'dev.jsonl');self.evict(name)
     def execute(self):
         if 'cleanup' in self.state['done']:
             print((f.EVIDENCE/'final-evidence.txt').read_text())
@@ -161,15 +201,15 @@ class Runner:
         self.run('data',[py,'scripts/224_prepare_round44.py','data'])
         self.run('c6',[py,'scripts/224_prepare_round44.py','c6'])
         for n in (*f.PARENTS,'c_uniform6'):
+            if 'dev_'+n in self.state['done']:continue
             if self.fits(n):
-                self.restore(n);self.evaluate('dev_'+n,n,'dev.jsonl');self.evict(n)
+                self.evaluate('dev_'+n,n,'dev.jsonl');self.evict(n)
             else:
                 self.skip('restore_'+n,'size rejected');self.skip('dev_'+n,'size rejected')
         for band in f.PARENTS:
             self.evaluate('rollout_'+band,band,'rollout.jsonl',4401,True)
             self.run('assemble_'+band,[py,'scripts/224_prepare_round44.py','assemble','rollout_'+band])
-        self.parallel([('train_'+arm+'_p1',[py,'scripts/225_train_round44.py','train',arm,1])
-                       for arm in f.ARMS if not arm.endswith('refresh_jsd')])
+        self.learn([arm for arm in f.ARMS if not arm.endswith('refresh_jsd')],1)
         for arm in f.ARMS:
             if not arm.endswith('refresh_jsd'):self.endpoint(arm,1)
         allowed={}
@@ -186,13 +226,13 @@ class Runner:
         for arm in f.ARMS:
             if 'refresh' not in arm:continue
             name=first(arm)
+            if all(action+'_'+name in self.state['done'] for action in ('rollout','assemble')):continue
             if allowed[arm]:
-                self.restore(name);self.evaluate('rollout_'+name,name,'rollout.jsonl',4402,True)
+                self.evaluate('rollout_'+name,name,'rollout.jsonl',4402,True)
                 self.run('assemble_'+name,[py,'scripts/224_prepare_round44.py','assemble','rollout_'+name]);self.evict(name)
             else:
                 self.skip('rollout_'+name,'pilot rejected');self.skip('assemble_'+name,'pilot rejected')
-        self.parallel([('train_'+arm+'_p2',[py,'scripts/225_train_round44.py','train',arm,2])
-                       for arm in f.ARMS if allowed[arm]])
+        self.learn([arm for arm in f.ARMS if allowed[arm]],2)
         for arm in f.ARMS:
             if allowed[arm]:self.endpoint(arm,2)
             else:
@@ -224,7 +264,7 @@ class Runner:
         for key,name in roster.items():
             panels=[('main','main.jsonl',4410),('gsm_s4410','gsm.jsonl',4410),('gsm_s4420','gsm.jsonl',4420),
                     ('contest_s4410','contest.jsonl',4410),('contest_s4420','contest.jsonl',4420)]
-            if name and name!='bf16':self.restore(name)
+            if all(key+'_'+suffix in self.state['done'] for suffix,_,_ in panels):continue
             for suffix,dataset,seed in panels:
                 if name:self.evaluate(key+'_'+suffix,name,dataset,seed)
                 else:self.skip(key+'_'+suffix,'no non-collapsed eligible nominee')

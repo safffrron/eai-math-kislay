@@ -90,6 +90,8 @@ def test_entire_runner_stage_graph_without_gpu(tmp_path,monkeypatch,collapse):
         if key=='collect':(f.EVIDENCE/'final-evidence.txt').write_text('test complete')
         runner.mark(key)
     def evaluate(key,name,dataset,seed=4410,ids=False):
+        if key in runner.state['done']:return
+        if name!='bf16':runner.restore(name)
         f.atomic_json(f.EVIDENCE/key/'summary.json',{'accuracy':.8,'trunc':.1})
         runner.mark(key)
     monkeypatch.setattr(runner,'run',execute)
@@ -100,6 +102,60 @@ def test_entire_runner_stage_graph_without_gpu(tmp_path,monkeypatch,collapse):
     assert set(runner.state['done'])==set(run.tasks())
     selected=json.loads((f.EVIDENCE/'nomination.json').read_text())['selected']
     assert all(v is None for v in selected.values()) if collapse else all(selected.values())
+    if not collapse:
+        completed=list(runner.state['done'].items())
+        # Reproduce Pandu's late-p2 interruption, then a late-confirmation
+        # interruption. No completed/evicted earlier model may be recreated.
+        for interrupted,expected in [('dev_b_refresh_rkl_p2','b_refresh_rkl_p2'),
+                                     ('c_winner2_gsm_s4410',selected['c_winner2'])]:
+            index=next(i for i,(key,_) in enumerate(completed) if key==interrupted)
+            runner.state['done']=dict(completed[:index]);restored=[]
+            def restore(name):
+                restored.append(name);runner.mark('restore_'+name)
+            monkeypatch.setattr(runner,'restore',restore)
+            runner.execute()
+            assert restored[0]==expected
+            assert set(runner.state['done'])==set(run.tasks())
     # Completed restart does not recreate models or rerun any experiment.
     monkeypatch.setattr(runner,'run',lambda *a,**kw:pytest.fail('restarted completed work'))
     runner.execute()
+
+
+@pytest.mark.parametrize('cached_shards',[0,1,2])
+def test_evaluation_preserves_two_logical_shards_on_one_gpu(tmp_path,monkeypatch,cached_shards):
+    run=script('226_run_round44')
+    monkeypatch.setattr(f,'ROOT',tmp_path/'weights')
+    monkeypatch.setattr(f,'DATA',tmp_path/'data')
+    monkeypatch.setattr(f,'EVIDENCE',tmp_path/'evidence')
+    package=tmp_path/'parent/model.safetensors';package.parent.mkdir();package.write_bytes(b'parent')
+    monkeypatch.setattr(f,'PARENTS',{'a':package})
+    rows=[dict(example_id=str(i),problem='problem'+str(i),answer='1') for i in range(4)]
+    f.write_rows(f.DATA/'dev.jsonl',rows)
+    runner=run.Runner(SimpleNamespace(gpus='3',keep_restores=False))
+    runner.path=tmp_path/'progress.json';runner.state={'done':{'restore_a':'done'},'started':0}
+    base=f.EVIDENCE/'shards/dev_a'
+    def output(i):
+        return [dict(example_id=r['example_id'],problem=r['problem'],expected='1',prediction='1',
+                     text='answer',correct=True,finished=True,tokens=3) for r in rows[i::2]]
+    for i in range(cached_shards):f.write_rows(base/f'n2/shard{i}/generations.jsonl',output(i))
+    if cached_shards==0:
+        # New fixed plan with no completed shards yet; both must run serially.
+        f.atomic_json(base/'plan.json',dict(shards=2,contract=dict(model='a',dataset='dev.jsonl',
+            source_sha256=f.sha(f.DATA/'dev.jsonl'),seed=4410,token_ids=False)))
+    launches=[];restores=[]
+    monkeypatch.setattr(runner,'restore',lambda name:restores.append(name))
+    def launch(key,cmd,gpu):
+        i=int(cmd[cmd.index('--shard')+1]);n=int(cmd[cmd.index('--shards')+1])
+        assert n==2
+        launches.append((i,gpu))
+        f.write_rows(Path(cmd[cmd.index('--output')+1])/'generations.jsonl',output(i))
+        return object()
+    monkeypatch.setattr(runner,'launch',launch)
+    monkeypatch.setattr(runner,'wait',lambda jobs,mark:None)
+    runner.evaluate('dev_a','a','dev.jsonl')
+    assert launches==[(i,'3') for i in range(cached_shards,2)]
+    assert restores==(['a'] if cached_shards<2 else [])
+    assert json.loads((base/'plan.json').read_text())['shards']==2
+    assert json.loads((f.EVIDENCE/'dev_a/summary.json').read_text())['n']==4
+    runner.evaluate('dev_a','a','dev.jsonl')
+    assert len(launches)==2-cached_shards

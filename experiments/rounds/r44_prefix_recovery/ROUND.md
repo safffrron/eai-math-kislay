@@ -129,6 +129,27 @@ shards. No deletion/reset command is needed. Planning only:
 ./scripts/run_round44.sh 2,3 --plan
 ```
 
+### Shared-server resume fix (16 October 2026)
+
+The original runner reconstructed evicted endpoints before checking whether
+their evaluation was already complete. Repeated interruptions therefore wasted
+CPU decompression time on old models. Reconstruction is now lazy: completed
+evaluations and training stages are skipped before requesting their models.
+The decoded model from a failed evaluation remains reusable; first-time models
+or genuinely missing decoded copies still require reconstruction.
+
+Each evaluation stores a small `runtime/shards/<key>/plan.json`, fixing logical
+partitions independently of physical GPU IDs. Existing validated legacy shards
+are adopted too. A two-shard evaluation can finish its missing shard on one free
+GPU without repeating the successful shard. If all shards finished before the
+interruption, only the merge is repeated—no model reconstruction or GPU launch.
+No additional large model cache, sampler change, or memory-limit reduction.
+
+To resume, pull and run `./scripts/run_round44.sh 3 data/traces.jsonl` for a free
+GPU3, or supply the available comma-separated GPU list. Do not rerun setup or
+delete progress/results. The unchanged .92 utilization still needs about43.6GiB
+free on each selected47.37GiB Ada GPU at vLLM initialization.
+
 There are172 named stages including skips. Stage fraction is not time fraction;
 training/generation dominate. Status appears at transitions and every30minutes
 while workers run. Plan for a multi-day run (roughly2–5days on two Ada GPUs,
@@ -158,9 +179,10 @@ matched physical results and failures are reviewed.
 
 ## Local verification
 
-444 tests pass, including the actual tiny native-Qwen trainer, shared-pass
+447 tests pass, including the actual tiny native-Qwen trainer, shared-pass
 continuation, exact container round trip, completed restart, all172-stage
-normal/collapse runner paths, and safe cleanup. Shell syntax, undefined-name
+normal/collapse runner paths, interrupted dev/confirmation restarts, two-shard
+resumption on one GPU, merge-only recovery, and safe cleanup. Shell syntax, undefined-name
 checks and local Markdown links pass. Native tests used Transformers5.14.1
 with local CPU Torch2.8; Pandu setup requires the existing Torch2.10/vLLM0.19.1
 stack. **No full4B CUDA training/capacity result is claimed from local tests.**
