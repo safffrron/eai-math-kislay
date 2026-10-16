@@ -49,6 +49,10 @@ def tasks():
 class Runner:
     def __init__(self,args):
         self.args=args;self.gpus=args.gpus.split(',')
+        self.gpu_memory_utilization=getattr(args,'gpu_memory_utilization',.92)
+        self.max_num_seqs=getattr(args,'max_num_seqs',32)
+        if not 0 < self.gpu_memory_utilization <= 1 or self.max_num_seqs < 1:
+            raise ValueError('GPU memory utilization must be in (0, 1]; max-num-seqs must be positive')
         if not all(g.isdigit() for g in self.gpus) or len(set(self.gpus))!=len(self.gpus):
             raise ValueError('Use unique physical GPU IDs, e.g. 2,3')
         self.tasks=tasks()
@@ -157,7 +161,8 @@ class Runner:
             if complete(count,i):continue
             dest=base/f'shard{i}'
             cmd=[sys.executable,'scripts/188_eval_week5_budget.py','--model',model,'--examples',f.DATA/dataset,
-                 '--output',dest,'--shard',i,'--shards',count,'--seed',seed]
+                 '--output',dest,'--shard',i,'--shards',count,'--seed',seed,
+                 '--gpu-memory-utilization',self.gpu_memory_utilization,'--max-num-seqs',self.max_num_seqs]
             if ids:cmd+=['--save-token-ids']
             pending.append((f'{key}_shard{i}',cmd))
         if pending:
@@ -284,7 +289,10 @@ class Runner:
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('gpus');p.add_argument('traces',nargs='?',default='data/traces.jsonl')
-    p.add_argument('--plan',action='store_true');p.add_argument('--keep-restores',action='store_true');args=p.parse_args()
+    p.add_argument('--plan',action='store_true');p.add_argument('--keep-restores',action='store_true')
+    p.add_argument('--gpu-memory-utilization',type=float,default=.92,help='vLLM fraction of total GPU memory (generation only)')
+    p.add_argument('--max-num-seqs',type=int,default=32,help='vLLM concurrent sequences (generation only)')
+    args=p.parse_args()
     runner=Runner(args)
     if args.plan:
         for i,name in enumerate(runner.tasks,1):print(f'{i}/{len(runner.tasks)} {name}')

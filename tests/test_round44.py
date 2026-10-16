@@ -131,7 +131,7 @@ def test_evaluation_preserves_two_logical_shards_on_one_gpu(tmp_path,monkeypatch
     monkeypatch.setattr(f,'PARENTS',{'a':package})
     rows=[dict(example_id=str(i),problem='problem'+str(i),answer='1') for i in range(4)]
     f.write_rows(f.DATA/'dev.jsonl',rows)
-    runner=run.Runner(SimpleNamespace(gpus='3',keep_restores=False))
+    runner=run.Runner(SimpleNamespace(gpus='3',keep_restores=False,gpu_memory_utilization=.7,max_num_seqs=8))
     runner.path=tmp_path/'progress.json';runner.state={'done':{'restore_a':'done'},'started':0}
     base=f.EVIDENCE/'shards/dev_a'
     def output(i):
@@ -147,6 +147,8 @@ def test_evaluation_preserves_two_logical_shards_on_one_gpu(tmp_path,monkeypatch
     def launch(key,cmd,gpu):
         i=int(cmd[cmd.index('--shard')+1]);n=int(cmd[cmd.index('--shards')+1])
         assert n==2
+        assert cmd[cmd.index('--gpu-memory-utilization')+1]==.7
+        assert cmd[cmd.index('--max-num-seqs')+1]==8
         launches.append((i,gpu))
         f.write_rows(Path(cmd[cmd.index('--output')+1])/'generations.jsonl',output(i))
         return object()

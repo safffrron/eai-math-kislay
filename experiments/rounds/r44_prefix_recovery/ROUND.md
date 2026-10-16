@@ -150,6 +150,21 @@ GPU3, or supply the available comma-separated GPU list. Do not rerun setup or
 delete progress/results. The unchanged .92 utilization still needs about43.6GiB
 free on each selected47.37GiB Ada GPU at vLLM initialization.
 
+For a shared GPU with about25% of memory already occupied, use for example:
+
+```bash
+./scripts/run_round44.sh 3 data/traces.jsonl --gpu-memory-utilization 0.70 --max-num-seqs 8
+```
+
+The fraction is of total GPU memory, not remaining free memory. These overrides
+apply only to vLLM generation, not training or CPU packing. Defaults stay .92/32.
+They do not reduce the32,000-token allowance per question or change sampling
+parameters. Completed shards remain cached; pending shards use the new settings,
+recorded in launch logs and shard summaries. Scheduling can change generated
+responses despite identical seeds, so this is not a bitwise replay guarantee.
+Lower memory/concurrency may slow generation; initialization can still fail if
+other jobs consume more memory or the long-context cache cannot fit.
+
 There are172 named stages including skips. Stage fraction is not time fraction;
 training/generation dominate. Status appears at transitions and every30minutes
 while workers run. Plan for a multi-day run (roughly2–5days on two Ada GPUs,
