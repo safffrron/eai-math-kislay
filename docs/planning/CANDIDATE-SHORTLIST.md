@@ -1,11 +1,34 @@
 # Retained candidate shortlist
 
-Updated after R43 exact evidence/failure review, **4 October 2026**. Maintain this
+Updated after R44 evidence/failure review, **21 October 2026**. Maintain this
 file after every round alongside the experiment trees. Purpose: distinguish
 the best research model from the strongest eligible submission. Nothing
 here authorizes uploading or replacing a frozen weekly submission.
 
-## Current R43 matched panel — research paused for mid-semester
+## Current R44 matched panel
+
+[Review](../../experiments/rounds/r44_prefix_recovery/ANALYSIS.md). GSM pools two
+seeds on400 related questions, contest two on63; not800/126 independent items.
+
+| Candidate | Main /560 | GSM /800 | Contest /126 | Status |
+|---|---:|---:|---:|---|
+| A offline-JSD p2 |252|282|5|New contender;858,313,332B; not submitted |
+| A parent hidden8 |220|234|1|Week08 selected/submitted model; old baseline |
+| A reverseKL p1 |212|281|2|Transfer alternative; no broad promotion |
+| B parent tile |517|677|73|Retain default; Week08 selected/submitted model |
+| B offline-JSD p2 |509|709|68|GSM specialist;1,720,929,626B; not submitted |
+| B reverseKL p2 |509|683|74|No broad promotion; not submitted |
+| C parent R18 tail |525|746|82|Retain default; Week2 model rewrapped for Week08 |
+| C uniform6 |523|747|73|Source/codec control; not submitted |
+| C static-JSD p2 |523|741|76|No promotion; not submitted |
+| C reverseKL p1 |524|743|78|No promotion; not submitted |
+
+Week08 release/verification details remain in the release record; this table
+does not establish receipt of a Google Form or unknown hidden evaluator score.
+BF16 short2500 reference:528/560,748/800,80/126. Do not mix these seeds with
+historical maxima. R45 is built, with no measured results yet.
+
+## Historical R43 matched panel — decision-time status preserved
 
 [Full review](../../experiments/rounds/r43_accepted_discrete/ANALYSIS.md),
 [exact retained package paths/hashes](MIDSEMESTER-STATUS.md).

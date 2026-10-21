@@ -6,15 +6,15 @@ releases live in [CS6013](https://github.com/safffrron/CS6013).
 
 ## Current state
 
-Midterm evaluation is over (13 October 2026, owner update). Research is recorded
-through **Round 43**; [Round44](experiments/rounds/r44_prefix_recovery/ROUND.md)
-is built for A/B/C recovery, awaiting Pandu results. Week08 selections are
+Research is reviewed through **Round44**: A improves to252/560; retained B/C
+remain the balanced defaults. [Round45](experiments/rounds/r45_verified_repair/ROUND.md)
+is built for source/embedding diagnostics and verified B/C repair, not measured. Week08 selections are
 A **hidden8**, B **tile-weight**, and C **Week2 nested-tail**, repackaged without
 changing its decoded text weights. Local research scores are not TA scores.
 
 - [Start here: current handoff](docs/HANDOFF.md)
 - [Candidate scores and submission history](docs/planning/CANDIDATE-SHORTLIST.md)
-- [R43 analysis](experiments/rounds/r43_accepted_discrete/ANALYSIS.md) · [failure review](experiments/rounds/r43_accepted_discrete/FAILURE-REVIEW.md)
+- [R44 analysis and failures](experiments/rounds/r44_prefix_recovery/ANALYSIS.md)
 - [Week08 release links and verification](docs/operations/MIDSEM-SUBMISSION.md)
 - [Documentation](docs/README.md) · [script guide](scripts/README.md) · [library map](src/eaimath/README.md)
 
@@ -31,8 +31,10 @@ python scripts/experiment_lookup.py "method or candidate"
 python scripts/99_workspace_audit.py
 ```
 
-Next run: `./scripts/setup_round44.sh`, then
-`./scripts/run_round44.sh 2,3 data/traces.jsonl`. Optional checkpoint cleanup:
+Next run: `./scripts/setup_round45.sh`, then
+`./scripts/run_round45.sh 2,3 data/traces.jsonl`. Same command resumes; generation
+memory can be set with `--gpu-memory-utilization 0.65 --max-num-seqs 8`.
+This does not cap training memory. Optional checkpoint cleanup:
 `python scripts/228_cleanup_postmidterm.py --drop-rejected` previews the scope;
 read it before adding `--apply` (discarded losing weights are not recoverable).
 

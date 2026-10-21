@@ -799,7 +799,8 @@ SHARED = {
         {"label": "Round-27 default B replay is nondeterministic", "note": "R33 resolves it: VLLM_ENABLE_V1_MULTIPROCESSING=0, non-eager greedy gives exact replay. Do not count seed-only duplicates as extra examples", "status": "ADOPTED"},
         {"label": "Round-34 denominator is explicit, historical accounting is frozen", "note": "HF BF16 weight files=9,319,828,096 bytes; B=floor(20%)=1,863,965,619. Exclude non-weight repo files, report the assumption, and retain prior 1,682,400,000-byte decisions", "status": "ADOPTED"},
         {"label": "method closure requires a meaningful treatment", "note": "R33's four one-pair preference arms and cropped-away loop tails cannot falsify SimPO or unlikelihood; audit train/validation counts and scored regions before launching", "status": "ADOPTED"},
-        {"label": "R44 charged deployed-prefix recovery across A/B/C", "note": "BUILT PENDING:12 treatments (reference/static/refreshed JSD and refreshed reverse KL); frozen best parents, stored BF16 corrections rank4/2/16. Shared first pass, full-vocab6-bit C baseline, same-run BF16/main/GSM/contest confirmation. Changes representation and controlled refresh vsR42; no novelty claim or measured result yet", "status": "BUILT"},
+        {"label": "R44 charged deployed-prefix recovery across A/B/C", "note": "MEASURED: A offline-JSD p2 improves220→252/560 and234→282/800 GSM. B offline gains GSM677→709 but loses main517→509 and truncation rises1.07→5.18%; retain parent. C parent525 vs teacher528, nominees523/524; retain R18 tail. All19 packages fit;8k prefix horizon and512 questions limit unconditional distillation. No broad B/C gain", "status": "ADOPTED"},
+        {"label": "R45 source and lexical causal tests plus verified witness repair", "note": "BUILT UNMEASURED: original vs short2500 source and matched uniform6; oversized tied-embedding swap gates1536 charged training-frequency rows; two B update scales. Four B/C verified-CE vs privileged witness-JSD arms, >=128distinct failed training questions, correct-student anchors, full<=16k prefixes, same charged rank2/16. Dev-only nomination and paired confirmation; no novel algorithm/score claim", "status": "BUILT"},
     ],
 }
 
@@ -858,13 +859,13 @@ def main() -> None:
         "`[~]` built, not run &nbsp; `[ ]` queued\n\n"
         "Nodes marked RETRACTED are conclusions a later round overturned. They stay\n"
         "in the tree on purpose; later evidence can overturn earlier interpretations.\n"
-        "R43 is reviewed; R44 A/B/C prefix recovery is built, not measured. Hidden8 earns fresh A\n"
-        "transfer evidence; B tile/KL remain complementary eligible contenders.\n"
+        "R44 is reviewed: A offline-JSD improves, B/C parents remain the balanced defaults.\n"
+        "R45 source/lexical diagnostics and verified B/C repair are built, not measured.\n"
         "Current TA-size eligibility is separate from historical bucket labels.\n\n"
         + body + "\n\n"
         "## Current evaluation and accounting contract\n\n"
         "- Current research uses single-process non-eager vLLM, thinking,\n"
-        "  R41–44 full-vocabulary BF16, T1/p.95/k20/pp1.5/rp1 and32,000 tokens.\n"
+        "  R41–45 full-vocabulary BF16, T1/p.95/k20/pp1.5/rp1 and32,000 tokens.\n"
         "  Earlier32,768-token masked neutral/Qwen policies are historical.\n"
         "  Greedy/rp1.20 and65k results are historical diagnostics, not matched controls.\n"
         "  Repeated stochastic seeds share questions; do not treat them as new problems.\n"

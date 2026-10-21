@@ -1,8 +1,26 @@
 # Research plan — post-midterm
 
-Updated **13 October 2026**. Midterm is over; repository refresh completed.
-The owner authorized a new A/B/C run: [Round44](../../experiments/rounds/r44_prefix_recovery/ROUND.md)
-is built, pending Pandu evidence. No submission or frontier claim is implied.
+Updated **21 October 2026**. [R44 reviewed](../../experiments/rounds/r44_prefix_recovery/ANALYSIS.md):
+A offline-JSD advances; no broad B/C improvement. The owner authorized
+[Round45](../../experiments/rounds/r45_verified_repair/ROUND.md), now built but
+unmeasured. No submission or checkpoint implied.
+
+## Active Round45 plan
+
+1. Compare original Qwen with retained short2500 under current TA-style policy;
+   use matched full-vocab6-bit controls for the source-change question.
+2. B source embedding/head swap is an **ineligible** diagnostic. Only a >=3dev
+   answer gain triggers a charged1536-row training-frequency repair.
+3. Two scaled R44 B updates are bounded salvage probes, not a new sweep.
+4. Four B/C training arms compare verified-reference CE with privileged witness
+   JSD on the same distinct failed training questions and correct-student anchors.
+   Require128distinct failures. No wrong-answer CE; full<=16k prefix, not a
+   context-free tail. Charge all rank2/16 residuals in the deployed package.
+5. Dev-only one nominee/band, paired main/GSM/contest confirmation and repeated
+   GSM/contest seeds. Preserve raw labels, failures and actual shard runtime.
+
+The remaining sections preserve the R44 decision history, not instructions to
+rerun it. Current source inputs and commands are in the R45 ROUND.md.
 
 ## Starting point
 

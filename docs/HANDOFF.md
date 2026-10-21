@@ -1,9 +1,13 @@
 # Current handoff — after midterm
 
-Updated **13 October 2026**. The owner reports midterm evaluation is over.
-Latest completed research is [R43](../experiments/rounds/r43_accepted_discrete/ANALYSIS.md).
-[Round44](../experiments/rounds/r44_prefix_recovery/ROUND.md) is built, not measured:
-12 physically charged recovery paths across A/B/C plus uniform6-bit C.
+Updated **21 October 2026**. Latest reviewed research is
+[R44](../experiments/rounds/r44_prefix_recovery/ANALYSIS.md). A offline-JSD p2
+improves main220→252/560 and GSM234→282/800; B parent517/560 remains more
+balanced than offline-JSD509 (but GSM677→709/800); C parent525/560 remains
+best overall. Current BF16 teacher528/560 is adapted short2500, not pristine.
+[Round45](../experiments/rounds/r45_verified_repair/ROUND.md) is built, unmeasured:
+four B/C verified-CE/witness-JSD training arms, source/embedding diagnostics,
+two scaled B updates, gated token-row repair. A winner retained, not retrained.
 No midterm leaderboard results or form receipts have been supplied here.
 
 ## Models and evidence
@@ -38,9 +42,11 @@ the assessed course report.
 
 ## Next research boundary
 
-The owner explicitly reopened C alongside A/B. R44 compares reference, frozen
-student and refreshed student prefixes, with JSD/reverse-KL controls over frozen
-compressed parents. Read the [research rationale](research/ROUND44-PREFIX-RECOVERY.md).
+R44 teacher matching did not improve broad B/C accuracy. R45 changes the
+information supplied during learning: answer-verified witnesses, wrong-prefix
+repair, correct-student anchors and full prefixes up to16k. Byte-count token
+features have order collisions; diagnose embedding causality before redesign.
+Read the [R45 design](../experiments/rounds/r45_verified_repair/ROUND.md).
 Consult the
 [current plan](planning/PLAN.md), research trees and
 `python scripts/experiment_lookup.py "premise"` before designing a treatment.
@@ -53,6 +59,8 @@ models, so better calibration loss alone is not a promotion criterion.
 - Existing Pandu `eai` stack stays unchanged. Official verification uses its
   separate scratch environment, not a research-stack upgrade.
 - Keep published models, distinct shortlist, R44 parents/source, data and evidence.
+  R45 additionally needs R44 B offline-JSD p2 and C uniform6 packages; do not
+  apply old losing-model cleanup against these new dependencies.
 - `228_cleanup_postmidterm.py` previews exact-package deduplication;
   `--drop-rejected` also lists discarded losing models and old training caches.
   Only `--apply` deletes. Read the receipt: this deliberately ends exact resume
