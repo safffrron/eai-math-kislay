@@ -92,7 +92,7 @@ def tensor_from_bytes(raw, dtype, shape):
     return torch.frombuffer(bytearray(raw), dtype=dt).reshape(shape).clone()
 
 
-def write_container(payload, assets, destination, *, target, candidate, effort='balanced'):
+def write_container(payload, assets, destination, *, target, candidate, effort='balanced', reuse_from=None):
     """Write to a fresh staging directory and verify every restored stream."""
     destination = Path(destination)
     if destination.exists() and any(destination.iterdir()):
@@ -100,14 +100,31 @@ def write_container(payload, assets, destination, *, target, candidate, effort='
     destination.mkdir(parents=True, exist_ok=True)
     streams, descriptors = {}, {}
     raw_bytes = 0
+    reused_streams = 0
+    cache = {}
+    # Optional speedup for additive experiments. Existing encoded streams are
+    # copied INTO the new file, never referenced externally. The ordinary full
+    # decode/assert_exact below still verifies the complete standalone package.
+    if reuse_from is not None:
+        with safe_open(str(Path(reuse_from)/'model.safetensors'), framework='pt', device='cpu') as old:
+            previous = json.loads(zlib.decompress(raw_tensor(old.get_tensor('text_payload.manifest'))))
+            if previous['format'] != FORMAT:
+                raise ValueError('Cannot reuse a different container format')
+            cache = {(d['sha256'], d['bytes']): (old.get_tensor(k), d)
+                     for k,d in previous['streams'].items()}
 
     def add(raw, width=1):
-        nonlocal raw_bytes
+        nonlocal raw_bytes, reused_streams
         key = f'text_payload.{len(streams):06d}'
-        encoded, desc = encode_bytes(raw, width, effort)
-        if decode_bytes(encoded, desc) != raw:
-            raise ValueError('Codec self-check failed')
-        streams[key] = torch.from_numpy(np.frombuffer(encoded, dtype=np.uint8).copy())
+        cached = cache.get((digest(raw), len(raw))) if cache else None
+        if cached is not None:
+            streams[key], desc = cached[0].clone(), cached[1]
+            reused_streams += 1
+        else:
+            encoded, desc = encode_bytes(raw, width, effort)
+            if decode_bytes(encoded, desc) != raw:
+                raise ValueError('Codec self-check failed')
+            streams[key] = torch.from_numpy(np.frombuffer(encoded, dtype=np.uint8).copy())
         descriptors[key] = desc
         raw_bytes += len(raw)
         if len(streams) % 50 == 0:
@@ -158,7 +175,7 @@ def write_container(payload, assets, destination, *, target, candidate, effort='
             'physical_bytes': physical, 'conservative_ceiling': CEILINGS[target],
             'margin_bytes': CEILINGS[target]-physical,
             'size_frac': measured/(8.0585*1024**3), 'sha256': file_sha(path),
-            'exact_roundtrip': True,
+            'exact_roundtrip': True, 'reused_encoded_streams': reused_streams,
             'status': 'SIZE_PASS' if physical <= CEILINGS[target] else 'SIZE_REJECTED'}
 
 

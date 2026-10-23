@@ -1,13 +1,16 @@
 # Current handoff — after midterm
 
-Updated **21 October 2026**. Latest reviewed research is
-[R44](../experiments/rounds/r44_prefix_recovery/ANALYSIS.md). A offline-JSD p2
-improves main220→252/560 and GSM234→282/800; B parent517/560 remains more
-balanced than offline-JSD509 (but GSM677→709/800); C parent525/560 remains
-best overall. Current BF16 teacher528/560 is adapted short2500, not pristine.
-[Round45](../experiments/rounds/r45_verified_repair/ROUND.md) is built, unmeasured:
-four B/C verified-CE/witness-JSD training arms, source/embedding diagnostics,
-two scaled B updates, gated token-row repair. A winner retained, not retrained.
+Updated **23 October 2026**. Latest reviewed research is
+[R45](../experiments/rounds/r45_verified_repair/ANALYSIS.md): B scale50 loses
+main508→503/560 but gains GSM681→694/800; C uniform6 gains522→525/560 and
+741→753/800. Neither establishes a robust all-panel frontier. C's R44/R45
+ranking reverses. Keep both parents and useful challengers, not just nominees.
+A remains R44 offline-JSD p2:252/560 and282/800, not replayed in R45.
+The short2500 BF16 teacher scores523/560 in R45; it is adapted, not pristine.
+[Round46](../experiments/rounds/r46_verified_continuations/ROUND.md) is built,
+unmeasured: fully confirm B verified-CE/C witness-JSD, recover the early C CE
+step, and compare verified continuations with matched canonical-solution CE.
+Seven challengers, three controls,68 stages. No A retraining this round.
 No midterm leaderboard results or form receipts have been supplied here.
 
 ## Models and evidence
@@ -19,7 +22,7 @@ No midterm leaderboard results or form receipts have been supplied here.
 | C / 40% | Exact Week2 R18 nested-tail | Historical R23 main91.8%, holdout60.3%; new container3,171,971,637B |
 
 A's fresh GSM gain supports hidden8, but main ranking changes across seeds.
-B tile leads the latest main panel, not every distribution: KL exchange has
+B tile leads the historical R43 main panel, not every distribution: KL exchange has
 stronger GSM, Week5 protect-down stronger diagnostic179. C has no R43 replay.
 Read the [shortlist](planning/CANDIDATE-SHORTLIST.md) before comparing scores.
 
@@ -42,11 +45,14 @@ the assessed course report.
 
 ## Next research boundary
 
-R44 teacher matching did not improve broad B/C accuracy. R45 changes the
-information supplied during learning: answer-verified witnesses, wrong-prefix
-repair, correct-student anchors and full prefixes up to16k. Byte-count token
-features have order collisions; diagnose embedding causality before redesign.
-Read the [R45 design](../experiments/rounds/r45_verified_repair/ROUND.md).
+R45's full embedding swap failed its causal screen; do not expand that branch
+unchanged. C reference CE overfits after step256. A tie-break excluded strong
+B/C treatments from confirmation, so R46 confirms every eligible challenger.
+R45 witness-JSD did not verify actual teacher repairs. R46 generates and checks
+continuations of real failed attempts; wrong-prefix tokens receive no CE loss.
+Canonical/continuation arms use the same accepted questions and preservation
+anchors. Fewer than64 accepted training questions rejects a pair explicitly.
+Read the [R46 design](../experiments/rounds/r46_verified_continuations/ROUND.md).
 Consult the
 [current plan](planning/PLAN.md), research trees and
 `python scripts/experiment_lookup.py "premise"` before designing a treatment.
@@ -58,9 +64,10 @@ models, so better calibration loss alone is not a promotion criterion.
 
 - Existing Pandu `eai` stack stays unchanged. Official verification uses its
   separate scratch environment, not a research-stack upgrade.
-- Keep published models, distinct shortlist, R44 parents/source, data and evidence.
-  R45 additionally needs R44 B offline-JSD p2 and C uniform6 packages; do not
-  apply old losing-model cleanup against these new dependencies.
+- Keep published models, distinct shortlist, parents/source, data and evidence.
+  R46 needs R45 B verified-CE/C witness-JSD, R44 C uniform6, R43 B tile,
+  midsem C tail, short2500 source, frozen data/r45 and raw R45 evaluation runs.
+  Do not apply older losing-model cleanup against these dependencies.
 - `228_cleanup_postmidterm.py` previews exact-package deduplication;
   `--drop-rejected` also lists discarded losing models and old training caches.
   Only `--apply` deletes. Read the receipt: this deliberately ends exact resume

@@ -1,11 +1,32 @@
 # Research plan — post-midterm
 
-Updated **21 October 2026**. [R44 reviewed](../../experiments/rounds/r44_prefix_recovery/ANALYSIS.md):
-A offline-JSD advances; no broad B/C improvement. The owner authorized
-[Round45](../../experiments/rounds/r45_verified_repair/ROUND.md), now built but
-unmeasured. No submission or checkpoint implied.
+Updated **23 October 2026**. [R45 reviewed](../../experiments/rounds/r45_verified_repair/ANALYSIS.md):
+useful contenders, no robust broad B/C advance. The owner authorized
+[Round46](../../experiments/rounds/r46_verified_continuations/ROUND.md), built
+but unmeasured. No submission or checkpoint implied.
 
-## Active Round45 plan
+## Active Round46 plan
+
+1. Confirm retained B verified-CE and C witness-JSD on all panels, not another
+   dev tie-break. Include C uniform6 as a retained alternative.
+2. Reproduce C CE's original seed/order/1024-step learning-rate horizon but
+   export step256. R45 validation loss was best there, before sustained drift.
+3. Generate actual continuations from failed student prefixes, with blind and
+   training-only witness-conditioned teachers. Compare their first attempts
+   at equal budget; separately report best-of-two witness yield.
+4. Train two pairs: canonical solutions vs accepted continuations on exactly
+   the same questions, matched ranks/steps/anchors. Wrong-prefix CE is masked.
+   Require64 distinct training repairs after the question-level holdout split.
+5. Confirm every eligible contender: main560, GSM400, contest63 twice, plus
+   dev176. Reuse compatible R45 controls with provenance; one logical shard
+   per model, parallel models across GPUs. Keep failures and paired flips.
+
+This tests the missing information/trajectory premise rather than another
+quantizer knob sweep. It does not certify repaired proofs or claim a novel
+algorithm. Main/dev are exposed, GSM is family-clustered, and two contest
+seeds are not126 independent questions. Preserve A's R44 gain unchanged.
+
+## Historical Round45 plan
 
 1. Compare original Qwen with retained short2500 under current TA-style policy;
    use matched full-vocab6-bit controls for the source-change question.
@@ -19,8 +40,9 @@ unmeasured. No submission or checkpoint implied.
 5. Dev-only one nominee/band, paired main/GSM/contest confirmation and repeated
    GSM/contest seeds. Preserve raw labels, failures and actual shard runtime.
 
-The remaining sections preserve the R44 decision history, not instructions to
-rerun it. Current source inputs and commands are in the R45 ROUND.md.
+R45 completed; its nomination bottleneck and early-CE overfit motivate R46.
+The remaining sections preserve decision history, not instructions to rerun it.
+Current source inputs and commands are in the R46 ROUND.md.
 
 ## Starting point
 

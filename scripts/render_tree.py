@@ -800,7 +800,8 @@ SHARED = {
         {"label": "Round-34 denominator is explicit, historical accounting is frozen", "note": "HF BF16 weight files=9,319,828,096 bytes; B=floor(20%)=1,863,965,619. Exclude non-weight repo files, report the assumption, and retain prior 1,682,400,000-byte decisions", "status": "ADOPTED"},
         {"label": "method closure requires a meaningful treatment", "note": "R33's four one-pair preference arms and cropped-away loop tails cannot falsify SimPO or unlikelihood; audit train/validation counts and scored regions before launching", "status": "ADOPTED"},
         {"label": "R44 charged deployed-prefix recovery across A/B/C", "note": "MEASURED: A offline-JSD p2 improves220→252/560 and234→282/800 GSM. B offline gains GSM677→709 but loses main517→509 and truncation rises1.07→5.18%; retain parent. C parent525 vs teacher528, nominees523/524; retain R18 tail. All19 packages fit;8k prefix horizon and512 questions limit unconditional distillation. No broad B/C gain", "status": "ADOPTED"},
-        {"label": "R45 source and lexical causal tests plus verified witness repair", "note": "BUILT UNMEASURED: original vs short2500 source and matched uniform6; oversized tied-embedding swap gates1536 charged training-frequency rows; two B update scales. Four B/C verified-CE vs privileged witness-JSD arms, >=128distinct failed training questions, correct-student anchors, full<=16k prefixes, same charged rank2/16. Dev-only nomination and paired confirmation; no novel algorithm/score claim", "status": "BUILT"},
+        {"label": "R45 source and lexical causal tests plus verified witness repair", "note": "MEASURED: B scale50 main503 vs508, GSM694 vs681/800; C uniform6 main525 vs522, GSM753 vs741, contest78 vs74/126. Small paired gains/ranking reversal do not establish dominance. Full embedding swap140 vs142/176 fails; no row repair. B CE144/176 and C witness150/176 tied nominees but were not confirmed. C CE validation best256 then drifts; R46 resolves these gaps. No actual continuation verification in this witness-JSD recipe", "status": "ADOPTED"},
+        {"label": "R46 verified continuations versus matched solution CE", "note": "BUILT UNMEASURED: fully confirm retained B CE/C witness; recover exact-schedule C step256. Blind vs witness first-attempt repair diagnostic, two witness attempts for training yield; require64distinct accepted training questions. Same-question canonical CE vs continuation CE plus correct anchors, rank2B/rank16C. No wrong-prefix labels, every eligible contender confirmed; matching R45 controls reused with provenance. Outcome verification is not proof certification or algorithmic novelty", "status": "BUILT"},
     ],
 }
 
@@ -859,13 +860,13 @@ def main() -> None:
         "`[~]` built, not run &nbsp; `[ ]` queued\n\n"
         "Nodes marked RETRACTED are conclusions a later round overturned. They stay\n"
         "in the tree on purpose; later evidence can overturn earlier interpretations.\n"
-        "R44 is reviewed: A offline-JSD improves, B/C parents remain the balanced defaults.\n"
-        "R45 source/lexical diagnostics and verified B/C repair are built, not measured.\n"
+        "R45 is reviewed: useful alternatives, no robust broad B/C winner; A retains R44 gain.\n"
+        "R46 all-contender confirmation and verified continuation learning are built, not measured.\n"
         "Current TA-size eligibility is separate from historical bucket labels.\n\n"
         + body + "\n\n"
         "## Current evaluation and accounting contract\n\n"
         "- Current research uses single-process non-eager vLLM, thinking,\n"
-        "  R41–45 full-vocabulary BF16, T1/p.95/k20/pp1.5/rp1 and32,000 tokens.\n"
+        "  R41–46 full-vocabulary BF16, T1/p.95/k20/pp1.5/rp1 and32,000 tokens.\n"
         "  Earlier32,768-token masked neutral/Qwen policies are historical.\n"
         "  Greedy/rp1.20 and65k results are historical diagnostics, not matched controls.\n"
         "  Repeated stochastic seeds share questions; do not treat them as new problems.\n"

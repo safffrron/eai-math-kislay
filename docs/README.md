@@ -1,8 +1,8 @@
 # Documentation guide
 
-**Current as of 21 October 2026:** research reviewed through
-[Round44](../experiments/rounds/r44_prefix_recovery/ANALYSIS.md);
-[Round45](../experiments/rounds/r45_verified_repair/ROUND.md) is built but not measured.
+**Current as of 23 October 2026:** research reviewed through
+[Round45](../experiments/rounds/r45_verified_repair/ANALYSIS.md);
+[Round46](../experiments/rounds/r46_verified_continuations/ROUND.md) is built but not measured.
 No new midterm leaderboard scores have been supplied.
 
 ## Read first
@@ -11,7 +11,7 @@ No new midterm leaderboard scores have been supplied.
 |---|---|
 | Where are we now? | [Current handoff](HANDOFF.md) |
 | Which model is strongest under each policy? | [Candidate shortlist](planning/CANDIDATE-SHORTLIST.md) |
-| What did the last round teach us? | [R44 analysis and failures](../experiments/rounds/r44_prefix_recovery/ANALYSIS.md) |
+| What did the last round teach us? | [R45 analysis and failures](../experiments/rounds/r45_verified_repair/ANALYSIS.md) |
 | What was packaged for midterm? | [Week08 release operations](operations/MIDSEM-SUBMISSION.md) |
 | What do we research next? | [Current plan](planning/PLAN.md) |
 | What can I safely clean? | [Post-midterm retention](operations/POST-MIDTERM-RETENTION.md), [naming/retention](operations/NAMING-CONVENTIONS.md) |

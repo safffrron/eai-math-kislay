@@ -1,6 +1,8 @@
 # Round45 — source, token identity and verified repair
 
-Built21October2026; **unmeasured**. Focus B/C, retain the R44 A improvement.
+Built21October2026; **reviewed23October2026**. [Results and decisions](ANALYSIS.md).
+The design below is preserved as run, not an instruction to repeat it.
+Focus B/C, retain the R44 A improvement.
 No new checkpoint/submission. [R44 review](../r44_prefix_recovery/ANALYSIS.md).
 
 ## Changed premise

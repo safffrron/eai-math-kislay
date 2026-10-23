@@ -6,15 +6,16 @@ releases live in [CS6013](https://github.com/safffrron/CS6013).
 
 ## Current state
 
-Research is reviewed through **Round44**: A improves to252/560; retained B/C
-remain the balanced defaults. [Round45](experiments/rounds/r45_verified_repair/ROUND.md)
-is built for source/embedding diagnostics and verified B/C repair, not measured. Week08 selections are
+Research is reviewed through **Round45**: no robust new B/C winner; C uniform6
+is a useful cheaper contender. [Round46](experiments/rounds/r46_verified_continuations/ROUND.md)
+confirms overlooked contenders and tests verified reasoning continuations against
+matched solution training. Built, not measured. Week08 selections are
 A **hidden8**, B **tile-weight**, and C **Week2 nested-tail**, repackaged without
 changing its decoded text weights. Local research scores are not TA scores.
 
 - [Start here: current handoff](docs/HANDOFF.md)
 - [Candidate scores and submission history](docs/planning/CANDIDATE-SHORTLIST.md)
-- [R44 analysis and failures](experiments/rounds/r44_prefix_recovery/ANALYSIS.md)
+- [R45 analysis and failures](experiments/rounds/r45_verified_repair/ANALYSIS.md)
 - [Week08 release links and verification](docs/operations/MIDSEM-SUBMISSION.md)
 - [Documentation](docs/README.md) · [script guide](scripts/README.md) · [library map](src/eaimath/README.md)
 
@@ -31,8 +32,8 @@ python scripts/experiment_lookup.py "method or candidate"
 python scripts/99_workspace_audit.py
 ```
 
-Next run: `./scripts/setup_round45.sh`, then
-`./scripts/run_round45.sh 2,3 data/traces.jsonl`. Same command resumes; generation
+Next run: `./scripts/setup_round46.sh`, then
+`./scripts/run_round46.sh 2,3 data/traces.jsonl`. Same command resumes; generation
 memory can be set with `--gpu-memory-utilization 0.65 --max-num-seqs 8`.
 This does not cap training memory. Optional checkpoint cleanup:
 `python scripts/228_cleanup_postmidterm.py --drop-rejected` previews the scope;

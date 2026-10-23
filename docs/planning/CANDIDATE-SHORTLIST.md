@@ -1,11 +1,33 @@
 # Retained candidate shortlist
 
-Updated after R44 evidence/failure review, **21 October 2026**. Maintain this
+Updated after R45 evidence/failure review, **23 October 2026**. Maintain this
 file after every round alongside the experiment trees. Purpose: distinguish
 the best research model from the strongest eligible submission. Nothing
 here authorizes uploading or replacing a frozen weekly submission.
 
-## Current R44 matched panel
+## Current R45 matched panel
+
+[Review](../../experiments/rounds/r45_verified_repair/ANALYSIS.md). Counts below
+share the R45 policy/seed; GSM800 and contest126 pool two seeds on400/63
+questions. Do not compare those totals directly with the one-seed BF16 rows.
+
+| Candidate | Main /560 | GSM /800 | Contest /126 | Status |
+|---|---:|---:|---:|---|
+| B parent tile |508 (90.71%)|681 (85.13%)|68 (53.97%)|Week08 selection; retain default |
+| B scale50 |503 (89.82%)|694 (86.75%)|74 (58.73%)|1,720,920,448B; alternative, not submitted |
+| C parent R18 tail |522 (93.21%)|741 (92.63%)|74 (58.73%)|Week2 model rewrapped for Week08 |
+| C short2500 uniform6 |525 (93.75%)|753 (94.13%)|78 (61.90%)|3,120,910,633B; cheaper contender, not submitted |
+
+No statistically robust broad replacement is established. C uniform6's
+main/contest ranking reversed between R44 and R45. B verified-CE ties scale50
+on dev144/176 with fewer tokens; C witness-JSD ties uniform6 at150/176 with
+fewer tokens. Neither received R45 full confirmation. R46 fills that gap
+instead of treating their unmeasured panels as losses. C verified-CE also
+has150/176 but3 truncations; early-step recovery is a separate R46 treatment.
+A was not replayed: R44 offline-JSD p2 remains252/560,282/800, not submitted.
+No new upload/official-score claim. Seven R46 challengers are **unmeasured**.
+
+## Historical R44 matched panel
 
 [Review](../../experiments/rounds/r44_prefix_recovery/ANALYSIS.md). GSM pools two
 seeds on400 related questions, contest two on63; not800/126 independent items.
@@ -26,7 +48,7 @@ seeds on400 related questions, contest two on63; not800/126 independent items.
 Week08 release/verification details remain in the release record; this table
 does not establish receipt of a Google Form or unknown hidden evaluator score.
 BF16 short2500 reference:528/560,748/800,80/126. Do not mix these seeds with
-historical maxima. R45 is built, with no measured results yet.
+historical maxima. R45's newer matched replay is above.
 
 ## Historical R43 matched panel — decision-time status preserved
 

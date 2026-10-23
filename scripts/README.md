@@ -15,7 +15,8 @@ refer to them. A completed round is not a recommendation to rerun it.
 | Rebuild legacy score/tree views | `python scripts/results.py`; `python scripts/render_tree.py` |
 | Preview package-backed checkpoint cleanup | `python scripts/218_cleanup_midsemester.py` |
 | Preview lean post-midterm retention | `python scripts/228_cleanup_postmidterm.py --drop-rejected` |
-| Run/resume the B/C verified-repair suite | `./scripts/run_round45.sh 2,3 data/traces.jsonl` |
+| Run/resume the B/C verified-continuation suite | `./scripts/run_round46.sh 2,3 data/traces.jsonl` |
+| Collect R46 results and paired failures | `python scripts/239_collect_round46.py` |
 | Unit/CPU tests | `python -m pytest -q` |
 
 The inventory reads **tracked files only** without importing experiment code or
@@ -37,6 +38,7 @@ clutter. Never use `git clean -fdx`: ignored model/data/evidence paths are valua
 | 224–227,229 | R44 data/C baseline, charged recovery, runner, analysis, native smoke |
 | 228 | Lean retention: exact deduplication; optional explicit losing-weight deletion |
 | 230–234 | R45 source/embedding diagnostics, verified repair, resumable runner, evidence, native smoke |
+| 235–240 | R46 verified continuations, matched/early CE, all-contender confirmation, evidence, native smoke |
 
 **223 was removed:** its abandoned C comparison was disabled after selection
 changed to the exact Week2 model. There was no completed experiment to preserve.
