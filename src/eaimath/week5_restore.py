@@ -6,6 +6,7 @@ decoded tensors into standard safetensors shards. All visual state is zero.
 """
 import json
 import math
+import time
 from pathlib import Path
 
 import numpy as np
@@ -70,12 +71,18 @@ def decode_entry(entry):
     return unpack_tensor(entry)
 
 
-def reconstruct(checkpoint_path, output_path, *, allow_oversized_research=False):
+def reconstruct(checkpoint_path, output_path, *, allow_oversized_research=False, decode_workers=1):
     from transformers import AutoConfig, AutoTokenizer, Qwen3_5ForConditionalGeneration
     checkpoint_path, out = Path(checkpoint_path), Path(output_path)
     if out.exists() and (not out.is_dir() or any(out.iterdir())):
         raise FileExistsError(f'Restore target must be empty: {out}')
-    payload, assets, manifest = read_container(checkpoint_path)
+    started = time.perf_counter()
+    if decode_workers > 1:
+        print(f'[restore] lossless decode: {decode_workers} CPU threads; unchanged tensor math', flush=True)
+    payload, assets, manifest = read_container(checkpoint_path, workers=decode_workers)
+    decoded = time.perf_counter()
+    if decode_workers > 1:
+        print(f'[restore] lossless decode finished in {decoded-started:.1f}s; native config/tokenizer next', flush=True)
     charged = sum(p.stat().st_size for p in checkpoint_path.rglob('*') if p.is_file() and '.cache' not in p.parts)
     if charged > CEILINGS[manifest['target']] and not allow_oversized_research:
         raise ValueError(f'Container exceeds conservative target: {charged} bytes')
@@ -98,8 +105,14 @@ def reconstruct(checkpoint_path, output_path, *, allow_oversized_research=False)
     if not entries:
         raise ValueError('No compressed model entries')
     aliases = payload['aliases']
-    predicted = predict_token_rows(payload['embedding_predictor'], tokenizer) if any(
-        v['kind'] in ('selected_embeddings', 'quant_rows', 'raw_rows') for v in entries.values()) else None
+    prediction_started = time.perf_counter()
+    needs_prediction = any(v['kind'] in ('selected_embeddings', 'quant_rows', 'raw_rows') for v in entries.values())
+    if decode_workers > 1 and needs_prediction:
+        print('[restore] predicting omitted vocabulary rows on CPU (same FP32 arithmetic)', flush=True)
+    predicted = predict_token_rows(payload['embedding_predictor'], tokenizer) if needs_prediction else None
+    prediction_finished = time.perf_counter()
+    if decode_workers > 1:
+        print(f'[restore] vocabulary phase {prediction_finished-prediction_started:.1f}s; unpack/merge/write BF16 tensors next', flush=True)
     values, weight_map, seen = {}, {}, set()
     shard_bytes, total_bytes, shard_number = 0, 0, 0
 
@@ -164,9 +177,16 @@ def reconstruct(checkpoint_path, output_path, *, allow_oversized_research=False)
     config.save_pretrained(out)
     (out/'model.safetensors.index.json').write_text(json.dumps(
         {'metadata':{'total_size':total_bytes}, 'weight_map':weight_map}, indent=2)+'\n')
-    return {'candidate':manifest['candidate'], 'compressed_sha256':file_sha(checkpoint_path/'model.safetensors'),
+    result = {'candidate':manifest['candidate'], 'compressed_sha256':file_sha(checkpoint_path/'model.safetensors'),
             'research_oversize_override': charged > CEILINGS[manifest['target']],
             'restored_tensors':len(weight_map), 'aliases':aliases, 'shards':shard_number,
             'dtype':'bfloat16', 'visual':'zero', 'reference_model_loaded':False,
             'output_vocabulary':'full vocabulary; no research-only token mask',
             'status':'OFFLINE_RESTORED; vLLM/accuracy test still required'}
+    if decode_workers > 1:
+        result['restore_timing_seconds'] = dict(lossless=decoded-started,
+            vocabulary=prediction_finished-prediction_started,
+            unpack_merge_write=time.perf_counter()-prediction_finished, total=time.perf_counter()-started)
+        result['lossless_decode_workers'] = decode_workers
+        print(f'[restore] complete in {result["restore_timing_seconds"]["total"]:.1f}s', flush=True)
+    return result

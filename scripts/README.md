@@ -39,6 +39,7 @@ clutter. Never use `git clean -fdx`: ignored model/data/evidence paths are valua
 | 228 | Lean retention: exact deduplication; optional explicit losing-weight deletion |
 | 230–234 | R45 source/embedding diagnostics, verified repair, resumable runner, evidence, native smoke |
 | 235–240 | R46 verified continuations, matched/early CE, all-contender confirmation, evidence, native smoke |
+| 241 | R46 per-worker restore→GPU execution; avoids serial restore barriers |
 
 **223 was removed:** its abandoned C comparison was disabled after selection
 changed to the exact Week2 model. There was no completed experiment to preserve.

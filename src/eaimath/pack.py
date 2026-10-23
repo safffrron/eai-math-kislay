@@ -38,6 +38,25 @@ def _pack_uint8_chunked(values: np.ndarray, bits: int) -> np.ndarray:
 
 
 def _unpack_uint8_chunked(packed: np.ndarray, bits: int, count: int) -> np.ndarray:
+    if 1 <= bits <= 16:
+        # Read each code from a three-byte big-endian window instead of
+        # materialising count*bits bit planes plus a uint32 reduction matrix.
+        # Integer-only and bit-identical; bounded temporaries even for full MLPs.
+        flat = np.ascontiguousarray(packed).reshape(-1)
+        if flat.size * 8 < count * bits:
+            raise ValueError('Packed stream is shorter than the requested codes')
+        padded = np.pad(flat, (0, 2))
+        output = np.empty(count, dtype=np.uint32)
+        for start in range(0, count, 1 << 18):
+            stop = min(count, start + (1 << 18))
+            bit = np.arange(start, stop, dtype=np.uint64) * bits
+            byte = bit >> 3
+            word = ((padded[byte].astype(np.uint32) << 16)
+                    | (padded[byte+1].astype(np.uint32) << 8)
+                    | padded[byte+2].astype(np.uint32))
+            output[start:stop] = (word >> (24-bits-(bit & 7)).astype(np.uint32)) & ((1 << bits)-1)
+        return output
+    # Preserve the generic wider-code path for callers beyond the model codecs.
     bit_stream = np.unpackbits(packed)[: count * bits].reshape(count, bits)
     weights = (1 << np.arange(bits - 1, -1, -1)).astype(np.uint32)
     return (bit_stream * weights).sum(axis=1).astype(np.uint32)

@@ -138,7 +138,6 @@ def test_every_challenger_is_confirmed_and_resume_skips_work(tmp_path,monkeypatc
                 if key not in runner.state['done']:runner.mark(key)
     monkeypatch.setattr(runner,'run',execute)
     monkeypatch.setattr(runner,'parallel',parallel)
-    monkeypatch.setattr(runner,'restore',lambda n:None)
     monkeypatch.setattr(runner,'confirm_many',confirm)
     runner.execute()
     assert len(runner.tasks)==len(set(runner.tasks))==68
@@ -158,11 +157,10 @@ def test_evaluation_partition_survives_gpu_count_change(tmp_path,monkeypatch):
     f.write_rows(f.DATA/'dev.jsonl',wanted)
     monkeypatch.setattr(runner,'identity',lambda n:'hash')
     monkeypatch.setattr(runner,'fits',lambda n:True)
-    restored=[]
-    monkeypatch.setattr(runner,'restore',lambda n:restored.append(n))
     launched=[]
     def parallel(jobs,mark=True,cpu=False):
         for key,cmd in jobs:
+            assert cmd[1]==run.READY and cmd[2]=='b_r45_ce'
             assert cmd[cmd.index('--shards')+1]==1
             assert cmd[cmd.index('--gpu-memory-utilization')+1]==.65
             launched.append(key)
@@ -175,7 +173,7 @@ def test_evaluation_partition_survives_gpu_count_change(tmp_path,monkeypatch):
     # Simulate completed raw outputs just before the coordinator wrote its receipt.
     runner.state['done'].pop('dev_b_r45_ce')
     runner.evaluate_batch([('dev_b_r45_ce','b_r45_ce','dev.jsonl',4510)])
-    assert launched==['dev_b_r45_ce_shard0'] and restored==['b_r45_ce']
+    assert launched==['dev_b_r45_ce_shard0']
 
 
 def test_r45_reuse_needs_no_restore(tmp_path,monkeypatch):
@@ -220,3 +218,40 @@ def test_collector_keeps_both_contest_seeds_and_matched_repairs(tmp_path,monkeyp
         assert examples['paired'][key]['win'][0]['example_id']=='q'
     assert evidence['paired']['b_repair_ce_contest_s4520']['net']==1
     assert examples['paired']['b_repair_ce_contest_s4520']['win'][0]['parent_prediction']=='2'
+
+
+def test_ready_worker_restores_then_execs_without_serial_coordinator(monkeypatch):
+    worker=script('241_round46_ready_worker')
+    order=[]
+    monkeypatch.setattr(worker,'script',lambda name:SimpleNamespace(restore=lambda n:order.append(('restore',n))))
+    monkeypatch.setattr(worker.os,'execvp',lambda program,argv:order.append(('exec',program,argv)))
+    monkeypatch.setenv('CUDA_VISIBLE_DEVICES','3')
+    worker.main(['b','--','python','gpu_task.py'])
+    assert order==[('restore','b'),('exec','python',['python','gpu_task.py'])]
+
+
+def test_ready_worker_does_not_start_gpu_command_after_restore_error(monkeypatch):
+    worker=script('241_round46_ready_worker')
+    def broken(name):raise ValueError('bad compressed stream')
+    monkeypatch.setattr(worker,'script',lambda name:SimpleNamespace(restore=broken))
+    monkeypatch.setattr(worker.os,'execvp',lambda *a:pytest.fail('Started invalid GPU model'))
+    with pytest.raises(ValueError,match='bad compressed stream'):
+        worker.main(['b','--','python','gpu_task.py'])
+
+
+def test_restore_keeps_existing_cache_and_uses_parallel_decoder(tmp_path,monkeypatch):
+    prep=script('235_prepare_round46')
+    from eaimath import week5_restore
+    monkeypatch.setattr(f,'ROOT',tmp_path/'weights')
+    monkeypatch.setenv('R46_RESTORE_WORKERS','4')
+    calls=[]
+    def reconstruct(source,dest,**kw):
+        calls.append(kw)
+        dest.mkdir()
+        (dest/'weights').write_bytes(b'complete')
+        return dict(status='ready')
+    monkeypatch.setattr(week5_restore,'reconstruct',reconstruct)
+    prep.restore('b')
+    prep.restore('b')
+    assert calls==[dict(decode_workers=4)]
+    assert (f.ROOT/'restores/b/weights').read_bytes()==b'complete'

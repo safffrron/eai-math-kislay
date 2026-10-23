@@ -145,6 +145,24 @@ may finish. Ctrl-C signals only this runner's process groups. A single runner
 lock prevents duplicate R46 coordinators. Progress prints at stage completion,
 with a30-minute active-worker heartbeat, not a constant ETA stream.
 
+Restore scheduling update: each GPU worker now restores its own input and
+immediately starts its evaluation/training command, without waiting for the
+other models to finish restoring. Shared training parents are protected by a
+per-model lock and decoded once. Lossless zlib/LZMA streams decode using four
+CPU threads with bounded lookahead. Sub-byte integer unpacking now reads bounded
+three-byte windows instead of materializing bit-plane reduction arrays; outputs
+are bit-identical. FP32 matrix arithmetic and BF16 serialization are unchanged.
+Restore logs separate lossless,
+vocabulary and unpack/merge/write time. `R46_RESTORE_WORKERS=1` restores serial
+byte decoding if desired. No extra persistent cache is added.
+
+This is not GPU-native decompression or a GPU reservation. Initial CPU/disk
+latency remains, and a lab scheduler/reservation is needed to prevent another
+user taking an idle GPU. Do not reserve memory with dummy computation. Apply
+the update at the next natural interruption; completed stage IDs, raw outputs,
+training snapshots and cached restores are compatible. Stop the coordinator
+before pulling and restarting, rather than changing worker code mid-run.
+
 At completion, remove only R46 BF16 decoded copies and optimizer resumes;
 keep packages, best/final/early factors, datasets and evidence. `--keep-restores`
 disables that final cleanup. Keep R45 raw evidence for reuse provenance.
@@ -185,3 +203,7 @@ underpowered/finalized68-stage workflow and interruption/reuse regressions.
 No full4B GPU run or official eval.sh verification is claimed by this build.
 The full local suite passed468 tests; Python/shell syntax and documentation
 link checks passed. These checks do not replace the pending Pandu experiment.
+The restore-scheduling/decoder follow-up passed492 tests, including bit-exact
+integer decode across widths1–16, parallel/serial lossless equivalence and
+cached-worker resume. A local2M-code microbenchmark improved3/5/6-bit unpacking
+about1.7–3x; this is not an end-to-end Pandu restoration speedup measurement.

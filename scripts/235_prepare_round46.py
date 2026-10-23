@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Reuse frozen R45 data, construct controlled repair jobs, and package R46."""
 import argparse
+import fcntl
 import json
 import os
 import shutil
@@ -129,11 +130,21 @@ def restore(name):
     if dest.exists():
         return
     dest.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix='.restore-', dir=dest.parent) as tmp:
-        ready = Path(tmp)/'ready'
-        report = reconstruct(f.package_path(name).parent, ready)
-        f.atomic_json(ready/'r46-restore.json', report)
-        os.rename(ready, dest)
+    if name not in f.ROSTER:
+        raise ValueError('Unknown R46 restore name')
+    # Several training workers can need the same parent. Decode it only once.
+    locks = dest.parent/'.locks'
+    locks.mkdir(exist_ok=True)
+    with (locks/(name+'.lock')).open('a') as handle:
+        fcntl.flock(handle, fcntl.LOCK_EX)
+        if dest.exists():
+            return
+        with tempfile.TemporaryDirectory(prefix='.restore-', dir=dest.parent) as tmp:
+            ready = Path(tmp)/'ready'
+            workers = int(os.environ.get('R46_RESTORE_WORKERS', '4'))
+            report = reconstruct(f.package_path(name).parent, ready, decode_workers=workers)
+            f.atomic_json(ready/'r46-restore.json', report)
+            os.rename(ready, dest)
 
 
 def package(name):

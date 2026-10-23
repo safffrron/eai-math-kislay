@@ -11,6 +11,9 @@ import json
 import lzma
 import math
 import zlib
+from collections import deque
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing, nullcontext
 from pathlib import Path
 
 import numpy as np
@@ -179,7 +182,34 @@ def write_container(payload, assets, destination, *, target, candidate, effort='
             'status': 'SIZE_PASS' if physical <= CEILINGS[target] else 'SIZE_REJECTED'}
 
 
-def read_container(directory):
+def _parallel_streams(keys, decode, workers):
+    """Decode independent lossless streams with bounded lookahead, in order.
+
+    Only byte decompression/hashing runs in the threads. Tensor construction
+    and all floating-point model reconstruction retain their original order.
+    """
+    keys = iter(keys)
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        pending = deque()
+        def submit():
+            key = next(keys, None)
+            if key is not None:
+                pending.append((key, pool.submit(decode, key)))
+        for _ in range(workers):
+            submit()
+        try:
+            while pending:
+                key, future = pending.popleft()
+                yield key, future.result()
+                submit()
+        finally:
+            for _, future in pending:
+                future.cancel()
+
+
+def read_container(directory, *, workers=1):
+    if not isinstance(workers, int) or workers < 1 or workers > 16:
+        raise ValueError('Lossless decode workers must be an integer from1 to16')
     path = Path(directory)/'model.safetensors'
     with safe_open(str(path), framework='pt', device='cpu') as f:
         manifest = json.loads(zlib.decompress(raw_tensor(f.get_tensor('text_payload.manifest'))))
@@ -189,8 +219,37 @@ def read_container(directory):
         if expected != set(f.keys()):
             raise ValueError('Unaccounted or missing streams')
 
-        def stream(key):
+        # Keep safe_open access on the calling thread. Views retain the mapped
+        # storage until all workers have finished; only raw bytes enter codecs.
+        encoded = {key:f.get_tensor(key) for key in manifest['streams']} if workers > 1 else None
+        def decode(key):
+            if encoded is not None:
+                raw = encoded[key].numpy().tobytes()
+                return decode_bytes(raw, manifest['streams'][key])
             return decode_bytes(raw_tensor(f.get_tensor(key)), manifest['streams'][key])
+
+        def stream_keys(node):
+            if node['type'] == 'tensor':
+                yield node['stream']
+            elif node['type'] == 'dict':
+                for _, value in node['items']:
+                    yield from stream_keys(value)
+            elif node['type'] in ('list', 'tuple'):
+                for value in node['items']:
+                    yield from stream_keys(value)
+
+        def keys():
+            yield from stream_keys(manifest['tree'])
+            yield from manifest['assets'].values()
+
+        parallel = _parallel_streams(keys(), decode, workers) if workers > 1 else None
+        def stream(key):
+            if parallel is None:
+                return decode(key)
+            actual, raw = next(parallel)
+            if actual != key:
+                raise ValueError('Lossless decode order changed')
+            return raw
 
         def inflate(node):
             kind = node['type']
@@ -205,8 +264,9 @@ def read_container(directory):
                 return node['value']
             raise ValueError(f'Invalid metadata node {kind}')
 
-        payload = inflate(manifest['tree'])
-        assets = {name: stream(key) for name, key in manifest['assets'].items()}
+        with closing(parallel) if parallel is not None else nullcontext():
+            payload = inflate(manifest['tree'])
+            assets = {name: stream(key) for name, key in manifest['assets'].items()}
     return payload, assets, manifest
 
 

@@ -11,6 +11,10 @@ The short2500 BF16 teacher scores523/560 in R45; it is adapted, not pristine.
 unmeasured: fully confirm B verified-CE/C witness-JSD, recover the early C CE
 step, and compare verified continuations with matched canonical-solution CE.
 Seven challengers, three controls,68 stages. No A retraining this round.
+R46 restoration now runs inside each independent worker before its GPU command:
+parallel lossless CPU decode, unchanged tensor math, cached decoded copies and
+per-parent locks. This removes the serial multi-model restore barrier, not the
+initial CPU/disk work or the need for shared-server GPU reservations.
 No midterm leaderboard results or form receipts have been supplied here.
 
 ## Models and evidence

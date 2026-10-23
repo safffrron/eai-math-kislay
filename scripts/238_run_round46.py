@@ -17,6 +17,7 @@ from eaimath.frontier41 import summary
 CHILDREN = set()
 PREP = 'scripts/235_prepare_round46.py'
 TRAIN = 'scripts/237_train_round46.py'
+READY = 'scripts/241_round46_ready_worker.py'
 
 
 def tasks():
@@ -129,10 +130,6 @@ class Runner:
         path = f.EVIDENCE/f'package_{name}.json'
         return path.exists() and json.loads(path.read_text())['status'] == 'SIZE_PASS'
 
-    def restore(self, name):
-        if not (f.ROOT/'restores'/name).exists():
-            self.parallel([('restore_'+name,[sys.executable,PREP,'restore',name])], mark=False, cpu=True)
-
     def evict(self, name):
         if self.args.keep_restores or name in f.PARENTS:
             return
@@ -193,8 +190,7 @@ class Runner:
                 except (ValueError,KeyError):
                     pass
             if not complete:
-                self.restore(name)
-                jobs.append((key+'_shard0',[sys.executable,'scripts/188_eval_week5_budget.py',
+                jobs.append((key+'_shard0',[sys.executable,READY,name,'--',sys.executable,'scripts/188_eval_week5_budget.py',
                     '--model',f.ROOT/'restores'/name,'--examples',f.DATA/dataset,'--output',dest,
                     '--shard',0,'--shards',1,'--seed',seed,
                     '--gpu-memory-utilization',self.args.gpu_memory_utilization,'--max-num-seqs',self.args.max_num_seqs]))
@@ -250,11 +246,9 @@ class Runner:
         for band in f.PARENTS:
             self.run('mine_'+band,[py,PREP,'mine',band])
         pending = [n for n in f.ARMS if 'train_'+n not in self.state['done']]
-        for band in dict.fromkeys(f.ARMS[n]['band'] for n in pending):
-            self.restore(band)
         # Early C probe first; fill newly free GPUs without waiting for a whole wave.
         pending.sort(key=lambda n:n != 'c_ce256')
-        self.parallel([('train_'+n,[py,TRAIN,n]) for n in pending])
+        self.parallel([('train_'+n,[py,READY,f.ARMS[n]['band'],'--',py,TRAIN,n]) for n in pending])
         ready = []
         for name in f.ARMS:
             report = json.loads((f.EVIDENCE/f'train_{name}.json').read_text())
