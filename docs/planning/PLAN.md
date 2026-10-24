@@ -1,11 +1,23 @@
 # Research plan — post-midterm
 
-Updated **23 October 2026**. [R45 reviewed](../../experiments/rounds/r45_verified_repair/ANALYSIS.md):
-useful contenders, no robust broad B/C advance. The owner authorized
-[Round46](../../experiments/rounds/r46_verified_continuations/ROUND.md), built
-but unmeasured. No submission or checkpoint implied.
+Updated **24 October 2026**. [R46 reviewed](../../experiments/rounds/r46_verified_continuations/ANALYSIS.md):
+no robust broad B/C advance. Shortening and source-reference agreement are
+insufficient objectives; some gold answers/checks are wrong. Historical scores
+are preserved. No submission or checkpoint implied.
 
-## Active Round46 plan
+## Active Round47 plan
+
+[R47](../../experiments/rounds/r47_outcome_learning/ROUND.md) is built, unmeasured.
+Four arms: B tile and C uniform6, each with matched canonical CE versus
+clipped RLOO outcome gradients + trust/solution anchors. Three genuine
+packaged-policy refreshes; up to256mixed-outcome questions per band/wave.
+Fresh MATH/GSM TRAIN pools, exact numeric rewards, broader completion-token
+coverage and withheld256question confirmation. No lengths-as-rewards,
+teacher-witness inference context, new quantizer or A retraining. Confirm all
+four final models alongside five retained controls. The experiment tests a
+different information/objective premise, not another calibration-loss tweak.
+
+## Historical Round46 plan
 
 1. Confirm retained B verified-CE and C witness-JSD on all panels, not another
    dev tie-break. Include C uniform6 as a retained alternative.
@@ -42,7 +54,7 @@ seeds are not126 independent questions. Preserve A's R44 gain unchanged.
 
 R45 completed; its nomination bottleneck and early-CE overfit motivate R46.
 The remaining sections preserve decision history, not instructions to rerun it.
-Current source inputs and commands are in the R46 ROUND.md.
+Current source inputs and commands are in the R47 ROUND.md.
 
 ## Starting point
 

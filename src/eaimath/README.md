@@ -12,7 +12,7 @@ round finished:** retained artifacts and later training often depend on it.
 | Structural/low-bit research | `sharing`, `delta_sharing`, `gauge`, `extreme_quant`, `a_promotion`, `frontier_physical` |
 | Training research | `code_qat`, `qad_grid`, `structured_qad`, `recurrent37`, `peft_compat` |
 | Historical bounded screens | `frontier_closure`, `tree_exhaustion` |
-| R35–46 contracts/helpers | `frontier35` through `frontier46` |
+| R35–47 contracts/helpers | `frontier35` through `frontier47` |
 | Records and workspace | `ledger`, `buckets`, `workspace`, `legacy_evidence` |
 
 `buckets`/early fake-quantization sizes describe legacy research conventions;

@@ -17,6 +17,8 @@ refer to them. A completed round is not a recommendation to rerun it.
 | Preview lean post-midterm retention | `python scripts/228_cleanup_postmidterm.py --drop-rejected` |
 | Run/resume the B/C verified-continuation suite | `./scripts/run_round46.sh 2,3 data/traces.jsonl` |
 | Collect R46 results and paired failures | `python scripts/239_collect_round46.py` |
+| Run/resume correctness RL versus matched solution CE | `./scripts/run_round47.sh 2,3 data/traces.jsonl` |
+| Collect R47 paired results, reward/gradient diagnostics and failures | `python scripts/246_collect_round47.py` |
 | Unit/CPU tests | `python -m pytest -q` |
 
 The inventory reads **tracked files only** without importing experiment code or
@@ -40,6 +42,7 @@ clutter. Never use `git clean -fdx`: ignored model/data/evidence paths are valua
 | 230–234 | R45 source/embedding diagnostics, verified repair, resumable runner, evidence, native smoke |
 | 235–240 | R46 verified continuations, matched/early CE, all-contender confirmation, evidence, native smoke |
 | 241 | R46 per-worker restore→GPU execution; avoids serial restore barriers |
+| 242–248 | R47 TRAIN data/physical reuse, four-attempt rollouts, clipped RLOO/CE, three-wave runner, paired evidence, resumable evaluation, native smoke |
 
 **223 was removed:** its abandoned C comparison was disabled after selection
 changed to the exact Week2 model. There was no completed experiment to preserve.

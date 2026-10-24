@@ -1,11 +1,31 @@
 # Retained candidate shortlist
 
-Updated after R45 evidence/failure review, **23 October 2026**. Maintain this
+Updated after R46 evidence/failure review, **24 October 2026**. Maintain this
 file after every round alongside the experiment trees. Purpose: distinguish
 the best research model from the strongest eligible submission. Nothing
 here authorizes uploading or replacing a frozen weekly submission.
 
-## Current R45 matched panel
+## Current R46 matched panel
+
+[Review](../../experiments/rounds/r46_verified_continuations/ANALYSIS.md).
+Main/GSM use seed4510; contest pools two seeds on the same63questions.
+GSM400 is50families, not400independent families. All counts retain old labels.
+
+| Candidate | Main /560 | GSM /400 | Contest /126 | Decision |
+|---|---:|---:|---:|---|
+| B tile parent |508 (90.71%)|342 (85.50%)|68 (53.97%)|Week08; retain default |
+| B matched canonical CE |506 (90.36%)|336 (84.00%)|76 (60.32%)|Retain contest alternative; not submitted |
+| B repair CE |504 (90.00%)|336 (84.00%)|69 (54.76%)|Does not beat matched CE |
+| B R45 verified CE |486 (86.79%)|330 (82.50%)|64 (50.79%)|Reject promotion |
+| C uniform6 |525 (93.75%)|372 (93.00%)|78 (61.90%)|R47 training starting point; not submitted |
+| C witness JSD |523 (93.39%)|374 (93.50%)|77 (61.11%)|Retain efficient alternative; not submitted |
+| C R18 tail |522 (93.21%)|371 (92.75%)|74 (58.73%)|Week2/Week08; retain control |
+| C early CE256 |521 (93.04%)|365 (91.25%)|76 (60.32%)|Truncation reduction is not broad improvement |
+
+A remains R44 offline-JSD p2:252/560 and282/800; no new A evaluation.
+No robust broad frontier was established. R47's four treatments are **unmeasured**.
+
+## Historical R45 matched panel
 
 [Review](../../experiments/rounds/r45_verified_repair/ANALYSIS.md). Counts below
 share the R45 policy/seed; GSM800 and contest126 pool two seeds on400/63
@@ -25,7 +45,8 @@ fewer tokens. Neither received R45 full confirmation. R46 fills that gap
 instead of treating their unmeasured panels as losses. C verified-CE also
 has150/176 but3 truncations; early-step recovery is a separate R46 treatment.
 A was not replayed: R44 offline-JSD p2 remains252/560,282/800, not submitted.
-No new upload/official-score claim. Seven R46 challengers are **unmeasured**.
+No new upload/official-score claim. R46 subsequently confirmed these contenders;
+see the current table above rather than treating the old unknowns as scores.
 
 ## Historical R44 matched panel
 

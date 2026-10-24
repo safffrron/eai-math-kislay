@@ -1,14 +1,31 @@
 # Current handoff — after midterm
 
-Updated **23 October 2026**. Latest reviewed research is
+Updated **24 October 2026**. Latest review is
+[R46](../experiments/rounds/r46_verified_continuations/ANALYSIS.md): no robust
+broad frontier. B matched CE improves contest68→76/126 but loses2main/6GSM;
+repair CE does not beat matched CE. C early CE removes18contest truncations
+but gains only2correct responses and loses6GSM. Retain C uniform6 and
+C witness-JSD as useful contenders. Source-label and checker defects were
+independently identified; historical scores remain unchanged.
+
+[R47](../experiments/rounds/r47_outcome_learning/ROUND.md) is built, unmeasured:
+B tile/C uniform6 each receive numeric outcome RL and matched-question CE,
+three physical policy refreshes,12exports,91stages. Fresh official MATH/GSM
+TRAIN pools,18,432rollout attempts maximum, a new withheld256question final
+panel. No new quantizer or A retraining; no algorithmic novelty or score claim.
+Resume keeps completed rollout batches, optimizer progress and decoded caches.
+
+### Historical R45→46 transition
+
+The prior reviewed research was
 [R45](../experiments/rounds/r45_verified_repair/ANALYSIS.md): B scale50 loses
 main508→503/560 but gains GSM681→694/800; C uniform6 gains522→525/560 and
 741→753/800. Neither establishes a robust all-panel frontier. C's R44/R45
 ranking reverses. Keep both parents and useful challengers, not just nominees.
 A remains R44 offline-JSD p2:252/560 and282/800, not replayed in R45.
 The short2500 BF16 teacher scores523/560 in R45; it is adapted, not pristine.
-[Round46](../experiments/rounds/r46_verified_continuations/ROUND.md) is built,
-unmeasured: fully confirm B verified-CE/C witness-JSD, recover the early C CE
+[Round46](../experiments/rounds/r46_verified_continuations/ROUND.md) was built to
+fully confirm B verified-CE/C witness-JSD, recover the early C CE
 step, and compare verified continuations with matched canonical-solution CE.
 Seven challengers, three controls,68 stages. No A retraining this round.
 R46 restoration now runs inside each independent worker before its GPU command:
@@ -56,7 +73,10 @@ R45 witness-JSD did not verify actual teacher repairs. R46 generates and checks
 continuations of real failed attempts; wrong-prefix tokens receive no CE loss.
 Canonical/continuation arms use the same accepted questions and preservation
 anchors. Fewer than64 accepted training questions rejects a pair explicitly.
-Read the [R46 design](../experiments/rounds/r46_verified_continuations/ROUND.md).
+R46 is now measured: continuation CE did not beat matched canonical CE;
+C pairs were skipped for insufficient yield. The [R47 design](../experiments/rounds/r47_outcome_learning/ROUND.md)
+changes the learning signal to real sampled outcome gradients, broadens direct
+token supervision and avoids nonunique symbolic-construction rewards.
 Consult the
 [current plan](planning/PLAN.md), research trees and
 `python scripts/experiment_lookup.py "premise"` before designing a treatment.
