@@ -5,7 +5,7 @@ no robust broad B/C advance. Shortening and source-reference agreement are
 insufficient objectives; some gold answers/checks are wrong. Historical scores
 are preserved. No submission or checkpoint implied.
 
-## Next: R48 canonical-compressor campaign — designed, not built
+## Next: R48 canonical-compressor campaign — initial tranche built
 
 [Coverage audit](../research/PTQ-COVERAGE-AUDIT-2026-10-25.md) found important
 missing faithful controls: QTIP/YAQA, AQLM/PV-Tuning, GPTAQ/Qronos and simple
@@ -16,7 +16,10 @@ the GPTAQ algorithm. Reopen those families without erasing proxy failures.
 slots,12depth comparisons and4source recompressions, with explicit integration
 blockers. Prioritize fast B/C actual-compressor results, then A learned
 codebooks/full-parameter training. Author Qwen3.5 QUASAR and Nota AI models are
-attributed external controls, not our results. No runner exists yet; leave R47 intact.
+attributed external controls, not our results. The runner now covers12configs:
+GPTQ/GPTAQ/HQQ/SINQ B/C, HQQ binary/mixed A, HQQ/SINQ finer-group B, plus
+three incumbent replays. Exact upstream-code export and independent resume;
+QTIP/EXL3/Qronos/AQLM/PV/deep training remain unimplemented. Leave R47 intact.
 This is a finite coverage campaign, not a promise to exhaust all algorithms.
 
 ## Active Round47 plan

@@ -1,13 +1,107 @@
 # Round48 — canonical compressors and deeper learning
 
-Status: **DESIGNED — NOT BUILT OR MEASURED**
+Status: **INITIAL TRANCHE BUILT — UNMEASURED; CAMPAIGN INCOMPLETE**
 
 25 October 2026. Research basis:
 [published-method coverage audit](../../../docs/research/PTQ-COVERAGE-AUDIT-2026-10-25.md).
-This is a large campaign specification, not runnable commands. R47 stays
-unchanged. No installation, model download, GPU job or submission was performed
-to create this proposal. Implementation must pin the listed upstream sources
-and document architecture adaptations; a method name is not an implementation.
+The full campaign below remains a specification. Its first12-configuration
+tranche is now implemented; commands and exact boundaries follow. R47 stays
+unchanged. No full-model GPU job or submission was performed locally. A method
+name is not an implementation: remaining ports are explicitly still unbuilt.
+
+## Runnable initial tranche — not all56 slots
+
+| Configurations | Implementation / question |
+|---|---|
+| `gptq_b,c` | Native GPTQModel matched calibrated baseline; all200 large Qwen projections |
+| `gptaq_b,c` | Actual asymmetric calibration option, not GPTQ_V2 serialization; same data/scope |
+| `hqq_b,c` | Pinned upstream half-quadratic optimizer; calibration-free |
+| `sinq_b,c` | Pinned upstream1D Sinkhorn quantizer; calibration-free |
+| `hqq_a_binary` | All large projectionsW1, embeddingW2, group128; extreme-rate control |
+| `hqq_a_mixed` | MLP ternary, GDN binary, attentionW2, embeddingW2, group256; physical size can reject |
+| `hqq_b_g64`, `sinq_b_g64` | Matched finer-group B depth tests; actual rate may exceed B |
+
+B/C main recipes use group128, B bodyW3/embeddingW4, C bodyW4/embeddingBF16.
+Common embedding quantization is symmetric RTN128; all vocabulary rows stay.
+HQQ metadata uses upstream BF16 inference casting. SINQ preserves upstream
+metadata dtypes and **its own kurtosis>5 RTN gate**; this is part of that pinned
+implementation, not a silent harness fallback. Native GPTAQ defaultsalpha=.25
+with CPU native-activation storage where that API is available. The actual
+installed GPTQModel config source hash/version is saved. No package upgrades.
+
+Pinned sources (Apache2.0; fetched into ignored `.work/r48/vendor`, not vendored
+or modified): [HQQ](https://github.com/dropbox/hqq/tree/d88a488ec8aa2d58362ef2038a52bca862db2e74),
+[SINQ](https://github.com/huawei-csl/SINQ/tree/42ca83edf8fe1afc48c40fca6acc973c5d2bb59f).
+Integration changes tensor discovery/export only. Exact integer codes and
+metadata are retained, including lossless ternary base3 packing, then checked
+against upstream BF16 reconstruction. Lossless zlib/byte shuffle is shared;
+there is no extra lossy export quantizer on method outputs.
+
+Every eligible candidate runs dev176, main560, GSM400 and contest63 atseed4510.
+Retained A R44 offline-JSD p2, B R43 tile and C R44 uniform6 replay too:15workers
+maximum,60panel evaluations. The first32dev questions can stop a recipe only
+with zero parsed answers and >=29truncations; retain that partial evidence.
+This tranche does not yet implement new1024confirmation, second contest seeds,
+source training or any not-listed algorithm. No claim of benchmark saturation
+or complete literature coverage. R47 fresh256 is excluded from calibration and
+reserved; current exclusion is exact-normalized, not a near-duplicate audit.
+
+```bash
+cd ~/projects/eai-math-kislay
+conda activate eai
+git pull
+unset CUDA_VISIBLE_DEVICES
+./scripts/setup_round48.sh
+./scripts/run_round48.sh --plan
+# Only when these GPUs are available, not on R47's running GPUs:
+./scripts/run_round48.sh 2,3 data/traces.jsonl
+```
+
+Same run command resumes. Optional `--arms hqq_b,sinq_b,gptq_b,gptaq_b` selects
+a subset; default incumbent replays remain unless `--no-controls` is explicitly
+given. Generation uses90% by default; shared-GPU example:
+`./scripts/run_round48.sh 0 data/traces.jsonl --gpu-memory-utilization .65 --max-num-seqs 8`.
+This controls generation KV/cache memory, **not quantization workspace**.
+Use an empty GPU for full-model GPTQ/GPTAQ until capacity is measured.
+
+After R47 evidence is reviewed, add a chosen exact package without editing R47:
+`--control control_r47_b=checkpoints/r47/packages/b_rl_w3` (example only, not a
+winner nomination). Control folders are standalone compressed packages.
+Core recipes cannot be silently rewritten after partial execution; use a new
+candidate ID for changes. Setup and data preparation do not launch GPU jobs.
+
+HQQ/SINQ cache each completed weight. Native GPTQ/GPTAQ currently resumes from
+its **completed native checkpoint**, not a partially completed quantization
+pass. Evaluation saves each64-question batch (first dev batch32); interruption
+loses only the active batch. Worker failure is printed immediately and stops
+new launches after independent active workers finish.30-minute heartbeat;
+per-batch generation progress. Each GPU gets one independent model worker.
+
+At most one BF16 restore per worker, evicted after its evaluations by default;
+`--keep-restores` retains it. Compressed packages, per-tensor build cache and
+native GPTQ files stay retained in this initial build. Budget roughly80–120GB
+free for the complete first tranche; actual storage/time depend on compressibility
+and generation length. No multi-day ETA certified before a Pandu slice.
+GPTAQ's full-precision activation cache is staged on host RAM, not the second
+GPU. At512x4k calibration it can require tens to over100GB RAM per worker;
+two concurrent calibrated builds are not RAM-certified here. Use a single
+available GPU/worker for that part if host RAM is constrained, rather than
+silently shrinking calibration and calling it the same comparison.
+No old checkpoints, R47 files or frozen submissions are changed.
+
+Collect with `python scripts/253_collect_round48.py`. Share its final text plus
+`runtime/evidence.json` and `runtime/failure-examples.json` in this round folder.
+Missing/oversize configurations receive no invented scores. The collector keeps
+paired flips against GPTQ/incumbents and sampled failures; unimplemented campaign slots
+remain unimplemented, not failed experiments.
+
+Local validation: upstream-code parity across1/ternary/3/4-bit HQQ and3/4-bit
+SINQ, container roundtrip, interruption/batch resume and method-selection tests.
+The native32-layer tiny-Qwen smoke builds/reloads HQQ-B and SINQ-C through
+all200projections, checks every decoded text tensor and tied embedding identity.
+Local Torch2.8/Transformers5.14.1 CPU checks do not certify Pandu Torch2.10 CUDA,
+GPTQModel full-model calibration, full4B size or vLLM capacity. Setup repeats
+the small numerical/native tests in the existing Pandu environment.
 
 ## Aim and size
 
@@ -221,7 +315,8 @@ allocation is not evidence of useful compute; never occupy VRAM with dummy work
 or touch labmates' jobs. Cache per-layer construction and decoded parents so
 resume can return to GPU work without repeating completed CPU stages.
 
-Only two disposable BF16 restores at a time; retain compressed contenders and
+Keep one disposable BF16 restore per active worker (two with the default
+two-GPU command); retain compressed contenders and
 one latest resumable state per active trainer. Store curvature by layer rather
 than retaining every dense Hessian simultaneously. Full optimizer states and
 dozens of compressed packages can still require hundreds ofGB temporarily:
@@ -238,6 +333,6 @@ deferred; this campaign does not exhaust mathematics or all future variants.
 Its priority is an informative, diverse set of real full-model results, with
 the faster B/C comparisons delivered before the entire campaign completes.
 
-There is no `run_round48.sh` yet. Do not stop R47 for this proposal. The next
-implementation step is the first upstream-code/BF16-export tranche, not another
-general harness rewrite or toy proxy suite.
+`run_round48.sh` implements only the initial tranche above. Do not stop R47.
+Next integration priorities remain actual QTIP/EXL3 inverse export, Qronos/AWQ,
+and AQLM/PV; do not mistake the first runnable tranche for completing this plan.

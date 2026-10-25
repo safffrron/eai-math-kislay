@@ -13,6 +13,7 @@ round finished:** retained artifacts and later training often depend on it.
 | Training research | `code_qat`, `qad_grid`, `structured_qad`, `recurrent37`, `peft_compat` |
 | Historical bounded screens | `frontier_closure`, `tree_exhaustion` |
 | R35–47 contracts/helpers | `frontier35` through `frontier47` |
+| R48 canonical PTQ integration | `frontier48` (upstream adapters, exact-code export, isolated restore extension) |
 | Records and workspace | `ledger`, `buckets`, `workspace`, `legacy_evidence` |
 
 `buckets`/early fake-quantization sizes describe legacy research conventions;

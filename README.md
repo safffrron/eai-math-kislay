@@ -8,8 +8,9 @@ releases live in [CS6013](https://github.com/safffrron/CS6013).
 
 Research is reviewed through **Round46**: shorter answers did not reliably
 improve correctness. [Round47](experiments/rounds/r47_outcome_learning/ROUND.md)
-tests actual correctness-reward learning against matched solution training,
-with three policy refreshes on cleaner data. Built, not measured. Week08 selections are
+tests correctness-reward learning against matched solution training and is running.
+[Round48](experiments/rounds/r48_canonical_frontier/ROUND.md) has an initial
+upstream-PTQ tranche built, not measured; the full campaign remains incomplete. Week08 selections are
 A **hidden8**, B **tile-weight**, and C **Week2 nested-tail**, repackaged without
 changing its decoded text weights. Local research scores are not TA scores.
 
@@ -32,8 +33,9 @@ python scripts/experiment_lookup.py "method or candidate"
 python scripts/99_workspace_audit.py
 ```
 
-Next run: `./scripts/setup_round47.sh`, then
-`./scripts/run_round47.sh 2,3 data/traces.jsonl`. Same command resumes; generation
+Next run: `./scripts/setup_round48.sh`, then
+`./scripts/run_round48.sh 2,3 data/traces.jsonl` on available GPUs; leave R47 running.
+Same command resumes; generation
 memory can be set with `--gpu-memory-utilization 0.65 --max-num-seqs 8`.
 This does not cap training memory. Optional checkpoint cleanup:
 `python scripts/228_cleanup_postmidterm.py --drop-rejected` previews the scope;

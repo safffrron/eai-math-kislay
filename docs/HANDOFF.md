@@ -15,13 +15,19 @@ TRAIN pools,18,432rollout attempts maximum, a new withheld256question final
 panel. No new quantizer or A retraining; no algorithmic novelty or score claim.
 Resume keeps completed rollout batches, optimizer progress and decoded caches.
 
-Next [R48](../experiments/rounds/r48_canonical_frontier/ROUND.md) is **designed,
-not built**:40breadth configurations,12depth comparisons,4source recompressions.
+Next [R48](../experiments/rounds/r48_canonical_frontier/ROUND.md) has an **initial
+12-configuration tranche built, unmeasured**: GPTQ/GPTAQ/HQQ/SINQ B/C,
+two HQQ A rate probes and two finer-group B probes, plus three incumbent replays.
+Its larger56-slot campaign (40breadth,12depth,4source recompressions) is incomplete.
 The [coverage audit](research/PTQ-COVERAGE-AUDIT-2026-10-25.md) distinguishes
 real upstream algorithms from our earlier proxies. QTIP/YAQA/EXL3, faithful
 AQLM/PV and several scalar PTQs remain unmeasured here. Fast B/C comparisons
 come first; full-parameter training and learned A representations are deeper
-work. Do not stop R47 or present these proposal slots as completed experiments.
+work. Do not stop R47 or present proposal slots as completed experiments.
+R48 uses isolated paths, pinned upstream HQQ/SINQ numerical cores, physical
+offline exports and batch-level evaluation resume. `--control` can add reviewed
+R47 packages later. Setup leaves eai unchanged. See its ROUND.md for commands,
+build/test limitations and the remaining unimplemented methods.
 
 ### Historical R45→46 transition
 
