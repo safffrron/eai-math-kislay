@@ -1,6 +1,6 @@
 # Current handoff — after midterm
 
-Updated **24 October 2026**. Latest review is
+Updated **25 October 2026**. Latest review is
 [R46](../experiments/rounds/r46_verified_continuations/ANALYSIS.md): no robust
 broad frontier. B matched CE improves contest68→76/126 but loses2main/6GSM;
 repair CE does not beat matched CE. C early CE removes18contest truncations
@@ -14,6 +14,14 @@ three physical policy refreshes,12exports,91stages. Fresh official MATH/GSM
 TRAIN pools,18,432rollout attempts maximum, a new withheld256question final
 panel. No new quantizer or A retraining; no algorithmic novelty or score claim.
 Resume keeps completed rollout batches, optimizer progress and decoded caches.
+
+Next [R48](../experiments/rounds/r48_canonical_frontier/ROUND.md) is **designed,
+not built**:40breadth configurations,12depth comparisons,4source recompressions.
+The [coverage audit](research/PTQ-COVERAGE-AUDIT-2026-10-25.md) distinguishes
+real upstream algorithms from our earlier proxies. QTIP/YAQA/EXL3, faithful
+AQLM/PV and several scalar PTQs remain unmeasured here. Fast B/C comparisons
+come first; full-parameter training and learned A representations are deeper
+work. Do not stop R47 or present these proposal slots as completed experiments.
 
 ### Historical R45→46 transition
 

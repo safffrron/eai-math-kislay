@@ -57,3 +57,23 @@ def test_lookup_covers_reviewed_failures_and_preserved_history():
     assert "experiments/rounds/r43_accepted_discrete/FAILURE-REVIEW.md" in sources
     assert any(row.source.endswith("r43_accepted_discrete/ANALYSIS.md")
                for row in LOOKUP.search_entries(entries, "hidden8", kind="document"))
+
+
+def test_proxy_failures_do_not_close_canonical_algorithms():
+    entries = LOOKUP.build_entries()
+    assert any("Canonical QTIP" in row.label for row in
+               LOOKUP.search_entries(entries, "QTIP", kind="method", status="OPEN"))
+    assert any("proxy" in row.label for row in
+               LOOKUP.search_entries(entries, "parity lattice", kind="method", status="DEAD"))
+    assert any("PV-Tuning" in row.label for row in
+               LOOKUP.search_entries(entries, "PV Tuning", kind="method", status="OPEN"))
+    assert any(row.label == "Full-weight fixed-grid quantization-aware distillation"
+               for row in LOOKUP.search_entries(entries, "fixed grid", status="OPEN"))
+
+
+def test_r48_is_a_proposal_not_a_completed_round():
+    entries = LOOKUP.document_entries()
+    rows = [row for row in entries if row.source ==
+            "experiments/rounds/r48_canonical_frontier/ROUND.md"]
+    assert len(rows) == 1
+    assert rows[0].status == "DESIGNED — NOT BUILT OR MEASURED"

@@ -1,9 +1,23 @@
 # Research plan — post-midterm
 
-Updated **24 October 2026**. [R46 reviewed](../../experiments/rounds/r46_verified_continuations/ANALYSIS.md):
+Updated **25 October 2026**. [R46 reviewed](../../experiments/rounds/r46_verified_continuations/ANALYSIS.md):
 no robust broad B/C advance. Shortening and source-reference agreement are
 insufficient objectives; some gold answers/checks are wrong. Historical scores
 are preserved. No submission or checkpoint implied.
+
+## Next: R48 canonical-compressor campaign — designed, not built
+
+[Coverage audit](../research/PTQ-COVERAGE-AUDIT-2026-10-25.md) found important
+missing faithful controls: QTIP/YAQA, AQLM/PV-Tuning, GPTAQ/Qronos and simple
+AWQ/HQQ among others. R24 parity lattice was not QTIP; a GPTQ_V2 file is not
+the GPTAQ algorithm. Reopen those families without erasing proxy failures.
+
+[R48 design](../../experiments/rounds/r48_canonical_frontier/ROUND.md):40breadth
+slots,12depth comparisons and4source recompressions, with explicit integration
+blockers. Prioritize fast B/C actual-compressor results, then A learned
+codebooks/full-parameter training. Author Qwen3.5 QUASAR and Nota AI models are
+attributed external controls, not our results. No runner exists yet; leave R47 intact.
+This is a finite coverage campaign, not a promise to exhaust all algorithms.
 
 ## Active Round47 plan
 

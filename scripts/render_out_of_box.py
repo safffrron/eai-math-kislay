@@ -430,10 +430,25 @@ FIELDS: list[dict] = [
                 },
                 {
                     "label": "Fractional-bit trellis palette",
-                    "status": "DEAD",
+                    "status": "OPEN",
                     "bucket": "A/B",
-                    "note": "Use QTIP/Q-Palette-style stateful trellis codes so effective vector dimension is not limited by an exponentially large codebook. Fractional rates let the physical allocator spend 1.5/1.75/2.25/... bits rather than jumping by a whole bit.",
-                    "gate": "FAILED WHOLE MODEL: the Round-24 parity-lattice proxy improved local activation error 75.40% and recurrence drift 45.92%, then scored 0/30.",
+                    "note": "Coverage audit 25 October: canonical QTIP, YAQA and QTIP-derived EXL3 have no faithful recorded run here. R48 proposes upstream algorithms with native Qwen3.5 capture and offline BF16 export; arbitrary fractional rates must be verified for the actual codec, not assumed.",
+                    "gate": "OPEN, NOT BUILT: require real trellis/incoherence/curvature processing, physical bytes and whole-model generation. The R24 proxy is not a QTIP negative result.",
+                    "children": [
+                        {
+                            "label": "Round24 parity-lattice proxy only",
+                            "status": "DEAD",
+                            "bucket": "B",
+                            "note": "Measured local activation error gain75.40%, recurrence gain45.92%, then0/30 whole-model. This closes that proxy recipe, not QTIP, YAQA, EXL3 or all lattice methods.",
+                        },
+                    ],
+                },
+                {
+                    "label": "Canonical additive/vector codebooks plus PV-Tuning",
+                    "status": "OPEN",
+                    "bucket": "A/B",
+                    "note": "R11 cold weight-only VQ and R43 PV-inspired scalar proposals were not faithful AQLM/PV-Tuning or VPTQ. R48 proposes activation-aware upstream codebooks, continuous-only versus joint optimization, and a separately labeled OA-EM initialization extension.",
+                    "gate": "DESIGNED, NOT BUILT: actual <=864MB A or <=1728MB B package including embeddings/codebooks, native hybrid reconstruction, and held-out generation. No method-level closure from toy weight error.",
                 },
                 {
                     "label": "ASTC 6×6 fixed-block weight texture",
@@ -482,6 +497,10 @@ FIELDS: list[dict] = [
             ("SpQR", "https://arxiv.org/abs/2306.03078"),
             ("Optimized product quantization", "https://openaccess.thecvf.com/content_cvpr_2013/html/Ge_Optimized_Product_Quantization_2013_CVPR_paper.html"),
             ("QTIP", "https://arxiv.org/abs/2406.11235"),
+            ("YAQA", "https://github.com/Cornell-RelaxML/yaqa-quantization"),
+            ("EXL3", "https://github.com/turboderp-org/exllamav3"),
+            ("AQLM / PV-Tuning", "https://github.com/Vahe1994/AQLM"),
+            ("VPTQ", "https://github.com/microsoft/VPTQ"),
             ("Q-Palette", "https://arxiv.org/abs/2509.20214"),
             ("Apple ASTC model compression", "https://machinelearning.apple.com/research/apple-foundation-models-2025-updates"),
             ("ARM ASTC format", "https://github.com/ARM-software/astc-encoder/blob/main/Docs/FormatOverview.md"),
@@ -550,11 +569,17 @@ FIELDS: list[dict] = [
             "children": [
                 {
                     "label": "Full-weight fixed-grid quantization-aware distillation",
-                    "status": "DEAD",
+                    "status": "OPEN",
                     "bucket": "B",
-                    "note": "Round 28 trains the exact R13 mixed-bit grid with matrix-local and sequence-global objectives, then packs only realized codes/scales.",
-                    "gate": "FAILED: every global arm selects step zero, changes no deployed code and leaves held-out JSD unchanged; repeated n=560 remains below R13.",
+                    "note": "R28's exact global schedules select step zero and change no deployed code; retain that negative, not a family-wide closure. R48 proposes persistent-optimizer full-parameter standard-QAT versus QUASAR at matched exposure and budget, plus actual EfficientQAT stages.",
+                    "gate": "REOPENED BY CHANGED PREMISE: larger distinct training population, persistent optimizer and full trainable capacity. R48 is only designed; R47 remains a separate frozen-base outcome experiment.",
                     "children": [
+                        {
+                            "label": "Round28 global fixed-grid schedules",
+                            "status": "DEAD",
+                            "bucket": "B",
+                            "note": "Every measured global arm selected step zero, changed no deployed codes and left held-out JSD unchanged; repeated n=560 stayed below R13. Do not rerun the same schedule under a new name.",
+                        },
                         {
                             "label": "StableQAT backward estimator",
                             "status": "DEAD",
@@ -564,10 +589,10 @@ FIELDS: list[dict] = [
                         },
                         {
                             "label": "Low-entropy and student-prefix reasoning repair",
-                            "status": "DEAD",
+                            "status": "OPEN",
                             "bucket": "B",
                             "note": "Weight confident symbolic decisions and train on prefixes visited by the quantized student after ordinary QAD proves healthy.",
-                            "gate": "PRECONDITION FAILED: ordinary and confidence-weighted Round-28 QAD both retain step zero, so this dependent refinement is not earned.",
+                            "gate": "NOT ESTABLISHED: the R28 healthy-QAD precondition failed; this did not test every low-entropy objective. R48 includes an explicitly adapted component contrast, not a full ReQAT reproduction.",
                         },
                     ],
                 },
@@ -923,6 +948,8 @@ def main() -> None:
         "rerun the renderer. Keep failed ideas visible so later rounds do not silently\n"
         "repeat them. Round notes preserve their decision-time status, including\n"
         "the midsemester pause. R46 is reviewed; R47 outcome learning is built, not measured.\n"
+        "R48 canonical coverage is designed only. A failed proxy does not close its\n"
+        "named upstream algorithm; see the [coverage audit](PTQ-COVERAGE-AUDIT-2026-10-25.md).\n"
         "For current releases and decisions, see [the handoff](../HANDOFF.md).\n\n"
         "`[+]` built into a round &nbsp; `[ ]` researched/open &nbsp; `[x]` rejected by\n"
         "evidence or a mismatched premise\n\n"

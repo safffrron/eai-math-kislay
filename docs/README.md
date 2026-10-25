@@ -1,8 +1,11 @@
 # Documentation guide
 
-**Current as of 24 October 2026:** research reviewed through
+**Current as of 25 October 2026:** research reviewed through
 [Round46](../experiments/rounds/r46_verified_continuations/ANALYSIS.md);
 [Round47](../experiments/rounds/r47_outcome_learning/ROUND.md) is built but not measured.
+[Round48](../experiments/rounds/r48_canonical_frontier/ROUND.md) is designed only;
+the [coverage audit](research/PTQ-COVERAGE-AUDIT-2026-10-25.md) identifies
+published methods not faithfully tested here.
 No new midterm leaderboard scores have been supplied.
 
 ## Read first
