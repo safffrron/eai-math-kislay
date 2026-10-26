@@ -15,7 +15,7 @@ No new midterm leaderboard scores have been supplied.
 |---|---|
 | Where are we now? | [Current handoff](HANDOFF.md) |
 | Which model is strongest under each policy? | [Candidate shortlist](planning/CANDIDATE-SHORTLIST.md) |
-| What did the last round teach us? | [R46 analysis and failures](../experiments/rounds/r46_verified_continuations/ANALYSIS.md) |
+| What did the last round teach us? | [R47 analysis and failures](../experiments/rounds/r47_outcome_learning/ANALYSIS.md) |
 | What was packaged for midterm? | [Week08 release operations](operations/MIDSEM-SUBMISSION.md) |
 | What do we research next? | [Current plan](planning/PLAN.md) |
 | What can I safely clean? | [Post-midterm retention](operations/POST-MIDTERM-RETENTION.md), [naming/retention](operations/NAMING-CONVENTIONS.md) |

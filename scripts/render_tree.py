@@ -530,7 +530,8 @@ BUCKET_TREES: dict[str, dict] = {
                                             },
                                             {"label": "Round 24 KronQ W2/W3 premise screen", "note": "two-sided diagonal proxy worsened both activation error and recurrence drift", "status": "DEAD"},
                                             {"label": "Round 24 parity-lattice proxy screen", "note": "75.40% local activation-MSE gain and 45.92% recurrence gain, but whole model scored 0/30; this proxy recipe failed, not canonical QTIP/YAQA/EXL3", "status": "DEAD"},
-                                            {"label": "Canonical QTIP / YAQA / EXL3 coverage gap", "note": "R48 DESIGNED ONLY: native hybrid port of upstream trellis/curvature algorithms and ordinary BF16 inverse export. No faithful recorded run; the R24 parity-lattice proxy does not close these methods", "status": "OPEN"},
+                                            {"label": "Canonical QTIP / YAQA / EXL3 coverage gap", "note": "R48 QTIP3INST/V1 without finetuning is BUILT, not measured; actual full-Hessian LDLQ/trellis and offline inverse. YAQA/EXL3 and tuned QTIP remain unbuilt. R24 parity-lattice proxy does not close these methods", "status": "OPEN"},
+                                            {"label": "R48 QTIP full-Hessian native-Qwen port", "note": "BUILT UNMEASURED: A MLP1/GDN2, B3, C4 at L16; B L12 contrast; A QUASAR source transfer. Pinned upstream3INST/V1 LDLQ/tail-biting Viterbi, full input moments, exact circular codes and BF16 inverse. No SU/SV finetuning or deployed CUDA kernel", "status": "BUILT"},
                                             {
                                                 "label": "Round 25: direct realized GPTQ code QAT",
                                                 "note": "MECHANISM WORKS, FRONTIER FAILED: all four 1.6265-GB artifacts directly serialize trained integer maps. GDN rank8/tail wins n=100 at .910 but falls to .861 at n=560 versus same-run R18 .889; close rank/radius/scope tuning of this proposal",
@@ -804,7 +805,8 @@ SHARED = {
         {"label": "R44 charged deployed-prefix recovery across A/B/C", "note": "MEASURED: A offline-JSD p2 improves220→252/560 and234→282/800 GSM. B offline gains GSM677→709 but loses main517→509 and truncation rises1.07→5.18%; retain parent. C parent525 vs teacher528, nominees523/524; retain R18 tail. All19 packages fit;8k prefix horizon and512 questions limit unconditional distillation. No broad B/C gain", "status": "ADOPTED"},
         {"label": "R45 source and lexical causal tests plus verified witness repair", "note": "MEASURED: B scale50 main503 vs508, GSM694 vs681/800; C uniform6 main525 vs522, GSM753 vs741, contest78 vs74/126. Small paired gains/ranking reversal do not establish dominance. Full embedding swap140 vs142/176 fails; no row repair. B CE144/176 and C witness150/176 tied nominees but were not confirmed. C CE validation best256 then drifts; R46 resolves these gaps. No actual continuation verification in this witness-JSD recipe", "status": "ADOPTED"},
         {"label": "R46 verified continuations versus matched solution CE", "note": "MEASURED: B matched506main/336GSM/76contest vs parent508/342/68; repair504/336/69 does not beat canonical CE. C early removes18contest truncations but main-1/GSM-6; C pairs skipped53<64train. C witness523/374/77 and uniform6525/372/78 remain useful; no robust broad win. Incorrect gold/nonunique construction checks independently found. Sparse repeated63target positions and privileged reference mismatch motivate objective/data reset", "status": "ADOPTED"},
-        {"label": "R47 numeric correctness RL versus matched canonical CE", "note": "BUILT UNMEASURED: B tile/C uniform6, rank2/16; three physical on-policy refreshes, four responses/question, clipped token-mean RLOO plus trust/.1CE. Official numeric MATH/GSM TRAIN pools, up to256mixed groups/wave, uniform256target positions, no shortness reward. All four final exports get old panels and fresh256; retained controls preserved. Not a new compression algorithm, DAPO replication or guaranteed frontier", "status": "BUILT"},
+        {"label": "R47 numeric correctness RL versus matched canonical CE", "note": "MEASURED, no broad promotion: B RL main500/GSM326/fresh230 vs508/342/239 parent; C508/350/239 vs525/372/248. CE worse: B442/300/219,C465/278/195. All12 packages fit/change weights;18432 rollouts yield310B/125C mixed groups. Real dropped quantities/units and checker artifact independently inspected. Reject these narrow frozen-base recipes, not RL as a field", "status": "DEAD"},
+        {"label": "R48 canonical-compressor and learned-source mega suite", "note": "BUILT UNMEASURED:33configs A6/B14/C13 +3incumbents. HQQ/SINQ/GPTQ/GPTAQ/QTIP; finer groups, higher C bits, GDN protection, long calibration, trellis L12/L16. Attributed QUASAR/Nota trained weights and4QUASAR recompressions. Frozen top2new/band then fresh1024+second contest seed. Actual bytes; no56-method/exhaustion/novelty claim", "status": "BUILT"},
     ],
 }
 
@@ -863,13 +865,13 @@ def main() -> None:
         "`[~]` built, not run &nbsp; `[ ]` queued\n\n"
         "Nodes marked RETRACTED are conclusions a later round overturned. They stay\n"
         "in the tree on purpose; later evidence can overturn earlier interpretations.\n"
-        "R46 is reviewed: continuation imitation did not beat matched CE; A retains R44 gain.\n"
-        "R47 numeric outcome learning versus matched CE is built, not measured.\n"
+        "R47 is reviewed: RL beats harmful CE but neither beats retained parents broadly.\n"
+        "R48 mega suite33configs is built, not measured; A retains R44 gain.\n"
         "Current TA-size eligibility is separate from historical bucket labels.\n\n"
         + body + "\n\n"
         "## Current evaluation and accounting contract\n\n"
         "- Current research uses single-process non-eager vLLM, thinking,\n"
-        "  R41–47 evaluation: full-vocabulary BF16, T1/p.95/k20/pp1.5/rp1 and32,000 tokens.\n"
+        "  R41–48 evaluation: full-vocabulary BF16, T1/p.95/k20/pp1.5/rp1 and32,000 tokens.\n"
         "  Earlier32,768-token masked neutral/Qwen policies are historical.\n"
         "  Greedy/rp1.20 and65k results are historical diagnostics, not matched controls.\n"
         "  Repeated stochastic seeds share questions; do not treat them as new problems.\n"

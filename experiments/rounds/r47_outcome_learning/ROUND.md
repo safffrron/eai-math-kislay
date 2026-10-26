@@ -1,6 +1,12 @@
 # Round47 — correctness learning on frozen compressed models
 
-Built24October2026; **not measured**.91resumable stages, four training arms,
+Built24October2026; **REVIEWED26October — no broad frontier gain**.
+[Analysis](ANALYSIS.md), [failure review](FAILURE-REVIEW.md), and
+[reviewed evidence](reviewed-evidence.json). B RL500/560 versus parent508;
+C RL508 versus525. CE falls442/465. All12 physical exports pass; do not
+promote any final treatment. Original design follows for provenance.
+
+91resumable stages, four training arms,
 three refresh waves,12physical exports. No upload, checkpoint celebration or
 guaranteed hidden-leaderboard score is implied.
 

@@ -5,8 +5,8 @@ from eaimath import frontier48 as f
 
 
 def collect():
-    rows={};failures={};lines=['ROUND48 INITIAL TRANCHE EVIDENCE',
-        'Upstream HQQ/SINQ, native GPTQ/GPTAQ. Larger56-slot campaign remains incomplete.',
+    rows={};failures={};lines=['ROUND48 MEGA EVIDENCE',
+        '33 configurations: HQQ/SINQ/GPTQ/GPTAQ/QTIP + attributed QUASAR/Nota sources. Not all literature methods.',
         'candidate                 panel       n   correct  accuracy  parse   trunc']
     names=list(f.ARMS)+sorted({p.name.rsplit('_',1)[0] for p in f.EVIDENCE.glob('control_*_main')})
     for name in names:
@@ -19,7 +19,7 @@ def collect():
             if name.startswith('sinq'):
                 gates=sum(e.get('upstream_kurtosis_rtn_gate',False) for e in build.get('errors',[]))
                 lines.append(f'  upstream SINQ kurtosis gate selected RTN in {gates}/200 projections')
-        for panel in f.PANELS:
+        for panel in f.PANELS+f.CONFIRM_PANELS:
             path=f.EVIDENCE/(name+'_'+panel)
             if not (path/'summary.json').exists():continue
             summary=json.loads((path/'summary.json').read_text());raw=f.read_rows(path/'generations.jsonl')
@@ -39,7 +39,7 @@ def collect():
         band=f.ARMS[name]['band']
         incumbent={'a':'control_a_r44','b':'control_b_tile','c':'control_c_uniform6'}[band]
         for baseline in ('gptq_'+band,incumbent):
-            for panel in f.PANELS:
+            for panel in f.PANELS+f.CONFIRM_PANELS:
                 paths=[f.EVIDENCE/(n+'_'+panel)/'generations.jsonl' for n in (baseline,name)]
                 if baseline==name or not all(p.is_file() for p in paths):continue
                 a,b=[{r['example_id']:r for r in f.read_rows(p)} for p in paths]
@@ -51,9 +51,13 @@ def collect():
     complete=[name for name,row in rows.items() if
         (row['build'] and row['build']['status']=='SIZE_REJECTED') or
         row['panels'].get('dev',{}).get('status')=='COLLAPSED_DEV32' or set(f.PANELS)<=row['panels'].keys()]
-    f.atomic_json(f.EVIDENCE/'evidence.json',dict(status='PARTIAL_CAMPAIGN',completed_candidates=complete,
+    nomination=f.EVIDENCE/'nomination.json'
+    nominated=json.loads(nomination.read_text()) if nomination.exists() else None
+    confirmed=nominated is not None and all(set(f.CONFIRM_PANELS)<=rows[n]['panels'].keys() for n in nominated['packages'])
+    status='MEGA_COMPLETE' if all(n in complete for n in f.ARMS) and confirmed else 'PARTIAL_CAMPAIGN'
+    f.atomic_json(f.EVIDENCE/'evidence.json',dict(status=status,completed_candidates=complete,nomination=nominated,
         candidates=rows,paired_flips=comparisons,
-        note='R47 controls can be added later. No claim of exhaustiveness or official leaderboard performance.'))
+        note='No claim of exhaustiveness, author-checkpoint training novelty or official leaderboard performance.'))
     f.atomic_json(f.EVIDENCE/'failure-examples.json',failures)
     text='\n'.join(lines)+'\n';(f.EVIDENCE/'final-evidence.txt').write_text(text)
     print(text)

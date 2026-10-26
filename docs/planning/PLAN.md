@@ -1,30 +1,38 @@
 # Research plan — post-midterm
 
-Updated **25 October 2026**. [R46 reviewed](../../experiments/rounds/r46_verified_continuations/ANALYSIS.md):
-no robust broad B/C advance. Shortening and source-reference agreement are
-insufficient objectives; some gold answers/checks are wrong. Historical scores
-are preserved. No submission or checkpoint implied.
+Updated **26 October 2026**. [R47 reviewed](../../experiments/rounds/r47_outcome_learning/ANALYSIS.md):
+outcome RL beats harmful canonical CE but both lose to retained parents.
+Shortening and lower training loss do not imply mathematical improvement.
+Historical scores and checker defects are preserved. No submission/checkpoint.
 
-## Next: R48 canonical-compressor campaign — initial tranche built
+## Next: R48 canonical-compressor/source mega suite — built, unmeasured
 
 [Coverage audit](../research/PTQ-COVERAGE-AUDIT-2026-10-25.md) found important
 missing faithful controls: QTIP/YAQA, AQLM/PV-Tuning, GPTAQ/Qronos and simple
 AWQ/HQQ among others. R24 parity lattice was not QTIP; a GPTQ_V2 file is not
 the GPTAQ algorithm. Reopen those families without erasing proxy failures.
 
-[R48 design](../../experiments/rounds/r48_canonical_frontier/ROUND.md):40breadth
-slots,12depth comparisons and4source recompressions, with explicit integration
-blockers. Prioritize fast B/C actual-compressor results, then A learned
-codebooks/full-parameter training. Author Qwen3.5 QUASAR and Nota AI models are
-attributed external controls, not our results. The runner now covers12configs:
-GPTQ/GPTAQ/HQQ/SINQ B/C, HQQ binary/mixed A, HQQ/SINQ finer-group B, plus
-three incumbent replays. Exact upstream-code export and independent resume;
-QTIP/EXL3/Qronos/AQLM/PV/deep training remain unimplemented. Leave R47 intact.
-This is a finite coverage campaign, not a promise to exhaust all algorithms.
+[R48 executable contract](../../experiments/rounds/r48_canonical_frontier/ROUND.md):
+33 configurations, A6/B14/C13, plus three incumbent replays. Breadth is five
+actual compressor cores and two attributed author sources; depth is finer
+groups, protected GDN, higher C body precision, longer GPTQ/GPTAQ contexts and
+QTIP L12/L16. Four QUASAR recompressions test transfer of learned source weights.
+QTIP runs full-Hessian LDLQ/3INST/V1 without fine-tuning; author models are not
+our training or controlled same-data reproductions. Reserved fresh1024 and
+second-seed contest confirmation follow frozen top2-new-per-band selection.
 
-## Active Round47 plan
+The old56-slot wish list is historical backlog, not56 implemented algorithms.
+AWQ/Qronos/YAQA/EXL3/AQLM/PV/VPTQ and original full-parameter training still
+need implementation. No claim that all strategies are exhausted. Current
+helpers preserve exact representations and use independent candidate workers;
+new standalone packages replace reproducible build caches, not old evidence.
 
-[R47](../../experiments/rounds/r47_outcome_learning/ROUND.md) is built, unmeasured.
+## Completed Round47 — decision and historical plan
+
+[R47](../../experiments/rounds/r47_outcome_learning/ANALYSIS.md) is reviewed:
+B final RL500/560,326/400,230/256 versus parent508/342/239;
+C508/350/239 versus525/372/248. All four final treatments rejected for promotion.
+Keep B matched-CE/C witness-JSD alternatives. A not tested. Below was the plan:
 Four arms: B tile and C uniform6, each with matched canonical CE versus
 clipped RLOO outcome gradients + trust/solution anchors. Three genuine
 packaged-policy refreshes; up to256mixed-outcome questions per band/wave.
@@ -71,7 +79,7 @@ seeds are not126 independent questions. Preserve A's R44 gain unchanged.
 
 R45 completed; its nomination bottleneck and early-CE overfit motivate R46.
 The remaining sections preserve decision history, not instructions to rerun it.
-Current source inputs and commands are in the R47 ROUND.md.
+Current source inputs and commands are in the R48 ROUND.md.
 
 ## Starting point
 

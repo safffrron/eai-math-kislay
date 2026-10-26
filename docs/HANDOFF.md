@@ -1,33 +1,37 @@
 # Current handoff — after midterm
 
-Updated **25 October 2026**. Latest review is
-[R46](../experiments/rounds/r46_verified_continuations/ANALYSIS.md): no robust
-broad frontier. B matched CE improves contest68→76/126 but loses2main/6GSM;
-repair CE does not beat matched CE. C early CE removes18contest truncations
-but gains only2correct responses and loses6GSM. Retain C uniform6 and
-C witness-JSD as useful contenders. Source-label and checker defects were
-independently identified; historical scores remain unchanged.
+Updated **26 October 2026**. Latest review is
+[R47](../experiments/rounds/r47_outcome_learning/ANALYSIS.md): **no broad frontier**.
+B RL main500/GSM326/fresh230 versus parent508/342/239; C RL508/350/239
+versus parent525/372/248. CE loses substantially more. RL beats this imitation
+control, not the parents. All12 physical exports fit and change real weights.
+18,432rollouts yield only310B/125C selected mixed groups; narrow adaptation,
+small residual capacity and sparse preservation remain plausible limitations.
+Checked failures include dropped quantities/units and elementary arithmetic,
+not just difficult contest questions. An identity-matrix checker artifact is
+annotated without changing old scores. A unchanged; R47 fresh256 now exposed.
 
-[R47](../experiments/rounds/r47_outcome_learning/ROUND.md) is built, unmeasured:
-B tile/C uniform6 each receive numeric outcome RL and matched-question CE,
-three physical policy refreshes,12exports,91stages. Fresh official MATH/GSM
-TRAIN pools,18,432rollout attempts maximum, a new withheld256question final
-panel. No new quantizer or A retraining; no algorithmic novelty or score claim.
-Resume keeps completed rollout batches, optimizer progress and decoded caches.
+Keep B tile/C uniform6 defaults, B R46 matched-CE contest alternative and
+C R45 witness-JSD contender. No new upload or checkpoint promotion.
 
-Next [R48](../experiments/rounds/r48_canonical_frontier/ROUND.md) has an **initial
-12-configuration tranche built, unmeasured**: GPTQ/GPTAQ/HQQ/SINQ B/C,
-two HQQ A rate probes and two finer-group B probes, plus three incumbent replays.
-Its larger56-slot campaign (40breadth,12depth,4source recompressions) is incomplete.
-The [coverage audit](research/PTQ-COVERAGE-AUDIT-2026-10-25.md) distinguishes
-real upstream algorithms from our earlier proxies. QTIP/YAQA/EXL3, faithful
-AQLM/PV and several scalar PTQs remain unmeasured here. Fast B/C comparisons
-come first; full-parameter training and learned A representations are deeper
-work. Do not stop R47 or present proposal slots as completed experiments.
-R48 uses isolated paths, pinned upstream HQQ/SINQ numerical cores, physical
-offline exports and batch-level evaluation resume. `--control` can add reviewed
-R47 packages later. Setup leaves eai unchanged. See its ROUND.md for commands,
-build/test limitations and the remaining unimplemented methods.
+Next [R48](../experiments/rounds/r48_canonical_frontier/ROUND.md) is **built,
+unmeasured:33 configurations (A6/B14/C13) plus three incumbent replays**.
+Actual HQQ/SINQ/GPTQ/GPTAQ and QTIP3INST/V1 full-Hessian LDLQ, higher C precision,
+GDN-protected B, longer calibration, QTIP L12/L16 depth, attributed QUASAR/Nota
+author models and four QUASAR A/B recompressions. QTIP has no fine-tuning;
+QUASAR is a trained-weight BF16 reconstruction test, not its full W4A4 runtime.
+No new original full-parameter training is claimed. AWQ/Qronos/YAQA/EXL3/
+AQLM/PV/VPTQ still unbuilt; the original56-slot proposal is archived as backlog.
+
+Every eligible model runs four panels; then frozen top2 new models per bucket
+and incumbents get reserved fresh1024 and a second contest seed. Source/data
+exclusions and real package bytes are recorded. Missing unseen rows block
+confirmation explicitly, not independent build/evaluation. Exact-code exports,
+tiny native32-layer reload/forward and resume checks pass locally; full4B CUDA
+capacity/accuracy are not certified. Setup leaves eai unchanged. Completed
+per-tensor builds/Hessians and evaluation batches resume; parts/native/BF16
+caches are evicted after their standalone package/evaluations. See ROUND.md
+for memory/storage caveats and commands. Frozen submission repositories untouched.
 
 ### Historical R45→46 transition
 
@@ -88,9 +92,9 @@ continuations of real failed attempts; wrong-prefix tokens receive no CE loss.
 Canonical/continuation arms use the same accepted questions and preservation
 anchors. Fewer than64 accepted training questions rejects a pair explicitly.
 R46 is now measured: continuation CE did not beat matched canonical CE;
-C pairs were skipped for insufficient yield. The [R47 design](../experiments/rounds/r47_outcome_learning/ROUND.md)
-changes the learning signal to real sampled outcome gradients, broadens direct
-token supervision and avoids nonunique symbolic-construction rewards.
+C pairs were skipped for insufficient yield. R47 changed the learning signal
+to sampled outcome gradients but still lost broadly. R48 changes representation
+and source rather than repeating this residual-learning recipe unchanged.
 Consult the
 [current plan](planning/PLAN.md), research trees and
 `python scripts/experiment_lookup.py "premise"` before designing a treatment.
@@ -103,8 +107,9 @@ models, so better calibration loss alone is not a promotion criterion.
 - Existing Pandu `eai` stack stays unchanged. Official verification uses its
   separate scratch environment, not a research-stack upgrade.
 - Keep published models, distinct shortlist, parents/source, data and evidence.
-  R46 needs R45 B verified-CE/C witness-JSD, R44 C uniform6, R43 B tile,
-  midsem C tail, short2500 source, frozen data/r45 and raw R45 evaluation runs.
+  R48 needs R44 A offline-JSD p2/C uniform6, R43 B tile, short2500 source,
+  frozen data/r45, data/r47/fresh.jsonl and source-revisions.json, and traces.
+  Keep other distinct shortlisted models and all reviewed evidence as well.
   Do not apply older losing-model cleanup against these dependencies.
 - `228_cleanup_postmidterm.py` previews exact-package deduplication;
   `--drop-rejected` also lists discarded losing models and old training caches.

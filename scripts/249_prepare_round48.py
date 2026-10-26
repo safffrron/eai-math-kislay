@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pin two numerical cores without pip changes; freeze independent R48 inputs."""
+"""Pin numerical cores without pip changes; freeze independent R48 inputs."""
 import argparse
 import importlib.metadata as md
 import json
@@ -18,7 +18,8 @@ def setup():
     del termcolor
     f.resolve_safetensor_files(f.SOURCE)
     f.assets_from(f.SOURCE)
-    for name,(url,commit) in f.PINS.items():
+    from eaimath.trellis48 import PIN
+    for name,(url,commit) in {**f.PINS,'qtip':PIN}.items():
         dest=f.VENDOR/name
         if not dest.exists():
             dest.parent.mkdir(parents=True,exist_ok=True)
@@ -36,15 +37,22 @@ def setup():
     import torch
     torch.set_num_threads(4)
     for method in f.PINS:
-        for bits in (1,1.58,3,4):
-            if method=='sinq' and bits in (1,1.58):continue
+        for bits in (1,1.58,3,4,5,6):
             w=torch.randn(32,256,generator=torch.Generator().manual_seed(4801)).bfloat16()
             f.quantize_upstream(w,method,bits,128,'cpu')
     from gptqmodel import GPTQConfig
     from gptqmodel.quantization import config
     options=f.gptaq_kwargs(GPTQConfig,config)
     GPTQConfig(bits=3,group_size=128,sym=True,desc_act=True,**options)
-    print('R48 setup PASS: pinned HQQ/SINQ cores, exact tiny BF16 exports, real GPTAQ option. '
+    from eaimath import trellis48
+    torch.set_grad_enabled(False)
+    disabled=torch._dynamo.config.disable
+    try:
+        torch._dynamo.config.disable=True
+        entry,report=trellis48.quantize(torch.randn(16,128).bfloat16(),torch.eye(128),3,8,4801,'cpu')
+    finally:torch._dynamo.config.disable=disabled
+    assert report['exact_trellis_roundtrip'] and torch.isfinite(trellis48.decode(entry)).all()
+    print('R48 setup PASS: pinned HQQ/SINQ/QTIP cores, exact tiny BF16 exports, real GPTAQ option. '
           'eai unchanged; no full-model CUDA claim. R47 untouched.',flush=True)
 
 
@@ -56,6 +64,7 @@ def data(traces):
         old=json.loads(receipt.read_text())
         if old['input_identity']!=identity:raise ValueError('Frozen R48 source/data changed')
         if any(f.sha(p)!=h for p,h in old['files'].items()):raise ValueError('Frozen R48 panel/calibration changed')
+        expansion(traces)
         return
     from transformers import AutoTokenizer
     from eaimath.frontier47 import normalized
@@ -88,6 +97,71 @@ def data(traces):
         tokens=sum(len(r['input_ids']) for r in calibration),read_stats=stats,
         exclusion='Exact normalized questions against dev/main/GSM/contest and R47 fresh. '
                   'Original train-only trace reader retained; not a near-duplicate or pretraining audit.'))
+    expansion(traces)
+
+
+def expansion(traces):
+    """Independent supplemental manifest: do not invalidate completed tranche1 data."""
+    receipt=f.DATA/'mega-manifest.json'
+    if receipt.exists():
+        saved=json.loads(receipt.read_text())
+        for p,h in saved['files'].items():
+            if f.sha(p)!=h:raise ValueError('R48 expanded frozen data changed: '+p)
+        return
+    from datasets import load_dataset
+    from transformers import AutoTokenizer
+    from eaimath.frontier47 import normalized
+    from eaimath.frontier35 import single_sequence_ids
+    build=script('10_build_gptq');prepare=script('242_prepare_round47')
+    tokenizer=AutoTokenizer.from_pretrained(f.SOURCE,local_files_only=True)
+    selected=f.read_rows(f.DATA/'calibration-selection.jsonl')[:128]
+    long=[]
+    for row in selected:
+        ids=single_sequence_ids(tokenizer(build._format_trace(tokenizer,row),add_special_tokens=False))[:16384]
+        long.append(dict(input_ids=ids,attention_mask=[1]*len(ids)))
+    f.write_rows(f.DATA/'calibration-long.jsonl',long)
+    forbidden=set()
+    # Exclude ALL recorded training/evaluation questions, not only the chosen 512.
+    # Current repo data files include earlier-round train panels and rollouts.
+    input_hashes={}
+    for path in sorted(Path('data').rglob('*.jsonl')):
+        if path.is_relative_to(f.DATA):continue
+        input_hashes[str(path)]=f.sha(path)
+        for r in f.read_rows(path):
+            if not isinstance(r,dict):continue
+            problem=r.get('problem') or r.get('question')
+            if problem:forbidden.add(normalized(str(problem)))
+    for path in f.DATA.glob('*.jsonl'):
+        for r in f.read_rows(path):
+            if r.get('problem'):forbidden.add(normalized(r['problem']))
+    revisions=json.loads(Path('data/r47/source-revisions.json').read_text())
+    configs={'math':('EleutherAI/hendrycks_math',('algebra','counting_and_probability','geometry',
+        'intermediate_algebra','number_theory','prealgebra','precalculus')), 'gsm':('openai/gsm8k',('main',))}
+    fresh=[];available={}
+    for source,(repo,names) in configs.items():
+        pool=[]
+        for config in names:
+            for i,r in enumerate(load_dataset(repo,config,split='train',revision=revisions[repo])):
+                row=prepare.source_row(r,source,f'{config}:{i}')
+                if row is None or normalized(row['problem']) in forbidden:continue
+                forbidden.add(normalized(row['problem']))
+                row={k:row[k] for k in ('example_id','problem','answer','source')}
+                row['example_id']=row['example_id'].replace('r47:','r48fresh:')
+                pool.append(row)
+        random.Random(4808).shuffle(pool);available[source]=len(pool)
+        fresh+=pool[:512]
+    # Lack of unseen data blocks confirmation, not independent compression work.
+    enough=all(v>=512 for v in available.values())
+    if enough:f.write_rows(f.DATA/'fresh1024.jsonl',fresh)
+    else:print(f'[R48 WARNING] fresh1024 blocked: available={available}. No training overlap or reduced panel silently allowed.',flush=True)
+    f.write_rows(f.DATA/'contest_s4520.jsonl',f.read_rows(f.DATA/'contest.jsonl'))
+    f.atomic_json(receipt,dict(files={str(f.DATA/n):f.sha(f.DATA/n) for n in
+        ('fresh1024.jsonl','contest_s4520.jsonl','calibration-long.jsonl') if (f.DATA/n).exists()},revisions=revisions,
+        confirmation_status='RESERVED_1024' if enough else 'BLOCKED_INSUFFICIENT_UNSEEN_ROWS',
+        exclusion_inputs=input_hashes,available=available,seed=4808,
+        long_tokens=sum(len(r['input_ids']) for r in long),long_traces=len(long),
+        note='Fresh1024 reserved before R48 generation; exact-normalized exclusion across existing data JSONL. '
+             'Not near-duplicate/pretraining-clean certification. Long calibration128x16k versus512x4k: actual tokens differ.'))
 
 
 if __name__=='__main__':

@@ -19,7 +19,7 @@ refer to them. A completed round is not a recommendation to rerun it.
 | Collect R46 results and paired failures | `python scripts/239_collect_round46.py` |
 | Run/resume correctness RL versus matched solution CE | `./scripts/run_round47.sh 2,3 data/traces.jsonl` |
 | Collect R47 paired results, reward/gradient diagnostics and failures | `python scripts/246_collect_round47.py` |
-| Prepare/run first R48 upstream PTQ tranche | `./scripts/setup_round48.sh`; `./scripts/run_round48.sh 2,3 data/traces.jsonl` |
+| Prepare/run R48 mega compressor/source suite | `./scripts/setup_round48.sh`; `./scripts/run_round48.sh 2,3 data/traces.jsonl` |
 | Inspect implemented R48 scope / collect partial evidence | `./scripts/run_round48.sh --plan`; `python scripts/253_collect_round48.py` |
 | Unit/CPU tests | `python -m pytest -q` |
 
@@ -46,6 +46,8 @@ clutter. Never use `git clean -fdx`: ignored model/data/evidence paths are valua
 | 241 | R46 per-worker restore→GPU execution; avoids serial restore barriers |
 | 242–248 | R47 TRAIN data/physical reuse, four-attempt rollouts, clipped RLOO/CE, three-wave runner, paired evidence, resumable evaluation, native smoke |
 | 249–254 | R48 pinned-source/data preparation, upstream PTQ builder, batch-resumable evaluation, independent workers, evidence, native offline-export smoke |
+| 255 | Supplied R47 evidence import into reviewed paths, never server runtime paths |
+| 256 | Native Qwen full-Hessian GPU capture shared by R48 QTIP rates |
 
 **223 was removed:** its abandoned C comparison was disabled after selection
 changed to the exact Week2 model. There was no completed experiment to preserve.

@@ -1,4 +1,4 @@
-"""R48 first tranche: upstream numerical PTQ, common physical export, no R47 writes."""
+"""R48 mega suite: upstream PTQ, attributed sources, physical export, no R47 writes."""
 from pathlib import Path
 import hashlib
 import importlib
@@ -28,8 +28,36 @@ ARMS.update({
     'hqq_b_g64': dict(method='hqq',band='b',bits=3,embed=4,group=64),
     'sinq_b_g64': dict(method='sinq',band='b',bits=3,embed=4,group=64),
 })
+# New identities preserve every first-tranche recipe, including partial runs.
+for method in ('hqq','sinq'):
+    for bits,embed in ((5,8),(6,4)):
+        ARMS[f'{method}_c_w{bits}e{embed}']=dict(method=method,band='c',bits=bits,embed=embed,group=128)
+    ARMS[f'{method}_b_gdn4']=dict(method=method,band='b',bits=3,embed=3,group=128,
+                                overrides=dict(gdn=4,attention=4))
+ARMS['sinq_a_mixed']=dict(ARMS['hqq_a_mixed'],method='sinq')
+for name,band,bits,embed,window,overrides in (
+    ('qtip_a_mlp1_gdn2','a',1,2,16,dict(gdn=2,attention=2)),
+    ('qtip_b','b',3,4,16,{}),('qtip_c','c',4,16,16,{}),
+    ('qtip_b_l12','b',3,4,12,{})):
+    ARMS[name]=dict(method='qtip',band=band,bits=bits,embed=embed,group=128,
+                    window=window,overrides=overrides)
+for method in ('gptq','gptaq'):
+    for band in ('b','c'):
+        ARMS[f'{method}_{band}_long']=dict(ARMS[f'{method}_{band}'],calibration='calibration-long.jsonl')
+# Attributed author checkpoints, plus new recompressions of their learned source.
+EXTERNAL={
+    'quasar':dict(repo='QUASAR-QAT/Qwen3.5-4B-QUASAR-NVFP4',revision='e75e3cb55447ad2e3b6a47d50083bf60e605e3a3',codec='nvfp4'),
+    'nota':dict(repo='nota-ai/Qwen3.5-4B-QAD-W4A16',revision='a67b0fedb2b39cb057da6114e656b76b52d321b4',codec='int4'),
+}
+for name in EXTERNAL:
+    ARMS[name+'_c']=dict(method='author',band='c',bits=4,embed=16,group=16 if name=='quasar' else 32,source=name)
+for method in ('hqq','sinq'):
+    ARMS[method+'_b_quasar']=dict(ARMS[method+'_b'],source='quasar')
+ARMS['hqq_a_quasar']=dict(ARMS['hqq_a_mixed'],source='quasar')
+ARMS['qtip_a_quasar']=dict(ARMS['qtip_a_mlp1_gdn2'],source='quasar')
 TARGET = {'a':10,'b':20,'c':40}
 PANELS = ('dev','main','gsm','contest')
+CONFIRM_PANELS = ('contest_s4520','fresh1024')
 SEED = 4510  # Matches retained R45–47 comparison policy.
 VERSION = 1
 CONTROLS = {
@@ -63,6 +91,7 @@ def tensor_role(name):
 def width(recipe, role):
     if role=='embed':return recipe['embed']
     if role=='protected':return 16
+    if role in recipe.get('overrides',{}):return recipe['overrides'][role]
     if recipe['band']=='a' and recipe['bits']==1.58:
         return dict(mlp=1.58,gdn=1,attention=2)[role]
     return recipe['bits']
@@ -162,12 +191,19 @@ def gptaq_kwargs(config_cls, namespace):
     raise RuntimeError('Installed GPTQModel has no GPTAQ algorithm option; leave this arm blocked, do not upgrade eai blindly')
 
 
-def restore(package, destination):
+def restore(package, destination, *, allow_oversized_research=False):
     """Reuse validated offline writer; extend its decoder only in this process."""
     from . import week5_restore as decoder
     original=decoder.decode_entry
     def decode(entry):
-        return decode_upstream(entry) if entry['kind']=='r48_upstream' else original(entry)
+        if entry['kind']=='r48_upstream':return decode_upstream(entry)
+        if entry['kind']=='r48_qtip':
+            from .trellis48 import decode as trellis_decode
+            return trellis_decode(entry)
+        if entry['kind'] in ('r48_nvfp4','r48_ct_int4'):
+            from .author48 import decode as author_decode
+            return author_decode(entry)
+        return original(entry)
     decoder.decode_entry=decode
-    try:return decoder.reconstruct(package,destination,decode_workers=4)
+    try:return decoder.reconstruct(package,destination,decode_workers=4,allow_oversized_research=allow_oversized_research)
     finally:decoder.decode_entry=original

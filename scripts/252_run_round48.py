@@ -26,11 +26,16 @@ def worker(name,args,package=None):
     if package is None:
         command(['scripts/250_build_round48.py',name])
         report=json.loads((f.EVIDENCE/('build_'+name+'.json')).read_text())
+        # New-build intermediates are reproducible from source; standalone
+        # roundtripped package and evidence remain even when size-rejected.
+        for dest in (f.ROOT/'parts'/name,f.ROOT/'native'/name):
+            if dest.is_dir() and not dest.is_symlink():
+                shutil.rmtree(dest);print(f'Evicted reproducible R48 build cache {dest}',flush=True)
         if report['status']=='SIZE_REJECTED':
             print(f'SIZE_REJECTED {name}: {report["physical_bytes"]:,}B; no nominal-bucket score',flush=True)
             return
         package=f.ROOT/'packages'/name
-    for panel in f.PANELS:
+    for panel in (f.CONFIRM_PANELS if args.confirm_worker else f.PANELS):
         command(['scripts/251_eval_round48.py',name,panel,'--package',str(package),
                  '--gpu-memory-utilization',str(args.gpu_memory_utilization),'--max-num-seqs',str(args.max_num_seqs)])
         if json.loads((f.EVIDENCE/(name+'_'+panel)/'summary.json').read_text())['status']=='COLLAPSED_DEV32':
@@ -58,10 +63,12 @@ def controls(values):
 def run(args):
     names=selection(args.arms)
     if args.plan:
-        print('R48 implementation tranche 1 (12 configurations, 4 numerical methods; not the entire56-slot campaign)')
+        print(f'R48 mega build: {len(f.ARMS)} configurations, 5 compressor cores + 2 author-trained sources')
         for n in names:print(n, f.ARMS[n])
-        print('Each size-eligible model: dev/main/GSM/contest,32000 tokens/question. Add R47 with --control.')
-        print('QTIP/YAQA/EXL3/AQLM/PV/deep full-parameter training: NOT_IMPLEMENTED in this tranche.')
+        print('Each size-eligible model: dev/main/GSM/contest,32000 tokens/question. Three incumbent replays.')
+        print('Then top2 new models/band + incumbents: second contest seed and reserved fresh1024.')
+        print('Actual QTIP 3INST+full-Hessian LDLQ, no finetuning; QUASAR/Nota are attributed author weights.')
+        print('YAQA/EXL3/AQLM/PV/new full-parameter training: NOT_IMPLEMENTED; not claimed exhausted.')
         return
     extra={} if args.no_controls else controls([n+'='+str(p) for n,p in f.CONTROLS.items()])
     additional=controls(args.control)
@@ -76,6 +83,7 @@ def run(args):
         except BlockingIOError:raise SystemExit('Another R48 runner is active. R47 is independent.')
         subprocess.run([sys.executable,'scripts/249_prepare_round48.py','data','--traces',args.traces],check=True)
         jobs=[(n,None) for n in names]+list(extra.items());active={};failed=[];completed=[]
+        confirming=False;denominator=len(jobs)
         logs=f.EVIDENCE/'logs';logs.mkdir(exist_ok=True)
         started=last=time.monotonic()
         def stop(signum=None,frame=None):
@@ -90,7 +98,14 @@ def run(args):
                 handle.close()
             raise KeyboardInterrupt('R48 stopped; saved tensor entries and completed64-question batches retained. R47 untouched.')
         signal.signal(signal.SIGINT,stop);signal.signal(signal.SIGTERM,stop)
-        while jobs or active:
+        while True:
+            if not jobs and not active:
+                if failed or confirming or args.no_confirm:break
+                nomination=nominate(names,extra)
+                if nomination is None:break
+                jobs=list(nomination['packages'].items());confirming=True
+                denominator+=len(jobs)
+                print(f'[R48] Frozen confirmation: {list(nomination["packages"])}',flush=True)
             for gpu in gpus:
                 if gpu in active or not jobs or failed:continue
                 name,package=jobs.pop(0);log=logs/(name+'.log');handle=log.open('a')
@@ -101,6 +116,7 @@ def run(args):
                 cmd=[sys.executable,__file__,args.gpus,'--worker',name,'--gpu-memory-utilization',str(args.gpu_memory_utilization),
                     '--max-num-seqs',str(args.max_num_seqs)]
                 if package:cmd+=['--worker-package',package]
+                if confirming:cmd+=['--confirm-worker']
                 if args.keep_restores:cmd+=['--keep-restores']
                 child=subprocess.Popen(cmd,env=env,stdout=handle,stderr=subprocess.STDOUT,start_new_session=True)
                 active[gpu]=(child,handle,name)
@@ -113,7 +129,7 @@ def run(args):
                     print(f'[R48 FAILED] {name}, exit{child.returncode}; completed work retained',flush=True)
                     print('\n'.join((logs/(name+'.log')).read_text(errors='replace').splitlines()[-35:]),flush=True)
                 else:completed.append(name)
-                print(f'[R48] {len(completed)}/{len(names)+len(extra)} candidate workers complete; '
+                print(f'[R48] {len(completed)}/{denominator} candidate workers complete; '
                       f'elapsed{(time.monotonic()-started)/3600:.1f}h; failed={failed}',flush=True)
             if failed and not active:break
             if time.monotonic()-last>1800:
@@ -124,6 +140,39 @@ def run(args):
         if failed:raise SystemExit('Failed workers: '+', '.join(failed)+'. Rerun same command after correction.')
 
 
+def nominate(names,controls_map):
+    """Freeze picks before opening new confirmation. Never select on fresh scores."""
+    if set(names)!=set(f.ARMS) or not f.CONTROLS.keys()<=controls_map.keys():
+        print('[R48] Partial selection: automatic nomination deferred until all recipes/controls complete.',flush=True)
+        return None
+    path=f.EVIDENCE/'nomination.json'
+    if path.exists():return json.loads(path.read_text())
+    if not (f.DATA/'fresh1024.jsonl').is_file():
+        print('[R48] Fresh confirmation blocked: see mega-manifest.json. No relaxed exclusions.',flush=True)
+        return None
+    ranking={b:[] for b in 'abc'}
+    for name,r in f.ARMS.items():
+        report=json.loads((f.EVIDENCE/('build_'+name+'.json')).read_text())
+        if report['status']=='SIZE_REJECTED':continue
+        dev=json.loads((f.EVIDENCE/(name+'_dev')/'summary.json').read_text())
+        if dev['status']=='COLLAPSED_DEV32':continue
+        scores={p:json.loads((f.EVIDENCE/(name+'_'+p)/'summary.json').read_text()) for p in f.PANELS}
+        # Equal-panel macro score, not a noisy contest-only nomination.
+        score=(scores['main']['accuracy']+scores['gsm']['accuracy'])/2
+        ranking[r['band']].append(dict(name=name,score=score,contest=scores['contest']['accuracy'],
+                                      bytes=report['physical_bytes'],sha256=report['sha256']))
+    selected=[]
+    for band in ranking:
+        ranking[band].sort(key=lambda x:(-x['score'],-x['contest'],x['bytes'],x['name']))
+        selected += [v['name'] for v in ranking[band][:2]]
+    packages={n:str(f.ROOT/'packages'/n) for n in selected}
+    packages.update({n:controls_map[n] for n in f.CONTROLS})
+    result=dict(rule='Top2 NEW eligible/band: mean(main accuracy,GSM accuracy), contest tie, bytes tie. '
+                     'Three fixed incumbents always confirmed. Fresh never used for selection.',
+                ranking=ranking,packages=packages,fresh_sha256=f.sha(f.DATA/'fresh1024.jsonl'))
+    f.atomic_json(path,result);return result
+
+
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('gpus',nargs='?',default='0')
     p.add_argument('traces',nargs='?',default='data/traces.jsonl');p.add_argument('--arms')
@@ -131,6 +180,8 @@ if __name__=='__main__':
     p.add_argument('--no-controls',action='store_true',help='Explicit partial/debug run; omit default three incumbent replays')
     p.add_argument('--gpu-memory-utilization',type=float,default=.9);p.add_argument('--max-num-seqs',type=int,default=32)
     p.add_argument('--keep-restores',action='store_true');p.add_argument('--worker');p.add_argument('--worker-package')
+    p.add_argument('--confirm-worker',action='store_true',help=argparse.SUPPRESS)
+    p.add_argument('--no-confirm',action='store_true',help='Explicit partial run; do not open final-only fresh panel')
     a=p.parse_args()
     if not 0<a.gpu_memory_utilization<1 or a.max_num_seqs<1:p.error('Invalid memory/concurrency')
     if a.worker:

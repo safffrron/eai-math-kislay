@@ -1,11 +1,36 @@
 # Retained candidate shortlist
 
-Updated after R46 evidence/failure review, **24 October 2026**. Maintain this
+Updated after R47 evidence/failure review, **26 October 2026**. Maintain this
 file after every round alongside the experiment trees. Purpose: distinguish
 the best research model from the strongest eligible submission. Nothing
 here authorizes uploading or replacing a frozen weekly submission.
 
-## Current R46 matched panel
+## Current R47 confirmation — no new broad winner
+
+[Full analysis](../../experiments/rounds/r47_outcome_learning/ANALYSIS.md),
+[checked failures](../../experiments/rounds/r47_outcome_learning/FAILURE-REVIEW.md).
+Main/GSM seed4510; contest aggregates two seeds on63questions. Fresh256 was
+withheld for R47, is now exposed and is not pretraining-clean certification.
+All12 R47 packages fit; a physical export is not an accuracy promotion.
+
+| Candidate | Main /560 | GSM /400 | Contest /126 | Fresh /256 | Decision |
+|---|---:|---:|---:|---:|---|
+| B tile |508|342|68|239|Week08; retain default |
+| B R46 matched CE |506|336|76|240|Unsubmitted contest alternative |
+| B R47 CE wave3 |442|300|66|219|Do not promote |
+| B R47 RL wave3 |500|326|70|230|Do not promote; beats harmful CE, not parent |
+| C uniform6 |525|372|78|248|Unsubmitted default research control |
+| C R18 tail |522|371|74|248|Week2/Week08 submitted model |
+| C R45 witness-JSD |523|374|77|249|Unsubmitted useful alternative |
+| C R47 CE wave3 |465|278|66|195|Do not promote |
+| C R47 RL wave3 |508|350|73|239|Do not promote |
+
+A unchanged: R44 offline-JSD p2 **252/560 (45.00%)**, GSM282/800 (35.25%)
+under its historical replay. No A evaluation in R47. R48 is built but has no
+new model scores yet. Keep this policy-specific shortlist instead of sorting
+old stochastic maxima from incompatible panels into a fictitious global rank.
+
+## Historical R46 matched panel
 
 [Review](../../experiments/rounds/r46_verified_continuations/ANALYSIS.md).
 Main/GSM use seed4510; contest pools two seeds on the same63questions.
@@ -23,7 +48,8 @@ GSM400 is50families, not400independent families. All counts retain old labels.
 | C early CE256 |521 (93.04%)|365 (91.25%)|76 (60.32%)|Truncation reduction is not broad improvement |
 
 A remains R44 offline-JSD p2:252/560 and282/800; no new A evaluation.
-No robust broad frontier was established. R47's four treatments are **unmeasured**.
+No robust broad frontier was established. R47 subsequently measured the four
+treatments; see the current confirmation table above.
 
 ## Historical R45 matched panel
 

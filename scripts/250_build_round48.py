@@ -7,6 +7,8 @@ from pathlib import Path
 import tempfile
 import time
 import importlib.metadata as md
+import subprocess
+import sys
 import torch
 from safetensors import safe_open
 from eaimath import frontier48 as f
@@ -29,7 +31,7 @@ def build_gptq(name,recipe,contract):
     # Native Qwen3.5 walker covers all200 large linears, protects small GDN gates.
     # Full-vocabulary embedding compression is shared and performed AFTER calibration.
     model=GPTQModel.load(str(f.SOURCE),qcfg)
-    model.quantize(f.read_rows(f.DATA/'calibration.jsonl'),batch_size=1)
+    model.quantize(f.read_rows(f.DATA/recipe.get('calibration','calibration.jsonl')),batch_size=1)
     path.parent.mkdir(parents=True,exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='.native-',dir=path.parent) as tmp:
         ready=Path(tmp)/'ready';model.save(ready)
@@ -53,10 +55,21 @@ def source_tensors(source):
 def main(name):
     torch.set_num_threads(8)
     recipe=f.ARMS[name]
+    source=f.SOURCE
+    if recipe['method']=='author':
+        from eaimath.author48 import package
+        package(recipe['source']);return
+    if recipe.get('source'):
+        from eaimath.author48 import restored_source
+        source=restored_source(recipe['source'])
     source_manifest=json.loads((f.DATA/'manifest.json').read_text())
     contract=dict(version=f.VERSION,recipe=recipe,source=source_manifest['source_sha256'],
-        calibration=f.sha(f.DATA/'calibration.jsonl') if recipe['method'] in ('gptq','gptaq') else None,
+        calibration=f.sha(f.DATA/recipe.get('calibration','calibration.jsonl')) if recipe['method'] in ('gptq','gptaq','qtip') else None,
         upstream=f.PINS.get(recipe['method']),embedding_codec='common symmetric RTN128 BF16-source/FP16-scale')
+    if recipe.get('source'):contract['source']=json.loads((source/'r48-author-source.json').read_text())
+    if recipe['method']=='qtip':
+        from eaimath.trellis48 import PIN
+        contract['upstream']=PIN
     if recipe['method'] in ('gptq','gptaq'):
         contract['gptqmodel_version']=md.version('gptqmodel')
         from gptqmodel.quantization import config as native_config
@@ -86,7 +99,10 @@ def main(name):
         if n!=200:raise ValueError(f'Native GPTQ coverage {n}/200; do not treat partial quantization as a matched comparison')
         # Unquantized entries are taken from source; no second model state copy.
         del model
-    for index,(key,weight) in enumerate(source_tensors(f.SOURCE),1):
+    if recipe['method']=='qtip':
+        source_name=recipe.get('source','short2500')
+        subprocess.run([sys.executable,'scripts/256_capture_round48_hessians.py',str(source),source_name],check=True)
+    for index,(key,weight) in enumerate(source_tensors(source),1):
         role=f.tensor_role(key);bits=f.width(recipe,role)
         part=parts/(f.fingerprint(key)+'.pt')
         if part.exists():
@@ -98,6 +114,11 @@ def main(name):
                 if recipe['method'] in ('gptq','gptaq'):
                     if key not in exact:raise ValueError('Missing calibrated projection: '+key)
                     entry=exact.pop(key);err=dict(upstream_bf16_max_error=0.)
+                elif recipe['method']=='qtip':
+                    from eaimath.trellis48 import quantize
+                    hessian=torch.load(f.ROOT/'hessians'/source_name/(f.fingerprint(key)+'.pt'),weights_only=True,map_location='cpu')
+                    entry,err=quantize(weight,hessian,bits,recipe['window'],4801+index,'cuda:0')
+                    del hessian
                 else:entry,err=f.quantize_upstream(weight,recipe['method'],bits,recipe['group'],'cuda:0')
             else:
                 entry=pack_tensor(weight,bits=int(bits),group_size=128)
@@ -108,7 +129,7 @@ def main(name):
         if index%25==0:print(f'[R48 {name}] {index} text tensors ready; {count}/200 projections',flush=True)
     del owners
     if count!=200:raise ValueError(f'Expected200 quantized native projections, got{count}')
-    assets=f.assets_from(f.SOURCE);cfg=json.loads(assets['config.json']);aliases={}
+    assets=f.assets_from(source);cfg=json.loads(assets['config.json']);aliases={}
     # Conditional-generation tying is controlled by the top-level configuration.
     if cfg.get('tie_word_embeddings',cfg.get('text_config',{}).get('tie_word_embeddings',False)):
         embed='model.language_model.embed_tokens.weight'

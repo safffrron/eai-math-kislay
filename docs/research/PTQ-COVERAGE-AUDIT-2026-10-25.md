@@ -2,7 +2,19 @@
 
 Status: **RESEARCHED — NOT EXPERIMENTAL RESULTS**
 
-## Decision
+## Implementation update — 26 October
+
+The table below preserves the 25October search. [R47 is now reviewed](../../experiments/rounds/r47_outcome_learning/ANALYSIS.md):
+no broad gain from its frozen-base RL/CE recipes. [R48](../../experiments/rounds/r48_canonical_frontier/ROUND.md)
+now implements33 configurations (A6/B14/C13), not the entire56-slot proposal:
+actual HQQ/SINQ/GPTQ/GPTAQ, QTIP's3INST/V1 full-Hessian LDLQ **without fine-tuning**,
+long-calibration/deeper-rate controls, attributed QUASAR and Nota Qwen3.5 author
+models and four QUASAR recompressions. Tiny native export/parity tests are not
+full-model accuracy measurements. No new original full-parameter training,
+YAQA, EXL3, AWQ, Qronos or faithful AQLM/PV/VPTQ implementation is implied.
+Thus the coverage gap has narrowed in code, not yet in measured evidence.
+
+## Original audit decision — 25 October (preserved)
 
 **We have not exhausted modern compression.** The repository contains useful
 physical models, but its number of rounds overstates its coverage of independent
@@ -13,8 +25,9 @@ another variant of our mixed scalar grid plus low-rank correction.
 
 [R48 proposal](../../experiments/rounds/r48_canonical_frontier/ROUND.md) separates
 fast B/C comparisons, expensive A representations, and substantive training.
-R47 remains running/unmeasured; neither its code nor published submissions
-are changed by this audit. This document is not a claim of beating the literature.
+At the time of this audit R47 was running/unmeasured; the implementation update
+above supersedes that status. Neither published submissions nor historical
+results are changed. This document is not a claim of beating the literature.
 
 ## What our records actually establish
 

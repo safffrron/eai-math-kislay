@@ -13,7 +13,7 @@ def test_scope_includes_all_large_hybrid_linears_not_small_gates():
     assert f.tensor_role('model.language_model.layers.3.self_attn.q_proj.weight')=='attention'
     assert f.tensor_role('model.visual.blocks.0.mlp.fc1.weight')=='excluded'
     assert f.tensor_role('lm_head.weight')=='embed'
-    assert len(f.ARMS)==12
+    assert len(f.ARMS)==33
     assert f.width(f.ARMS['hqq_a_mixed'],'mlp')==1.58
     assert f.width(f.ARMS['hqq_a_mixed'],'gdn')==1
     assert f.width(f.ARMS['hqq_a_mixed'],'attention')==2
@@ -60,7 +60,7 @@ def test_batch_resume_and_reordered_ids_rejected(tmp_path):
 
 def test_plan_and_control_paths_cannot_name_previous_round_worker(tmp_path,capsys):
     run=script('252_run_round48')
-    assert len(run.selection(None))==12
+    assert len(run.selection(None))==33
     with pytest.raises(ValueError):run.selection('hqq_b,hqq_b')
     with pytest.raises(ValueError):run.controls(['../r47=x'])
     (tmp_path/'model.safetensors').write_bytes(b'package')
@@ -103,7 +103,7 @@ def test_pinned_upstream_optional_integration(monkeypatch):
     monkeypatch.setattr(f,'VENDOR',Path(os.environ['R48_TEST_VENDOR']))
     torch.set_num_threads(4)
     for method in f.PINS:
-        for bits in ((1,1.58,3,4) if method=='hqq' else (3,4)):
+        for bits in (1,1.58,3,4,5,6):
             for shape in ((32,256),(256,128)):
                 weight=torch.randn(shape,generator=torch.Generator().manual_seed(4801)).bfloat16()
                 entry,report=f.quantize_upstream(weight,method,bits,128,'cpu')
@@ -143,3 +143,64 @@ def test_evaluation_restart_retains_completed_batches_and_token_budget(tmp_path,
     assert report['n']==130 and report['correct']==130
     raw=f.read_rows(output/'generations.jsonl')
     assert raw[0]['runtime']['memory_fraction']==.9 and raw[-1]['runtime']['memory_fraction']==.65
+
+
+def test_mega_scope_and_source_attribution():
+    from collections import Counter
+    assert Counter(r['band'] for r in f.ARMS.values())==dict(a=6,b=14,c=13)
+    assert f.width(f.ARMS['qtip_a_mlp1_gdn2'],'mlp')==1
+    assert f.width(f.ARMS['qtip_a_mlp1_gdn2'],'gdn')==2
+    assert f.ARMS['qtip_b']['window']==16 and f.ARMS['qtip_b_l12']['window']==12
+    assert all(len(r['revision'])==40 for r in f.EXTERNAL.values())
+    assert f.ARMS['hqq_b_quasar']['source']=='quasar'
+
+
+def test_author_formats_all_codes_and_global_scale_direction():
+    from eaimath.author48 import decode
+    ids=torch.arange(16,dtype=torch.uint8).reshape(1,16)
+    packed=(ids[:,::2]|(ids[:,1::2]<<4))
+    scales=torch.tensor([[2.]],dtype=torch.float8_e4m3fn)
+    e=dict(kind='r48_nvfp4',packed=packed,shape=[1,16],group=16,scale_bytes=scales.view(torch.uint8),
+           global_scale=torch.tensor([4.]))
+    expected=torch.tensor([[0,.5,1,1.5,2,3,4,6,0,-.5,-1,-1.5,-2,-3,-4,-6]],dtype=torch.bfloat16)/2
+    assert torch.equal(decode(e),expected)
+    codes=torch.arange(32).remainder(16).reshape(1,4,8)
+    words=(codes.long()<<(torch.arange(8)*4)).sum(-1).int()
+    e=dict(kind='r48_ct_int4',packed=words,shape=[1,32],group=32,scale=torch.tensor([[.125]],dtype=torch.bfloat16))
+    assert torch.equal(decode(e),(codes.reshape(1,32)-8).bfloat16()*.125)
+
+
+@pytest.mark.parametrize('bits',[1,2,3,4])
+def test_qtip_actual_core_trellis_roundtrip_and_portable_basis(monkeypatch,bits):
+    import os
+    from eaimath import trellis48 as t
+    if not os.environ.get('R48_TEST_VENDOR'):pytest.skip('Pinned QTIP source not requested')
+    monkeypatch.setattr(f,'VENDOR',Path(os.environ['R48_TEST_VENDOR']));t.core.cache_clear()
+    monkeypatch.setattr(torch._dynamo.config,'disable',True)
+    torch.set_num_threads(2)
+    w=torch.randn(16,128,generator=torch.Generator().manual_seed(48)).bfloat16()
+    e,r=t.quantize(w,torch.eye(128),bits,8,4801,'cpu')
+    assert r['exact_trellis_roundtrip'] and torch.isfinite(t.decode(e)).all()
+    assert e['packed'].numel()*2==w.numel()*bits//8
+    c=t.core()
+    for n in (128,2560,4096,9216):
+        x=torch.randn(2,n);small,_=c.get_hadK(n)
+        assert torch.equal(t.hadamard(x,small),c.matmul_hadU(x))
+        assert torch.allclose(t.hadamard(t.hadamard(x,small,True),small),x,atol=2e-6)
+
+
+def test_nomination_frozen_without_reading_fresh_scores(tmp_path,monkeypatch):
+    run=script('252_run_round48')
+    monkeypatch.setattr(f,'EVIDENCE',tmp_path/'results');monkeypatch.setattr(f,'DATA',tmp_path/'data')
+    arms={f'a{i}':dict(band='a') for i in range(3)}
+    monkeypatch.setattr(f,'ARMS',arms);monkeypatch.setattr(f,'CONTROLS',{'control_a':'original'})
+    f.write_rows(f.DATA/'fresh1024.jsonl',[dict(example_id='untouched',answer='not inspected')])
+    for i,name in enumerate(arms):
+        f.atomic_json(f.EVIDENCE/('build_'+name+'.json'),dict(status='SIZE_PASS',physical_bytes=100+i,sha256=str(i)))
+        for panel in f.PANELS:
+            f.atomic_json(f.EVIDENCE/(name+'_'+panel)/'summary.json',dict(status='DONE',accuracy=.5+.1*i))
+    nomination=run.nominate(list(arms),{'control_a':'original'})
+    assert list(nomination['packages'])==['a2','a1','control_a']
+    # Later fresh evidence must not change picks.
+    f.atomic_json(f.EVIDENCE/'a0_fresh1024'/'summary.json',dict(accuracy=1.))
+    assert run.nominate(list(arms),{'control_a':'original'})==nomination

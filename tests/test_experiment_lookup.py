@@ -71,9 +71,11 @@ def test_proxy_failures_do_not_close_canonical_algorithms():
                for row in LOOKUP.search_entries(entries, "fixed grid", status="OPEN"))
 
 
-def test_r48_partial_build_is_not_a_measured_or_completed_campaign():
+def test_r48_mega_build_is_not_a_measured_or_exhaustive_campaign():
     entries = LOOKUP.document_entries()
     rows = [row for row in entries if row.source ==
             "experiments/rounds/r48_canonical_frontier/ROUND.md"]
     assert len(rows) == 1
-    assert rows[0].status == "INITIAL TRANCHE BUILT — UNMEASURED; CAMPAIGN INCOMPLETE"
+    assert rows[0].status == "BUILT — UNMEASURED, 33 CONFIGURATIONS + THREE INCUMBENTS"
+    assert any(row.label == 'R47 numeric correctness RL versus matched canonical CE' and row.status == 'DEAD'
+               for row in LOOKUP.tree_entries())

@@ -49,8 +49,9 @@ def evaluate(args):
     dest=f.EVIDENCE/(args.name+'_'+args.panel)
     artifact=Path(args.package)/'model.safetensors'
     stat=artifact.stat()
+    seed=4520 if args.panel=='contest_s4520' else f.SEED
     contract=dict(version=f.VERSION,package=str(artifact.resolve()),bytes=stat.st_size,mtime_ns=stat.st_mtime_ns,
-        examples=f.sha(path),seed=f.SEED,max_tokens=32000,batch='dev32_then64; other64',temperature=1.,top_p=.95,top_k=20,
+        examples=f.sha(path),seed=seed,max_tokens=32000,batch='dev32_then64; other64',temperature=1.,top_p=.95,top_k=20,
         presence_penalty=1.5,repetition_penalty=1.,thinking=True,dtype='bfloat16',
         vllm=md.version('vllm'))
     marker=dest/'contract.json'
@@ -73,14 +74,14 @@ def evaluate(args):
         maxlen=max(33000,32000+max(len(tokenizer(t,add_special_tokens=False)['input_ids']) for t in prompts))
         llm=LLM(model=str(model),dtype='bfloat16',tensor_parallel_size=1,trust_remote_code=False,
             gpu_memory_utilization=args.gpu_memory_utilization,max_num_seqs=args.max_num_seqs,
-            max_model_len=maxlen,seed=f.SEED)
+            max_model_len=maxlen,seed=seed)
         start=time.monotonic()
         first=offset
         while first<len(rows):
             size=32 if args.panel=='dev' and first==0 else 64
             batch=rows[first:first+size]
             params=[SamplingParams(temperature=1.,top_p=.95,top_k=20,min_p=0.,presence_penalty=1.5,
-                repetition_penalty=1.,max_tokens=32000,seed=f.SEED) for _ in batch]
+                repetition_penalty=1.,max_tokens=32000,seed=seed) for _ in batch]
             responses=llm.generate(prompts[first:first+size],params)
             if len(responses)!=len(batch):raise ValueError('Incomplete response batch')
             for row,response in zip(batch,responses):
@@ -106,7 +107,7 @@ def evaluate(args):
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('name');p.add_argument('panel',choices=f.PANELS);p.add_argument('--package',required=True)
+    p.add_argument('name');p.add_argument('panel',choices=f.PANELS+f.CONFIRM_PANELS);p.add_argument('--package',required=True)
     p.add_argument('--gpu-memory-utilization',type=float,default=.9);p.add_argument('--max-num-seqs',type=int,default=32)
     a=p.parse_args()
     if not 0<a.gpu_memory_utilization<1 or a.max_num_seqs<1:p.error('Invalid GPU memory/concurrency')
