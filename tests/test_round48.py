@@ -7,6 +7,31 @@ from eaimath import frontier48 as f
 from eaimath.frontier39 import script
 
 
+def test_setup_installs_only_missing_logging_helper(monkeypatch):
+    setup=script('249_prepare_round48');calls=[]
+    monkeypatch.setattr(setup.importlib.util,'find_spec',lambda name:None)
+    monkeypatch.setattr(setup.subprocess,'run',lambda argv,**kw:calls.append((argv,kw)))
+    monkeypatch.setattr(setup.importlib,'import_module',lambda name:SimpleNamespace(colored=lambda x:x))
+    setup.ensure_auxiliary_dependencies()
+    assert calls==[([setup.sys.executable,'-m','pip','install','--no-deps','termcolor==2.4.0'],{'check':True})]
+
+
+def test_setup_keeps_existing_logging_dependency(monkeypatch):
+    setup=script('249_prepare_round48')
+    monkeypatch.setattr(setup.importlib.util,'find_spec',lambda name:object())
+    monkeypatch.setattr(setup.importlib,'import_module',lambda name:SimpleNamespace(colored=lambda x:x))
+    monkeypatch.setattr(setup.subprocess,'run',lambda *a,**kw:pytest.fail('Unnecessary dependency install'))
+    setup.ensure_auxiliary_dependencies()
+
+
+def test_setup_dependency_install_failure_is_not_silenced(monkeypatch):
+    setup=script('249_prepare_round48')
+    monkeypatch.setattr(setup.importlib.util,'find_spec',lambda name:None)
+    def fail(argv,**kw):raise setup.subprocess.CalledProcessError(1,argv)
+    monkeypatch.setattr(setup.subprocess,'run',fail)
+    with pytest.raises(setup.subprocess.CalledProcessError):setup.ensure_auxiliary_dependencies()
+
+
 def test_scope_includes_all_large_hybrid_linears_not_small_gates():
     assert f.tensor_role('model.language_model.layers.0.linear_attn.in_proj_qkv.weight')=='gdn'
     assert f.tensor_role('model.language_model.layers.0.linear_attn.in_proj_a.weight')=='protected'

@@ -28,7 +28,8 @@ and incumbents get reserved fresh1024 and a second contest seed. Source/data
 exclusions and real package bytes are recorded. Missing unseen rows block
 confirmation explicitly, not independent build/evaluation. Exact-code exports,
 tiny native32-layer reload/forward and resume checks pass locally; full4B CUDA
-capacity/accuracy are not certified. Setup leaves eai unchanged. Completed
+capacity/accuracy are not certified. Setup preserves the CUDA stack and adds
+only the missing HQQ logging helper `termcolor` with `--no-deps`. Completed
 per-tensor builds/Hessians and evaluation batches resume; parts/native/BF16
 caches are evicted after their standalone package/evaluations. See ROUND.md
 for memory/storage caveats and commands. Frozen submission repositories untouched.

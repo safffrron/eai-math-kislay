@@ -48,6 +48,9 @@ train = ["peft==0.18.0", "trl>=0.13"]
 # Round 12 installs this extra's packages with --no-deps after the verified
 # vLLM/GPTQ stack is present, so pip cannot silently replace core CUDA wheels.
 round12 = ["peft==0.18.0", "paroquant==0.1.16"]
+# setup_round48.sh installs only a missing helper with --no-deps; it does not
+# resolve this extra against or upgrade the existing GPU environment.
+round48 = ["termcolor==2.4.0"]
 dev = ["ruff>=0.6", "pytest>=8.0"]
 
 [build-system]

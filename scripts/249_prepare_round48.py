@@ -1,21 +1,37 @@
 #!/usr/bin/env python3
-"""Pin numerical cores without pip changes; freeze independent R48 inputs."""
+"""Pin numerical cores without CUDA-stack changes; freeze independent R48 inputs."""
 import argparse
+import importlib
 import importlib.metadata as md
+import importlib.util
 import json
 import random
 import subprocess
+import sys
 from pathlib import Path
 from eaimath import frontier48 as f
 from eaimath.frontier39 import script
+
+
+def ensure_auxiliary_dependencies():
+    # HQQ imports this for colored logging. It is not part of the existing
+    # GPTQ/vLLM environment; install only this dependency-free Python package.
+    # Never install HQQ/SINQ requirements wholesale over the verified CUDA stack.
+    if importlib.util.find_spec('termcolor') is None:
+        print('[R48 setup] Installing missing logging dependency termcolor==2.4.0 '
+              'with --no-deps; Torch/Transformers/vLLM are not changed.',flush=True)
+        subprocess.run([sys.executable,'-m','pip','install','--no-deps','termcolor==2.4.0'],check=True)
+        importlib.invalidate_caches()
+    module=importlib.import_module('termcolor')
+    if not callable(getattr(module,'colored',None)):
+        raise RuntimeError('termcolor is installed but its colored API is unavailable')
 
 
 def setup():
     for name,version in {'torch':'2.10.0','transformers':'5.14.1','vllm':'0.19.1','gptqmodel':'7.3.2'}.items():
         actual=md.version(name).split('+')[0]
         if actual!=version:raise ValueError(f'{name}={actual}; expected {version}. No environment changes made.')
-    import termcolor  # HQQ dependency already supplied by the research environment.
-    del termcolor
+    ensure_auxiliary_dependencies()
     f.resolve_safetensor_files(f.SOURCE)
     f.assets_from(f.SOURCE)
     from eaimath.trellis48 import PIN
@@ -53,7 +69,7 @@ def setup():
     finally:torch._dynamo.config.disable=disabled
     assert report['exact_trellis_roundtrip'] and torch.isfinite(trellis48.decode(entry)).all()
     print('R48 setup PASS: pinned HQQ/SINQ/QTIP cores, exact tiny BF16 exports, real GPTAQ option. '
-          'eai unchanged; no full-model CUDA claim. R47 untouched.',flush=True)
+          'verified CUDA stack unchanged; no full-model CUDA claim. R47 untouched.',flush=True)
 
 
 def data(traces):

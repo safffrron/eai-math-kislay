@@ -134,7 +134,10 @@ That caps generation, **not quantization/Hessian workspace**. Prefer empty
 48GB GPUs for calibrated/QTIP builds. Each GPU runs an independent model,
 not a two-GPU tensor-parallel model. Network is needed once for pinned sources,
 author weights and uncached train datasets; restored model evaluation is local.
-The existing `eai` stack is not modified.
+The verified CUDA stack is not modified. Setup installs `termcolor==2.4.0`
+with `--no-deps` only if missing: this small Python logging dependency is
+required by HQQ but was not part of the existing research environment.
+An already working installation is kept; no wholesale upstream requirements.
 
 Completed HQQ/SINQ/QTIP tensor entries resume. GPTQ/GPTAQ resume from a completed
 native checkpoint, not an interrupted calibration pass. QTIP shares a completed
