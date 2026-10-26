@@ -86,3 +86,5 @@ def smoke():
 
 if __name__=='__main__':
     with script('145_smoke_round35').cpu_qwen35_kernels():smoke()
+    f.atomic_json(f.SETUP_RECEIPT,f.setup_identity())
+    print(f'R48 setup/native smoke complete: {f.SETUP_RECEIPT}',flush=True)

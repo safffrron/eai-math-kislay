@@ -34,6 +34,12 @@ per-tensor builds/Hessians and evaluation batches resume; parts/native/BF16
 caches are evicted after their standalone package/evaluations. See ROUND.md
 for memory/storage caveats and commands. Frozen submission repositories untouched.
 
+R48 startup correction: GPTQModel7.3.2's metaclass hid its supported `gptaq`
+field from class-signature inspection. Setup/build now use the same verified
+real constructor; no GPTQ fallback or package upgrade. Failed/stale setup blocks
+the runner before any data scan. Historical question exclusions now stream with
+progress and per-file resume caches; frozen inputs/experiment recipes stay intact.
+
 ### Historical R45→46 transition
 
 The prior reviewed research was

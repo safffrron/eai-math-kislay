@@ -139,6 +139,21 @@ with `--no-deps` only if missing: this small Python logging dependency is
 required by HQQ but was not part of the existing research environment.
 An already working installation is kept; no wholesale upstream requirements.
 
+Startup correction (26 October): GPTQModel7.3.2 **does support GPTAQ**. Its
+metaclass hides the dataclass constructor behind `(*args, **kwargs)`, so the
+old class-signature check falsely rejected it. Setup and build now share the
+same real configuration constructor, verifying 3/4-bit GPTQ and GPTAQ without
+changing the algorithms or CUDA stack. A successful setup/native-smoke receipt
+is required before the runner starts data preparation or workers; a failed
+setup cannot be followed by an unintended run. Changed code/runtime requires
+setup again, not deletion of any completed experiments.
+
+Historical question exclusions are streamed and hashed in a single pass with
+visible progress and small per-file caches under `data/r48/.exclusion-cache/`.
+An interrupted scan reuses completed files. Existing frozen manifests remain
+valid; recreating an interrupted fresh-panel manifest cannot exclude its own
+partially prepared output and change the reserved questions.
+
 Completed HQQ/SINQ/QTIP tensor entries resume. GPTQ/GPTAQ resume from a completed
 native checkpoint, not an interrupted calibration pass. QTIP shares a completed
 full-Hessian cache per source across rates; an interrupted capture must repeat
@@ -168,7 +183,8 @@ failed, and proxy experiments from actual upstream algorithms.
 
 ## Local validation boundary
 
-Pinned HQQ/SINQ1/ternary/3/4/5/6-bit parity, QTIP1/2/3/4-bit circular-code
+Pinned HQQ/SINQ parity for every configured bit-width/group-size pair,
+QTIP1/2/3/4-bit circular-code
 packing and native-dimension Hadamard parity; all-code NVFP4/INT4 decoder
 fixtures; container roundtrip; interrupted evaluation resume; frozen nomination.
 The tiny32-layer native-Qwen smoke checks200 projection exports, every decoded
@@ -176,3 +192,8 @@ HQQ/SINQ tensor, tied embeddings, and QTIP/NVFP4/INT4 through the offline
 container/writer/native forward. CPU checks do **not** certify full4B CUDA
 capacity, long GPTQ calibration, production-L16 QTIP runtime or vLLM generation.
 Setup repeats small numerical/native tests in the existing Pandu environment.
+The startup regression is also checked against the actual PyPI7.3.2 config,
+adapter and logger source (not a mock config), including its metaclass and all
+four real 3/4-bit GPTQ/GPTAQ constructors. Tests cover failed/stale setup,
+streamed exclusions, interrupted preparation and deterministic fresh-panel
+recreation. These tests do not run full-model GPU quantization locally.

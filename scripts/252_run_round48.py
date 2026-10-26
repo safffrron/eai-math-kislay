@@ -70,6 +70,7 @@ def run(args):
         print('Actual QTIP 3INST+full-Hessian LDLQ, no finetuning; QUASAR/Nota are attributed author weights.')
         print('YAQA/EXL3/AQLM/PV/new full-parameter training: NOT_IMPLEMENTED; not claimed exhausted.')
         return
+    f.require_setup()
     extra={} if args.no_controls else controls([n+'='+str(p) for n,p in f.CONTROLS.items()])
     additional=controls(args.control)
     if extra.keys() & additional.keys():raise ValueError('Control names must not replace frozen incumbent names')

@@ -17,17 +17,14 @@ from eaimath.week5_container import write_container
 
 
 def build_gptq(name,recipe,contract):
-    from gptqmodel import GPTQModel, GPTQConfig
-    from gptqmodel.quantization import config
+    from gptqmodel import GPTQModel
     path=f.ROOT/'native'/name
     marker=path/'r48-native.json'
     if marker.exists():
         if json.loads(marker.read_text())!=contract:raise ValueError('Native build contract changed')
         return path
     if path.exists():raise FileExistsError(f'Uncommitted native output: {path}; preserve and inspect before retry')
-    kw=f.gptaq_kwargs(GPTQConfig,config) if recipe['method']=='gptaq' else {}
-    qcfg=GPTQConfig(bits=recipe['bits'],group_size=recipe['group'],sym=True,
-        desc_act=True,act_group_aware=False,device='cuda:0',**kw)
+    qcfg=f.gptq_config(recipe)
     # Native Qwen3.5 walker covers all200 large linears, protects small GDN gates.
     # Full-vocabulary embedding compression is shared and performed AFTER calibration.
     model=GPTQModel.load(str(f.SOURCE),qcfg)

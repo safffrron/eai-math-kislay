@@ -75,6 +75,123 @@ def test_actual_gptaq_algorithm_option_not_file_format():
     with pytest.raises(RuntimeError,match='no GPTAQ'):f.gptaq_kwargs(SerializationOnly,SimpleNamespace())
 
 
+def test_gptaq_dataclass_metaclass_hides_class_signature():
+    from dataclasses import dataclass
+    import inspect
+    class Factory(type):
+        def __call__(cls,*args,**kwargs):return super().__call__(*args,**kwargs)
+    @dataclass
+    class Config(metaclass=Factory):
+        bits:int=4
+        gptaq:object=None
+    assert set(inspect.signature(Config).parameters)=={'args','kwargs'}
+    options=f.gptaq_kwargs(Config,SimpleNamespace(GPTAQConfig=lambda **kw:kw))
+    assert Config(**options).gptaq=={'alpha':.25,'device':'cpu'}
+
+
+def test_real_gptq732_constructor_optional_integration(monkeypatch):
+    # Execute the actual release configuration/adapter/logger files, bypassing
+    # only the GPU-heavy root __init__. No fake configuration implementation.
+    import importlib
+    import inspect
+    import os
+    import sys
+    import types
+    source=os.environ.get('R48_TEST_GPTQ_SOURCE')
+    if not source:pytest.skip('Exact GPTQModel source not requested')
+    root=Path(source)/'gptqmodel'
+    for suffix in ('','quantization','adapter','utils'):
+        name='_r48_gptq732'+('.'+suffix if suffix else '')
+        package=types.ModuleType(name);package.__path__=[str(root/suffix)]
+        monkeypatch.setitem(sys.modules,name,package)
+    config=importlib.import_module('_r48_gptq732.quantization.config')
+    assert Path(config.__file__).resolve()==(root/'quantization/config.py').resolve()
+    assert set(inspect.signature(config.GPTQConfig).parameters)=={'args','kwargs'}
+    monkeypatch.setitem(sys.modules,'gptqmodel',SimpleNamespace(GPTQConfig=config.GPTQConfig))
+    monkeypatch.setitem(sys.modules,'gptqmodel.quantization',SimpleNamespace(config=config))
+    for method in ('gptq','gptaq'):
+        for bits in (3,4):
+            actual=f.gptq_config(dict(method=method,bits=bits,group=128))
+            assert actual.bits==bits and actual.group_size==128
+            assert actual.desc_act and not actual.act_group_aware
+            if method=='gptaq':
+                assert isinstance(actual.gptaq,config.GPTAQConfig)
+                assert actual.gptaq.alpha==.25 and str(actual.gptaq.device)=='cpu'
+            else:assert actual.gptaq is None
+
+
+def test_failed_or_stale_setup_cannot_enter_data_or_workers(tmp_path,monkeypatch):
+    monkeypatch.setattr(f,'SETUP_RECEIPT',tmp_path/'setup.json')
+    monkeypatch.setattr(f,'setup_identity',lambda:dict(runtime='current'))
+    run=script('252_run_round48')
+    monkeypatch.setattr(run.subprocess,'run',lambda *a,**k:pytest.fail('Work started before setup passed'))
+    with pytest.raises(SystemExit,match='setup has not passed'):
+        run.run(SimpleNamespace(arms=None,plan=False))
+    f.atomic_json(f.SETUP_RECEIPT,dict(runtime='old'))
+    with pytest.raises(SystemExit,match='setup is stale'):f.require_setup()
+    f.atomic_json(f.SETUP_RECEIPT,dict(runtime='current'))
+    f.require_setup()
+
+
+def test_failed_setup_invalidates_old_pass(tmp_path,monkeypatch):
+    setup=script('249_prepare_round48')
+    monkeypatch.setattr(f,'SETUP_RECEIPT',tmp_path/'setup.json')
+    f.atomic_json(f.SETUP_RECEIPT,dict(old=True))
+    monkeypatch.setattr(setup.md,'version',lambda name:'bad-version')
+    with pytest.raises(ValueError,match='expected'):setup.setup()
+    assert not f.SETUP_RECEIPT.exists()
+
+
+def test_streamed_question_cache_reuses_completed_files_and_refreshes_changes(tmp_path,monkeypatch):
+    import hashlib
+    setup=script('249_prepare_round48');path=tmp_path/'history.jsonl';cache=tmp_path/'cache'
+    f.write_rows(path,[dict(problem='What is 2 + 2?',output='long response'),dict(question='WHAT IS 2+2'),dict(ids=[1,2])])
+    expected_sha=hashlib.sha256(path.read_bytes()).hexdigest()
+    first,reused=setup.scan_questions(path,cache)
+    assert not reused and first['sha256']==expected_sha
+    assert first['questions']==[setup.question_hash('What is 2+2')]
+    original=Path.open
+    def no_reread(p,*args,**kwargs):
+        if p==path:pytest.fail('Historical JSONL was reread on resume')
+        return original(p,*args,**kwargs)
+    with monkeypatch.context() as m:
+        m.setattr(Path,'open',no_reread)
+        second,reused=setup.scan_questions(path,cache)
+        assert reused and second==first
+    f.write_rows(path,[dict(problem='A different question entirely')])
+    changed,reused=setup.scan_questions(path,cache)
+    assert not reused and changed['questions']!=first['questions']
+    broken=tmp_path/'interrupted.jsonl';broken.write_text('{"problem":')
+    with pytest.raises(ValueError,match='Invalid historical JSONL'):setup.scan_questions(broken,cache)
+    assert not (cache/(f.fingerprint(str(broken.resolve()))+'.json')).exists()
+    assert setup.scan_questions(path,cache)[1]  # Prior complete files survive.
+
+
+def test_fresh_panel_rebuild_after_interruption_does_not_exclude_itself(tmp_path,monkeypatch):
+    import sys
+    setup=script('249_prepare_round48')
+    helpers={name:script(name) for name in ('10_build_gptq','242_prepare_round47')}
+    monkeypatch.setattr(setup,'script',lambda name:helpers[name])
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(f,'DATA',Path('data/r48'))
+    for name in (*f.PANELS,'r47_fresh_reserved','calibration-selection'):
+        f.write_rows(f.DATA/(name+'.jsonl'),[])
+    f.atomic_json(Path('data/r47/source-revisions.json'),{'EleutherAI/hendrycks_math':'math-pin','openai/gsm8k':'gsm-pin'})
+    def dataset(repo,config,**kwargs):
+        if config not in ('algebra','main'):return []
+        if config=='algebra':return [dict(problem=f'Math question {i}',solution='\\boxed{2}') for i in range(600)]
+        return [dict(question=f'GSM question {i}',answer='answer #### 2') for i in range(600)]
+    monkeypatch.setitem(sys.modules,'datasets',SimpleNamespace(load_dataset=dataset))
+    monkeypatch.setitem(sys.modules,'transformers',SimpleNamespace(AutoTokenizer=SimpleNamespace(from_pretrained=lambda *a,**k:object())))
+    setup.expansion('unused')
+    before=(f.DATA/'fresh1024.jsonl').read_bytes()
+    assert len(f.read_rows(f.DATA/'fresh1024.jsonl'))==1024
+    (f.DATA/'mega-manifest.json').unlink()  # Interrupted immediately before commit.
+    setup.expansion('unused')
+    assert (f.DATA/'fresh1024.jsonl').read_bytes()==before
+    assert json.loads((f.DATA/'mega-manifest.json').read_text())['confirmation_status']=='RESERVED_1024'
+
+
 def test_batch_resume_and_reordered_ids_rejected(tmp_path):
     ev=script('251_eval_round48');rows=[dict(example_id=str(i)) for i in range(176)]
     ev.atomic_rows(tmp_path/'gen.jsonl',rows[:64])
@@ -128,10 +245,12 @@ def test_pinned_upstream_optional_integration(monkeypatch):
     monkeypatch.setattr(f,'VENDOR',Path(os.environ['R48_TEST_VENDOR']))
     torch.set_num_threads(4)
     for method in f.PINS:
-        for bits in (1,1.58,3,4,5,6):
+        cases={(f.width(r,role),r['group']) for r in f.ARMS.values() if r['method']==method
+               for role in ('mlp','gdn','attention')}
+        for bits,group in sorted(cases):
             for shape in ((32,256),(256,128)):
                 weight=torch.randn(shape,generator=torch.Generator().manual_seed(4801)).bfloat16()
-                entry,report=f.quantize_upstream(weight,method,bits,128,'cpu')
+                entry,report=f.quantize_upstream(weight,method,bits,group,'cpu')
                 assert report['upstream_bf16_max_error']==0 and torch.isfinite(f.decode_upstream(entry)).all()
 
 

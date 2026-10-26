@@ -60,6 +60,7 @@ PANELS = ('dev','main','gsm','contest')
 CONFIRM_PANELS = ('contest_s4520','fresh1024')
 SEED = 4510  # Matches retained R45–47 comparison policy.
 VERSION = 1
+SETUP_RECEIPT = Path('.work/r48/setup-pass.json')
 CONTROLS = {
     'control_a_r44': Path('checkpoints/r44/packages/a_offline_jsd_p2'),
     'control_b_tile': Path('checkpoints/r43/packages/b_tile'),
@@ -182,13 +183,60 @@ def assets_from(source):
 
 def gptaq_kwargs(config_cls, namespace):
     """Algorithm selection, never FORMAT.GPTQ_V2. No silent GPTQ fallback."""
+    import dataclasses
     import inspect
-    fields=inspect.signature(config_cls).parameters
+    # GPTQModel7.3.2's metaclass exposes (*args, **kwargs) for the class even
+    # though its generated dataclass __init__ accepts gptaq. Inspect the actual
+    # fields/initializer, not only the factory wrapper signature.
+    fields=set(inspect.signature(config_cls.__init__).parameters)
+    fields.update(inspect.signature(config_cls).parameters)
+    if dataclasses.is_dataclass(config_cls):
+        fields.update(v.name for v in dataclasses.fields(config_cls) if v.init)
     if 'gptaq' in fields and hasattr(namespace,'GPTAQConfig'):
         return {'gptaq':namespace.GPTAQConfig(alpha=.25,device='cpu')}
     if 'v2' in fields:
         return {'v2':True}
     raise RuntimeError('Installed GPTQModel has no GPTAQ algorithm option; leave this arm blocked, do not upgrade eai blindly')
+
+
+def gptq_config(recipe):
+    """Construct and verify the SAME real config in setup and the builder."""
+    from gptqmodel import GPTQConfig
+    from gptqmodel.quantization import config
+    options=gptaq_kwargs(GPTQConfig,config) if recipe['method']=='gptaq' else {}
+    result=GPTQConfig(bits=recipe['bits'],group_size=recipe['group'],sym=True,
+        desc_act=True,act_group_aware=False,device='cuda:0',**options)
+    if recipe['method']=='gptaq':
+        if 'gptaq' in options:
+            actual=getattr(result,'gptaq',None)
+            if actual is None or actual.alpha!=.25 or str(actual.device)!='cpu':
+                raise RuntimeError('GPTAQ constructor did not preserve the requested algorithm')
+        elif not getattr(result,'v2',False):raise RuntimeError('GPTAQ legacy option was dropped')
+    elif getattr(result,'gptaq',None) is not None or getattr(result,'v2',False):
+        raise RuntimeError('GPTQ control unexpectedly enabled asymmetric calibration')
+    return result
+
+
+def setup_identity():
+    import importlib.metadata as md
+    import subprocess
+    files=['scripts/249_prepare_round48.py','scripts/250_build_round48.py',
+        'scripts/251_eval_round48.py','scripts/252_run_round48.py','scripts/254_smoke_round48.py',
+        'scripts/256_capture_round48_hessians.py','src/eaimath/frontier48.py',
+        'src/eaimath/trellis48.py','src/eaimath/author48.py']
+    config=md.distribution('gptqmodel').locate_file('gptqmodel/quantization/config.py')
+    return dict(python=sys.executable,files={p:sha(p) for p in files},
+        versions={n:md.version(n) for n in ('torch','transformers','vllm','gptqmodel','termcolor')},
+        gptq_config_sha256=sha(config),
+        sources={n:subprocess.check_output(['git','-C',str(VENDOR/n),'rev-parse','HEAD'],text=True).strip()
+                 for n in ('hqq','sinq','qtip')})
+
+
+def require_setup():
+    if not SETUP_RECEIPT.is_file():
+        raise SystemExit('R48 setup has not passed. Run ./scripts/setup_round48.sh first; no data scan or workers started.')
+    if json.loads(SETUP_RECEIPT.read_text())!=setup_identity():
+        raise SystemExit('R48 setup is stale after code/environment changes. Run ./scripts/setup_round48.sh; completed experiments are retained.')
 
 
 def restore(package, destination, *, allow_oversized_research=False):
