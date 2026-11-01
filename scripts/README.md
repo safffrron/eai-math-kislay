@@ -21,6 +21,7 @@ refer to them. A completed round is not a recommendation to rerun it.
 | Collect R47 paired results, reward/gradient diagnostics and failures | `python scripts/246_collect_round47.py` |
 | Prepare/run R48 mega compressor/source suite | `./scripts/setup_round48.sh`; `./scripts/run_round48.sh 2,3 data/traces.jsonl` |
 | Inspect implemented R48 scope / collect partial evidence | `./scripts/run_round48.sh --plan`; `python scripts/253_collect_round48.py` |
+| Run R49 precision/recovery / collect evidence | `./scripts/setup_round49.sh`; `./scripts/run_round49.sh 2,3 data/traces.jsonl`; `python scripts/262_collect_round49.py` |
 | Unit/CPU tests | `python -m pytest -q` |
 
 The inventory reads **tracked files only** without importing experiment code or
@@ -48,6 +49,7 @@ clutter. Never use `git clean -fdx`: ignored model/data/evidence paths are valua
 | 249–254 | R48 pinned-source/data preparation, upstream PTQ builder, batch-resumable evaluation, independent workers, evidence, native offline-export smoke |
 | 255 | Supplied R47 evidence import into reviewed paths, never server runtime paths |
 | 256 | Native Qwen full-Hessian GPU capture shared by R48 QTIP rates |
+| 257–263 | R49 frozen data, exact precision splices/native mixed GPTAQ, channel-gain recovery, policy-compatible evaluator, independent runner, diagnostic evidence and native smoke |
 
 **223 was removed:** its abandoned C comparison was disabled after selection
 changed to the exact Week2 model. There was no completed experiment to preserve.

@@ -1,11 +1,38 @@
 # Retained candidate shortlist
 
-Updated after R47 evidence/failure review, **26 October 2026**. Maintain this
+Updated after R48 evidence/failure review, **2 November2026**. Maintain this
 file after every round alongside the experiment trees. Purpose: distinguish
 the best research model from the strongest eligible submission. Nothing
 here authorizes uploading or replacing a frozen weekly submission.
 
-## Current R47 confirmation — no new broad winner
+## Current R48 matched confirmation
+
+[Analysis](../../experiments/rounds/r48_canonical_frontier/ANALYSIS.md).
+Counts below use the R48 policy/panels; two contest seeds share63 questions.
+Fresh1024 is public TRAIN with exact exclusions, now exposed. It was not
+used to choose the nominees. A dash is unmeasured, not zero.
+
+| Candidate | Main /560 | GSM /400 | Contest /126 | Fresh /1024 | Submitted / decision |
+|---|---:|---:|---:|---:|---|
+| A R44 offline-JSD p2 |243|143|3|565|Not submitted; retain best research A |
+| B QTIP L16 |516|370|69|989|Not submitted; new main/GSM/fresh frontier |
+| B QTIP L12 |508|364|64|987|Not submitted; strong alternative |
+| B tile |507|343|71|949|**Week08**; retain contest/control alternative |
+| C HQQ6/embed4 |527|372|77|995|Not submitted; main leader, fresh tie |
+| C QTIP4 |521|383|78|990|Not submitted; GSM leader |
+| C uniform6 |515|376|82|995|Not submitted; retain contest/default control |
+
+Other measured contenders (only one contest seed, no fresh confirmation):
+B GPTAQ-long505/560,361/400,28/63; C GPTAQ526/560,372/400,39/63;
+C SINQ6/embed4 524/560,371/400,36/63. Full33-arm results are retained in
+R48 reviewed-metrics.json. These are not a cross-policy all-time ranking.
+
+Week08 A was **R41 hidden8** (not replayed in R48), C was **R18 nested-tail**
+(not uniform6; not replayed in R48). User-supplied official email reports
+B.40/C.48; user's A score is not listed. Do not equate omission with0.
+R49 is built but unmeasured. Frozen submissions remain unchanged.
+
+## Historical R47 confirmation — no new broad winner
 
 [Full analysis](../../experiments/rounds/r47_outcome_learning/ANALYSIS.md),
 [checked failures](../../experiments/rounds/r47_outcome_learning/FAILURE-REVIEW.md).
@@ -26,8 +53,8 @@ All12 R47 packages fit; a physical export is not an accuracy promotion.
 | C R47 RL wave3 |508|350|73|239|Do not promote |
 
 A unchanged: R44 offline-JSD p2 **252/560 (45.00%)**, GSM282/800 (35.25%)
-under its historical replay. No A evaluation in R47. R48 is built but has no
-new model scores yet. Keep this policy-specific shortlist instead of sorting
+under its historical replay. No A evaluation in R47. At that point R48 had
+no scores; the newer table is above. Keep this policy-specific shortlist instead of sorting
 old stochastic maxima from incompatible panels into a fictitious global rank.
 
 ## Historical R46 matched panel

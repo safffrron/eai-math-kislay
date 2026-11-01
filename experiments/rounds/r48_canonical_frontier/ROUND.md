@@ -1,6 +1,11 @@
 # Round48 — canonical compressors and learned-source transfer
 
-Status: **BUILT — UNMEASURED, 33 CONFIGURATIONS + THREE INCUMBENTS**
+Status: **COMPLETE — REVIEWED2 NOVEMBER2026, 33 CONFIGURATIONS + THREE INCUMBENTS**
+
+[Results and decisions](ANALYSIS.md), [raw failure review](FAILURE-REVIEW.md),
+[compact exact evidence](reviewed-metrics.json). QTIP improves B main/GSM/fresh,
+not contest; C has complementary contenders; every new A configuration fails.
+Below preserves the original design. Next: [R49](../r49_precision_recovery/ROUND.md).
 
 26 October 2026. [R47 review](../r47_outcome_learning/ANALYSIS.md) found no broad
 advance: RL preserved more ability than canonical CE but lost to its parents.

@@ -1,6 +1,37 @@
 # Current handoff — after midterm
 
-Updated **26 October 2026**. Latest review is
+Updated **2 November2026**. [R48 reviewed](../experiments/rounds/r48_canonical_frontier/ANALYSIS.md):
+**real B frontier improvement, not a contest sweep**. QTIP L16 main516/560,
+GSM370/400, fresh989/1024 versus tile507/343/949; two-seed contest69/126 vs71.
+QTIP remaining main errors:33 truncated,11 finished. C HQQ6 main527 versus
+uniform6's515, but both fresh995; QTIP C GSM383 leads, fresh990 loses5.
+All new A models0; retain R44 offline-JSD p2 main243/GSM143/fresh565.
+R48 reviewed-metrics and failure review preserve counts, hashes and checker
+defects without changing scores. Never repeat zero-A full confirmations.
+
+Next [R49](../experiments/rounds/r49_precision_recovery/ROUND.md) is **built,
+unmeasured:16 new arms (A4/B6/C6),7 controls**. Exact QTIP donor precision
+splices; C HQQ embedding8 and native GPTAQ4/8; two A projection upgrades;
+five fixed-code channel-gain recovery arms including matched B CE/KL.
+Positive dev32 gate, full main/GSM/two contest seeds, frozen nomination then
+new fresh1024. R48 controls reused only on matching identity/data/policy/runtime.
+R49 gains are not full QTIP SU/SV tuning or a novel algorithm. AWQ/YAQA/AQLM/
+PV/VPTQ/full-parameter training remain open. No submissions changed.
+
+Run setup49 then run49 on free48GB GPUs; see ROUND.md. Keep R48 packages and
+full Hessians. Default vLLM memory.9, max32 sequences; custom fraction does
+not cap training. Native CPU200-projection backward and exact offline reload
+pass, actual GPTQModel7.3.2 dynamic4/8 configuration tested; no full4B CUDA
+capacity claim. Own regenerated caches evicted, standalone packages retained.
+
+Professor's1 November email (provided by user): B.40 joint second, C.48 second;
+leaders.44/.50. A user score **not reported**, so do not assert it was0.
+Presentation later; current work is research. Earlier10-point leaderboard
+scores were scaled scores, not evidence of100% raw math accuracy.
+
+### Historical R47→48 construction
+
+As of **26 October2026**, the latest review was
 [R47](../experiments/rounds/r47_outcome_learning/ANALYSIS.md): **no broad frontier**.
 B RL main500/GSM326/fresh230 versus parent508/342/239; C RL508/350/239
 versus parent525/372/248. CE loses substantially more. RL beats this imitation
@@ -57,7 +88,8 @@ R46 restoration now runs inside each independent worker before its GPU command:
 parallel lossless CPU decode, unchanged tensor math, cached decoded copies and
 per-parent locks. This removes the serial multi-model restore barrier, not the
 initial CPU/disk work or the need for shared-server GPU reservations.
-No midterm leaderboard results or form receipts have been supplied here.
+At that historical transition no midterm leaderboard results were supplied;
+the later professor email is recorded at the top of this file.
 
 ## Models and evidence
 

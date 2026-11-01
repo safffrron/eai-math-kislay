@@ -117,6 +117,7 @@ def document_entries() -> list[Entry]:
     paths += sorted((ROOT / "experiments/rounds").glob("*/archived-summary.json"))
     # Reviewed imports must not collide with a server collector's runtime file.
     paths += sorted((ROOT / "experiments/rounds").glob("*/reviewed-evidence.json"))
+    paths += sorted((ROOT / "experiments/rounds").glob("*/reviewed-metrics.json"))
     paths += sorted((ROOT / "docs/checkpoints").glob("CHECKPOINT-*.md"))
     # Detailed reviews and archived decisions contain information absent from
     # ROUND.md/collector JSON. Keep them searchable after navigation cleanup.

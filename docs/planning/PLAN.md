@@ -1,11 +1,39 @@
 # Research plan — post-midterm
 
-Updated **26 October 2026**. [R47 reviewed](../../experiments/rounds/r47_outcome_learning/ANALYSIS.md):
+Updated **2 November2026**. [R48 reviewed](../../experiments/rounds/r48_canonical_frontier/ANALYSIS.md).
+QTIP establishes a B main/GSM/fresh gain; contest is still weak. C has useful
+headroom and complementary winners; cold A recipes fail. Prior literature
+coverage was incomplete, not exhausted; this is not just benchmark saturation.
+
+## Next: R49 precision/recovery — built, unmeasured
+
+[Executable contract](../../experiments/rounds/r49_precision_recovery/ROUND.md).
+16 new configurations: A4/B6/C6,7 controls. Spend QTIP byte headroom on
+recurrent outputs/attention/MLP-down; C cross-codec6bit donors, embedding8,
+and native GPTAQ4/8. Compare channel-gain recovery on the successful QTIP
+representation, including a matched B CE control. Two targeted A precision
+upgrades each get one learned recovery attempt, even after a cold screen failure.
+
+Do not spend confirmation tokens on zero-accuracy candidates. Require dev32
+correctness/parses, then main/GSM/two contest seeds. Nomination weighs contest
+equally to main and GSM; frozen best1A/best2B/best2C plus7 controls get new
+reserved1024. Preserve public-TRAIN/exposed/clustered-data caveats and raw
+failure mechanisms. No official score extrapolation or novel-algorithm claim.
+
+R48 QTIP was untuned; R49 is our limited diagonal recovery, not its full
+published finetuning. YAQA, AWQ, AQLM/PV/VPTQ and full-parameter learning are
+still open. If QTIP gain tuning selects identity or hurts generation, close
+that recipe, not the learned-representation family. If A remains0, do not
+reopen a near-identical cold bit-width sweep without a stronger premise.
+
+## Historical R47→48 plan
+
+As of **26 October2026**, [R47 reviewed](../../experiments/rounds/r47_outcome_learning/ANALYSIS.md):
 outcome RL beats harmful canonical CE but both lose to retained parents.
 Shortening and lower training loss do not imply mathematical improvement.
 Historical scores and checker defects are preserved. No submission/checkpoint.
 
-## Next: R48 canonical-compressor/source mega suite — built, unmeasured
+## Completed R48 — original design below
 
 [Coverage audit](../research/PTQ-COVERAGE-AUDIT-2026-10-25.md) found important
 missing faithful controls: QTIP/YAQA, AQLM/PV-Tuning, GPTAQ/Qronos and simple

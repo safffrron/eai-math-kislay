@@ -71,11 +71,17 @@ def test_proxy_failures_do_not_close_canonical_algorithms():
                for row in LOOKUP.search_entries(entries, "fixed grid", status="OPEN"))
 
 
-def test_r48_mega_build_is_not_a_measured_or_exhaustive_campaign():
+def test_r48_review_and_r49_build_are_distinct_not_exhaustion_claims():
     entries = LOOKUP.document_entries()
     rows = [row for row in entries if row.source ==
             "experiments/rounds/r48_canonical_frontier/ROUND.md"]
     assert len(rows) == 1
-    assert rows[0].status == "BUILT — UNMEASURED, 33 CONFIGURATIONS + THREE INCUMBENTS"
+    assert rows[0].status.startswith("COMPLETE — REVIEWED")
+    assert any(row.label == 'R48 QTIP full-Hessian native-Qwen port' and row.status == 'ADOPTED'
+               for row in LOOKUP.tree_entries())
+    assert any(row.label == 'R49 precision reinvestment and fixed-code channel recovery' and row.status == 'BUILT'
+               for row in LOOKUP.tree_entries())
+    assert any(row.source.endswith('r48_canonical_frontier/reviewed-metrics.json')
+               for row in LOOKUP.document_entries())
     assert any(row.label == 'R47 numeric correctness RL versus matched canonical CE' and row.status == 'DEAD'
                for row in LOOKUP.tree_entries())

@@ -1,13 +1,12 @@
 # Documentation guide
 
-**Current as of 25 October 2026:** research reviewed through
-[Round46](../experiments/rounds/r46_verified_continuations/ANALYSIS.md);
-[Round47](../experiments/rounds/r47_outcome_learning/ROUND.md) is built but not measured.
-[Round48](../experiments/rounds/r48_canonical_frontier/ROUND.md) has its first12
-configurations built but unmeasured; the larger campaign remains incomplete;
-the [coverage audit](research/PTQ-COVERAGE-AUDIT-2026-10-25.md) identifies
-published methods not faithfully tested here.
-No new midterm leaderboard scores have been supplied.
+**Current as of2 November2026:** [Round48 reviewed](../experiments/rounds/r48_canonical_frontier/ANALYSIS.md):
+QTIP advances B, C has complementary winners, new A recipes fail.
+[Round49](../experiments/rounds/r49_precision_recovery/ROUND.md) is built but
+unmeasured:16 precision/recovery configurations and7 controls. Professor's
+user-supplied midterm email reports B.40/C.48; the user's A score is not listed.
+The [coverage audit](research/PTQ-COVERAGE-AUDIT-2026-10-25.md) still identifies
+published methods not faithfully tested here; QTIP's R48 status is now measured.
 
 ## Read first
 
@@ -15,7 +14,7 @@ No new midterm leaderboard scores have been supplied.
 |---|---|
 | Where are we now? | [Current handoff](HANDOFF.md) |
 | Which model is strongest under each policy? | [Candidate shortlist](planning/CANDIDATE-SHORTLIST.md) |
-| What did the last round teach us? | [R47 analysis and failures](../experiments/rounds/r47_outcome_learning/ANALYSIS.md) |
+| What did the last round teach us? | [R48 analysis and failures](../experiments/rounds/r48_canonical_frontier/ANALYSIS.md) |
 | What was packaged for midterm? | [Week08 release operations](operations/MIDSEM-SUBMISSION.md) |
 | What do we research next? | [Current plan](planning/PLAN.md) |
 | What can I safely clean? | [Post-midterm retention](operations/POST-MIDTERM-RETENTION.md), [naming/retention](operations/NAMING-CONVENTIONS.md) |

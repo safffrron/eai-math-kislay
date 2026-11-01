@@ -530,8 +530,8 @@ BUCKET_TREES: dict[str, dict] = {
                                             },
                                             {"label": "Round 24 KronQ W2/W3 premise screen", "note": "two-sided diagonal proxy worsened both activation error and recurrence drift", "status": "DEAD"},
                                             {"label": "Round 24 parity-lattice proxy screen", "note": "75.40% local activation-MSE gain and 45.92% recurrence gain, but whole model scored 0/30; this proxy recipe failed, not canonical QTIP/YAQA/EXL3", "status": "DEAD"},
-                                            {"label": "Canonical QTIP / YAQA / EXL3 coverage gap", "note": "R48 QTIP3INST/V1 without finetuning is BUILT, not measured; actual full-Hessian LDLQ/trellis and offline inverse. YAQA/EXL3 and tuned QTIP remain unbuilt. R24 parity-lattice proxy does not close these methods", "status": "OPEN"},
-                                            {"label": "R48 QTIP full-Hessian native-Qwen port", "note": "BUILT UNMEASURED: A MLP1/GDN2, B3, C4 at L16; B L12 contrast; A QUASAR source transfer. Pinned upstream3INST/V1 LDLQ/tail-biting Viterbi, full input moments, exact circular codes and BF16 inverse. No SU/SV finetuning or deployed CUDA kernel", "status": "BUILT"},
+                                            {"label": "Canonical QTIP / YAQA / EXL3 coverage gap", "note": "R48 untuned QTIP is now measured and advances B. YAQA/EXL3 and full QTIP SU/SV tuning remain unbuilt; R49 tests only native fixed-code channel gains. R24 parity-lattice proxy does not close these methods", "status": "OPEN"},
+                                            {"label": "R48 QTIP full-Hessian native-Qwen port", "note": "MEASURED B frontier: L16 main516/560,GSM370/400,fresh989/1024 vs tile507/343/949; contest69vs71/126 not improved. C521/383/990, cold A0. Exact upstream3INST/V1 LDLQ/tail-biting Viterbi and offline inverse. No SU/SV finetuning or deployed CUDA kernel", "status": "ADOPTED"},
                                             {
                                                 "label": "Round 25: direct realized GPTQ code QAT",
                                                 "note": "MECHANISM WORKS, FRONTIER FAILED: all four 1.6265-GB artifacts directly serialize trained integer maps. GDN rank8/tail wins n=100 at .910 but falls to .861 at n=560 versus same-run R18 .889; close rank/radius/scope tuning of this proposal",
@@ -806,7 +806,8 @@ SHARED = {
         {"label": "R45 source and lexical causal tests plus verified witness repair", "note": "MEASURED: B scale50 main503 vs508, GSM694 vs681/800; C uniform6 main525 vs522, GSM753 vs741, contest78 vs74/126. Small paired gains/ranking reversal do not establish dominance. Full embedding swap140 vs142/176 fails; no row repair. B CE144/176 and C witness150/176 tied nominees but were not confirmed. C CE validation best256 then drifts; R46 resolves these gaps. No actual continuation verification in this witness-JSD recipe", "status": "ADOPTED"},
         {"label": "R46 verified continuations versus matched solution CE", "note": "MEASURED: B matched506main/336GSM/76contest vs parent508/342/68; repair504/336/69 does not beat canonical CE. C early removes18contest truncations but main-1/GSM-6; C pairs skipped53<64train. C witness523/374/77 and uniform6525/372/78 remain useful; no robust broad win. Incorrect gold/nonunique construction checks independently found. Sparse repeated63target positions and privileged reference mismatch motivate objective/data reset", "status": "ADOPTED"},
         {"label": "R47 numeric correctness RL versus matched canonical CE", "note": "MEASURED, no broad promotion: B RL main500/GSM326/fresh230 vs508/342/239 parent; C508/350/239 vs525/372/248. CE worse: B442/300/219,C465/278/195. All12 packages fit/change weights;18432 rollouts yield310B/125C mixed groups. Real dropped quantities/units and checker artifact independently inspected. Reject these narrow frozen-base recipes, not RL as a field", "status": "DEAD"},
-        {"label": "R48 canonical-compressor and learned-source mega suite", "note": "BUILT UNMEASURED:33configs A6/B14/C13 +3incumbents. HQQ/SINQ/GPTQ/GPTAQ/QTIP; finer groups, higher C bits, GDN protection, long calibration, trellis L12/L16. Attributed QUASAR/Nota trained weights and4QUASAR recompressions. Frozen top2new/band then fresh1024+second contest seed. Actual bytes; no56-method/exhaustion/novelty claim", "status": "BUILT"},
+        {"label": "R48 canonical-compressor and learned-source mega suite", "note": "MEASURED33configs+3controls: QTIP B516main/370GSM/989fresh vs tile507/343/949, contest69vs71. C HQQ6 main527/fresh995 vs uniform6515/995, QTIP GSM383/fresh990; no dominant C. All new A0, every package fits. Untuned canonical representation beats old B optimization. Wasteful zero-A confirmation closed; cold proxy failure never means algorithm-wide exhaustion", "status": "ADOPTED"},
+        {"label": "R49 precision reinvestment and fixed-code channel recovery", "note": "BUILT UNMEASURED16arms A4/B6/C6+7controls: QTIP role-specific bit upgrades, C HQQ6 donors/embed8, native GPTAQ4/8, fixed-code diagonal KL/CE recovery. Positive dev32 gate; main/GSM/two contest seeds; top1A/top2B/top2C+controls on new fresh1024. Not full QTIP finetuning or novel-algorithm claim", "status": "BUILT"},
     ],
 }
 
@@ -865,13 +866,13 @@ def main() -> None:
         "`[~]` built, not run &nbsp; `[ ]` queued\n\n"
         "Nodes marked RETRACTED are conclusions a later round overturned. They stay\n"
         "in the tree on purpose; later evidence can overturn earlier interpretations.\n"
-        "R47 is reviewed: RL beats harmful CE but neither beats retained parents broadly.\n"
-        "R48 mega suite33configs is built, not measured; A retains R44 gain.\n"
+        "R48 reviewed: QTIP advances B main/GSM/fresh, not contest; C has complementary winners.\n"
+        "R49 precision/recovery16configs is built, unmeasured; A retains R44 gain.\n"
         "Current TA-size eligibility is separate from historical bucket labels.\n\n"
         + body + "\n\n"
         "## Current evaluation and accounting contract\n\n"
         "- Current research uses single-process non-eager vLLM, thinking,\n"
-        "  R41–48 evaluation: full-vocabulary BF16, T1/p.95/k20/pp1.5/rp1 and32,000 tokens.\n"
+        "  R41–49 evaluation: full-vocabulary BF16, T1/p.95/k20/pp1.5/rp1 and32,000 tokens.\n"
         "  Earlier32,768-token masked neutral/Qwen policies are historical.\n"
         "  Greedy/rp1.20 and65k results are historical diagnostics, not matched controls.\n"
         "  Repeated stochastic seeds share questions; do not treat them as new problems.\n"
