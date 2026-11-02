@@ -157,9 +157,10 @@ small learning state, data and evidence. R49 deletes only its own regenerable
 native/parts/BF16 copies after successful export/evaluation. It never changes
 R48 artifacts, Week08 releases or the CS6013 submission repo.
 For old R48 author caches and opt-in rejected weights, preview
-`python scripts/264_cleanup_after48.py --drop-rejected` with the
+`python scripts/264_cleanup_after48.py --drop-rejected --while-round49` with the
 [documented retention policy](../../../docs/operations/POST-MIDTERM-RETENTION.md).
-Pause workers before applying; R49's named parents and cache remain untouched.
+Add `--apply` after preview. R49 and its vLLM descendants can continue; old
+conflicting workers still block. R49's named parents and cache remain untouched.
 
 CPU unit/integration checks cover selectors, actual GPTQModel7.3.2 mixed-bit
 configuration, data separation, gain gradients, exact fused-BF16 decoding,

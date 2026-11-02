@@ -15,7 +15,7 @@ refer to them. A completed round is not a recommendation to rerun it.
 | Rebuild legacy score/tree views | `python scripts/results.py`; `python scripts/render_tree.py` |
 | Preview package-backed checkpoint cleanup | `python scripts/218_cleanup_midsemester.py` |
 | Preview lean post-midterm retention | `python scripts/228_cleanup_postmidterm.py --drop-rejected` |
-| Preview post-R48 caches / optional losing weights (protects R49) | `python scripts/264_cleanup_after48.py`; add `--drop-rejected` to prune the reviewed finite list |
+| Preview post-R48 cleanup alongside active R49 | `python scripts/264_cleanup_after48.py --drop-rejected --while-round49`; add `--apply` after reviewing |
 | Run/resume the B/C verified-continuation suite | `./scripts/run_round46.sh 2,3 data/traces.jsonl` |
 | Collect R46 results and paired failures | `python scripts/239_collect_round46.py` |
 | Run/resume correctness RL versus matched solution CE | `./scripts/run_round47.sh 2,3 data/traces.jsonl` |

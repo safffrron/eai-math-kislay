@@ -12,11 +12,23 @@ python scripts/264_cleanup_after48.py
 python scripts/264_cleanup_after48.py --drop-rejected
 ```
 
-Both commands are previews. With research/vLLM workers stopped, apply the chosen
-policy by appending `--apply`. This command uses Python/`ps`; `rg` is not needed.
-It holds R44–49 runner locks and refuses active own-account workers, including
-orphan vLLM processes. It does not stop anybody's processes. Resume R49 with its
-normal runner command after cleanup; no setup/environment changes are needed.
+Both commands are previews. **R49 can keep running** with this audited concurrent
+mode, in a second terminal:
+
+```bash
+python scripts/264_cleanup_after48.py --drop-rejected --while-round49
+python scripts/264_cleanup_after48.py --drop-rejected --while-round49 --apply
+```
+
+This command uses Python/`ps`; `rg` is not needed. Concurrent mode holds only
+R44–48 runner locks, never R49's lock. It allows R49 processes and their vLLM
+descendants (identified through parent PIDs), but rejects old workers, explicit
+consumers of deletion targets and unclassified vLLM processes. It never sends
+signals, changes GPU allocations, modifies experiment code or changes kept
+packages' bytes/mtimes. Disk hashing/deletion can temporarily compete for I/O;
+it requires no GPU and doesn't guarantee zero slowdown. Do not manually start
+an old standalone builder during cleanup. Without `--while-round49`, apply
+retains the original idle-worker requirement. No research restart is needed.
 
 | Policy | Exact scope | Approximate saving from supplied inventory |
 |---|---|---|

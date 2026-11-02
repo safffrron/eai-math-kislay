@@ -4,8 +4,9 @@
 Default keeps EVERY packaged experiment model. --drop-rejected additionally discards
 13 failed/poor R48 recipes, R47 waves 1/2 and final CE arms, and R47 training
 state. Keep the final R47 RL arms, all R48 C models, QTIP/GPTQ/GPTAQ B controls,
-all submissions, R49 inputs, and every generation/report. Requires idle workers
-on --apply. No torch/CUDA imports and no ripgrep requirement.
+all submissions, R49 inputs, and every generation/report. --while-round49 lets
+R49 and its descendant vLLM workers continue; older conflicting runs still block
+--apply. No torch/CUDA imports and no ripgrep requirement.
 """
 import argparse
 import contextlib
@@ -128,19 +129,48 @@ def inventory(root, drop_rejected=False, verify=False):
     return rows
 
 
-def active_workers():
+def conflicting_workers(output, while_round49=False):
+    processes = {}
+    for line in output.splitlines():
+        parts = line.strip().split(None, 2)
+        if len(parts) == 3 and parts[0].isdigit() and parts[1].isdigit():
+            processes[int(parts[0])] = (int(parts[1]), parts[2], line.strip())
+    allowed = {pid for pid, (_, args, _) in processes.items()
+               if re.search(r'(?:round|frontier)49(?:\b|[_\.])', args)} if while_round49 else set()
+    # vLLM process titles often omit the model/round. Follow PPIDs instead of
+    # treating every anonymous EngineCore as safe or blocking every GPU process.
+    while True:
+        descendants = {pid for pid, (parent, _, _) in processes.items() if parent in allowed}
+        expanded = allowed | descendants
+        if expanded == allowed:
+            break
+        allowed = expanded
+    targets = (*CACHES, 'checkpoints/r47/learning',
+               *(f'checkpoints/r48/packages/{n}/' for n in REJECTED48),
+               *(f'checkpoints/r47/packages/{n}/' for n in REJECTED47))
+    conflicts = []
+    for pid, (_, args, line) in processes.items():
+        old_run = re.search(r'(?:round|frontier)4[4-8](?:\b|[_\.])', args)
+        mentions_target = any(p in args for p in targets)
+        research = re.search(r'(?:round|frontier)4[4-9](?:\b|[_\.])|vllm|VLLM::', args)
+        if old_run or mentions_target or (research and pid not in allowed):
+            conflicts.append(line)
+    return conflicts
+
+
+def active_workers(while_round49=False):
     # Own processes only; no installations and no interference with labmates.
-    output = subprocess.run(['ps', '-u', str(os.getuid()), '-o', 'pid=,args='],
+    output = subprocess.run(['ps', '-u', str(os.getuid()), '-o', 'pid=,ppid=,args='],
                             check=True, capture_output=True, text=True).stdout
-    return [line.strip() for line in output.splitlines()
-            if re.search(r'(?:round|frontier)(?:4[4-9])\b|(?:round|frontier)(?:4[4-9])[_\.]|vllm|VLLM::', line)]
+    return conflicting_workers(output, while_round49)
 
 
 @contextlib.contextmanager
-def idle(root):
+def idle(root, while_round49=False):
     with contextlib.ExitStack() as stack:
-        # Hold the same locks as the runners until deletion ends.
-        for number in range(44, 50):
+        # Lock only possible writers/consumers of deleted paths in concurrent
+        # mode. Never acquire or modify the active R49 runner's lock/state.
+        for number in range(44, 49 if while_round49 else 50):
             lock = h.safe(root, f'.work/r{number}/runner.lock')
             lock.parent.mkdir(parents=True, exist_ok=True)
             handle = stack.enter_context(lock.open('a'))
@@ -148,9 +178,9 @@ def idle(root):
                 fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
             except BlockingIOError:
                 raise ValueError(f'R{number} is running. Pause/wait before cleanup; nothing deleted')
-        workers = active_workers()
+        workers = active_workers(while_round49=True) if while_round49 else active_workers()
         if workers:
-            raise ValueError('Research/vLLM workers still active. Pause/wait; nothing deleted:\n' + '\n'.join(workers))
+            raise ValueError('Conflicting or unclassified workers active; nothing deleted:\n' + '\n'.join(workers))
         yield
 
 
@@ -158,12 +188,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--drop-rejected', action='store_true', help='Also permanently discard the documented R47/R48 weights/training state')
     parser.add_argument('--apply', action='store_true')
+    parser.add_argument('--while-round49', action='store_true', help='Allow the audited R49 runner and its workers to continue; still refuse old/conflicting workers')
     args = parser.parse_args()
     root = Path.cwd().resolve()
     if not (root / 'pyproject.toml').is_file() or not (root / 'scripts/264_cleanup_after48.py').is_file():
         parser.error('Run from the eai-math-kislay repository root')
     try:
-        with idle(root) if args.apply else contextlib.nullcontext():
+        with idle(root, args.while_round49) if args.apply else contextlib.nullcontext():
             if args.apply:
                 print('Verifying reviewed package hashes before any deletion...', flush=True)
             rows = inventory(root, args.drop_rejected, verify=args.apply)
@@ -176,7 +207,7 @@ def main():
                 h.apply(root, rows, retention='R49 inputs, submissions, shortlisted alternatives and all data/evaluation evidence retained',
                         recovery_note='No trash copy. Author caches can be regenerated. Pruned learned weights/training state require recomputation, NOT guaranteed byte-identical. Do not blindly resume R47/R48 after pruning.')
             elif not args.apply:
-                print('DRY RUN. --apply verifies hashes then removes only these paths. Stop your research/vLLM workers first.')
+                print('DRY RUN. --apply verifies hashes then removes only these paths. Use --while-round49 to keep R49 running.')
     except (ValueError, FileNotFoundError) as exc:
         parser.exit(1, f'ABORT: {exc}\n')
 

@@ -27,14 +27,25 @@ capacity claim. Own regenerated caches evicted, standalone packages retained.
 Pandu cleanup after R48: `python scripts/264_cleanup_after48.py` previews four
 unused author cache paths (~32GiB); `--drop-rejected` also prunes the finite
 R47/R48 losing/intermediate list (~37.18GiB weights + R47 training state).
-Apply requires idle own-account workers and verifies reviewed package hashes.
+Use `--while-round49 --apply` to clean concurrently without pausing R49; its
+worker descendants are allowed, old/conflicting/unclassified workers still
+block. Reviewed package hashes are verified before deletion.
 All R49 inputs, all R48 C contenders, QTIP/GPTQ/GPTAQ B, submitted packages and
 data/evidence stay. No `rg` dependency. Details and irreversible-pruning caveats:
 [retention policy](operations/POST-MIDTERM-RETENTION.md). No server deletion has
 been performed locally; Pandu preview/apply determines actual savings.
 
-Professor's1 November email (provided by user): B.40 joint second, C.48 second;
-leaders.44/.50. A user score **not reported**, so do not assert it was0.
+[Midsem evaluator audit](research/MIDSEM-EVALUATOR-AUDIT-2026-11-02.md) pins
+lavinianongbri/cs6013 at `0a7f1840`. The nested midsem config's prompt/sampling
+match R48/R49 exactly, and phase2 is BF16/offline. The upload is incomplete:
+its math evaluation/ and pyproject are absent; the root evaluation/ is GPQA
+and CLI-incompatible. Bundled HMMT50 has 17/17/16 questions from 2023/24/26,
+but the actual run's dataset override/seed/checker/runtime remain unverified.
+Do not replace the running round or import this public test set into training.
+
+Professor's 1 November email (provided by user): B .40 joint second, C .48 second;
+leaders .44/.50. Public MidSem CSV checked 2 November confirms A 2/100 (not 0),
+B 40/100 and C 48/100 in both tracks; achieved sizes 9.7962/19.8255/36.6574%.
 Presentation later; current work is research. Earlier10-point leaderboard
 scores were scaled scores, not evidence of100% raw math accuracy.
 

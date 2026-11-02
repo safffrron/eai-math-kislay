@@ -148,13 +148,66 @@ def test_idle_blocks_running_runner(tmp_path, cleanup, monkeypatch):
 
 def test_process_check_uses_ps_not_ripgrep(cleanup, monkeypatch):
     m = cleanup
-    lines = '11 python scripts/259_train_round49.py a_gain\n12 VLLM::EngineCore\n13 python unrelated.py\n'
+    lines = '11 1 python scripts/259_train_round49.py a_gain\n12 11 VLLM::EngineCore\n13 1 python unrelated.py\n'
     monkeypatch.setattr(m.subprocess, 'run', lambda cmd, **kw: SimpleNamespace(stdout=lines))
     assert len(m.active_workers()) == 2
 
 
 def test_idle_blocks_orphan_worker(tmp_path, cleanup, monkeypatch):
     monkeypatch.setattr(cleanup, 'active_workers', lambda: ['123 VLLM::EngineCore'])
-    with pytest.raises(ValueError, match='workers still active'):
+    with pytest.raises(ValueError, match='workers active'):
         with cleanup.idle(tmp_path):
             pytest.fail('must not enter cleanup')
+
+
+def test_live_mode_allows_r49_process_tree_only(cleanup):
+    text = ('10 1 python scripts/261_run_round49.py 2,3\n'
+            '11 10 python scripts/261_run_round49.py --worker qtip_b\n'
+            '12 11 python scripts/260_eval_round49.py qtip_b main\n'
+            '13 12 VLLM::EngineCore\n14 13 VLLM::Worker_TP0\n'
+            '20 1 python scripts/252_run_round48.py --worker hqq_b\n'
+            '21 20 VLLM::EngineCore\n30 1 VLLM::EngineCore\n')
+    conflicts = cleanup.conflicting_workers(text, while_round49=True)
+    assert [int(line.split()[0]) for line in conflicts] == [20, 21, 30]
+
+
+def test_live_mode_does_not_lock_or_change_r49(tmp_path, cleanup, monkeypatch):
+    m = cleanup
+    lock = tmp_path / '.work/r49/runner.lock'
+    put(lock, b'active')
+    monkeypatch.setattr(m, 'active_workers', lambda **kwargs: [])
+    with lock.open('a') as handle:
+        m.fcntl.flock(handle, m.fcntl.LOCK_EX | m.fcntl.LOCK_NB)
+        with m.idle(tmp_path, while_round49=True):
+            assert lock.read_bytes() == b'active'
+
+
+def test_live_mode_still_blocks_old_lock(tmp_path, cleanup, monkeypatch):
+    m = cleanup
+    lock = tmp_path / '.work/r48/runner.lock'
+    put(lock, b'')
+    monkeypatch.setattr(m, 'active_workers', lambda **kwargs: [])
+    with lock.open('a') as handle:
+        m.fcntl.flock(handle, m.fcntl.LOCK_EX | m.fcntl.LOCK_NB)
+        with pytest.raises(ValueError, match='R48 is running'):
+            with m.idle(tmp_path, while_round49=True):
+                pytest.fail('must not enter cleanup')
+
+
+def test_live_mode_blocks_explicit_target_consumer_even_under_r49(cleanup):
+    text = ('10 1 python scripts/261_run_round49.py 2,3\n'
+            '11 10 python custom.py checkpoints/r48/packages/hqq_b/model.safetensors\n')
+    assert cleanup.conflicting_workers(text, while_round49=True) == [text.splitlines()[1]]
+
+
+def test_live_prune_leaves_r49_parent_bytes_and_mtimes_unchanged(tmp_path, cleanup, monkeypatch):
+    m = cleanup
+    cache_fixture(m, tmp_path)
+    package(m, tmp_path, 48, 'hqq_b')
+    parents = [tmp_path / p / 'model.safetensors' for p in m.R49_PACKAGES]
+    before = [(p.read_bytes(), p.stat().st_mtime_ns) for p in parents]
+    monkeypatch.setattr(m, 'active_workers', lambda **kwargs: [])
+    with m.idle(tmp_path, while_round49=True):
+        rows = m.inventory(tmp_path, drop_rejected=True, verify=True)
+        m.h.apply(tmp_path, rows)
+    assert [(p.read_bytes(), p.stat().st_mtime_ns) for p in parents] == before
