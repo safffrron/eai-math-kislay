@@ -15,6 +15,7 @@ refer to them. A completed round is not a recommendation to rerun it.
 | Rebuild legacy score/tree views | `python scripts/results.py`; `python scripts/render_tree.py` |
 | Preview package-backed checkpoint cleanup | `python scripts/218_cleanup_midsemester.py` |
 | Preview lean post-midterm retention | `python scripts/228_cleanup_postmidterm.py --drop-rejected` |
+| Preview post-R48 caches / optional losing weights (protects R49) | `python scripts/264_cleanup_after48.py`; add `--drop-rejected` to prune the reviewed finite list |
 | Run/resume the B/C verified-continuation suite | `./scripts/run_round46.sh 2,3 data/traces.jsonl` |
 | Collect R46 results and paired failures | `python scripts/239_collect_round46.py` |
 | Run/resume correctness RL versus matched solution CE | `./scripts/run_round47.sh 2,3 data/traces.jsonl` |
@@ -50,6 +51,7 @@ clutter. Never use `git clean -fdx`: ignored model/data/evidence paths are valua
 | 255 | Supplied R47 evidence import into reviewed paths, never server runtime paths |
 | 256 | Native Qwen full-Hessian GPU capture shared by R48 QTIP rates |
 | 257–263 | R49 frozen data, exact precision splices/native mixed GPTAQ, channel-gain recovery, policy-compatible evaluator, independent runner, diagnostic evidence and native smoke |
+| 264 | Post-R48 cache cleanup / opt-in R47–48 losing-weight pruning; stdlib-only, preview-first, preserves R49 inputs |
 
 **223 was removed:** its abandoned C comparison was disabled after selection
 changed to the exact Week2 model. There was no completed experiment to preserve.

@@ -1,5 +1,61 @@
 # Post-midterm lean checkpoint retention
 
+## Current: after R48, before/resuming R49 (2 November 2026)
+
+Pandu now reports244G checkpoints, of which104G is R48. Do not delete whole
+round directories. Use the new scope-specific entry point:
+
+```bash
+cd ~/projects/eai-math-kislay
+git pull
+python scripts/264_cleanup_after48.py
+python scripts/264_cleanup_after48.py --drop-rejected
+```
+
+Both commands are previews. With research/vLLM workers stopped, apply the chosen
+policy by appending `--apply`. This command uses Python/`ps`; `rg` is not needed.
+It holds R44–49 runner locks and refuses active own-account workers, including
+orphan vLLM processes. It does not stop anybody's processes. Resume R49 with its
+normal runner command after cleanup; no setup/environment changes are needed.
+
+| Policy | Exact scope | Approximate saving from supplied inventory |
+|---|---|---|
+| Default | R48`downloads/nota`, `downloads/quasar`, `sources/quasar`, `hessians/quasar` |32GiB |
+| Additional `--drop-rejected` |13 R48 losing weights;10 R47 intermediate/CE weights; R47`learning/` |37.18GiB reviewed weights plus about2.7GiB training state |
+
+Default retains every standalone experiment package. Nota/QUASAR C package
+hashes must match reviewed evidence before deleting their downloaded/expanded
+source caches. Downloaded author weights can be fetched again using pinned
+revisions; expanded sources and QUASAR Hessians require regeneration.
+
+Optional R48 deletions are exactly: `hqq_a_binary`, `hqq_a_mixed`,
+`sinq_a_mixed`, `hqq_a_quasar`, `qtip_a_quasar`, `hqq_b`, `sinq_b`,
+`hqq_b_g64`, `sinq_b_g64`, `hqq_b_gdn4`, `sinq_b_gdn4`, `hqq_b_quasar`,
+`sinq_b_quasar`. These failed A or poor B endpoints are not nominated R49 inputs.
+Optional R47 deletions are waves1/2 of `b_ce`, `b_rl`, `c_ce`, `c_rl`, plus
+`b_ce_w3` and `c_ce_w3`. Keep both final RL models. This closes obsolete
+intermediate/CE payloads, **not** the research evidence or the method family.
+
+Keep all submissions and every unlisted model, including all R44–46 packages,
+every R48 C candidate, QTIP/GPTQ/GPTAQ B controls and `qtip_a_mlp1_gdn2`.
+R49 specifically needs R14, R43`b_tile`, R44`a_offline_jsd_p2`/`c_uniform6`,
+R48`qtip_b`/`qtip_c`/`hqq_c_w6e4`/`gptaq_c`/`qtip_a_mlp1_gdn2`, the entire
+R48`hessians/short2500` cache, `.work/r48` vendor/setup state and historical data.
+No R49 output is a deletion candidate. All data, generations, failure examples,
+receipts and evaluation records remain. Package pruning unlinks only
+`model.safetensors`, keeping its adjacent JSON metadata. Unknown names stay.
+
+All eligible package identities are checked against frozen reviewed receipts;
+on apply their full hashes are checked before deletion starts. Missing required
+parents, hash mismatches, symlinks and incomplete R48 evidence abort cleanup.
+Deletion receipts and small cache JSON files are retained under`.work/retention/`.
+**No trash copy. Optional losing weights are permanently discarded; rerunning
+training is not guaranteed to regenerate the same weights.** R47/R48 historical
+resume is deliberately no longer preserved after pruning. Logical totals may
+differ from actual disk savings because of hardlinks/filesystem allocation.
+
+## Historical: after midterm, before R44
+
 13 October2026. Pandu inventory:155G repo,135G checkpoints,19G experiment
 evidence after deleting evaluator environments. **135G is not a requirement
 for the next run.** Previous cleanup intentionally kept every learned candidate.

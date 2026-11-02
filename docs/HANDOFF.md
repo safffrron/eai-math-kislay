@@ -18,11 +18,20 @@ new fresh1024. R48 controls reused only on matching identity/data/policy/runtime
 R49 gains are not full QTIP SU/SV tuning or a novel algorithm. AWQ/YAQA/AQLM/
 PV/VPTQ/full-parameter training remain open. No submissions changed.
 
-Run setup49 then run49 on free48GB GPUs; see ROUND.md. Keep R48 packages and
-full Hessians. Default vLLM memory.9, max32 sequences; custom fraction does
+Run setup49 then run49 on free48GB GPUs; see ROUND.md. Keep R49's named R48
+parent packages and full `hessians/short2500`. Default vLLM memory.9, max32 sequences; custom fraction does
 not cap training. Native CPU200-projection backward and exact offline reload
 pass, actual GPTQModel7.3.2 dynamic4/8 configuration tested; no full4B CUDA
 capacity claim. Own regenerated caches evicted, standalone packages retained.
+
+Pandu cleanup after R48: `python scripts/264_cleanup_after48.py` previews four
+unused author cache paths (~32GiB); `--drop-rejected` also prunes the finite
+R47/R48 losing/intermediate list (~37.18GiB weights + R47 training state).
+Apply requires idle own-account workers and verifies reviewed package hashes.
+All R49 inputs, all R48 C contenders, QTIP/GPTQ/GPTAQ B, submitted packages and
+data/evidence stay. No `rg` dependency. Details and irreversible-pruning caveats:
+[retention policy](operations/POST-MIDTERM-RETENTION.md). No server deletion has
+been performed locally; Pandu preview/apply determines actual savings.
 
 Professor's1 November email (provided by user): B.40 joint second, C.48 second;
 leaders.44/.50. A user score **not reported**, so do not assert it was0.
