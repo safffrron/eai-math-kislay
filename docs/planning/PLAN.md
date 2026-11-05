@@ -1,5 +1,20 @@
 # Research plan — post-midterm
 
+## Current: R50 stronger teacher — built, unmeasured,5 November2026
+
+[R50 executable contract](../../experiments/rounds/r50_stronger_teacher/ROUND.md).
+Use the successful B/C representations and functioning A parent, not new cold
+starts. Eight matched learning trajectories,128/384-step physical exports,
+verified9B solutions,25% canonical anchors,30k training horizon with matched8k
+B control, generation-based selection. Reserve new hard MATH confirmation.
+Measure the teacher against our adapted4B source rather than assuming it wins.
+No inference-time teacher and no test-answer supervision.
+
+[R49 review](../../experiments/rounds/r49_precision_recovery/ANALYSIS.md) supports
+out4 as B challenger, complementary C leaders, no new A. Do not describe gain
+recovery as full QTIP tuning or close CE based on a KL-selected identity export.
+The older plans below are historical, not instructions to rerun them.
+
 Updated **2 November2026**. [R48 reviewed](../../experiments/rounds/r48_canonical_frontier/ANALYSIS.md).
 QTIP establishes a B main/GSM/fresh gain; contest is still weak. C has useful
 headroom and complementary winners; cold A recipes fail. Prior literature

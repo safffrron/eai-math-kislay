@@ -1,5 +1,27 @@
 # Retained candidate shortlist
 
+## Latest: R49 matched confirmation —5 November2026
+
+Fresh1024 here is **different from R48's**. Contest pools two draws of63questions.
+None of the new contenders below has been submitted. Frozen Week08 models unchanged.
+
+| Candidate | Main/560 | GSM/400 | Contest/126 | Fresh/1024 | Decision |
+|---|---:|---:|---:|---:|---|
+| A R44 offline-JSD p2 |243|143|3|555|Retain; not submitted |
+| B R49 QTIP out4 |511|377|76|990|New broad challenger; R50 parent |
+| B QTIP |516|370|69|984|Retain main/size alternative |
+| B R49 out+attention4 |509|366|74|989|Retain alternative; not better than out4 |
+| B tile |507|343|71|962|**Week08 submitted** |
+| C HQQ6/embed4 |527|372|77|999|Main/fresh leader; R50 parent |
+| C uniform6 |515|376|82|988|Contest leader; R50 alternative |
+| C QTIP |521|383|78|993|GSM leader |
+| C R49 GPTAQ GDN8/embed8 |519|378|80|994|Compact balanced alternative |
+| C R49 QTIP gain KD |518|377|80|990|Not a broad improvement |
+
+[Interpretation and selection caveats](../../experiments/rounds/r49_precision_recovery/ANALYSIS.md).
+Week08 A hidden8 and C R18 nested-tail were not replayed in R49; their historic
+scores are not silently mixed into this matched ranking.
+
 Updated after R48 evidence/failure review, **2 November2026**. Maintain this
 file after every round alongside the experiment trees. Purpose: distinguish
 the best research model from the strongest eligible submission. Nothing

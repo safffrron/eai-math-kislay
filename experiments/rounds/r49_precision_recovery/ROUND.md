@@ -1,7 +1,10 @@
 # Round49 — precision reinvestment and fixed-code recovery
 
-Status: **BUILT — UNMEASURED, 2 NOVEMBER2026.** 16 new configurations: A4/B6/C6,
-plus seven retained controls. No release changes or guaranteed accuracy gain.
+Status: **COMPLETE — reviewed5 November2026.** 16 new configurations: A4/B6/C6,
+plus seven retained controls. [Analysis and failure review](ANALYSIS.md): useful
+B out4 challenger, complementary C leaders, all new A0/32. Four screen stops
+and one identity selection were explicit. No release changes. Below is the
+original predeclared design, not instructions to rerun it.
 
 ## Why this round
 

@@ -23,6 +23,7 @@ refer to them. A completed round is not a recommendation to rerun it.
 | Prepare/run R48 mega compressor/source suite | `./scripts/setup_round48.sh`; `./scripts/run_round48.sh 2,3 data/traces.jsonl` |
 | Inspect implemented R48 scope / collect partial evidence | `./scripts/run_round48.sh --plan`; `python scripts/253_collect_round48.py` |
 | Run R49 precision/recovery / collect evidence | `./scripts/setup_round49.sh`; `./scripts/run_round49.sh 2,3 data/traces.jsonl`; `python scripts/262_collect_round49.py` |
+| Run R50 stronger-teacher distillation / collect evidence | `./scripts/setup_round50.sh`; `./scripts/run_round50.sh 2,3 data/traces.jsonl`; `python scripts/269_collect_round50.py` |
 | Unit/CPU tests | `python -m pytest -q` |
 
 The inventory reads **tracked files only** without importing experiment code or
@@ -52,6 +53,7 @@ clutter. Never use `git clean -fdx`: ignored model/data/evidence paths are valua
 | 256 | Native Qwen full-Hessian GPU capture shared by R48 QTIP rates |
 | 257–263 | R49 frozen data, exact precision splices/native mixed GPTAQ, channel-gain recovery, policy-compatible evaluator, independent runner, diagnostic evidence and native smoke |
 | 264 | Post-R48 cache cleanup / opt-in R47–48 losing-weight pruning; stdlib-only, preview-first, preserves R49 inputs |
+| 265–270 | R50 frozen hard-data split, pinned9B answer-checked teacher, matched codebook/residual learning, resumable independent runner, paired evidence and native exact-export smoke |
 
 **223 was removed:** its abandoned C comparison was disabled after selection
 changed to the exact Week2 model. There was no completed experiment to preserve.

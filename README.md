@@ -6,17 +6,17 @@ releases live in [CS6013](https://github.com/safffrron/CS6013).
 
 ## Current state
 
-Research is reviewed through **Round48**: QTIP advances B on main/GSM/fresh;
-contest remains unresolved, C has complementary contenders, cold A still fails.
-[Round49](experiments/rounds/r49_precision_recovery/ROUND.md) is built, unmeasured:
-16 configurations across A/B/C, targeted precision and fixed-code recovery,
-seven controls and new reserved confirmation. Week08 selections are
+Research is reviewed through **Round49**: QTIP output4 is a useful B challenger;
+C retains complementary winners and cold A still fails.
+[Round50](experiments/rounds/r50_stronger_teacher/ROUND.md) is built, unmeasured:
+verified9B-teacher distillation,8k/30k comparison,larger B/C corrections and
+working-A codebook recovery. Week08 selections are
 A **hidden8**, B **tile-weight**, and C **Week2 nested-tail**, repackaged without
 changing its decoded text weights. Local research scores are not TA scores.
 
 - [Start here: current handoff](docs/HANDOFF.md)
 - [Candidate scores and submission history](docs/planning/CANDIDATE-SHORTLIST.md)
-- [R48 analysis and failures](experiments/rounds/r48_canonical_frontier/ANALYSIS.md)
+- [R49 analysis and failures](experiments/rounds/r49_precision_recovery/ANALYSIS.md)
 - [Week08 release links and verification](docs/operations/MIDSEM-SUBMISSION.md)
 - [Documentation](docs/README.md) · [script guide](scripts/README.md) · [library map](src/eaimath/README.md)
 
@@ -33,11 +33,11 @@ python scripts/experiment_lookup.py "method or candidate"
 python scripts/99_workspace_audit.py
 ```
 
-Next run: `./scripts/setup_round49.sh`, then
-`./scripts/run_round49.sh 2,3 data/traces.jsonl` on available GPUs.
+Next run: `./scripts/setup_round50.sh`, then
+`./scripts/run_round50.sh 2,3 data/traces.jsonl` on available GPUs.
 Same command resumes; generation
 memory can be set with `--gpu-memory-utilization 0.65 --max-num-seqs 8`.
-This does not cap quantization/calibration memory. Optional checkpoint cleanup:
+This does not cap training memory; use free48GB GPUs for long-context training. Optional checkpoint cleanup:
 `python scripts/228_cleanup_postmidterm.py --drop-rejected` previews the scope;
 read it before adding `--apply` (discarded losing weights are not recoverable).
 

@@ -1,5 +1,30 @@
 # Current handoff — after midterm
 
+## Current: 5 November2026, R49 reviewed / R50 built
+
+[R49 analysis](../experiments/rounds/r49_precision_recovery/ANALYSIS.md): complete,
+all16 physical builds fit. B out4=511main/377GSM/76contest/990fresh against
+QTIP516/370/69/984; useful challenger, not universal/statistically clear winner.
+C HQQ527main/999fresh, uniform6 contest82/126, QTIP GSM383/400. New A all0/32;
+keep R44 functioning A. CE-only learned but teacher-KL selection chose identity.
+Do not repeat that selection as a verdict on CE generation quality.
+
+[R50 contract](../experiments/rounds/r50_stronger_teacher/ROUND.md):8 learning
+trajectories,16 early/late physical exports,6 controls. New Qwen3.5-9B teacher,
+two30k thinking draws per TRAIN question, answer-verified first-correct (not
+shortest); matched canonical/teacher pairs, B8k/30k horizon comparison, B rank16
+and C rank32 corrections, A existing centroids/residuals from functioning R44.
+Selection uses dev generation, not KL; hard fresh256 never selects models.
+Teacher/source diagnostic panels do not enter training. No official-runtime
+pass/accuracy improvement/full4B30k CUDA capacity claimed. Frozen releases stay.
+
+Run setup50/run50; changing GPU IDs/count on resume preserves teacher jobs,
+optimizer states and completed responses. First9B download~19GB, no core-stack
+upgrade. Keep R49out4, R48QTIP B/C,HQQ6, R44A/uniform6, source and R49 data.
+No R48Hessians required. User-owned output/ and tmp/ untouched.
+
+## Historical R48→R49 handoff
+
 Updated **2 November2026**. [R48 reviewed](../experiments/rounds/r48_canonical_frontier/ANALYSIS.md):
 **real B frontier improvement, not a contest sweep**. QTIP L16 main516/560,
 GSM370/400, fresh989/1024 versus tile507/343/949; two-seed contest69/126 vs71.
