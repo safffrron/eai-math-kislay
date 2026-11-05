@@ -2,6 +2,14 @@
 
 Status: **RESEARCHED — NOT EXPERIMENTAL RESULTS**
 
+## Current-status pointer — 5 November
+
+The dated tables below are historical. R48/R49 have since measured actual
+HQQ/SINQ/GPTQ/GPTAQ and untuned QTIP. See the
+[updated A/B literature audit](FINAL-AB-LITERATURE-AUDIT-2026-11-05.md) for
+remaining faithful-method gaps and new sources; do not read the original
+“QTIP remains untested” row as current status. R50 is ongoing and unchanged.
+
 ## Implementation update — 26 October
 
 The table below preserves the 25October search. [R47 is now reviewed](../../experiments/rounds/r47_outcome_learning/ANALYSIS.md):

@@ -216,8 +216,11 @@ Sparse-Marlin path.
 
 ## Additional bounded ingredients
 
-- The canonical [Reasoning-QAT](https://arxiv.org/abs/2601.14888)
-  [implementation](https://github.com/yasu0001/ReasoningQAT) uses blockwise
+- Citation correction (5 November 2026):
+  [Okoshi et al.'s ReasoningQAT implementation](https://github.com/yasu0001/ReasoningQAT)
+  is for *Towards Quantization-Aware Training for Ultra-Low-Bit Reasoning LLMs*,
+  not [Lv et al.'s separate systematic study](https://arxiv.org/abs/2601.14888).
+  The former uses blockwise
   mixed-domain QAT followed by global KD. Prior local proxies do not close it,
   but its W2 expansion belongs on A100 after B QAD infrastructure is proven.
 - Apple's [2-bpw QAT report](https://arxiv.org/html/2507.13575) jointly learns

@@ -1,5 +1,19 @@
 # Current handoff — after midterm
 
+## Literature audit — 5 November 2026
+
+[Final A/B literature audit](research/FINAL-AB-LITERATURE-AUDIT-2026-11-05.md)
+compares published methods with executed coverage. R50 stays unchanged.
+Highest-value gaps: complete QTIP learning/YAQA for B; genuine additive-codebook
+PV or staged representation training for A; harder teacher data and substantially
+more direct prediction targets. R50's384×4×64 budget is at most98,304 direct
+labels per trajectory despite long prefixes; this is an open limitation, not
+proof of the plateau's cause. New leads include WISD (same4B/HMMT, but final
+student BF16 and different evaluation), OnQ, CAT-Q/ScaleQ and LLVQ. CAT-Q's
+official full trainer was not verified; TernaryQuench/Tetra are independent
+implementations. Do not call these built, tested, or automatic A/B improvements.
+Use the audit's provisional queue after R50, not another indiscriminate sweep.
+
 ## Final-checkpoint requirements — user-relayed announcement, 5 November 2026
 
 - Deadline: **23 November 2026, 11:59 pm**. The quoted announcement does not

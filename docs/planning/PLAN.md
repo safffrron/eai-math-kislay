@@ -33,6 +33,18 @@ the last few days for physical-size/offline/evaluator checks, not a last-minute
 unverified candidate. Exact next-round arms depend on R50 evidence. Do not alter
 the frozen R50 protocol mid-run or treat these requirements as experimental results.
 
+## Research queue after R50 — 5 November 2026
+
+[Wide literature audit](../research/FINAL-AB-LITERATURE-AUDIT-2026-11-05.md):
+faithful QTIP learning/YAQA, AQLM/PV or real staged low-bit training, and
+larger hard-math teacher data/direct-label exposure remain important omissions.
+New WISD/OnQ, CAT-Q/ScaleQ and LLVQ leads have explicit code/size/export caveats.
+This is research, not a built round or a promise to run every method. First
+establish HMMT parent/source/teacher gaps, then choose a few substantive A/B
+experiments using R50 evidence and measured resource costs. Keep independent
+hard-contest confirmation and a submission-verification buffer. Do not alter
+R50 mid-run or treat a cited method as a completed experiment.
+
 ## Current: R50 stronger teacher — built, unmeasured,5 November2026
 
 [R50 executable contract](../../experiments/rounds/r50_stronger_teacher/ROUND.md).

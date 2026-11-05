@@ -1,12 +1,11 @@
 # Documentation guide
 
-**Current as of2 November2026:** [Round48 reviewed](../experiments/rounds/r48_canonical_frontier/ANALYSIS.md):
-QTIP advances B, C has complementary winners, new A recipes fail.
-[Round49](../experiments/rounds/r49_precision_recovery/ROUND.md) is built but
-unmeasured:16 precision/recovery configurations and7 controls. Professor's
-user-supplied midterm email reports B.40/C.48; the user's A score is not listed.
-The [coverage audit](research/PTQ-COVERAGE-AUDIT-2026-10-25.md) still identifies
-published methods not faithfully tested here; QTIP's R48 status is now measured.
+**Current as of 5 November 2026:** [Round49 reviewed](../experiments/rounds/r49_precision_recovery/ANALYSIS.md);
+[Round50](../experiments/rounds/r50_stronger_teacher/ROUND.md) is ongoing,
+with no results recorded yet. Final submission is Track1, A10%/B20% only;
+HMMT-level reasoning drives the next round. The new
+[literature audit](research/FINAL-AB-LITERATURE-AUDIT-2026-11-05.md) separates
+measured coverage, unbuilt methods and recent research leads.
 
 ## Read first
 
@@ -14,7 +13,7 @@ published methods not faithfully tested here; QTIP's R48 status is now measured.
 |---|---|
 | Where are we now? | [Current handoff](HANDOFF.md) |
 | Which model is strongest under each policy? | [Candidate shortlist](planning/CANDIDATE-SHORTLIST.md) |
-| What did the last round teach us? | [R48 analysis and failures](../experiments/rounds/r48_canonical_frontier/ANALYSIS.md) |
+| What did the last round teach us? | [R49 analysis and failures](../experiments/rounds/r49_precision_recovery/ANALYSIS.md) |
 | What was packaged for midterm? | [Week08 release operations](operations/MIDSEM-SUBMISSION.md) |
 | What do we research next? | [Current plan](planning/PLAN.md) |
 | What can I safely clean? | [Post-midterm retention](operations/POST-MIDTERM-RETENTION.md), [naming/retention](operations/NAMING-CONVENTIONS.md) |
@@ -22,6 +21,8 @@ published methods not faithfully tested here; QTIP's R48 status is now measured.
 
 ## Durable research memory
 
+- [Final A/B literature audit](research/FINAL-AB-LITERATURE-AUDIT-2026-11-05.md):
+  published-method gaps, release caveats and deadline-aware priorities.
 - [Technique retrospective](research/TECHNIQUE-RETROSPECTIVE.md) and
   [post-R40 global review](research/POST-R40-GLOBAL-RETROSPECTIVE.md).
 - [Cross-domain idea tree](research/out-of-the-box.md); the main experiment
