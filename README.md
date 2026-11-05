@@ -35,6 +35,9 @@ python scripts/99_workspace_audit.py
 
 Next run: `./scripts/setup_round50.sh`, then
 `./scripts/run_round50.sh 2,3 data/traces.jsonl` on available GPUs.
+While GPUs are busy: `./scripts/prepare_round50_cpu.sh` prepares downloads,
+data/tokenization and shared parent restores (~50 GiB extra cache); then run
+directly without repeating setup. Add `--skip-restores` for less disk use.
 Same command resumes; generation
 memory can be set with `--gpu-memory-utilization 0.65 --max-num-seqs 8`.
 This does not cap training memory; use free48GB GPUs for long-context training. Optional checkpoint cleanup:

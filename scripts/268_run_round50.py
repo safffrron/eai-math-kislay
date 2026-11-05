@@ -159,7 +159,7 @@ def run(args):
                 subprocess.run([sys.executable,'scripts/269_collect_round50.py'],check=True)
                 raise SystemExit('Failed: '+', '.join(failed)+'. Completed work retained; rerun same command.')
         py=sys.executable
-        for action in ('data','teacher'):
+        for action in ('data','teacher','inputs'):
             subprocess.run([py,'scripts/265_prepare_round50.py',action],check=True)
         subprocess.run([py,'scripts/266_teacher_round50.py','--freeze-contract'],check=True)
         options=['--gpu-memory-utilization',str(args.gpu_memory_utilization),'--max-num-seqs',str(args.max_num_seqs)]

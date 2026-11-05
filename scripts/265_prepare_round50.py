@@ -2,6 +2,7 @@
 """Freeze stronger-teacher training and new hard confirmation; no test-label training."""
 import argparse
 import json
+import os
 from pathlib import Path
 import random
 import re
@@ -146,7 +147,77 @@ def data():
              'Symbolic MATH allowed; exact normalized exclusions, not semantic/pretraining-clean certification.'))
 
 
+def input_cache():
+    """CPU-only teacher prompts plus student prompts/canonical token sequences.
+
+    Future teacher completion text cannot be tokenized until it is generated.
+    These cached inputs preserve the original prompt/answer math and IDs.
+    """
+    identity=dict(pool=f.sha(f.DATA/'pool.jsonl'),teacher_pin=f.sha(f.DATA/'teacher-revision.json'),
+        instruction=f.old.old.fingerprint(f.script('188_eval_week5_budget').INSTRUCTION),
+        tokenizer_files={str(p):dict(bytes=p.stat().st_size,mtime_ns=p.stat().st_mtime_ns)
+            for root in (f.TEACHER,f.old.SOURCE)
+            for p in sorted(root.iterdir()) if p.name in ('tokenizer.json','tokenizer_config.json','chat_template.jinja','config.json')})
+    path=f.DATA/'input-cache.json'
+    if path.exists():
+        saved=json.loads(path.read_text())
+        if saved['identity']!=identity:raise ValueError('Cached R50 inputs changed; inspect inputs before rebuilding')
+        return saved
+    from transformers import AutoTokenizer
+    from eaimath.frontier35 import single_sequence_ids
+    teacher=AutoTokenizer.from_pretrained(f.TEACHER,local_files_only=True)
+    student=AutoTokenizer.from_pretrained(f.old.SOURCE,local_files_only=True)
+    instruction=f.script('188_eval_week5_budget').INSTRUCTION
+    rows={}
+    for row in f.read_rows(f.DATA/'pool.jsonl'):
+        messages=[dict(role='user',content=instruction+'\n\nProblem:\n'+row['problem'])]
+        prompt=teacher.apply_chat_template(messages,tokenize=False,add_generation_prompt=True,enable_thinking=True)
+        if len(teacher.encode(prompt,add_special_tokens=False))>2768:
+            raise ValueError('Teacher prompt too long for30k output: '+row['example_id'])
+        ids=single_sequence_ids(student.apply_chat_template(messages,tokenize=True,
+            add_generation_prompt=True,enable_thinking=True))
+        if len(ids)>=8000:raise ValueError('Student prompt leaves no8k completion: '+row['example_id'])
+        canonical=ids+student.encode(row['solution']+'\n</think>\n\\boxed{'+row['answer']+'}',
+            add_special_tokens=False)+[student.eos_token_id]
+        rows[row['example_id']]=dict(teacher_prompt=prompt,student_prompt_ids=ids,canonical_ids=canonical)
+    saved=dict(identity=identity,rows=rows)
+    f.atomic_json(path,saved)
+    print(f'[R50 CPU] cached{len(rows)} teacher/student prompts and canonical sequences',flush=True)
+    return saved
+
+
+def cpu_prepare(skip_restores=False):
+    import fcntl
+    # Also protect direct Python invocation; the shell wrapper hides CUDA before
+    # importing torch/vLLM. No teacher.generate/train/evaluation is called here.
+    os.environ['CUDA_VISIBLE_DEVICES']=''
+    lockpath=Path('.work/r50/runner.lock');lockpath.parent.mkdir(parents=True,exist_ok=True)
+    with lockpath.open('a') as handle:
+        try:fcntl.flock(handle,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        except BlockingIOError:raise SystemExit('R50 already running; CPU preparation cannot change active inputs.')
+        print('[R50 CPU] GPU visibility disabled. Preparing without GPU allocation.',flush=True)
+        setup();data();prepare_teacher()
+        f.script('266_teacher_round50').freeze_contract(write=True)
+        input_cache()
+        restored=[]
+        if not skip_restores:
+            import torch
+            torch.set_num_threads(8)
+            print('[R50 CPU] preparing six shared BF16 parents (~50GiB extra disk, one at a time)',flush=True)
+            evaluation=f.evaluation_module()
+            for i,(name,path) in enumerate(f.PARENTS.items(),1):
+                print(f'[R50 CPU] parent{i}/{len(f.PARENTS)}: {name}',flush=True)
+                model,digest=evaluation.ready('parent_'+name,path)
+                restored.append(dict(name=name,path=str(model),package_sha256=digest))
+        f.atomic_json(Path('.work/r50/cpu-prepared.json'),dict(status='CPU_PREPARED',restores=restored,
+            data_sha=f.sha(f.DATA/'manifest.json'),input_sha=f.sha(f.DATA/'input-cache.json'),
+            note='Not GPU/runtime certification. Teacher outputs and new trained-model exports still require later processing.'))
+        print('[R50 CPU] COMPLETE. Later run ./scripts/run_round50.sh with free physical GPUs; cached work is reused.',flush=True)
+
+
 if __name__ == '__main__':
-    p = argparse.ArgumentParser(description=__doc__); p.add_argument('action', choices=('setup','data','teacher'))
+    p = argparse.ArgumentParser(description=__doc__); p.add_argument('action', choices=('setup','data','teacher','inputs','cpu'))
+    p.add_argument('--skip-restores',action='store_true',help='CPU prep without the ~50GiB BF16 cache')
     a = p.parse_args()
-    {'setup':setup,'data':data,'teacher':prepare_teacher}[a.action]()
+    if a.action=='cpu':cpu_prepare(a.skip_restores)
+    else:{'setup':setup,'data':data,'teacher':prepare_teacher,'inputs':input_cache}[a.action]()

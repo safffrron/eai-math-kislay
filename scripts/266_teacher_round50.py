@@ -28,7 +28,6 @@ def freeze_contract(write=False):
 
 
 def generate(args):
-    from transformers import AutoTokenizer
     from vllm import LLM, SamplingParams
     from eaimath.answers import extract_boxed, answers_match
     freeze_contract()
@@ -41,17 +40,13 @@ def generate(args):
             jobs.append((row,draw,path))
     if not jobs:
         print('[R50 teacher] all assigned responses cached.',flush=True); return
-    tokenizer = AutoTokenizer.from_pretrained(f.TEACHER,local_files_only=True)
-    instruction = f.script('188_eval_week5_budget').INSTRUCTION
+    inputs = f.script('265_prepare_round50').input_cache()['rows']
     llm = LLM(model=str(f.TEACHER),dtype='bfloat16',tensor_parallel_size=1,trust_remote_code=False,
         gpu_memory_utilization=args.gpu_memory_utilization,max_num_seqs=min(8,args.max_num_seqs),
         max_model_len=32768,seed=f.TRAIN_SEED)
     for start in range(0,len(jobs),8):
         batch=jobs[start:start+8]
-        prompts=[tokenizer.apply_chat_template([dict(role='user',content=instruction+'\n\nProblem:\n'+r['problem'])],
-            tokenize=False,add_generation_prompt=True,enable_thinking=True) for r,_,_ in batch]
-        if max(len(tokenizer.encode(p,add_special_tokens=False)) for p in prompts)>2768:
-            raise ValueError('Teacher prompt exceeds32768 context with30k output; explicit data change required')
+        prompts=[inputs[r['example_id']]['teacher_prompt'] for r,_,_ in batch]
         seeds=[f.TRAIN_SEED+int(f.old.old.fingerprint(r['example_id'])[:8],16)%1000000+d for r,d,_ in batch]
         params=[SamplingParams(temperature=1.,top_p=.95,top_k=20,presence_penalty=1.5,
             repetition_penalty=1.,max_tokens=30000,seed=s) for s in seeds]
@@ -72,9 +67,8 @@ def assemble():
             if f.sha(p)!=h:raise ValueError('Frozen distillation data changed')
         return
     from transformers import AutoTokenizer
-    from eaimath.frontier35 import single_sequence_ids
     tok=AutoTokenizer.from_pretrained(f.old.SOURCE,local_files_only=True)
-    instruction=f.script('188_eval_week5_budget').INSTRUCTION
+    inputs=f.script('265_prepare_round50').input_cache()['rows']
     rows=f.read_rows(f.DATA/'pool.jsonl'); teacher=[];canonical=[];rejected=[]
     for row in rows:
         paths=[f.DATA/'teacher-jobs'/(f.old.old.fingerprint(row['example_id'])+f'-{d}.json') for d in range(2)]
@@ -82,13 +76,9 @@ def assemble():
         chosen=f.choose_teacher([json.loads(p.read_text()) for p in paths])
         if chosen is None:
             rejected.append(row['example_id']);continue
-        prompt=single_sequence_ids(tok.apply_chat_template([dict(role='user',content=instruction+'\n\nProblem:\n'+row['problem'])],
-            tokenize=True,add_generation_prompt=True,enable_thinking=True))
-        bodies=[chosen['text'],row['solution']+'\n</think>\n\\boxed{'+row['answer']+'}']
-        encoded=[]
-        for body in bodies:
-            ids=prompt+tok.encode(body,add_special_tokens=False)+[tok.eos_token_id]
-            encoded.append(dict(example_id=row['example_id'],source=row['source'],ids=ids,prompt_length=len(prompt)))
+        cached=inputs[row['example_id']];prompt=cached['student_prompt_ids']
+        sequences=[prompt+tok.encode(chosen['text'],add_special_tokens=False)+[tok.eos_token_id],cached['canonical_ids']]
+        encoded=[dict(example_id=row['example_id'],source=row['source'],ids=ids,prompt_length=len(prompt)) for ids in sequences]
         # Keep every verified long response; the horizon arm intentionally may
         # not train its ending. No fake EOS is appended at the prefix boundary.
         if len(prompt)>=8000:raise ValueError('Training prompt leaves no8k completion')

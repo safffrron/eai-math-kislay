@@ -24,6 +24,7 @@ refer to them. A completed round is not a recommendation to rerun it.
 | Inspect implemented R48 scope / collect partial evidence | `./scripts/run_round48.sh --plan`; `python scripts/253_collect_round48.py` |
 | Run R49 precision/recovery / collect evidence | `./scripts/setup_round49.sh`; `./scripts/run_round49.sh 2,3 data/traces.jsonl`; `python scripts/262_collect_round49.py` |
 | Run R50 stronger-teacher distillation / collect evidence | `./scripts/setup_round50.sh`; `./scripts/run_round50.sh 2,3 data/traces.jsonl`; `python scripts/269_collect_round50.py` |
+| Prepare R50 while GPUs are busy | `./scripts/prepare_round50_cpu.sh` (shared BF16 cache ~50 GiB); optional `--skip-restores` |
 | Unit/CPU tests | `python -m pytest -q` |
 
 The inventory reads **tracked files only** without importing experiment code or

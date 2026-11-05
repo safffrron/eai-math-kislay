@@ -97,6 +97,43 @@ unchanged; wrong-answer excerpts and paired flips are exported for review.
 
 ## Run / resume on Pandu
 
+If the GPUs are busy, prepare the independent CPU work first:
+
+```bash
+cd ~/projects/eai-math-kislay
+conda activate eai
+git pull
+./scripts/prepare_round50_cpu.sh
+```
+
+This hides all GPUs, runs the tiny CPU setup, downloads the pinned teacher,
+freezes data/exclusions, caches teacher/student prompts and canonical token IDs,
+and restores the six unique compressed parents sequentially. Multiple learning
+arms and control evaluations then share each decoded parent instead of restoring
+it repeatedly. Completed files survive interruption; the same prep command
+resumes. It refuses to change inputs while the R50 runner is active.
+
+The optional BF16 cache costs about **50 GiB** additional disk. For lightweight
+download/data/token preparation only, use
+`./scripts/prepare_round50_cpu.sh --skip-restores`; model restoration will then
+remain in the GPU-run workflow. Shared copies are retained for later reuse;
+do not delete them during an active run.
+
+After CPU prep completes, start directly when GPUs become available:
+
+```bash
+unset CUDA_VISIBLE_DEVICES
+./scripts/run_round50.sh 2,3 data/traces.jsonl
+```
+
+No separate setup is needed after this preparation. The runner rechecks the
+small cached input identities, then starts teacher generation. Model loading
+and kernel compilation still happen at GPU startup. Teacher-completion
+tokenization and packaging newly trained models cannot happen in advance:
+they depend on GPU results. This is not a promise of continuous GPU occupancy.
+
+Alternatively, without CPU prewarming:
+
 ```bash
 cd ~/projects/eai-math-kislay
 conda activate eai
@@ -128,7 +165,9 @@ R48 QTIP B/C and HQQ6, retained uniform6, short2500 source, and R49 data/evidenc
 No R48 Hessian or old GPTQ build is required. New retained packages roughly30–40GB,
 teacher~19GB, optimizer snapshots severalGB, two workers' temporary restores up
 to~35GB plus data/logs: allow around100GB incremental headroom. Decoded copies
-are evicted after use; compressed candidates and evidence are not deleted.
+are evicted after use unless they are explicitly shared CPU-prepared parents;
+allow about150GB incremental headroom with that optional cache. Compressed
+candidates and evidence are not deleted.
 
 Return `runtime/evidence.json`, `failure-examples.json`, `final-evidence.txt`.
 They include teacher yield/lengths, actual training horizons, physical sizes,

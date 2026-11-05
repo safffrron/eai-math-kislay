@@ -123,3 +123,77 @@ def test_generation_selection_rejects_partial_and_size_overflow(monkeypatch):
     monkeypatch.setattr(f,'build_receipt',lambda n:dict(status='SIZE_PASS' if '128' in n else 'SIZE_REJECTED'))
     monkeypatch.setattr(f,'summary',lambda n,p:dict(n=32,correct=20,parse=1.))
     assert run.selected_checkpoint('a_canonical') is None
+
+
+def test_cpu_warmed_parent_shared_across_training_and_controls(tmp_path,monkeypatch):
+    parent=tmp_path/'parent';parent.mkdir();(parent/'model.safetensors').write_bytes(b'compressed')
+    monkeypatch.setattr(f,'ROOT',tmp_path/'r50');monkeypatch.setattr(f,'PARENTS',{'b_parent':parent})
+    calls=[]
+    def restore(source,dest):
+        calls.append(source);dest.mkdir();(dest/'model.safetensors').write_bytes(b'decoded')
+        return dict(reference_model_loaded=False)
+    monkeypatch.setattr(f.old,'restore',restore)
+    module=f.evaluation_module()
+    path,digest=module.ready('parent_b_parent',parent)
+    assert f.is_shared_restore(path)
+    for name in ('train_b_teacher30k','train_b_canonical','train_b_teacher8k','b_parent'):
+        assert module.ready(name,parent)==(path,digest)
+    assert len(calls)==1
+    # Normal training/evaluation eviction targets must not delete shared cache.
+    monkeypatch.setattr(f,'EVIDENCE',tmp_path/'evidence')
+    f.script('268_run_round50').evict('b_parent')
+    assert path.is_dir()
+    (parent/'model.safetensors').write_bytes(b'changed compressed parent')
+    with pytest.raises(ValueError,match='parent changed'):module.ready('train_b_teacher30k',parent)
+
+
+def test_without_prewarming_per_worker_cache_remains_bounded(tmp_path,monkeypatch):
+    parent=tmp_path/'parent';parent.mkdir();(parent/'model.safetensors').write_bytes(b'compressed')
+    monkeypatch.setattr(f,'ROOT',tmp_path/'r50');monkeypatch.setattr(f,'PARENTS',{'b_parent':parent})
+    def restore(source,dest):dest.mkdir();return {}
+    monkeypatch.setattr(f.old,'restore',restore)
+    path,_=f.evaluation_module().ready('train_b_canonical',parent)
+    assert path.name=='train_b_canonical' and not f.is_shared_restore(path)
+
+
+def test_input_cache_matches_original_tokenization_and_reuses(tmp_path,monkeypatch):
+    from transformers import AutoTokenizer
+    prepare=f.script('265_prepare_round50')
+    monkeypatch.setattr(f,'DATA',tmp_path/'data');monkeypatch.setattr(f,'TEACHER',tmp_path/'teacher')
+    monkeypatch.setattr(f.old,'SOURCE',tmp_path/'source')
+    for path in (f.TEACHER,f.old.SOURCE):
+        path.mkdir();(path/'tokenizer.json').write_text('{}')
+    rows=[dict(example_id='q',problem='What is two plus two?',solution='Add two and two.',answer='4',source='math')]
+    f.write_rows(f.DATA/'pool.jsonl',rows);f.atomic_json(f.DATA/'teacher-revision.json',dict(revision='pinned'))
+    class Tokenizer:
+        eos_token_id=7
+        def apply_chat_template(self,messages,tokenize,**kwargs):
+            text=messages[0]['content']+'<think>'
+            return self.encode(text) if tokenize else text
+        def encode(self,text,**kwargs):return [ord(c) for c in text]
+    tok=Tokenizer();monkeypatch.setattr(AutoTokenizer,'from_pretrained',lambda *a,**kw:tok)
+    cache=prepare.input_cache()
+    row=cache['rows']['q'];instruction=f.script('188_eval_week5_budget').INSTRUCTION
+    text=instruction+'\n\nProblem:\n'+rows[0]['problem']+'<think>'
+    assert row['teacher_prompt']==text and row['student_prompt_ids']==tok.encode(text)
+    assert row['canonical_ids']==tok.encode(text)+tok.encode('Add two and two.\n</think>\n\\boxed{4}')+[7]
+    def fail(*a,**kw):raise AssertionError('Completed input cache must not reload tokenizers')
+    monkeypatch.setattr(AutoTokenizer,'from_pretrained',fail)
+    assert prepare.input_cache()==cache
+
+
+def test_cpu_preparation_hides_gpus_and_never_launches_teacher(tmp_path,monkeypatch):
+    import os
+    from types import SimpleNamespace
+    prepare=f.script('265_prepare_round50');calls=[]
+    monkeypatch.chdir(tmp_path);monkeypatch.setattr(f,'DATA',tmp_path/'data')
+    f.atomic_json(f.DATA/'manifest.json',{});f.atomic_json(f.DATA/'input-cache.json',{})
+    monkeypatch.setenv('CUDA_VISIBLE_DEVICES','2,3')
+    for name in ('setup','data','prepare_teacher','input_cache'):
+        def record(n=name):
+            assert os.environ['CUDA_VISIBLE_DEVICES']=='';calls.append(n)
+        monkeypatch.setattr(prepare,name,record)
+    monkeypatch.setattr(f,'script',lambda name:SimpleNamespace(freeze_contract=lambda **kw:calls.append('freeze')))
+    prepare.cpu_prepare(skip_restores=True)
+    assert calls==['setup','data','prepare_teacher','freeze','input_cache']
+    assert json.loads(Path('.work/r50/cpu-prepared.json').read_text())['status']=='CPU_PREPARED'

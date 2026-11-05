@@ -64,11 +64,35 @@ def decode_entry(entry):
     return old.decode_entry(entry)
 
 
+def parent_cache_name(package_path):
+    source = Path(package_path).resolve()
+    return next(('parent_'+name for name,path in PARENTS.items() if path.resolve()==source), None)
+
+
+def is_shared_restore(path):
+    return Path(path).resolve() in {(ROOT/'restores'/('parent_'+n)).resolve() for n in PARENTS}
+
+
 def evaluation_module():
     module = script('251_eval_round48')
     module.f = SimpleNamespace(ROOT=ROOT, DATA=DATA, EVIDENCE=EVIDENCE, VERSION=VERSION,
         SEED=SEED, restore=old.restore, sha=sha, atomic_json=atomic_json,
         read_rows=read_rows, write_rows=write_rows)
+    original_ready = module.ready
+    def ready(name, package_path):
+        import fcntl
+        shared = parent_cache_name(package_path)
+        # Opt-in prewarming: ordinary runs retain their bounded per-worker
+        # behavior. Once warmed, all trajectories/control panels share one copy.
+        if shared is None or (name!=shared and not (ROOT/'restores'/shared/'r48-restore.json').exists()):
+            return original_ready(name, package_path)
+        lockpath = ROOT/'locks'/(shared+'.lock'); lockpath.parent.mkdir(parents=True,exist_ok=True)
+        with lockpath.open('a') as handle:
+            fcntl.flock(handle,fcntl.LOCK_EX)
+            result = original_ready(shared,package_path)
+        print('[R50] shared CPU-prepared parent ready: '+shared,flush=True)
+        return result
+    module.ready = ready
     return module
 
 

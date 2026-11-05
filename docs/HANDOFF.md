@@ -23,6 +23,13 @@ optimizer states and completed responses. First9B download~19GB, no core-stack
 upgrade. Keep R49out4, R48QTIP B/C,HQQ6, R44A/uniform6, source and R49 data.
 No R48Hessians required. User-owned output/ and tmp/ untouched.
 
+GPU-busy CPU prewarm: `./scripts/prepare_round50_cpu.sh` hides CUDA, runs setup,
+freezes/downloads data and teacher, caches prompt/canonical token IDs and six
+shared decoded parents (~50GiB extra; `--skip-restores` omits those). Later run50
+reuses them across trajectories/controls; training cleanup preserves shared
+copies. No experiment/sampling change. Teacher-output processing/new exports
+still depend on GPU results. Local tests do not establish full CUDA capacity.
+
 ## Historical R48→R49 handoff
 
 Updated **2 November2026**. [R48 reviewed](../experiments/rounds/r48_canonical_frontier/ANALYSIS.md):

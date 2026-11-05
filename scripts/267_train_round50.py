@@ -113,7 +113,8 @@ def train(name, device='cuda:0'):
     model=modules=parameters=optimizer=None;gc.collect()
     if device.startswith('cuda'):torch.cuda.empty_cache()
     # Own BF16 copy only; leave parent and optimizer state for reproducibility.
-    if model_path.is_dir() and not model_path.is_symlink() and (model_path/'r48-restore.json').exists():
+    if (not f.is_shared_restore(model_path) and model_path.is_dir() and not model_path.is_symlink()
+            and (model_path/'r48-restore.json').exists()):
         shutil.rmtree(model_path)
 
 
