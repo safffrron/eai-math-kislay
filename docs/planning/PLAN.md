@@ -1,5 +1,20 @@
 # Research plan — post-midterm
 
+## Final target — supersedes older A/B/C submission priorities
+
+User-relayed announcement (5 November 2026): final model deadline is
+**23 November 2026, 11:59 pm** (timezone not stated); **Track 1, 10% and 20% only**.
+Evaluation is on an **HMMT-level dataset, not necessarily HMMT**.
+
+For the next round, concentrate on A/B hard-reasoning gains and transfer across
+contest sources. Use separate development/untouched confirmation questions;
+retain main/GSM as regression checks rather than the primary selection target.
+No further C submission sweep or Track 2 kernel work; use C only for a specific
+teacher/control hypothesis that benefits A/B. Keep working fallbacks and budget
+the last few days for physical-size/offline/evaluator checks, not a last-minute
+unverified candidate. Exact next-round arms depend on R50 evidence. Do not alter
+the frozen R50 protocol mid-run or treat these requirements as experimental results.
+
 ## Current: R50 stronger teacher — built, unmeasured,5 November2026
 
 [R50 executable contract](../../experiments/rounds/r50_stronger_teacher/ROUND.md).

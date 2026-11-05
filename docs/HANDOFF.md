@@ -1,5 +1,23 @@
 # Current handoff — after midterm
 
+## Final-checkpoint requirements — user-relayed announcement, 5 November 2026
+
+- Deadline: **23 November 2026, 11:59 pm**. The quoted announcement does not
+  specify a timezone; do not silently assign one.
+- **Track 1 only; both 10% (A) and 20% (B) targets.** No final C/40% or Track 2
+  submission work is required under this announcement.
+- Evaluation: **HMMT-level difficulty, not necessarily HMMT itself**. Prioritize
+  transferable contest reasoning, not optimization for a particular public test.
+
+Apply this to the next round: A/B receive the experimental budget; C is useful
+only when it answers a specific A/B teacher/control question. Hard contest
+development and untouched confirmation should drive promotion; main/GSM remain
+regression diagnostics, not substitutes for contest performance. Keep the
+working A parent and B frontier as fallbacks. Reserve time before the deadline
+for exact size checks, offline restore and official-evaluator verification.
+This planning update does not change R50's frozen recipes, selection rules or
+running jobs, and does not modify submitted releases.
+
 ## Current: 5 November2026, R49 reviewed / R50 built
 
 [R49 analysis](../experiments/rounds/r49_precision_recovery/ANALYSIS.md): complete,

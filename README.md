@@ -6,6 +6,11 @@ releases live in [CS6013](https://github.com/safffrron/CS6013).
 
 ## Current state
 
+Final checkpoint: **Track 1, 10% and 20% only**, due **23 November 2026,
+11:59 pm** (timezone not stated in the announcement). Evaluation is HMMT-level,
+not necessarily HMMT. [Next-round priorities](docs/planning/PLAN.md) focus on A/B
+contest reasoning; the existing R50 protocol is unchanged.
+
 Research is reviewed through **Round49**: QTIP output4 is a useful B challenger;
 C retains complementary winners and cold A still fails.
 [Round50](experiments/rounds/r50_stronger_teacher/ROUND.md) is built, unmeasured:
