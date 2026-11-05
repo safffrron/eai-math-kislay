@@ -10,9 +10,13 @@
   transferable contest reasoning, not optimization for a particular public test.
 
 Apply this to the next round: A/B receive the experimental budget; C is useful
-only when it answers a specific A/B teacher/control question. Hard contest
-development and untouched confirmation should drive promotion; main/GSM remain
-regression diagnostics, not substitutes for contest performance. Keep the
+only when it answers a specific A/B teacher/control question. User explicitly
+wants **HMMT accuracy to drive evaluation/selection from the next round**:
+an explicit HMMT development panel (not mixed AIME/HMMT contest63), with disjoint
+hard-contest confirmation for finalists. Main/GSM become optional finalist
+regression checks, not routine per-arm suites or a weighted promotion metric.
+Use matched seeds, mean single-attempt accuracy and training-overlap audits;
+do not call historically inspected questions untouched. Keep the
 working A parent and B frontier as fallbacks. Reserve time before the deadline
 for exact size checks, offline restore and official-evaluator verification.
 This planning update does not change R50's frozen recipes, selection rules or

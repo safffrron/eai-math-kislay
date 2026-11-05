@@ -7,8 +7,26 @@ User-relayed announcement (5 November 2026): final model deadline is
 Evaluation is on an **HMMT-level dataset, not necessarily HMMT**.
 
 For the next round, concentrate on A/B hard-reasoning gains and transfer across
-contest sources. Use separate development/untouched confirmation questions;
-retain main/GSM as regression checks rather than the primary selection target.
+contest sources. **User decision: HMMT is the primary evaluation and selection
+metric**, not the old main/GSM-weighted composite. The existing contest63 panel
+mixes AIME and HMMT; do not label its aggregate as HMMT accuracy.
+
+- Build an explicit HMMT development panel across available editions, auditing
+  prior exposure and training overlap before freezing membership. Historical
+  inspected questions are development evidence, not a new untouched holdout.
+- Evaluate all eligible A/B contenders on that panel; confirm finalists on
+  disjoint hard-contest questions to check transfer beyond repeatedly inspected
+  HMMT. The final dataset is not promised to be HMMT itself.
+- Rank by accuracy with matched sampling and question IDs. Repeat finalist
+  seeds to assess sampling noise; report mean single-attempt accuracy, not
+  best-of-N/voting. Repeated seeds do not create new independent questions.
+- Inspect wrong answers, truncation and parsing separately. Keep optional
+  main/GSM regression checks for finalists only, not full suites for every arm
+  or a promotion criterion that overrides the hard-reasoning objective.
+- Keep evaluation questions/solutions out of calibration, distillation and
+  training; use separate hard training sources. Freeze next-round panels and
+  selection rules before seeing candidate results.
+
 No further C submission sweep or Track 2 kernel work; use C only for a specific
 teacher/control hypothesis that benefits A/B. Keep working fallbacks and budget
 the last few days for physical-size/offline/evaluator checks, not a last-minute
