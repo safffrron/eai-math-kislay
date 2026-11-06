@@ -32,7 +32,7 @@ def smoke():
             unk_token='0',bos_token='1',eos_token='2',pad_token='0');tok.save_pretrained(root/'source')
         ids=torch.tensor([1,3,4,5,2,7,9,8,6,2]);positions=torch.arange(2,len(ids)-1)
         assets=f.old.old.old.assets_from(root/'source')
-        for method in ('centroids','residual','trellis','additive'):
+        for method in ('centroids','residual','trellis','additive','affine'):
             payload=dict(entries={},aliases={'lm_head.weight':'model.language_model.embed_tokens.weight'})
             for key,value in original.state_dict().items():
                 role=f.old.old.old.tensor_role(key)
@@ -61,6 +61,9 @@ def smoke():
                         entry=dict(kind='r51_aqlm',shape=[m,n],group=16,
                             codes=torch.randint(0,256,(m,n//16,3),dtype=torch.uint8),
                             codebooks=(torch.randn(3,256,16)*.01).bfloat16(),scales=torch.ones(m).bfloat16())
+                    elif method=='affine':
+                        from eaimath.block51 import affine_linear
+                        entry=affine_linear(original.get_submodule(key.removesuffix('.weight')),bits=3).entry()
                 payload['entries'][key]=entry
             parent=root/(method+'-parent');base=root/(method+'-base')
             write_container(payload,assets,parent,target=20,candidate='smoke',effort='fast')
@@ -116,9 +119,39 @@ def smoke():
             assert saved['step']==2 and saved['direct_labels']==2*(len(ids)-3)
             trainer.train('b_smoke','cpu')  # completed exports are reused
             print('[R51 native] actual trainer state/publication/reuse PASS',flush=True)
+            spec=dict(f.TRAJECTORIES['b_smoke'],method='pv',lr=1e-4)
+            f.TRAJECTORIES['b_pvsmoke']=spec
+            f.ARMS.update({f'b_pvsmoke_s{s}':dict(spec,trajectory='b_pvsmoke',step=s) for s in f.STEPS})
+            f.atomic_json(f.DATA/'parents.json',dict(b_parent=dict(path=str(root/'additive-parent'),
+                sha256=f.sha(root/'additive-parent'/'model.safetensors'))))
+            trainer.train('b_pvsmoke','cpu')
+            assert f.build_receipt('b_pvsmoke_s2')['training']['discrete_updates']==400
+            assert not (f.ROOT/'learning/b_pvsmoke/resume.pt').exists()
+            trainer.train('b_pvsmoke','cpu')
+            print('[R51 native] actual200-projection PV trainer/exports/completed cache retirement PASS',flush=True)
         finally:
             for k,value in prior.items():setattr(f,k,value)
-    print('R51 native smoke PASS: dense frozen-head CE,200 projections,additive/LUT gradients,nested residuals,protected dynamics,offline export. '
+        # Actual native four-layer window, includes GDN and full attention,
+        # small BF16 parameters, export, resume from a completed window.
+        from eaimath.week5_container import read_container
+        from eaimath.model import load_model
+        builder=f.script('278_build_round51_blocks')
+        row=dict(ids=ids.tolist(),prompt_length=3)
+        for band,method in (('a','centroids'),('b','affine')):
+            student=load_model(str(root/(method+'-base')),device='cpu',multimodal=True).eval().requires_grad_(False)
+            teacher=copy.deepcopy(original).eval().requires_grad_(False)
+            for model in (student,teacher):model.model.language_model.set_attn_implementation('sdpa')
+            payload,_,_=read_container(root/(method+'-parent'),workers=1)
+            spec=dict(f.BUILDS[band+'_block4'],epochs=1)
+            path=root/(band+'-blocks');path.mkdir()
+            r=builder.fit_window(student,teacher,payload['entries'],[row],[row],0,4,spec,path,'cpu')
+            assert r['report']['trained_full_weight_parameters']>0 and r['report']['compressed_projections']==25
+            assert r['report']['protected_tensors']>0
+            for n,e in r['entries'].items():assert torch.equal(student.get_parameter(n),f.decode_entry(e)),n
+            r2=builder.fit_window(student,teacher,payload['entries'],[row],[row],0,4,spec,path,'cpu')
+            assert r2['report']==r['report']
+            print('[R51 native] '+band+' full four-layer Block-AP/export/reuse PASS',flush=True)
+    print('R51 native smoke PASS: dense CE,200-projection PV,affine/additive/LUT gradients,full native block QAT,protected dynamics,offline export. '
           'Tiny CPU model; NOT full4B CUDA/30k capacity certification.',flush=True)
 
 

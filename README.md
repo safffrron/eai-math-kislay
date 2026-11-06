@@ -13,9 +13,9 @@ HMMT-driven selection and separate hard-contest confirmation. The existing R50
 protocol is unchanged.
 
 [Round51](experiments/rounds/r51_dense_contest/ROUND.md) is built alongside R50:
-A/B-only dense hard-math distillation, learned trellis tables, upstream AQLM
-calibration plus codebook training, and HMMT-driven
-selection. Prepare with `./scripts/setup_round51.sh` and
+A/B-only dense hard-math distillation, learned trellis tables, upstream AQLM/PV,
+full-block QAT and HMMT-driven selection:18 trajectories/42 new candidates.
+Prepare with `./scripts/setup_round51.sh` and
 `./scripts/prepare_round51_cpu.sh`; run later with `./scripts/run_round51.sh 2,3`.
 No R51 accuracy/CUDA-capacity claim yet; review R50 before choosing a rebase.
 

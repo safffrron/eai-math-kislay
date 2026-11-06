@@ -19,6 +19,8 @@ REPOS=('nvidia/OpenMathReasoning','martheballon/Omni-MATH-2',
 def setup():
     from eaimath.additive51 import upstream,smoke
     upstream(install=True);smoke()
+    from eaimath import block51,pv51
+    block51.upstream(install=True);block51.smoke();pv51.smoke()
     f.old.old.old.resolve_safetensor_files(f.SOURCE)
     for name,path in f.parents().items():
         if not (path/'model.safetensors').is_file():raise FileNotFoundError(str(path/'model.safetensors'))
@@ -31,6 +33,7 @@ def bind_parents(a=None,b=None):
     path=f.DATA/'parents.json'
     if path.exists() and a is None and b is None:return
     if (any((f.ROOT/'learning').glob('*/contract.json')) or any((f.ROOT/'additive').glob('*/contract.json'))
+            or any((f.ROOT/'blocks').glob('*/contract.json'))
             or any((f.EVIDENCE).glob('*_s*/contract.json'))):
         raise ValueError('R51 already started: cannot rebase a frozen experiment')
     values=f.parents().copy()

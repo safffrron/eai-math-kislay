@@ -36,13 +36,14 @@ parameters: norms, convolution and small recurrent/gating parameters already
 stored in BF16. FP32 masters avoid rounding every small optimizer update away;
 forward/export remain BF16. Embeddings/output head remain frozen.
 
-## Ten full trajectories, twenty-two new physical candidates
+## Eighteen full trajectories, forty-two new physical candidates
 
 Each sees the **same1536 distinct training examples once**, same order and
 384optimizer updates×4examples. Export at128 and384; neither teacher-KL nor
-validation CE vetoes generation. The two retained parents and the two new
-pre-training AQLM packages are also evaluated. Twenty learned snapshots plus
-two AQLM PTQ starts =22 new candidates, not22 independent training runs.
+validation CE vetoes generation. The two retained parents, two new AQLM starts
+and four block-trained starts are also evaluated. Thirty-six learned snapshots
+plus six starts =42 new candidates, not42 independent training runs. The block
+starts receive additional reconstruction training specified below.
 
 | Arm | Learned representation | Direct labels | Maximum prefix |
 |---|---|---|---:|
@@ -56,6 +57,14 @@ two AQLM PTQ starts =22 new candidates, not22 independent training runs.
 | b_trellis30k | Full state LUT + SU/SV, fixed paths |All|30,720|
 | a_aqlm_dense30k | New upstream AQLM representation, then learn books/scales |All|30,720|
 | b_aqlm_dense30k | New upstream AQLM representation, then learn books/scales |All|30,720|
+| a_aqlm_dense8k | Same A additive model, matched fixed-code PV control |All|8,192|
+| b_aqlm_dense8k | Same B additive model, matched fixed-code PV control |All|8,192|
+| a_pv8k | Author PV optimizer, full latent weights + integer codes + books/scales |All|8,192|
+| b_pv8k | Same, B additive budget |All|8,192|
+| a_block1_dense30k | All32 layers scalar-tree Block-AP, then centroid/residual CE |All|30,720|
+| a_block4_dense30k | Same with4-layer GDN/attention reconstruction windows |All|30,720|
+| b_block1_dense30k | EfficientQAT affine core, all32 layers Block-AP, then QP |All|30,720|
+| b_block4_dense30k | Same with4-layer windows |All|30,720|
 
 ### New representation branch: actual AQLM numerical core
 
@@ -80,12 +89,72 @@ BF16 activation MSE and changed code counts. This is bounded calibration,
 not evidence of convergence or of AQLM's best achievable accuracy.
 
 Then train codebooks/scales end-to-end with dense CE, LR1e-4; integer codes
-stay fixed during this phase. **This is not PV-Tuning**: no global master-weight
-discrete-update mechanism is claimed. The portable decoder needs no AQLM
+stay fixed during those control trajectories. The separate `a_pv8k/b_pv8k`
+trajectories use the author's global master-weight/discrete-update optimizer.
+The portable decoder needs no AQLM
 installation or network and charges every codebook. Run full HMMT63 both
 before and after learning; zero initial accuracy does not suppress recovery.
 An oversize PTQ parent produces explicit PARENT_SIZE_REJECTED descendants;
 it is not trained/evaluated as an eligible A/B model.
+
+### Global PV-Tuning, not another local proposal test
+
+`pv51.py` calls the pinned AQLM repository's **StraightThroughAdamW**, with
+full-model completion-CE gradients on all200 projection weight matrices.
+It updates codebooks/scales, FP32 latent full weights, and integer code choices
+by author L2 beam search after the global gradient step. Beam2, at most1% of
+vector groups eligible per step, delta-decay0, LR1e-4. This limit bounds each
+update; it does not freeze a fixed1% subset of weights. Code selection order
+is seeded and saved, unlike the upstream default `Random(None)`.
+
+All200 physical BF16 matrices are refreshed after every step from the exact
+portable decoder. FP32 latent masters and their Adam moments live on CPU;
+Qwen forward/backward, codebook gradients and per-projection beam run on GPU.
+This is the author numerical optimizer with a native BF16 representation adapter,
+not the paper's model/data/training-scale reproduction. Global PV8k versus
+fixed-code AQLM8k uses the same source/data/LR/context; clipping and optimization
+geometry necessarily differ with parameterization. Record actual changed codes,
+not merely a claim that the path supports code changes. HMMT still gets32k.
+
+Only one PV worker runs at a time to avoid doubling the large host-memory and
+optimizer-file footprint; another GPU can run non-PV work. Budget approximately
+60–90GiB host RAM for a PV worker (not a CUDA-capacity certification). A completed
+PV trajectory removes its own large optimizer cache only after both compressed
+exports exist. Interrupted trajectories retain their resumable state.
+
+### Full Block-AP and four-layer reconstruction
+
+All32 native decoder layers/all200 compressed projections receive full latent
+weight training, not a few rotated layers or centroid-only fitting. One-layer
+and nonoverlapping four-layer windows compare local reconstruction with joint
+GDN/attention-boundary reconstruction. Each window uses64 training examples,
+2048-token real prefixes,4 passes/256 updates. Eight separate validation examples
+are diagnostic only. Student inputs come through the already-quantized/trained
+prefix; targets and native masks/rotary arguments come from the frozen R14 source.
+The four-layer objective measures every boundary, with the last weighted twice.
+
+For **B**, use the actual [EfficientQAT quantizer](https://github.com/OpenGVLab/EfficientQAT)
+at `39f37f3b6053681c9b1cd4c9dcaf692d8999459e`: uniform affine3-bit MLP/GDN,
+4-bit attention, group128, initialization from source full-precision weights.
+Train every latent weight plus scales/zero-points and small native block parameters.
+FP32 masters; BF16 scale storage is simulated; codes/scales/zero-points are charged.
+Weight LR1e-5, quantizer/protected LR1e-4. E2E stage freezes codes and trains
+scale/zero-point parameters with dense CE, LR1e-5. This is a Qwen adaptation,
+not an official full-pipeline reproduction (different data, budget and window
+objective; the paper's E2E stage focuses on step sizes).
+
+For **A**, open full latent weights beneath the existing learned ternary/binary
+centroid tree and preserve its nested BF16 residual boundaries. Train centroids,
+residuals and protected block parameters as well; weight LR2e-5, other LR1e-4.
+This is **Block-AP-inspired ternary-tree QAT**, not author EfficientQAT, which
+does not support that exact representation. Dense E2E then uses the existing
+centroid/residual updater. No 2-bit oversize control is mislabeled A.
+
+Save completed window entries and an active-window optimizer every16 updates;
+resume reapplies completed windows before collecting the next student prefix.
+No giant persistent activation cache. Record window losses, validation,
+full-weight parameter counts and changed packed-code bytes. Both the block-only
+start and both dense-trained snapshots receive size-gated HMMT generation.
 
 Long arms use8k for updates1–32,16k for33–96,30k for97–384. Sparse/dense long
 arms have identical prefixes, order and schedules; only supervised positions
@@ -169,8 +238,8 @@ git pull
 ./scripts/prepare_round51_cpu.sh
 ```
 
-Setup fetches the pinned AQLM source (Apache2); it does not install a different
-Torch/CUDA stack. The actual upstream tiny quantizer and all four native
+Setup fetches pinned AQLM and EfficientQAT source; it does not install a different
+Torch/CUDA stack. The actual upstream tiny quantizer/optimizer and all five native
 representation training/export paths are exercised before marking setup done.
 Optional: `./scripts/prepare_round51_cpu.sh --prewarm` also decodes two shared
 parents (~17GiB). Default prep avoids this extra disk cost. No teacher download
@@ -222,22 +291,25 @@ paired regressions/improvements and raw failure paths/excerpts.
 Multi-day intended; no measured full-model time estimate yet. Worker logs
 estimate training ETA from completed updates and warn the context curriculum
 can slow later steps. Heartbeat20min, updates every16steps; no noisy per-second
-round progress. With22 packages, resumable additive projection files, per-worker
-decoded copies, optimizer states, temporary publication and generations, plan
-roughly **80–110GiB incremental working space** with two workers.
+round progress. With42 packages, resumable additive/window files, per-worker
+decoded copies, a large active PV optimizer, temporary publication and generations,
+plan roughly **140–200GiB incremental working space** with two workers.
 Optional prewarm adds~17GiB. Exact use is measured
 on Pandu, not guaranteed by this planning range. Worker-owned decoded copies
 are removed after use; compressed parents/evidence/submissions are never deleted.
 
 Local tests cover dense-CE/reference gradients, circular path compatibility,
 Hadamard adjoints, exact parent preservation, native24GDN+8attention backward,
-protected masters, additive gradients/full-XTX capture, pinned upstream beam
-code changes, offline BF16 export/reload and the actual trainer's state/
-publication/reuse path. They do not establish full4B30k CUDA memory capacity.
-Local validation6Nov:605repository tests passed,7dependency-dependent skips;
-pinned upstream AQLM tiny fit/beam and all four native export/backward paths
-passed. Local smoke uses Torch2.8/Transformers5.14.1 on CPU; Pandu's existing
+protected masters, additive gradients/full-XTX capture, pinned upstream beam/PV
+code changes, all-weight native four-layer reconstruction, offline BF16
+export/reload and the actual trainer's state/publication/reuse path.
+They do not establish full4B30k CUDA memory capacity.
+Local smoke uses Torch2.8/Transformers5.14.1 on CPU; Pandu's existing
 Torch2.10 CUDA stack is unchanged and setup reruns these small native checks.
+Expansion validation6Nov:609repository tests passed,7skipped in the isolated
+Transformers5.14.1 development runtime. Separate actual author PV resume/code
+change test, all200-projection native PV trainer, five representation exports
+and both A/B four-layer Block-AP tests passed. No full4B CUDA run has been made.
 
 If dense succeeds but sparse fails, retain the data/supervision mechanism. If
 LUT wins, deepen that learned representation; if joint A wins, inspect recurrent

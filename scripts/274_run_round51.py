@@ -34,15 +34,20 @@ def worker(args):
         decision(name,'CONFIRMED');evict(name);return
     if name.endswith('_parent'):
         subprocess.run(eval_command(name,'hmmt_dev',args),check=True);decision(name,'SCREENED');evict(name);return
+    if name in f.BUILDS:
+        builder='277_build_round51_aqlm.py' if f.BUILDS[name]['method']=='upstream_aqlm' else '278_build_round51_blocks.py'
+        subprocess.run([sys.executable,'scripts/'+builder,name],check=True)
+        build=f.build_receipt(name)
+        if build['status']!='SIZE_PASS':decision(name,'SIZE_REJECTED');return
+        subprocess.run(eval_command(name,'hmmt_dev',args),check=True);decision(name,'SCREENED');evict(name);return
     source=f.TRAJECTORIES[name]['parent']
     if source in f.BUILDS:
-        subprocess.run([sys.executable,'scripts/277_build_round51_aqlm.py',source],check=True)
         build=f.build_receipt(source)
+        if build is None:raise RuntimeError('Missing dependency build: '+source)
         if build['status']!='SIZE_PASS':
             decision(source,'SIZE_REJECTED')
             for step in f.STEPS:decision(f'{name}_s{step}','PARENT_SIZE_REJECTED',parent=source)
             return
-        subprocess.run(eval_command(source,'hmmt_dev',args),check=True);decision(source,'SCREENED');evict(source)
     subprocess.run([sys.executable,'scripts/272_train_round51.py',name],check=True)
     for step in f.STEPS:
         candidate=f'{name}_s{step}';build=f.build_receipt(candidate)
@@ -72,7 +77,11 @@ def nominate():
     selected=list(f.parents())
     for band,rows in ranking.items():
         rows.sort(key=lambda r:(-r['correct'],r['bytes'],r['step'],r['name']))
-        selected += [r['name'] for r in rows[:2]]
+        # The same AQLM start belongs to both fixed-code and PV trajectories;
+        # do not confirm it twice if both select their unchanged parent.
+        for r in rows:
+            if r['name'] not in selected:selected.append(r['name'])
+            if sum(n.startswith(band+'_') and not n.endswith('_parent') for n in selected)==2:break
     result=dict(selected=selected,ranking=ranking,
         rule='HMMT dev63 seed5101 correct count only, then bytes/earlier step/name. Top2 distinct trajectories per band +parents. '
              'Two further dev seeds report mean single-attempt accuracy; Nov30/transfer128 select nothing.')
@@ -82,7 +91,8 @@ def nominate():
 def run(args):
     if args.plan:
         for name,spec in f.TRAJECTORIES.items():print(name,spec,'exports',f.STEPS)
-        print('10 trajectories /20 learned packages +2 new AQLM PTQ starts;2 retained parents;HMMT63 drives selection;top2/band +parents confirmation.')
+        print(f'{len(f.TRAJECTORIES)} trajectories /{len(f.ARMS)} learned packages +{len(f.BUILDS)} learned/PTQ starts; '
+            '2 retained parents;HMMT63 drives selection;top2/band +parents confirmation. PV jobs serialized for host RAM.')
         return
     gpus=args.gpus.split(',')
     if not all(g.isdigit() for g in gpus) or len(set(gpus))!=len(gpus):raise ValueError('Use distinct physical GPU IDs')
@@ -114,7 +124,12 @@ def run(args):
             while queue or active:
                 for gpu in gpus:
                     if gpu in active or not queue or failed:continue
-                    key,command=queue.pop(0);log=logs/(key+'.log');handle=log.open('a')
+                    # PV uses ~60-90GB host RAM and a large resumable optimizer.
+                    # Run at most one at once; other GPUs can run non-PV jobs.
+                    pv_active=any(v[2].endswith('_pv8k') for v in active.values())
+                    ready=next((i for i,(key,_) in enumerate(queue) if not (pv_active and key.endswith('_pv8k'))),None)
+                    if ready is None:continue
+                    key,command=queue.pop(ready);log=logs/(key+'.log');handle=log.open('a')
                     handle.write('\nR51 invocation '+time.ctime()+'\n');handle.flush()
                     env=os.environ.copy();env.update(CUDA_VISIBLE_DEVICES=gpu,CUDA_DEVICE_ORDER='PCI_BUS_ID',
                         PYTORCH_ALLOC_CONF='expandable_segments:True',OMP_NUM_THREADS='8',MKL_NUM_THREADS='8',PYTHONUNBUFFERED='1')
@@ -137,16 +152,22 @@ def run(args):
             if failed:raise RuntimeError('Failed '+', '.join(failed)+'. Completed workers retained; rerun same command. No later phase launched.')
         base=[sys.executable,__file__,'--gpu-memory-utilization',str(args.gpu_memory_utilization),
             '--max-num-seqs',str(args.max_num_seqs)]
-        print('R51 PHASE1/2: HMMT controls and ten independent learning/evaluation paths',flush=True)
+        print('R51 PHASE1/3: controls, new full-model representations and independent retained-parent learning',flush=True)
         diagnostic=eval_command('source4b','hmmt_dev',args)+['--model',str(f.SOURCE)]
         # Dense core is scheduled early; if limited by time we get substantive
         # contenders before completing the whole ablation matrix.
-        order=('a_dense30k','b_dense30k','a_aqlm_dense30k','b_aqlm_dense30k','b_trellis30k','a_joint30k',
-               'a_dense8k','b_dense8k','a_sparse30k','b_sparse30k')
+        order=('a_dense30k','b_dense30k','a_aqlm','b_aqlm','a_block1','b_block1','a_block4','b_block4',
+               'b_trellis30k','a_joint30k','a_dense8k','b_dense8k','a_sparse30k','b_sparse30k')
         # No global CPU/parent-evaluation barrier: a free GPU takes the next job
         # while the other device may still be evaluating a control.
         parallel([(n,base+['--worker',n]) for n in f.parents()]+[('source4b_hmmt',diagnostic)]+
                  [(n,base+['--worker',n]) for n in order])
+        print('R51 PHASE2/3: global PV/discrete learning and matched dense quantization-parameter training',flush=True)
+        descendants=('a_pv8k','b_pv8k','a_aqlm_dense30k','b_aqlm_dense30k',
+            'a_block1_dense30k','b_block1_dense30k','a_block4_dense30k','b_block4_dense30k',
+            'a_aqlm_dense8k','b_aqlm_dense8k')
+        if set(order+descendants)!=set(f.TRAJECTORIES)|set(f.BUILDS):raise ValueError('Unscheduled R51 experiment')
+        parallel([(n,base+['--worker',n]) for n in descendants])
         print('R51 PHASE3: frozen nominees, repeated HMMT seeds and hard transfer',flush=True)
         nomination=nominate()
         parallel([('confirm_'+n,base+['--worker',n,'--confirm']) for n in nomination['selected']])

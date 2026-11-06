@@ -28,6 +28,16 @@ BUILDS={b+'_aqlm':dict(parent=b+'_parent',method='upstream_aqlm',body_books=body
 for b in 'ab':
     TRAJECTORIES[b+'_aqlm_dense30k']=dict(parent=b+'_aqlm',method='additive',context=30720,
         sparse=False,protected=False,lr=1e-4)
+    TRAJECTORIES[b+'_aqlm_dense8k']=dict(TRAJECTORIES[b+'_aqlm_dense30k'],context=8192)
+    TRAJECTORIES[b+'_pv8k']=dict(TRAJECTORIES[b+'_aqlm_dense8k'],method='pv',lr=1e-4)
+    for window in (1,4):
+        source=f'{b}_block{window}'
+        BUILDS[source]=dict(parent=b+'_parent',method='block_qat',window=window,
+            train_examples=64,validation_examples=8,context=2048,epochs=4,
+            weight_lr=2e-5 if b=='a' else 1e-5,quantizer_lr=1e-4,group=128,
+            numerical_core='native_centroid_tree' if b=='a' else 'efficientqat_affine')
+        TRAJECTORIES[source+'_dense30k']=dict(parent=source,method='centroids' if b=='a' else 'affine',
+            context=30720,sparse=False,protected=False,lr=5e-6 if b=='a' else 1e-5)
 ARMS={f'{name}_s{step}':dict(spec,trajectory=name,step=step) for name,spec in TRAJECTORIES.items() for step in STEPS}
 PANELS=('hmmt_dev','hmmt_nov','transfer')
 
@@ -42,6 +52,9 @@ def package(name):
 
 
 def decode_entry(entry):
+    if entry['kind']=='r51_affine':
+        from .block51 import affine_decode
+        return affine_decode(entry)
     if entry['kind']=='r51_aqlm':
         from .additive51 import decode
         return decode(entry)
@@ -58,6 +71,9 @@ def restore(source,destination):
     original=legacy.decode_entry
     # Capture fallback before replacing: old.decode_entry calls this module too.
     def extended(e):
+        if e['kind']=='r51_affine':
+            from .block51 import affine_decode
+            return affine_decode(e)
         if e['kind']=='r51_aqlm':
             from .additive51 import decode
             return decode(e)
@@ -119,6 +135,10 @@ def install(model,spec,payload):
                         wrapped.left.copy_(original['left']);wrapped.right.copy_(original['right'])
             elif spec['method']=='trellis':wrapped=trellis_linear(layer,entries[name+'.weight'])
             elif spec['method']=='additive':wrapped=additive_linear(layer,entries[name+'.weight'])
+            elif spec['method']=='affine':
+                from .block51 import affine_linear
+                e=entries[name+'.weight']
+                wrapped=affine_linear(layer,bits=e['bits'],group=e['group'],entry=e,full=False)
             else:wrapped=old.adaptive_entry_linear(layer,entries[name+'.weight'])
             set_module(model,name,wrapped);modules[name]=wrapped
     if len(modules)!=200:raise ValueError(f'Expected200 native projections, found{len(modules)}')
@@ -194,7 +214,7 @@ def summary(name,panel,seed=SEEDS[0]):
 
 def code_identity():
     import importlib.metadata as md
-    paths=[Path(__file__),Path('src/eaimath/learning51.py'),Path('src/eaimath/additive51.py'),*sorted(Path('scripts').glob('*round51*.py'))]
+    paths=[Path(__file__),*[Path('src/eaimath')/(n+'51.py') for n in ('learning','additive','pv','block')],*sorted(Path('scripts').glob('*round51*.py'))]
     return dict(files={str(p):sha(p) for p in paths},versions={k:md.version(k) for k in ('torch','transformers','vllm')})
 
 

@@ -2,16 +2,18 @@
 
 ## Built next: R51 dense contest learning — 6 November2026
 
-[Executable scope](../../experiments/rounds/r51_dense_contest/ROUND.md):10 A/B
-trajectories,20 early/late exports +2 AQLM PTQ starts; stronger offline teacher solutions and
+[Executable scope](../../experiments/rounds/r51_dense_contest/ROUND.md):18 A/B
+trajectories,36 early/late exports +6 AQLM/block starts; stronger offline teacher solutions and
 dense direct labels, matched sparse and8k controls, A protected-state recovery,
 B full expanded trellis tables/SU/SV, actual upstream additive quantization
-followed by dense codebook/scale training in A/B. Pure HMMT selection, repeated-seed means,
+followed by dense codebook/scale training in A/B. Added actual global PV with
+fixed-code8k controls and full32-layer Block-AP→E2E (1/4-layer windows).
+Pure HMMT selection, repeated-seed means,
 separate Nov/Omni confirmation. No claim of improvement before measured runs.
 R50 remains frozen/running. Prepare R51 on CPU now; bind a reviewed R50 parent
 before first GPU work if justified. Do not silently change an active contract.
 This implements data/label-density and learned-representation directions from
-the literature audit; official HYB, YAQA and PV-Tuning remain open, not exhausted.
+the literature audit; official HYB, YAQA and other unported families remain open.
 The AQLM native adapter is built, unmeasured; see the scope/remaining-method
 [matrix](../research/R51-COVERAGE-DECISION.md). No more C research for final submission.
 

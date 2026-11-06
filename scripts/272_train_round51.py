@@ -15,7 +15,9 @@ from eaimath.week5_container import read_container
 
 def train(name,device='cuda:0'):
     spec=f.TRAJECTORIES[name]
-    if all(f.build_receipt(f'{name}_s{s}') for s in f.STEPS):return
+    if all(f.build_receipt(f'{name}_s{s}') for s in f.STEPS):
+        if spec['method']=='pv':(f.ROOT/'learning'/name/'resume.pt').unlink(missing_ok=True)
+        return
     torch.set_num_threads(8);torch.manual_seed(f.TRAIN_SEED)
     if device.startswith('cuda'):torch.backends.cuda.matmul.allow_tf32=False
     parent=f.package(spec['parent']);digest=f.sha(parent/'model.safetensors')
@@ -36,13 +38,18 @@ def train(name,device='cuda:0'):
     model.model.language_model.to(device);model.lm_head.to(device);model.tie_weights()
     model.model.language_model.set_attn_implementation('sdpa');model.config.use_cache=False
     payload,assets,_=read_container(parent,workers=4)
-    modules,protected=f.install(model,spec,payload);del payload,assets
+    pv=spec['method']=='pv'
+    if pv:
+        from eaimath.pv51 import install
+        modules,optimizer=install(model,payload,spec['lr']);protected={}
+    else:modules,protected=f.install(model,spec,payload)
+    del payload,assets
     parameters={n:p for n,p in model.named_parameters() if p.requires_grad}
     initial={n:p.detach().bfloat16().cpu().clone() for n,p in parameters.items()}
     protected_ids={id(p) for p in protected.values()}
     groups=[dict(params=[p for p in parameters.values() if id(p) not in protected_ids],base_lr=spec['lr'])]
     if protected:groups.append(dict(params=list(protected.values()),base_lr=spec['protected_lr']))
-    optimizer=torch.optim.AdamW(groups,lr=spec['lr'],weight_decay=0.,foreach=False)
+    if not pv:optimizer=torch.optim.AdamW(groups,lr=spec['lr'],weight_decay=0.,foreach=False)
     model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={'use_reentrant':False})
     rows=f.read_rows(f.DATA/'train.jsonl')
     if len(rows)!=max(f.STEPS)*f.ACCUM:raise ValueError('Expected one complete1536-example epoch')
@@ -52,7 +59,9 @@ def train(name,device='cuda:0'):
         if saved['contract']!=contract:raise ValueError('Resume contract changed')
         with torch.no_grad():
             for n,p in parameters.items():p.copy_(saved['parameters'][n])
-        optimizer.load_state_dict(saved['optimizer']);start=saved['step'];history=saved['history']
+        optimizer.load_state_dict(saved['optimizer'])
+        if pv:optimizer._update_dequantized_weights()
+        start=saved['step'];history=saved['history']
         direct_labels=saved['direct_labels'];prefix_tokens=saved['prefix_tokens']
         validation_history=saved['validation_history']
         torch.set_rng_state(saved['rng'])
@@ -87,6 +96,11 @@ def train(name,device='cuda:0'):
             bf16_trainable_values_changed=sum(int((p.detach().bfloat16().cpu()!=initial[n]).sum()) for n,p in parameters.items()),
             prefix_tokens=prefix_tokens,trainable_parameters=sum(p.numel() for p in parameters.values()),
             protected_tensors=len(protected),max_cuda_allocated=torch.cuda.max_memory_allocated(device) if device.startswith('cuda') else None)
+        if pv:
+            report.update(discrete_updates=sum(int(q.beam_iteration) for q in modules.values()),
+                last_step_changed_codes=history[-1].get('changed_codes',0) if history else 0,
+                cpu_latent_master_parameters=sum(p.numel() for p in optimizer.straight_through_buffer_by_name.values()),
+                algorithm='Pinned author PV optimizer; all200 full-model weight gradients; CPU FP32 latent masters/moments; GPU beam')
         payload=f.export_entries(payload,modules,protected,spec)
         result=f.publish(candidate,payload,assets,report)
         print(f'[R51 export] {candidate} {result["status"]}; {result["charged_directory_bytes"]:,}bytes; labels{direct_labels:,}',flush=True)
@@ -115,6 +129,7 @@ def train(name,device='cuda:0'):
         optimizer.step();direct_labels+=labels;prefix_tokens+=tokens
         history.append(dict(step=step+1,ce=sum(losses)/len(losses),lr=lr,grad_norm=float(norm),
             direct_labels=labels,prefix_tokens=tokens,max_context=max(lengths),group_lrs=[g['lr'] for g in optimizer.param_groups]))
+        if pv:history[-1]['changed_codes']=sum(q.changed_codes for q in modules.values())
         if (step+1)%16==0 or step==start:
             save(step+1)
             elapsed=time.monotonic()-began
@@ -125,6 +140,12 @@ def train(name,device='cuda:0'):
             validate(step+1);save(step+1);export(step+1)
     f.atomic_json(f.EVIDENCE/('train_'+name+'.json'),dict(status='TRAINED',contract=contract,
         direct_labels=direct_labels,prefix_tokens=prefix_tokens,history=history,validation_history=validation_history))
+    if pv and all(f.build_receipt(f'{name}_s{s}') for s in f.STEPS):
+        # Completed trajectory needs no ~50GB optimizer state. Both physical
+        # model snapshots and the full learning history remain. Interrupted
+        # trajectories keep their exact state; no blanket cleanup of old runs.
+        state_path.unlink(missing_ok=True)
+        print('[R51 PV] completed optimizer cache removed; both compressed snapshots retained',flush=True)
     # Remove only this worker's own reproducible BF16 copy, never shared parents.
     model=modules=protected=parameters=optimizer=None;gc.collect()
     if device.startswith('cuda'):torch.cuda.empty_cache()

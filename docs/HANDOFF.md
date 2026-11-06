@@ -2,13 +2,18 @@
 
 ## R51 built alongside running R50 — 6 November2026
 
-[R51 contract](../experiments/rounds/r51_dense_contest/ROUND.md):10 A/B-only
-trajectories,20 learned exports +2 new AQLM PTQ starts. Same1536 pinned answer-checked R1/QwQ hard
+[R51 contract](../experiments/rounds/r51_dense_contest/ROUND.md):18 A/B-only
+trajectories,36 learned exports +6 AQLM/block-trained starts. Same1536 pinned answer-checked R1/QwQ hard
 math demonstrations, sparse64 vs dense full-vocabulary labels,8k vs30k
 curriculum, A native protected-dynamics learning, B expanded trainable trellis
 LUT/SU/SV. Added actual pinned AQLM k-means/full-XTX beam at A1.5/B3body bpw,
-then codebook/scale dense CE. Per-projection resume, layer-bounded covariances;
-no31GB Hessian cache. These are native adapters, NOT official HYB/PV/YAQA.
+then codebook/scale dense CE. Added actual author PV optimizer with all200
+full-model gradients, CPU latent masters, GPU code beam, matched fixed-code8k
+controls; one PV job at a time for host RAM. All32-layer Block-AP in1/4-layer
+windows: author EfficientQAT affine core for B; ternary-tree adaptation for A;
+then dense E2E-QP. Per-projection/window resume, layer-bounded covariances;
+no31GB Hessian cache. These are native adapters, not paper-identical pipelines,
+official HYB/YAQA, or a claim every published method is exhausted.
 HMMT-Feb2025/26 dev63 alone selects top2 distinct trajectories/band; parents
 and nominees get3 dev seeds, Nov30 and disjoint hard transfer128. No main/GSM
 composite, no treating repeated seeds as new questions. Source4B is diagnostic.
@@ -23,8 +28,9 @@ physical sizes, seed/question means and paired failures. Native tiny-model
 tests do not certify full4B30k CUDA capacity. User-owned output/ and tmp/ kept.
 [Coverage decision](research/R51-COVERAGE-DECISION.md) explicitly keeps unported
 methods open. No claim of exhausting all known methods or guaranteed rank1.
-Validation:605tests passed/7skipped, pinned AQLM tiny fit/beam and native
-four-representation backward/export/trainer resume passed; no full4B CUDA run.
+Budget140–200GiB incremental disk; PV~60–90GiB host RAM. Completed PV optimizer
+cache is retired after both exports; interrupted state remains resumable.
+Validation is recorded in ROUND.md; no full4B CUDA run on this development host.
 
 ## Literature audit — 5 November 2026
 

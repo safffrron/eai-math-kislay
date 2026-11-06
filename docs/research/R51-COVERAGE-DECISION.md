@@ -1,8 +1,9 @@
 # R51 coverage decision — 6 November 2026
 
-**Built, unmeasured. All known methods are not exhausted.** The deadline makes
-that an inappropriate success criterion: a faithful evaluation of one strong
-new representation is more informative than naming many partial proxies.
+**Expanded build, unmeasured:18 trajectories,42 new physical candidates.**
+All known methods are not exhausted. In response to the breadth request,
+R51 now adds global PV and full32-layer Block-AP rather than counting another
+paper citation or small proxy as an implementation.
 Success is a size-valid A/B improvement on HMMT and separate hard transfer.
 R50 remains unchanged; no job in this build reads its unfinished teacher output.
 
@@ -13,11 +14,12 @@ R50 remains unchanged; no job in this build reads its unfinished teacher output.
 | RTN, GPTQ/GPTAQ, HQQ, SINQ, mixed precision | R48 and earlier full physical models; not all rates/schedules | Do not repeat those frozen scalar sweeps. Retained parents are controls. |
 | QTIP | R48 upstream numerical core; R49 fixed-code bounded gains | Expanded per-projection LUT+SU/SV dense training. Native adapter, not official HYB/Q9. |
 | AQLM | R11 cold VQ was not this algorithm | **New A/B full models**: pinned author residual k-means, full-XTX continuous fit and beam reassignment, then dense task learning. |
-| PV-Tuning / global discrete code updates | R43 scalar proposal test was not PV | Still open. AQLM PTQ beam is not end-to-end PV; do not conflate them. |
+| PV-Tuning / global discrete code updates | R43 scalar proposal test was not PV | **New A/B native ports of author StraightThroughAdamW**: all200 full-model gradients, latent masters, codebooks/scales and beam-updated integer assignments. Fixed-code8k controls. Built, unmeasured. |
 | Dense reasoning distillation | Earlier sparse supervision, varied prefixes and teachers | **Matched sparse64 vs all-position CE;8k vs30k;1536 distinct stronger-teacher solutions once**. Exact full-vocabulary loss, no sampled-softmax approximation. |
 | Hybrid recurrent dynamics | Native GDN tested extensively, but usually protected/frozen | **A joint centroids+small-state/norm/conv training** at charged unchanged precision. |
 | YAQA / full-model-KL curvature | Diagonal Fisher/proxy tests are not YAQA | Open native-Qwen KL/Kronecker capture and optimization port. Do not label AQLM XTX as YAQA. |
-| EfficientQAT / ReasoningQAT | R38/R40 adaptations, not full exposure/pipeline reproductions | Full-weight block QAT and global discrete updates remain open. Current codebook training is not their reproduction. |
+| EfficientQAT / block QAT | R38/R40 adaptations were not a full published-pipeline reproduction | **New32-layer Block-AP→dense E2E**. Author affine core for B; explicitly adapted ternary-tree full-weight QAT for A. One/four-layer windows, every200 projection trained. Different data/objective from paper. |
+| SliderQuant / LAQuant / ReasoningQAT | Prior inspired proposals are not faithful ports | Four-layer reconstruction tests cross-boundary training, not their exact rolling scheduler, lookahead quantizer or training recipe. Remain open as distinct reproductions. |
 | WISD / OnQ / QAOPD | Prior JSD/RKL and RL do not close these objectives | Open. No contrastive weak-model or on-policy importance objective silently substituted into R51. |
 | QuIP#, VPTQ, EXL3 | Related proxies/trellis work, not complete native ports | Open; different representations, calibration and offline BF16 inverses are required. |
 | CAT-Q/ScaleQ/LLVQ and recent low-bit work | Research audit, qualified release/architecture support | No fictitious completed experiment. Recheck runnable release before allocating scarce deadline compute. |
@@ -37,6 +39,10 @@ or every implementation in each family has been inspected or tested.
    trellis tables; change both A/B representations via genuine additive codes.
 4. Select only on HMMT dev, report repeated single attempts and confirmation.
    Old MATH/GSM improvements cannot masquerade as hard-contest progress.
+5. Let every additive matrix change its integer assignments under global task
+   gradients; directly compare fixed-code versus author PV optimization.
+6. Train the full latent weights of every native block, including four-layer
+   hybrid windows, before dense global quantization-parameter training.
 
 The additive branch uses group16,3(A)/6(B)8-bit-index books per body vector,
 4/8attention books. Source body=R14; embeddings/protected dynamics are inherited
@@ -63,10 +69,25 @@ algorithm claim; not evidence that the literature has been beaten.
   `e79a896ed6656fe4ed06193d42d004e7d0bbdbb2`; Apache2.
   R51 calls its `QuantizedWeight`, residual k-means and full-XTX beam search.
 - [PV-Tuning paper](https://arxiv.org/abs/2405.14852): the global discrete-training
-  gap is distinct from codebook-only learning.
+  gap is distinct from codebook-only learning. R51 now calls its released
+  optimizer in the pinned AQLM repository, with portable BF16 forward/decode.
+- [EfficientQAT author repository](https://github.com/OpenGVLab/EfficientQAT),
+  pin `39f37f3b6053681c9b1cd4c9dcaf692d8999459e`; native Block-AP/E2E adaptation.
 - [QTIP author repository](https://github.com/Cornell-RelaxML/qtip): distinguish
   compute-generated codebooks, learned tables and full HYB training.
 - [YAQA author repository](https://github.com/Cornell-RelaxML/yaqa-quantization):
   a separate KL/curvature-aware quantizer, not our AQLM adaptation.
 - [OpenMathReasoning dataset](https://huggingface.co/datasets/nvidia/OpenMathReasoning):
   published stronger-teacher CoTs; final-answer matching is not proof checking.
+
+## Why the remaining names are not marked exhausted
+
+The YAQA author code uses two-sided KL/Kronecker Hessians and LDLQ2 feedback,
+not just input XTX. Its Llama collection/kernel pipeline needs a separate native
+GDN adaptation. WISD's released objective requires aligned original/weak-model
+scores on fixed rollout support, not ordinary teacher CE. Neither is silently
+approximated here. QuIP#/VPTQ/EXL3, true AWQ scaling, OnQ/QAOPD and the distinct
+transform/sparse codecs also remain explicitly unported in this round. That is
+a real remaining gap, not a claim they are impossible or covered by a cousin.
+The current executable campaign closes the global-discrete and full-block
+capacity gaps while preserving time for actual measurement and submission.

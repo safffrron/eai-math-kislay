@@ -768,7 +768,7 @@ BUCKET_TREES: dict[str, dict] = {
                     {"label": "Round 25: learned two-bit representative control", "note": "FAILED: MSE worsened 250.38% and NMSE reached 1.2062; this A expansion gate is closed", "status": "DEAD"},
                 ],
             },
-            {"label": "Canonical low-bit representation coverage beyond R48", "note": "R51 BUILT: actual upstream AQLM residual k-means/full-XTX beam then dense codebook CE at A1.5body bpw. Unmeasured. PV-Tuning, VPTQ, full NanoQuant and weight-only TWLA remain open; R11/R24 proxies are not faithful family-level negatives", "status": "OPEN"},
+            {"label": "Canonical low-bit representation coverage beyond R48", "note": "R51 BUILT: upstream AQLM residual k-means/full-XTX beam at A1.5body bpw, dense codebook CE and actual global PV optimizer with full200-matrix gradients/code updates. All32-layer block-QAT1/4-layer windows. Unmeasured. VPTQ/full NanoQuant/weight-only TWLA remain open; old proxies are not family-level negatives", "status": "OPEN"},
             {"label": "Round 13: AW/sigma-delta/SRR portfolio", "note": "all five arms failed the n=12 coherence gate", "status": "DEAD"},
             {"label": "trained sharing fallback", "note": "CLOSED as a standalone premise after Round 8 raw sharing, Round 10 trained low-rank deltas, Round 24 aligned prediction, and Round 25 depth-Haar (34.94% coarse energy) all failed", "status": "DEAD"},
             {"label": "loop-aware calibration", "note": "CONDITIONAL RULE, not an independent candidate: it becomes mandatory only if a tied representation survives; no sharing candidate remains to calibrate", "status": "DEAD"},
@@ -809,7 +809,7 @@ SHARED = {
         {"label": "R48 canonical-compressor and learned-source mega suite", "note": "MEASURED33configs+3controls: QTIP B516main/370GSM/989fresh vs tile507/343/949, contest69vs71. C HQQ6 main527/fresh995 vs uniform6515/995, QTIP GSM383/fresh990; no dominant C. All new A0, every package fits. Untuned canonical representation beats old B optimization. Wasteful zero-A confirmation closed; cold proxy failure never means algorithm-wide exhaustion", "status": "ADOPTED"},
         {"label": "R49 precision reinvestment and fixed-code channel recovery", "note": "MEASURED16arms: B QTIP out4 511main/377GSM/76contest/990fresh vs parent516/370/69/984. Six contest gains AIME, one HMMT. Complementary C winners; all4new A0/32. B CE selected step0 so learning was not generation-tested. Not full QTIP tuning or broad statistically established frontier", "status": "ADOPTED"},
         {"label": "R50 stronger-teacher and long-prefix distillation", "note": "BUILT/RUNNING, unreviewed: verified9B teacher,8k/30k prefixes, A centroid/residual and B/C corrections. At most384x4x64=98,304 direct labels; long prefix is not dense supervision. No winner inferred while active", "status": "BUILT"},
-        {"label": "R51 dense contest learning and additive representation", "note": "BUILT UNMEASURED10trajectories/20learned exports+2AQLM starts. Pinned R1/QwQ1536unique demonstrations; sparse64 vs dense all-label CE,8k/30k,protected A dynamics,learned B trellis LUT; actual upstream full-XTX AQLM A/B then dense codebook CE. HMMT63 alone nominates;3seeds/Nov30/hard128 confirmation. Not HYB/PV/YAQA or all-method exhaustion", "status": "BUILT"},
+        {"label": "R51 dense contest learning and representation expansion", "note": "BUILT UNMEASURED18trajectories/36exports+6starts=42new candidates. R1/QwQ1536unique demonstrations; sparse64/dense labels,8k/30k,protected A,learned B LUT; author AQLM and global PV with fixed-code controls; all32-layer block-QAT and1/4-layer windows (author affine B, adapted ternary A). HMMT63 alone nominates;3seeds/Nov30/hard128 confirmation. Not paper-identical HYB/YAQA or all-method exhaustion", "status": "BUILT"},
     ],
 }
 
@@ -870,7 +870,7 @@ def main() -> None:
         "in the tree on purpose; later evidence can overturn earlier interpretations.\n"
         "R48 reviewed: QTIP advances B main/GSM/fresh, not contest; C has complementary winners.\n"
         "R49 reviewed: out4 is a B challenger, mostly AIME not HMMT gain; A retains R44.\n"
-        "R50 running; R51 A/B dense/additive/trellis suite built, unmeasured.\n"
+        "R50 running; R51 A/B dense/additive/PV/trellis/full-block suite built, unmeasured.\n"
         "Current TA-size eligibility is separate from historical bucket labels.\n\n"
         + body + "\n\n"
         "## Current evaluation and accounting contract\n\n"

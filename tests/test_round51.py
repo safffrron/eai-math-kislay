@@ -82,7 +82,8 @@ def test_real_dense_labels_curriculum_and_matched_controls():
             assert set(p2.tolist())<=set(pos.tolist())
         a=f.TRAJECTORIES[band+'_dense8k'];b=f.TRAJECTORIES[band+'_dense30k']
         assert {k:v for k,v in a.items() if k!='context'}=={k:v for k,v in b.items() if k!='context'}
-    assert len(f.TRAJECTORIES)==10 and len(f.ARMS)==20 and set(n[0] for n in f.TRAJECTORIES)==set('ab')
+    assert len(f.TRAJECTORIES)==18 and len(f.ARMS)==36 and len(f.BUILDS)==6
+    assert set(n[0] for n in f.TRAJECTORIES)==set('ab')
 
 
 def test_teacher_data_requires_complete_matched_answer_no_fake_eos():
@@ -164,3 +165,54 @@ def test_additive_branch_budget_and_identity():
     assert f.BUILDS['b_aqlm']['body_books']*8/f.BUILDS['b_aqlm']['group']==3
     assert f.TRAJECTORIES['a_aqlm_dense30k']['parent']=='a_aqlm'
     assert f.package('a_aqlm')==f.ROOT/'packages/a_aqlm'
+
+
+def test_pv_and_fixed_code_controls_share_training_contract():
+    for band in 'ab':
+        p=f.TRAJECTORIES[band+'_pv8k'];c=f.TRAJECTORIES[band+'_aqlm_dense8k']
+        assert {k:v for k,v in p.items() if k!='method'}=={k:v for k,v in c.items() if k!='method'}
+        assert p['context']==8192 and not p['sparse']
+        for window in (1,4):
+            s=f.BUILDS[f'{band}_block{window}']
+            assert 32%s['window']==0 and s['train_examples']*s['epochs']==256
+
+
+def test_affine_qp_export_and_gradients_no_vendor_needed():
+    from eaimath.block51 import affine_linear,affine_decode
+    from eaimath.pack import pack_bits
+    import numpy as np
+    codes=np.arange(32*128,dtype=np.uint8)%8
+    e=dict(kind='r51_affine',shape=[32,128],group=128,bits=3,
+        codes=torch.from_numpy(pack_bits(codes,3).copy()),scale=torch.full((32,1),.02,dtype=torch.bfloat16),
+        zero=torch.ones(32,1,dtype=torch.int16)*4)
+    model=affine_linear(torch.nn.Linear(128,32,bias=False).bfloat16(),entry=e,full=False)
+    assert torch.equal(model.quantized(),f.decode_entry(e))
+    model(torch.randn(5,128).bfloat16()).float().square().mean().backward()
+    assert all(p.grad is not None and torch.isfinite(p.grad).all() for p in model.parameters())
+    torch.optim.SGD(model.parameters(),lr=.001).step()
+    assert torch.equal(model.quantized(),affine_decode(model.entry()))
+
+
+def test_full_centroid_tree_opening_keeps_parent_and_trains_masters():
+    from eaimath.block51 import centroid_tree
+    from eaimath.frontier38 import make_qlinear
+    torch.manual_seed(12);linear=torch.nn.Linear(128,32,bias=False).bfloat16()
+    e=make_qlinear(linear,3,128).entry()
+    e=dict(kind='centroid_residual',base=e,left=torch.randn(32,2).bfloat16()*.01,right=torch.randn(2,128).bfloat16()*.01)
+    model=centroid_tree(linear,e)
+    assert torch.equal(model.weight(),f.decode_entry(e))
+    model(torch.randn(7,128).bfloat16()).float().square().mean().backward()
+    assert any('master' in n and p.grad is not None for n,p in model.named_parameters())
+    assert all(p.grad is not None for p in model.parameters())
+    torch.optim.AdamW(model.parameters(),lr=.01).step()
+    assert torch.equal(model.weight(),f.decode_entry(model.entry()))
+
+
+def test_nominations_deduplicate_shared_aqlm_starts(monkeypatch,tmp_path):
+    monkeypatch.setattr(f,'EVIDENCE',tmp_path)
+    monkeypatch.setattr(f,'parents',lambda:dict(a_parent=Path('a'),b_parent=Path('b')))
+    monkeypatch.setattr(f,'build_receipt',lambda n:dict(status='SIZE_PASS',charged_directory_bytes=1))
+    monkeypatch.setattr(f,'summary',lambda n,p:dict(n=63,correct=60 if n.endswith('_aqlm') else 30))
+    result=f.script('274_run_round51').nominate()
+    assert len(result['selected'])==len(set(result['selected']))==6
+    assert 'a_aqlm' in result['selected'] and 'b_aqlm' in result['selected']

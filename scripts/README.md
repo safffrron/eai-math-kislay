@@ -57,7 +57,7 @@ clutter. Never use `git clean -fdx`: ignored model/data/evidence paths are valua
 | 257–263 | R49 frozen data, exact precision splices/native mixed GPTAQ, channel-gain recovery, policy-compatible evaluator, independent runner, diagnostic evidence and native smoke |
 | 264 | Post-R48 cache cleanup / opt-in R47–48 losing-weight pruning; stdlib-only, preview-first, preserves R49 inputs |
 | 265–270 | R50 frozen hard-data split, pinned9B answer-checked teacher, matched codebook/residual learning, resumable independent runner, paired evidence and native exact-export smoke |
-| 271–277 | R51 pinned strong-teacher/HMMT split, dense-label/protected/LUT training, HMMT evaluator, independent workers, paired evidence, native smoke and full-XTX upstream AQLM builder |
+| 271–278 | R51 pinned strong-teacher/HMMT split; dense/LUT/AQLM/PV learning; all32-layer Block-AP; HMMT evaluator, workers, paired evidence, native smoke |
 
 **223 was removed:** its abandoned C comparison was disabled after selection
 changed to the exact Week2 model. There was no completed experiment to preserve.
