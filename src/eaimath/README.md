@@ -16,6 +16,7 @@ round finished:** retained artifacts and later training often depend on it.
 | R48 canonical PTQ/source integration | `frontier48` (scope/export), `trellis48` (pinned QTIP math, portable inverse), `author48` (attributed NVFP4/INT4 author models) |
 | R49 precision and fixed-code recovery | `frontier49` (recipes, exact fused-BF16 gains/restore, immutable R48 evaluator facade, physical commit/reuse) |
 | R50 stronger-teacher distillation | `frontier50` (matched8k/30k recipes, existing-A centroid/residual tree, B/C corrections, exact physical export and reused evaluator) |
+| R51 dense contest learning | `frontier51` (A/B contracts, protected masters, export), `learning51` (chunked dense CE, LUT adjoint), `additive51` (pinned AQLM fitting, portable additive decode/learning) |
 | Records and workspace | `ledger`, `buckets`, `workspace`, `legacy_evidence` |
 
 `buckets`/early fake-quantization sizes describe legacy research conventions;

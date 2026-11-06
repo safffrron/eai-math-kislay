@@ -136,6 +136,8 @@ def test_cross_domain_tree_preserves_post_reset_frontier_leaves() -> None:
         visit(field["root"])
     assert set(statuses) <= {"BUILT", "OPEN", "DEAD"}
     assert "CKA-QAD plus GDN state-trajectory alignment" in open_nodes
+    # R48 reopened the family; the measured R28 schedule remains a negative.
+    assert "Full-weight fixed-grid quantization-aware distillation" in open_nodes
     dead_nodes = []
 
     def collect_dead(node: dict) -> None:
@@ -147,7 +149,7 @@ def test_cross_domain_tree_preserves_post_reset_frontier_leaves() -> None:
     for field in namespace["FIELDS"]:
         collect_dead(field["root"])
     assert {
-        "Full-weight fixed-grid quantization-aware distillation",
+        "Round28 global fixed-grid schedules",
         "StableQAT backward estimator",
         "LiftQuant dimensional lifting",
         "SchurQuant discrete residual optimization",

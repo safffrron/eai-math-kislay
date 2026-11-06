@@ -768,7 +768,7 @@ BUCKET_TREES: dict[str, dict] = {
                     {"label": "Round 25: learned two-bit representative control", "note": "FAILED: MSE worsened 250.38% and NMSE reached 1.2062; this A expansion gate is closed", "status": "DEAD"},
                 ],
             },
-            {"label": "R48 canonical low-bit representation coverage", "note": "DESIGNED ONLY: AQLM/PV, VPTQ, full NanoQuant and weight-only TWLA adaptation under actual864MB. Retain upstream optimization; R11/R24 proxies are not faithful family-level negatives", "status": "OPEN"},
+            {"label": "Canonical low-bit representation coverage beyond R48", "note": "R51 BUILT: actual upstream AQLM residual k-means/full-XTX beam then dense codebook CE at A1.5body bpw. Unmeasured. PV-Tuning, VPTQ, full NanoQuant and weight-only TWLA remain open; R11/R24 proxies are not faithful family-level negatives", "status": "OPEN"},
             {"label": "Round 13: AW/sigma-delta/SRR portfolio", "note": "all five arms failed the n=12 coherence gate", "status": "DEAD"},
             {"label": "trained sharing fallback", "note": "CLOSED as a standalone premise after Round 8 raw sharing, Round 10 trained low-rank deltas, Round 24 aligned prediction, and Round 25 depth-Haar (34.94% coarse energy) all failed", "status": "DEAD"},
             {"label": "loop-aware calibration", "note": "CONDITIONAL RULE, not an independent candidate: it becomes mandatory only if a tied representation survives; no sharing candidate remains to calibrate", "status": "DEAD"},
@@ -807,7 +807,9 @@ SHARED = {
         {"label": "R46 verified continuations versus matched solution CE", "note": "MEASURED: B matched506main/336GSM/76contest vs parent508/342/68; repair504/336/69 does not beat canonical CE. C early removes18contest truncations but main-1/GSM-6; C pairs skipped53<64train. C witness523/374/77 and uniform6525/372/78 remain useful; no robust broad win. Incorrect gold/nonunique construction checks independently found. Sparse repeated63target positions and privileged reference mismatch motivate objective/data reset", "status": "ADOPTED"},
         {"label": "R47 numeric correctness RL versus matched canonical CE", "note": "MEASURED, no broad promotion: B RL main500/GSM326/fresh230 vs508/342/239 parent; C508/350/239 vs525/372/248. CE worse: B442/300/219,C465/278/195. All12 packages fit/change weights;18432 rollouts yield310B/125C mixed groups. Real dropped quantities/units and checker artifact independently inspected. Reject these narrow frozen-base recipes, not RL as a field", "status": "DEAD"},
         {"label": "R48 canonical-compressor and learned-source mega suite", "note": "MEASURED33configs+3controls: QTIP B516main/370GSM/989fresh vs tile507/343/949, contest69vs71. C HQQ6 main527/fresh995 vs uniform6515/995, QTIP GSM383/fresh990; no dominant C. All new A0, every package fits. Untuned canonical representation beats old B optimization. Wasteful zero-A confirmation closed; cold proxy failure never means algorithm-wide exhaustion", "status": "ADOPTED"},
-        {"label": "R49 precision reinvestment and fixed-code channel recovery", "note": "BUILT UNMEASURED16arms A4/B6/C6+7controls: QTIP role-specific bit upgrades, C HQQ6 donors/embed8, native GPTAQ4/8, fixed-code diagonal KL/CE recovery. Positive dev32 gate; main/GSM/two contest seeds; top1A/top2B/top2C+controls on new fresh1024. Not full QTIP finetuning or novel-algorithm claim", "status": "BUILT"},
+        {"label": "R49 precision reinvestment and fixed-code channel recovery", "note": "MEASURED16arms: B QTIP out4 511main/377GSM/76contest/990fresh vs parent516/370/69/984. Six contest gains AIME, one HMMT. Complementary C winners; all4new A0/32. B CE selected step0 so learning was not generation-tested. Not full QTIP tuning or broad statistically established frontier", "status": "ADOPTED"},
+        {"label": "R50 stronger-teacher and long-prefix distillation", "note": "BUILT/RUNNING, unreviewed: verified9B teacher,8k/30k prefixes, A centroid/residual and B/C corrections. At most384x4x64=98,304 direct labels; long prefix is not dense supervision. No winner inferred while active", "status": "BUILT"},
+        {"label": "R51 dense contest learning and additive representation", "note": "BUILT UNMEASURED10trajectories/20learned exports+2AQLM starts. Pinned R1/QwQ1536unique demonstrations; sparse64 vs dense all-label CE,8k/30k,protected A dynamics,learned B trellis LUT; actual upstream full-XTX AQLM A/B then dense codebook CE. HMMT63 alone nominates;3seeds/Nov30/hard128 confirmation. Not HYB/PV/YAQA or all-method exhaustion", "status": "BUILT"},
     ],
 }
 
@@ -867,12 +869,14 @@ def main() -> None:
         "Nodes marked RETRACTED are conclusions a later round overturned. They stay\n"
         "in the tree on purpose; later evidence can overturn earlier interpretations.\n"
         "R48 reviewed: QTIP advances B main/GSM/fresh, not contest; C has complementary winners.\n"
-        "R49 precision/recovery16configs is built, unmeasured; A retains R44 gain.\n"
+        "R49 reviewed: out4 is a B challenger, mostly AIME not HMMT gain; A retains R44.\n"
+        "R50 running; R51 A/B dense/additive/trellis suite built, unmeasured.\n"
         "Current TA-size eligibility is separate from historical bucket labels.\n\n"
         + body + "\n\n"
         "## Current evaluation and accounting contract\n\n"
         "- Current research uses single-process non-eager vLLM, thinking,\n"
-        "  R41–49 evaluation: full-vocabulary BF16, T1/p.95/k20/pp1.5/rp1 and32,000 tokens.\n"
+        "  R41–51 evaluation: full-vocabulary BF16, T1/p.95/k20/pp1.5/rp1 and32,000 tokens.\n"
+        "  R51 selects on explicit HMMT63, with separate Nov30/hard128 confirmation.\n"
         "  Earlier32,768-token masked neutral/Qwen policies are historical.\n"
         "  Greedy/rp1.20 and65k results are historical diagnostics, not matched controls.\n"
         "  Repeated stochastic seeds share questions; do not treat them as new problems.\n"

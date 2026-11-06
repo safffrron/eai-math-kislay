@@ -1,5 +1,20 @@
 # Research plan — post-midterm
 
+## Built next: R51 dense contest learning — 6 November2026
+
+[Executable scope](../../experiments/rounds/r51_dense_contest/ROUND.md):10 A/B
+trajectories,20 early/late exports +2 AQLM PTQ starts; stronger offline teacher solutions and
+dense direct labels, matched sparse and8k controls, A protected-state recovery,
+B full expanded trellis tables/SU/SV, actual upstream additive quantization
+followed by dense codebook/scale training in A/B. Pure HMMT selection, repeated-seed means,
+separate Nov/Omni confirmation. No claim of improvement before measured runs.
+R50 remains frozen/running. Prepare R51 on CPU now; bind a reviewed R50 parent
+before first GPU work if justified. Do not silently change an active contract.
+This implements data/label-density and learned-representation directions from
+the literature audit; official HYB, YAQA and PV-Tuning remain open, not exhausted.
+The AQLM native adapter is built, unmeasured; see the scope/remaining-method
+[matrix](../research/R51-COVERAGE-DECISION.md). No more C research for final submission.
+
 ## Final target — supersedes older A/B/C submission priorities
 
 User-relayed announcement (5 November 2026): final model deadline is

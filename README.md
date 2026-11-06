@@ -12,6 +12,13 @@ not necessarily HMMT. [Next-round priorities](docs/planning/PLAN.md): A/B,
 HMMT-driven selection and separate hard-contest confirmation. The existing R50
 protocol is unchanged.
 
+[Round51](experiments/rounds/r51_dense_contest/ROUND.md) is built alongside R50:
+A/B-only dense hard-math distillation, learned trellis tables, upstream AQLM
+calibration plus codebook training, and HMMT-driven
+selection. Prepare with `./scripts/setup_round51.sh` and
+`./scripts/prepare_round51_cpu.sh`; run later with `./scripts/run_round51.sh 2,3`.
+No R51 accuracy/CUDA-capacity claim yet; review R50 before choosing a rebase.
+
 Research is reviewed through **Round49**: QTIP output4 is a useful B challenger;
 C retains complementary winners and cold A still fails.
 [Round50](experiments/rounds/r50_stronger_teacher/ROUND.md) is built, unmeasured:
@@ -39,7 +46,7 @@ python scripts/experiment_lookup.py "method or candidate"
 python scripts/99_workspace_audit.py
 ```
 
-Next run: `./scripts/setup_round50.sh`, then
+Ongoing R50: `./scripts/setup_round50.sh`, then
 `./scripts/run_round50.sh 2,3 data/traces.jsonl` on available GPUs.
 While GPUs are busy: `./scripts/prepare_round50_cpu.sh` prepares downloads,
 data/tokenization and shared parent restores (~50 GiB extra cache); then run

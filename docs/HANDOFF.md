@@ -1,5 +1,31 @@
 # Current handoff — after midterm
 
+## R51 built alongside running R50 — 6 November2026
+
+[R51 contract](../experiments/rounds/r51_dense_contest/ROUND.md):10 A/B-only
+trajectories,20 learned exports +2 new AQLM PTQ starts. Same1536 pinned answer-checked R1/QwQ hard
+math demonstrations, sparse64 vs dense full-vocabulary labels,8k vs30k
+curriculum, A native protected-dynamics learning, B expanded trainable trellis
+LUT/SU/SV. Added actual pinned AQLM k-means/full-XTX beam at A1.5/B3body bpw,
+then codebook/scale dense CE. Per-projection resume, layer-bounded covariances;
+no31GB Hessian cache. These are native adapters, NOT official HYB/PV/YAQA.
+HMMT-Feb2025/26 dev63 alone selects top2 distinct trajectories/band; parents
+and nominees get3 dev seeds, Nov30 and disjoint hard transfer128. No main/GSM
+composite, no treating repeated seeds as new questions. Source4B is diagnostic.
+
+CPU prep is independent of R50 and needs no new teacher model download:
+setup_round51.sh, prepare_round51_cpu.sh; optional --prewarm adds~17GiB.
+Then run_round51.sh 2,3 (no traces argument). R50 results can inform an explicit
+parent rebind BEFORE R51 starts; existing residuals are continued, not blindly
+stacked. Actual byte ceilings still gate every export. No submissions changed.
+Collector275 reports actual supervised labels, training/validation diagnostics,
+physical sizes, seed/question means and paired failures. Native tiny-model
+tests do not certify full4B30k CUDA capacity. User-owned output/ and tmp/ kept.
+[Coverage decision](research/R51-COVERAGE-DECISION.md) explicitly keeps unported
+methods open. No claim of exhausting all known methods or guaranteed rank1.
+Validation:605tests passed/7skipped, pinned AQLM tiny fit/beam and native
+four-representation backward/export/trainer resume passed; no full4B CUDA run.
+
 ## Literature audit — 5 November 2026
 
 [Final A/B literature audit](research/FINAL-AB-LITERATURE-AUDIT-2026-11-05.md)

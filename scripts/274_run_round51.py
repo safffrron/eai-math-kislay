@@ -1,0 +1,162 @@
+#!/usr/bin/env python3
+"""A/B-only multi-day learning. Own processes/lock, batch/update-resumable."""
+import argparse
+import fcntl
+import json
+import os
+from pathlib import Path
+import shutil
+import signal
+import subprocess
+import sys
+import time
+from eaimath import frontier51 as f
+
+
+def evict(name):
+    p=f.ROOT/'restores'/name
+    if p.is_dir() and not p.is_symlink() and (p/'r48-restore.json').exists():shutil.rmtree(p)
+
+
+def eval_command(name,panel,args,seed=f.SEEDS[0]):
+    return [sys.executable,'scripts/273_eval_round51.py',name,panel,'--seed',str(seed),
+        '--gpu-memory-utilization',str(args.gpu_memory_utilization),'--max-num-seqs',str(args.max_num_seqs)]
+
+
+def decision(name,status,**details):f.atomic_json(f.EVIDENCE/('decision_'+name+'.json'),dict(status=status,**details))
+
+
+def worker(args):
+    name=args.worker
+    if args.confirm:
+        for seed in f.SEEDS[1:]:subprocess.run(eval_command(name,'hmmt_dev',args,seed),check=True)
+        for panel in ('hmmt_nov','transfer'):subprocess.run(eval_command(name,panel,args),check=True)
+        decision(name,'CONFIRMED');evict(name);return
+    if name.endswith('_parent'):
+        subprocess.run(eval_command(name,'hmmt_dev',args),check=True);decision(name,'SCREENED');evict(name);return
+    source=f.TRAJECTORIES[name]['parent']
+    if source in f.BUILDS:
+        subprocess.run([sys.executable,'scripts/277_build_round51_aqlm.py',source],check=True)
+        build=f.build_receipt(source)
+        if build['status']!='SIZE_PASS':
+            decision(source,'SIZE_REJECTED')
+            for step in f.STEPS:decision(f'{name}_s{step}','PARENT_SIZE_REJECTED',parent=source)
+            return
+        subprocess.run(eval_command(source,'hmmt_dev',args),check=True);decision(source,'SCREENED');evict(source)
+    subprocess.run([sys.executable,'scripts/272_train_round51.py',name],check=True)
+    for step in f.STEPS:
+        candidate=f'{name}_s{step}';build=f.build_receipt(candidate)
+        if not build:raise RuntimeError('Missing completed export: '+candidate)
+        if build['status']!='SIZE_PASS':decision(candidate,'SIZE_REJECTED');continue
+        subprocess.run(eval_command(candidate,'hmmt_dev',args),check=True)
+        decision(candidate,'SCREENED');evict(candidate)
+
+
+def nominate():
+    path=f.EVIDENCE/'nomination.json'
+    if path.exists():return json.loads(path.read_text())
+    ranking={b:[] for b in 'ab'}
+    for trajectory in f.TRAJECTORIES:
+        eligible=[]
+        source=f.TRAJECTORIES[trajectory]['parent']
+        snapshots=([(source,0)] if source in f.BUILDS else [])+[(f'{trajectory}_s{s}',s) for s in f.STEPS]
+        for name,step in snapshots:
+            s=f.summary(name,'hmmt_dev');build=f.build_receipt(name)
+            if s and s['n']==63 and build and build['status']=='SIZE_PASS':
+                eligible.append(dict(name=name,correct=s['correct'],bytes=build['charged_directory_bytes'],step=step))
+        # One checkpoint per trajectory before top2, not two correlated snapshots
+        # consuming both confirmation slots. Zero-correct A is NOT auto-failed.
+        if eligible:
+            best=min(eligible,key=lambda r:(-r['correct'],r['bytes'],r['step'],r['name']))
+            ranking[trajectory[0]].append(best)
+    selected=list(f.parents())
+    for band,rows in ranking.items():
+        rows.sort(key=lambda r:(-r['correct'],r['bytes'],r['step'],r['name']))
+        selected += [r['name'] for r in rows[:2]]
+    result=dict(selected=selected,ranking=ranking,
+        rule='HMMT dev63 seed5101 correct count only, then bytes/earlier step/name. Top2 distinct trajectories per band +parents. '
+             'Two further dev seeds report mean single-attempt accuracy; Nov30/transfer128 select nothing.')
+    f.atomic_json(path,result);return result
+
+
+def run(args):
+    if args.plan:
+        for name,spec in f.TRAJECTORIES.items():print(name,spec,'exports',f.STEPS)
+        print('10 trajectories /20 learned packages +2 new AQLM PTQ starts;2 retained parents;HMMT63 drives selection;top2/band +parents confirmation.')
+        return
+    gpus=args.gpus.split(',')
+    if not all(g.isdigit() for g in gpus) or len(set(gpus))!=len(gpus):raise ValueError('Use distinct physical GPU IDs')
+    f.require_setup()
+    if not (f.DATA/'manifest.json').exists() or not (f.DATA/'parents.json').exists():
+        raise SystemExit('Do CPU work first: python scripts/271_prepare_round51.py cpu')
+    saved=json.loads((f.DATA/'manifest.json').read_text())
+    for p,digest in saved['files'].items():
+        if f.sha(p)!=digest:raise ValueError('Data changed: '+p)
+    lockpath=Path('.work/r51/runner.lock');lockpath.parent.mkdir(parents=True,exist_ok=True)
+    with lockpath.open('a') as lock:
+        try:fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        except BlockingIOError:raise SystemExit('R51 already active; stop its runner before changing GPU list')
+        logs=f.EVIDENCE/'logs';logs.mkdir(parents=True,exist_ok=True)
+        active={};began=time.monotonic()
+        def stop(signum=None,frame=None):
+            for child,handle,key in active.values():
+                if child.poll() is None:
+                    try:os.killpg(child.pid,signal.SIGTERM)
+                    except ProcessLookupError:pass
+            for child,handle,key in active.values():
+                try:child.wait(timeout=15)
+                except subprocess.TimeoutExpired:os.killpg(child.pid,signal.SIGKILL);child.wait()
+                handle.close()
+            raise KeyboardInterrupt('R51 stopped; completed data/packages, last16-update states and8-question batches retained; R50 untouched')
+        signal.signal(signal.SIGINT,stop);signal.signal(signal.SIGTERM,stop)
+        def parallel(jobs):
+            queue=list(jobs);failed=[];done=0;total=len(queue);heartbeat=time.monotonic()
+            while queue or active:
+                for gpu in gpus:
+                    if gpu in active or not queue or failed:continue
+                    key,command=queue.pop(0);log=logs/(key+'.log');handle=log.open('a')
+                    handle.write('\nR51 invocation '+time.ctime()+'\n');handle.flush()
+                    env=os.environ.copy();env.update(CUDA_VISIBLE_DEVICES=gpu,CUDA_DEVICE_ORDER='PCI_BUS_ID',
+                        PYTORCH_ALLOC_CONF='expandable_segments:True',OMP_NUM_THREADS='8',MKL_NUM_THREADS='8',PYTHONUNBUFFERED='1')
+                    active[gpu]=(subprocess.Popen(command,env=env,stdout=handle,stderr=subprocess.STDOUT,start_new_session=True),handle,key)
+                    print(f'[R51] {key} on GPU{gpu}: {log}',flush=True)
+                for gpu,(child,handle,key) in list(active.items()):
+                    if child.poll() is None:continue
+                    handle.close();del active[gpu]
+                    if child.returncode:
+                        failed.append(key)
+                        print(f'[R51 FAILED NOW] {key}: exit{child.returncode}\n'+
+                            '\n'.join((logs/(key+'.log')).read_text(errors='replace').splitlines()[-28:]),flush=True)
+                    else:
+                        done+=1;print(f'[R51 phase progress] {done}/{total} jobs; elapsed{(time.monotonic()-began)/3600:.1f}h; done {key}',flush=True)
+                if time.monotonic()-heartbeat>1200:
+                    print('[R51 heartbeat] active: '+', '.join(v[2] for v in active.values())+'; failed:'+str(failed),flush=True)
+                    heartbeat=time.monotonic()
+                if failed and not active:break
+                time.sleep(2)
+            if failed:raise RuntimeError('Failed '+', '.join(failed)+'. Completed workers retained; rerun same command. No later phase launched.')
+        base=[sys.executable,__file__,'--gpu-memory-utilization',str(args.gpu_memory_utilization),
+            '--max-num-seqs',str(args.max_num_seqs)]
+        print('R51 PHASE1/2: HMMT controls and ten independent learning/evaluation paths',flush=True)
+        diagnostic=eval_command('source4b','hmmt_dev',args)+['--model',str(f.SOURCE)]
+        # Dense core is scheduled early; if limited by time we get substantive
+        # contenders before completing the whole ablation matrix.
+        order=('a_dense30k','b_dense30k','a_aqlm_dense30k','b_aqlm_dense30k','b_trellis30k','a_joint30k',
+               'a_dense8k','b_dense8k','a_sparse30k','b_sparse30k')
+        # No global CPU/parent-evaluation barrier: a free GPU takes the next job
+        # while the other device may still be evaluating a control.
+        parallel([(n,base+['--worker',n]) for n in f.parents()]+[('source4b_hmmt',diagnostic)]+
+                 [(n,base+['--worker',n]) for n in order])
+        print('R51 PHASE3: frozen nominees, repeated HMMT seeds and hard transfer',flush=True)
+        nomination=nominate()
+        parallel([('confirm_'+n,base+['--worker',n,'--confirm']) for n in nomination['selected']])
+        subprocess.run([sys.executable,'scripts/275_collect_round51.py'],check=True)
+
+
+if __name__=='__main__':
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('gpus',nargs='?',default='0')
+    p.add_argument('--plan',action='store_true');p.add_argument('--worker');p.add_argument('--confirm',action='store_true')
+    p.add_argument('--gpu-memory-utilization',type=float,default=.9);p.add_argument('--max-num-seqs',type=int,default=32)
+    a=p.parse_args()
+    if not 0<a.gpu_memory_utilization<1 or a.max_num_seqs<1:p.error('Invalid memory/concurrency')
+    worker(a) if a.worker else run(a)

@@ -440,7 +440,14 @@ FIELDS: list[dict] = [
                             "status": "BUILT",
                             "bucket": "A/B/C",
                             "note": "16 configurations combine exact same-source role-specific QTIP/HQQ code splices, native mixed GPTAQ4/8 and learned input/output channel gains. This optimizes the successful representation, not another old-parent adapter sweep.",
-                            "gate": "UNMEASURED: physical ceilings; positive dev32; contest-weighted nomination; new reserved1024. Gain export uses the same BF16 arithmetic as training. Not full upstream QTIP tuning or novelty.",
+                            "gate": "R49 MEASURED: B out4 gains7contest responses,6AIME+1HMMT; loses5main. Complementary C results. All4cold A fail. Not full upstream QTIP tuning or novelty.",
+                        },
+                        {
+                            "label": "Trainable state palette and dense task supervision (R51)",
+                            "status": "BUILT",
+                            "bucket": "B",
+                            "note": "Expand fixed3INST to a charged per-projection LUT; learn all entries and SU/SV with dense completion CE, paths frozen. Exact initial BF16 parent; analytic transform adjoint avoids large intermediate graphs.",
+                            "gate": "UNMEASURED: full physical package/HMMT63 and independent hard confirmation. This is not official HYB, PV-Tuning or YAQA.",
                         },
                         {
                             "label": "Round24 parity-lattice proxy only",
@@ -454,8 +461,15 @@ FIELDS: list[dict] = [
                     "label": "Canonical additive/vector codebooks plus PV-Tuning",
                     "status": "OPEN",
                     "bucket": "A/B",
-                    "note": "R11 cold weight-only VQ and R43 PV-inspired scalar proposals were not faithful AQLM/PV-Tuning or VPTQ. R48 proposes activation-aware upstream codebooks, continuous-only versus joint optimization, and a separately labeled OA-EM initialization extension.",
-                    "gate": "DESIGNED, NOT BUILT: actual <=864MB A or <=1728MB B package including embeddings/codebooks, native hybrid reconstruction, and held-out generation. No method-level closure from toy weight error.",
+                    "note": "R11 cold weight-only VQ and R43 PV-inspired scalar proposals were not faithful AQLM/PV-Tuning or VPTQ. R51 adds an actual pinned AQLM native adapter; global PV remains separate.",
+                    "gate": "OPEN for global PV/VPTQ; do not close the combined family from bounded AQLM calibration or fixed-code CE.",
+                    "children": [{
+                        "label": "R51 upstream AQLM full-XTX plus dense codebook learning",
+                        "status": "BUILT",
+                        "bucket": "A/B",
+                        "note": "Residual k-means, full input-covariance fitting and beam reassignment on all200 native projections. A3/B6books per16weights,4/8attention; then dense CE learns books/scales. Layer-bounded moments and projection resume.",
+                        "gate": "UNMEASURED: actual864/1728MB ceilings and HMMT before/after training; no positive-score gate hiding an A recovery. Native source/embedding mixture disclosed, not paper-identical reproduction.",
+                    }],
                 },
                 {
                     "label": "ASTC 6×6 fixed-block weight texture",
@@ -955,7 +969,8 @@ def main() -> None:
         "rerun the renderer. Keep failed ideas visible so later rounds do not silently\n"
         "repeat them. Round notes preserve their decision-time status, including\n"
         "the midsemester pause. R48 is reviewed: actual untuned QTIP advances B; cold A fails.\n"
-        "R49 has16precision/recovery configs built, unmeasured. A failed proxy does not close its\n"
+        "R49 reviewed: out4 is useful, no broad dominant winner. R51 dense/LUT/AQLM built, unmeasured.\n"
+        "Global PV/YAQA and other named ports remain open. A failed proxy does not close its\n"
         "named upstream algorithm; see the [coverage audit](PTQ-COVERAGE-AUDIT-2026-10-25.md).\n"
         "For current releases and decisions, see [the handoff](../HANDOFF.md).\n\n"
         "`[+]` built into a round &nbsp; `[ ]` researched/open &nbsp; `[x]` rejected by\n"

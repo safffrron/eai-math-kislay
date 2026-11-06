@@ -79,9 +79,16 @@ def test_r48_review_and_r49_build_are_distinct_not_exhaustion_claims():
     assert rows[0].status.startswith("COMPLETE — REVIEWED")
     assert any(row.label == 'R48 QTIP full-Hessian native-Qwen port' and row.status == 'ADOPTED'
                for row in LOOKUP.tree_entries())
-    assert any(row.label == 'R49 precision reinvestment and fixed-code channel recovery' and row.status == 'BUILT'
+    assert any(row.label == 'R49 precision reinvestment and fixed-code channel recovery' and row.status == 'ADOPTED'
                for row in LOOKUP.tree_entries())
     assert any(row.source.endswith('r48_canonical_frontier/reviewed-metrics.json')
                for row in LOOKUP.document_entries())
     assert any(row.label == 'R47 numeric correctness RL versus matched canonical CE' and row.status == 'DEAD'
                for row in LOOKUP.tree_entries())
+
+
+def test_r51_build_is_not_method_exhaustion():
+    entries=LOOKUP.tree_entries()
+    assert any('R51 upstream AQLM' in r.label and r.status=='BUILT' for r in entries)
+    assert any('Canonical additive/vector codebooks plus PV-Tuning' in r.label and r.status=='OPEN' for r in entries)
+    assert any('R51 dense contest' in r.label and 'UNMEASURED' in r.detail for r in entries)

@@ -25,6 +25,8 @@ refer to them. A completed round is not a recommendation to rerun it.
 | Run R49 precision/recovery / collect evidence | `./scripts/setup_round49.sh`; `./scripts/run_round49.sh 2,3 data/traces.jsonl`; `python scripts/262_collect_round49.py` |
 | Run R50 stronger-teacher distillation / collect evidence | `./scripts/setup_round50.sh`; `./scripts/run_round50.sh 2,3 data/traces.jsonl`; `python scripts/269_collect_round50.py` |
 | Prepare R50 while GPUs are busy | `./scripts/prepare_round50_cpu.sh` (shared BF16 cache ~50 GiB); optional `--skip-restores` |
+| Prepare R51 alongside R50 | `./scripts/setup_round51.sh`; `./scripts/prepare_round51_cpu.sh` (optional `--prewarm`, ~17GiB) |
+| Run/collect HMMT-led dense A/B learning | `./scripts/run_round51.sh 2,3`; `python scripts/275_collect_round51.py` |
 | Unit/CPU tests | `python -m pytest -q` |
 
 The inventory reads **tracked files only** without importing experiment code or
@@ -55,6 +57,7 @@ clutter. Never use `git clean -fdx`: ignored model/data/evidence paths are valua
 | 257–263 | R49 frozen data, exact precision splices/native mixed GPTAQ, channel-gain recovery, policy-compatible evaluator, independent runner, diagnostic evidence and native smoke |
 | 264 | Post-R48 cache cleanup / opt-in R47–48 losing-weight pruning; stdlib-only, preview-first, preserves R49 inputs |
 | 265–270 | R50 frozen hard-data split, pinned9B answer-checked teacher, matched codebook/residual learning, resumable independent runner, paired evidence and native exact-export smoke |
+| 271–277 | R51 pinned strong-teacher/HMMT split, dense-label/protected/LUT training, HMMT evaluator, independent workers, paired evidence, native smoke and full-XTX upstream AQLM builder |
 
 **223 was removed:** its abandoned C comparison was disabled after selection
 changed to the exact Week2 model. There was no completed experiment to preserve.
