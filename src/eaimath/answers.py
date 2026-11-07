@@ -8,6 +8,7 @@ comparison needs symbolic equivalence (``0.5`` == ``\\frac{1}{2}`` == ``1/2``).
 
 from __future__ import annotations
 
+import math
 import re
 from fractions import Fraction
 
@@ -116,18 +117,21 @@ def normalize(expr: str) -> str:
 
 
 def _as_number(expr: str) -> float | None:
-    """Best-effort numeric value for simple ints, decimals and \\frac{a}{b}."""
+    """Finite numeric fallback; unrepresentable values use string comparison."""
     text = normalize(expr)
     try:
-        return float(Fraction(text))
-    except (ValueError, ZeroDivisionError):
+        value = float(Fraction(text))
+        return value if math.isfinite(value) else None
+    except (ValueError, ZeroDivisionError, OverflowError):
         pass
     frac = re.fullmatch(r"\\frac\{(-?[\d.]+)\}\{(-?[\d.]+)\}", text)
     if frac:
         try:
-            denom = float(frac.group(2))
-            return float(frac.group(1)) / denom if denom else None
-        except (ValueError, ZeroDivisionError):
+            # Divide before converting: huge numerator/denominator can still
+            # have a small, representable ratio (unlike inf / inf).
+            value = float(Fraction(frac.group(1)) / Fraction(frac.group(2)))
+            return value if math.isfinite(value) else None
+        except (ValueError, ZeroDivisionError, OverflowError):
             return None
     return None
 

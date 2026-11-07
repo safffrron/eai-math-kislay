@@ -1,5 +1,26 @@
 # Current handoff — after midterm
 
+## R50 grading/resume hotfix — 7 November 2026
+
+User log: `c_uniform_teacher30k` finished a63-question generation batch, then
+`answers._as_number` raised `OverflowError` converting a huge rational to float.
+The vLLM/NCCL shutdown messages followed that exception; this is not evidence
+of a GPU failure. Numeric fallback now catches overflow and rejects nonfinite
+values; ordinary tolerance/symbolic checks and exact-string fallback remain.
+LaTeX fractions divide exactly before float conversion to avoid inf/inf.
+
+Shared evaluator251 now atomically saves the raw batch before any grading.
+Resume grades that batch before model loading, handles a crash after result
+commit idempotently, and preserves the dev32 stop. Unexpected grader errors
+still surface with raw text retained; they are not silently scored incorrect.
+Old failed batches had no such file and must regenerate once. Completed
+training, teacher draws, panels and saved batches remain reusable; no reset,
+package upgrade or new sampling/training policy. Stop an old live invocation
+before pulling, then rerun the same run_round50.sh command. R50 setup identity
+is unchanged by these shared-file edits. Full evidence still pending; partial
+learned B/C results are poor, not a demonstrated new frontier or a reason to
+replace R51 parents yet.
+
 ## R51 built alongside running R50 — 6 November2026
 
 [R51 contract](../experiments/rounds/r51_dense_contest/ROUND.md):18 A/B-only

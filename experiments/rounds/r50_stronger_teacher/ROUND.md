@@ -173,6 +173,27 @@ Return `runtime/evidence.json`, `failure-examples.json`, `final-evidence.txt`.
 They include teacher yield/lengths, actual training horizons, physical sizes,
 changed weights, early/late decisions, controls, paired flips and error excerpts.
 
+### 7 November grading hotfix (no experiment restart)
+
+The supplied live log failed after63/63 completions in `c_uniform_teacher30k`:
+a generated numeric answer exceeded float range during fallback grading.
+Catch numeric overflow without changing ordinary comparison tolerance; retain
+symbolic and exact-string fallback. The engine shutdown was a consequence.
+The shared evaluator now saves `pending-generations.jsonl` before grading,
+then atomically commits graded results and removes the pending batch. A later
+grading exception remains visible and can resume from raw text without a GPU;
+it does not automatically mark answers wrong. No sampling/selection change.
+
+Already-completed work is reused by the same run command. The batch lost by
+the old evaluator cannot be recovered from its progress log and must generate
+again. Stop any still-running old invocation before pulling this fix. No
+checkpoint cleanup or retraining is needed for this grading failure.
+
+Validation:631 passed,7 skipped locally with isolated Transformers5.14.1
+dependencies. Includes oversized numeric answers, grader-failure raw recovery
+without model loading, post-commit interruption, stale-panel rejection and
+unchanged dev32 stopping. No full4B CUDA rerun on this development host.
+
 ## Validation boundary
 
 Local unit and tiny native32-layer hybrid-Qwen tests cover both200-projection
