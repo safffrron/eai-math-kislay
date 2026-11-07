@@ -1,5 +1,36 @@
 # Current handoff — after midterm
 
+## R50 complete and reviewed — 8 November 2026
+
+[Analysis](../experiments/rounds/r50_stronger_teacher/ANALYSIS.md),
+[failure review](../experiments/rounds/r50_stronger_teacher/FAILURE-REVIEW.md).
+All16 new exports fit; eight trained trajectories all regress. B teacher8k
+main199/560 and fresh54/256 versus parent511/560 and242/256; paired fresh
+losses188, gains0. A teacher main77/fresh26 versus243/87. C teacher177/52
+versus527/241. No promotion or R51 parent rebind. Retained C-QTIP fresh246/256
+is a new measurement of an old model, not a new method. Frozen submissions unchanged.
+
+The9B teacher scores34/63 contest versus adapted4B43/63 at one seed. Long
+training really reaches29,949 tokens, but384x4x64 gives at most98,304 direct
+labels; this is not dense long-solution learning. B/C shorten drastically and
+give fluent wrong answers; A still wanders. Falling training CE is not a fixed
+validation result. Sparse ending-biased labels, narrow target styles and broad
+unconstrained adaptation are plausible contributors, not isolated causes.
+Tiny native smoke passes; full4B train/export/HF-vLLM parity remains unverified.
+
+Five answer-equivalence false negatives are independently checked among eight
+C-QTIP fresh failure excerpts. Keep frozen labels; any correction must be a
+uniform problem-aware regrade, not a selective score increase. These do not
+explain the large paired regressions. Reviewed files are separate from runtime
+to avoid Pandu pull collisions. Importer279 validates counts/history/provenance.
+
+User has queued R51 source4B HMMT and independent B/A AQLM workers on GPU3;
+their results are not in these attachments. Do not interrupt, mutate their
+contract or launch a second overlapping runner. AQLM tests a different
+representation and can continue. Before a broad CE sweep, recommend a small
+full-size parity/early-generation pilot; do not infer dense labels automatically
+fix the failure. R51 operational code was not changed by this review.
+
 ## R50 grading/resume hotfix — 7 November 2026
 
 User log: `c_uniform_teacher30k` finished a63-question generation batch, then

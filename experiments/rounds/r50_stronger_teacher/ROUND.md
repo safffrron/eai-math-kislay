@@ -1,6 +1,17 @@
 # Round 50 — stronger teacher, longer horizon, deployed-model learning
 
-Status: **built, unmeasured — 5 November 2026**. No submission changed.
+Status: **COMPLETE — REVIEWED, 8 November 2026**. No submission changed.
+
+[Analysis](ANALYSIS.md) and [failure review](FAILURE-REVIEW.md): all16 physical
+exports fit, but every learned trajectory regresses. B teacher8k fresh54/256
+versus parent242;188 paired losses, zero gains. Larger9B teacher contest34/63
+versus adapted4B43/63. Real29,949-token prefixes do not compensate for sparse
+labels and destructive learning. Keep the retained A/B parents; no R50 promotion.
+Five answer-equivalence false negatives found in sampled C-QTIP failures are
+documented separately; frozen scores and the active R51 protocol are unchanged.
+
+The original design and run instructions below are historical/reproducibility
+context, not a recommendation to rerun these failed recipes unchanged.
 
 ## Why this round, rather than another precision sweep?
 

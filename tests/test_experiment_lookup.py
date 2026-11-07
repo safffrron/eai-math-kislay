@@ -92,3 +92,13 @@ def test_r51_build_is_not_method_exhaustion():
     assert any('R51 upstream AQLM' in r.label and r.status=='BUILT' for r in entries)
     assert any('Canonical additive/vector codebooks plus PV-Tuning' in r.label and r.status=='OPEN' for r in entries)
     assert any('R51 dense contest' in r.label and 'UNMEASURED' in r.detail for r in entries)
+
+
+def test_r50_review_rejects_recipe_not_distillation_field():
+    entries = LOOKUP.tree_entries()
+    r50 = next(r for r in entries if r.label == 'R50 stronger-teacher and long-prefix distillation')
+    assert r50.status == 'DEAD' and '188lost/0gained' in r50.detail
+    assert 'not all distillation' in r50.corpus
+    documents = LOOKUP.document_entries()
+    assert any(r.source.endswith('r50_stronger_teacher/ANALYSIS.md') for r in documents)
+    assert any(r.source.endswith('r50_stronger_teacher/FAILURE-REVIEW.md') for r in documents)

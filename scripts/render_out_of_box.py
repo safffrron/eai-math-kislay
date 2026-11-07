@@ -325,6 +325,13 @@ FIELDS: list[dict] = [
                     "gate": "MEASURED: B RL500main/326GSM/230fresh vs508/342/239; C508/350/239 vs525/372/248. CE worse, all12 packages physically fit. Only310B/125C mixed groups from18432rollouts; premise/quantity omissions and arithmetic regressions. Reject these exact recipes, not all outcome RL/full-parameter learning. Fresh256 now exposed; no frontier.",
                 },
                 {
+                    "label": "Larger-teacher long-horizon transfer with sparse labels (R50)",
+                    "status": "DEAD",
+                    "bucket": "A/B/C",
+                    "note": "Knowledge transfer: verified9B solutions versus matched canonical targets,8k/30k prefixes, charged residual/centroid adaptation. All16 exports fit; real29949-token prefixes, at most98304 direct labels. This is sequence distillation, not a novel quantizer.",
+                    "gate": "R50 MEASURED: B8k main199/fresh54 vs511/242,188 paired losses/0 gains; A77/26 vs243/87; C177/52 vs527/241. Teacher34/63 vs adapted4B43/63. Reject this narrow sparse ending-biased recipe, not stronger-teacher or long-context learning as a field. Reopen with full-size parity/early generation evidence, harder verified targets, dense labels and retained parent capability. R51 tests changed premises; unmeasured, no automatic promotion.",
+                },
+                {
                     "label": "Transactional accepted code edits and precision exchange (R43)",
                     "status": "BUILT",
                     "bucket": "A/B",
@@ -461,14 +468,20 @@ FIELDS: list[dict] = [
                     "label": "Canonical additive/vector codebooks plus PV-Tuning",
                     "status": "OPEN",
                     "bucket": "A/B",
-                    "note": "R11 cold weight-only VQ and R43 PV-inspired scalar proposals were not faithful AQLM/PV-Tuning or VPTQ. R51 adds an actual pinned AQLM native adapter; global PV remains separate.",
-                    "gate": "OPEN for global PV/VPTQ; do not close the combined family from bounded AQLM calibration or fixed-code CE.",
+                    "note": "R11 cold weight-only VQ and R43 PV-inspired scalar proposals were not faithful AQLM/PV-Tuning or VPTQ. R51 adds pinned AQLM and global author PV numerical adapters.",
+                    "gate": "BUILT/unmeasured for AQLM/PV; OPEN for VPTQ. Bounded calibration and one epoch cannot exhaust a family.",
                     "children": [{
                         "label": "R51 upstream AQLM full-XTX plus dense codebook learning",
                         "status": "BUILT",
                         "bucket": "A/B",
                         "note": "Residual k-means, full input-covariance fitting and beam reassignment on all200 native projections. A3/B6books per16weights,4/8attention; then dense CE learns books/scales. Layer-bounded moments and projection resume.",
                         "gate": "UNMEASURED: actual864/1728MB ceilings and HMMT before/after training; no positive-score gate hiding an A recovery. Native source/embedding mixture disclosed, not paper-identical reproduction.",
+                    }, {
+                        "label": "R51 global PV-Tuning with fixed-code8k controls",
+                        "status": "BUILT",
+                        "bucket": "A/B",
+                        "note": "Author StraightThroughAdamW updates every native projection from whole-model dense task gradients, including latent weights/books/scales and integer assignments. CPU masters/moments, GPU forward/backward and beam; changed codes recorded.",
+                        "gate": "BUILT/unmeasured; exact physical BF16 exports and HMMT before/after. Not the paper's training scale or data recipe.",
                     }],
                 },
                 {
@@ -593,7 +606,7 @@ FIELDS: list[dict] = [
                     "status": "OPEN",
                     "bucket": "B",
                     "note": "R28's exact global schedules select step zero and change no deployed code; retain that negative, not a family-wide closure. R48 proposes persistent-optimizer full-parameter standard-QAT versus QUASAR at matched exposure and budget, plus actual EfficientQAT stages.",
-                    "gate": "REOPENED BY CHANGED PREMISE: larger distinct training population, persistent optimizer and full trainable capacity. Original full-parameter training remains unbuilt. R48 instead integrates attributed QUASAR/Nota author weights and QUASAR recompressions; these are not our training or a matched-data causal test. R47 frozen-base outcome recipe lost broadly.",
+                    "gate": "R51 BUILT/unmeasured: all32-layer full-master Block-AP then dense E2E, with1/4-layer windows. B author EfficientQAT affine core; A native ternary-tree adaptation. Not large-scale fixed-grid pretraining or paper-identical ReasoningQAT. R48 attributed QUASAR/Nota weights were not our training; R47 frozen-base outcome recipe lost broadly.",
                     "children": [
                         {
                             "label": "Round28 global fixed-grid schedules",
@@ -969,8 +982,9 @@ def main() -> None:
         "rerun the renderer. Keep failed ideas visible so later rounds do not silently\n"
         "repeat them. Round notes preserve their decision-time status, including\n"
         "the midsemester pause. R48 is reviewed: actual untuned QTIP advances B; cold A fails.\n"
-        "R49 reviewed: out4 is useful, no broad dominant winner. R51 dense/LUT/AQLM built, unmeasured.\n"
-        "Global PV/YAQA and other named ports remain open. A failed proxy does not close its\n"
+        "R49 reviewed: out4 is useful. R50 learning regresses; retained parents unchanged.\n"
+        "R51 dense/LUT/AQLM/PV/full-block QAT built, unmeasured.\n"
+        "YAQA and other unported methods remain open. A failed proxy does not close its\n"
         "named upstream algorithm; see the [coverage audit](PTQ-COVERAGE-AUDIT-2026-10-25.md).\n"
         "For current releases and decisions, see [the handoff](../HANDOFF.md).\n\n"
         "`[+]` built into a round &nbsp; `[ ]` researched/open &nbsp; `[x]` rejected by\n"

@@ -1,5 +1,34 @@
 # Retained candidate shortlist
 
+## Latest: R50 reviewed — 8 November 2026; no new model promoted
+
+All eight learned trajectories regress. Retain these six controls; none was
+submitted as a new R50 model. **Week08 submissions remain A R41 hidden8,
+B tile, C R18 nested-tail**; those three were not replayed in R50, so their
+older scores are not mixed into this matched table. Main/GSM/contest reuse
+matching R49 control evidence; fresh256 is a new panel, not R49 fresh1024.
+
+| Retained candidate | Main /560 | GSM /400 | Mixed contest /126 | Fresh /256 | Status |
+|---|---:|---:|---:|---:|---|
+| A R44 offline-JSD p2 | 243 | 143 | 3 | 87 | Research parent; not submitted |
+| B R49 QTIP out4 | 511 | 377 | 76 | 242 | Retain contest/GSM/fresh contender; not submitted |
+| B QTIP | 516 | 370 | 69 | 234 | Retain main/size alternative; not submitted |
+| C HQQ6/embed4 | 527 | 372 | 77 | 241 | Retain main leader; not submitted |
+| C uniform6 | 515 | 376 | 82 | 241 | Retain contest alternative; not submitted |
+| C QTIP | 521 | 383 | 78 | 246 | Retain GSM/fresh alternative; not submitted |
+
+Contest repeats the same63 mixed AIME/HMMT questions at two seeds; not126
+unique questions or pure HMMT. C-QTIP fresh includes five independently
+identified answer-equivalence false negatives in its supplied wrong excerpts;
+the recorded246/256 remains unchanged pending a uniform audit. No official
+score prediction or statistically certified ranking of small control gaps.
+
+Best nominated R50 treatments are still far behind: A teacher77main/26fresh;
+B teacher8k199/54 and teacher30k180/49; C teacher177/52 and uniform-teacher
+189/47. [Full comparison and decision](../../experiments/rounds/r50_stronger_teacher/ANALYSIS.md).
+R51 has no reported results yet; its active independent workers are not
+evidence of a new frontier.
+
 ## Latest: R49 matched confirmation —5 November2026
 
 Fresh1024 here is **different from R48's**. Contest pools two draws of63questions.

@@ -808,7 +808,7 @@ SHARED = {
         {"label": "R47 numeric correctness RL versus matched canonical CE", "note": "MEASURED, no broad promotion: B RL main500/GSM326/fresh230 vs508/342/239 parent; C508/350/239 vs525/372/248. CE worse: B442/300/219,C465/278/195. All12 packages fit/change weights;18432 rollouts yield310B/125C mixed groups. Real dropped quantities/units and checker artifact independently inspected. Reject these narrow frozen-base recipes, not RL as a field", "status": "DEAD"},
         {"label": "R48 canonical-compressor and learned-source mega suite", "note": "MEASURED33configs+3controls: QTIP B516main/370GSM/989fresh vs tile507/343/949, contest69vs71. C HQQ6 main527/fresh995 vs uniform6515/995, QTIP GSM383/fresh990; no dominant C. All new A0, every package fits. Untuned canonical representation beats old B optimization. Wasteful zero-A confirmation closed; cold proxy failure never means algorithm-wide exhaustion", "status": "ADOPTED"},
         {"label": "R49 precision reinvestment and fixed-code channel recovery", "note": "MEASURED16arms: B QTIP out4 511main/377GSM/76contest/990fresh vs parent516/370/69/984. Six contest gains AIME, one HMMT. Complementary C winners; all4new A0/32. B CE selected step0 so learning was not generation-tested. Not full QTIP tuning or broad statistically established frontier", "status": "ADOPTED"},
-        {"label": "R50 stronger-teacher and long-prefix distillation", "note": "BUILT/RUNNING, unreviewed: verified9B teacher,8k/30k prefixes, A centroid/residual and B/C corrections. At most384x4x64=98,304 direct labels; long prefix is not dense supervision. No winner inferred while active", "status": "BUILT"},
+        {"label": "R50 stronger-teacher and long-prefix distillation", "note": "MEASURED: all16 exports fit, all8 trajectories regress. B8k main199/fresh54 vs parent511/242, paired fresh188lost/0gained; B30k180/49. A77/26 vs243/87; C177/52 vs527/241. 9B teacher34/63 vs adapted4B43/63. Actual29949-token prefixes but at most98304 direct labels, short canonical anchors and unconstrained corrections. Reject exact recipe, not all distillation/long-context learning. Tiny parity passes; full4B runtime mismatch not ruled out. Retain parents; early generation and changed dense hard supervision needed", "status": "DEAD"},
         {"label": "R51 dense contest learning and representation expansion", "note": "BUILT UNMEASURED18trajectories/36exports+6starts=42new candidates. R1/QwQ1536unique demonstrations; sparse64/dense labels,8k/30k,protected A,learned B LUT; author AQLM and global PV with fixed-code controls; all32-layer block-QAT and1/4-layer windows (author affine B, adapted ternary A). HMMT63 alone nominates;3seeds/Nov30/hard128 confirmation. Not paper-identical HYB/YAQA or all-method exhaustion", "status": "BUILT"},
     ],
 }
@@ -870,7 +870,7 @@ def main() -> None:
         "in the tree on purpose; later evidence can overturn earlier interpretations.\n"
         "R48 reviewed: QTIP advances B main/GSM/fresh, not contest; C has complementary winners.\n"
         "R49 reviewed: out4 is a B challenger, mostly AIME not HMMT gain; A retains R44.\n"
-        "R50 running; R51 A/B dense/additive/PV/trellis/full-block suite built, unmeasured.\n"
+        "R50 reviewed: all learned trajectories regress; retain parents. R51 A/B suite built, unmeasured.\n"
         "Current TA-size eligibility is separate from historical bucket labels.\n\n"
         + body + "\n\n"
         "## Current evaluation and accounting contract\n\n"

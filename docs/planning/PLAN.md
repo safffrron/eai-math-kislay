@@ -1,5 +1,30 @@
 # Research plan — post-midterm
 
+## R50 reviewed: preserve capability before scaling learning — 8 November 2026
+
+[Evidence and diagnosis](../../experiments/rounds/r50_stronger_teacher/ANALYSIS.md).
+All eight trajectories regress despite physical eligibility and finite loss.
+Keep R44 A/R49 B parents; no R50 candidate replaces them. The9B teacher did
+not beat our adapted4B on the measured contest slice (34 versus43/63).
+Long prefixes were actually used; sparse ending-biased labels are not dense
+reasoning supervision. Neither a long horizon nor declining CE predicts a win.
+
+R51's already queued source-HMMT/AQLM work remains useful and unchanged.
+Before committing GPU days to the full learning matrix, prioritize:
+
+1. Full-size step-zero train/export/runtime agreement, then early8/16/32-step
+   generation against the parent to locate the quality cliff.
+2. One matched dense hard-demonstration pilot versus sparse control, preserving
+   correct parent behaviour. R1/QwQ/dense labels change the premise; none
+   guarantees improvement. Use HMMT development, not MATH/GSM composite gains.
+3. Independent hard confirmation of an actual improvement, and consistent
+   offline auditing of answer-equivalence defects. No live scorer changes,
+   test-derived supervision, or selective corrected scores.
+
+This is a recommendation from completed R50, not an operational change to
+the active R51 contract. The older running/unmeasured entries below are
+decision-time history, superseded by this review. No new C sweep for finals.
+
 ## Built next: R51 dense contest learning — 6 November2026
 
 [Executable scope](../../experiments/rounds/r51_dense_contest/ROUND.md):18 A/B
