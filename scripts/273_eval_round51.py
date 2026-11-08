@@ -22,7 +22,9 @@ def evaluate(name,panel,seed,memory=.90,concurrency=32,model_override=None):
     if marker.exists() and json.loads(marker.read_text())!=contract:raise ValueError('Evaluation contract changed: '+str(dest))
     f.atomic_json(marker,contract)
     output=dest/'generations.jsonl';results=f.read_rows(output) if output.exists() else []
-    offset=f.script('251_eval_round48').resumable(rows,results)
+    batch_io=f.script('251_eval_round48');pending=dest/'pending-generations.jsonl'
+    results=batch_io.grade_pending(rows,results,output,pending)
+    offset=batch_io.resumable(rows,results)
     if offset==len(rows) and (dest/'summary.json').exists():return
     digest=None
     if offset<len(rows):
@@ -33,7 +35,6 @@ def evaluate(name,panel,seed,memory=.90,concurrency=32,model_override=None):
             model,_=f.restorer().ready(shared.name if shared.exists() else name,path)
         from transformers import AutoTokenizer
         from vllm import LLM,SamplingParams
-        from eaimath.answers import extract_boxed,answers_match
         tokenizer=AutoTokenizer.from_pretrained(model,local_files_only=True)
         prompts=[tokenizer.apply_chat_template([dict(role='user',content=f.script('188_eval_week5_budget').INSTRUCTION+
             '\n\nProblem:\n'+r['problem'])],tokenize=False,add_generation_prompt=True,enable_thinking=True) for r in rows]
@@ -47,14 +48,16 @@ def evaluate(name,panel,seed,memory=.90,concurrency=32,model_override=None):
                 repetition_penalty=1.,max_tokens=32000,seed=seed) for r in batch]
             responses=llm.generate(prompts[start:start+8],params)
             if len(responses)!=len(batch):raise ValueError('Missing generation responses')
+            raw=[]
             for r,response in zip(batch,responses):
-                out=response.outputs[0];prediction=extract_boxed(out.text.rsplit('</think>',1)[-1])
-                results.append(dict(example_id=r['example_id'],problem=r['problem'],expected=r['answer'],source=r['source'],
+                out=response.outputs[0]
+                raw.append(dict(example_id=r['example_id'],problem=r['problem'],expected=r['answer'],source=r['source'],
                     exposed_in_history=r.get('exposed_in_history'),topics=r.get('topics',r.get('topic')),
-                    prediction=prediction,correct=bool(prediction is not None and answers_match(prediction,r['answer'])),
                     text=out.text,finished=out.finish_reason!='length',finish_reason=out.finish_reason,tokens=len(out.token_ids),
+                    stop_reason=out.stop_reason,final_token_ids=list(out.token_ids[-16:]),
                     runtime=dict(memory_fraction=memory,max_num_seqs=concurrency,batch_start=start)))
-            f.write_rows(output,results)
+            batch_io.atomic_rows(pending,raw)
+            results=batch_io.grade_pending(rows,results,output,pending)
             print(f'[R51 {name}/{panel}/seed{seed}] saved{len(results)}/{len(rows)}; {(time.monotonic()-began)/60:.1f}min',flush=True)
     if digest is None and model_override is None:digest=f.sha(path/'model.safetensors')
     by_source={}

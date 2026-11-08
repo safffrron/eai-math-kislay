@@ -113,12 +113,24 @@ def smoke():
             f.write_rows(f.DATA/'train.jsonl',[row,dict(row,example_id='tiny2')])
             f.write_rows(f.DATA/'validation.jsonl',[dict(row,example_id='validation')])
             f.atomic_json(f.DATA/'manifest.json',dict(tiny=True))
-            trainer=f.script('272_train_round51');trainer.train('b_smoke','cpu')
+            trainer=f.script('272_train_round51');trainer.train('b_smoke','cpu',until_step=1)
+            assert f.build_receipt('b_smoke_s1') and not f.build_receipt('b_smoke_s2')
+            trainer.train('b_smoke','cpu',until_step=2)
             assert all(f.build_receipt(f'b_smoke_s{s}') for s in f.STEPS)
             saved=torch.load(f.ROOT/'learning/b_smoke/resume.pt',map_location='cpu',weights_only=False)
             assert saved['step']==2 and saved['direct_labels']==2*(len(ids)-3)
             trainer.train('b_smoke','cpu')  # completed exports are reused
             print('[R51 native] actual trainer state/publication/reuse PASS',flush=True)
+            spec=dict(f.TRAJECTORIES['b_smoke'],parent_kl=1.,anchor_positions=4)
+            f.TRAJECTORIES['b_trustsmoke']=spec
+            f.ARMS.update({f'b_trustsmoke_s{s}':dict(spec,trajectory='b_trustsmoke',step=s) for s in f.STEPS})
+            trainer.train('b_trustsmoke','cpu',until_step=1)
+            trainer.train('b_trustsmoke','cpu',until_step=2)
+            report=f.build_receipt('b_trustsmoke_s2')['training']
+            assert report['parent_anchor_labels']==8
+            assert report['history'][0]['parent_kl']<1e-5 and report['history'][1]['parent_kl']>=-1e-5
+            assert report['initialization']['parent_to_wrapped_kl']<1e-5
+            print('[R51 native] full-hybrid parent-KL trainer/staged resume PASS',flush=True)
             spec=dict(f.TRAJECTORIES['b_smoke'],method='pv',lr=1e-4)
             f.TRAJECTORIES['b_pvsmoke']=spec
             f.ARMS.update({f'b_pvsmoke_s{s}':dict(spec,trajectory='b_pvsmoke',step=s) for s in f.STEPS})

@@ -3,6 +3,7 @@
 import argparse
 import fcntl
 import json
+import math
 import os
 from pathlib import Path
 import shutil
@@ -26,6 +27,37 @@ def eval_command(name,panel,args,seed=f.SEEDS[0]):
 def decision(name,status,**details):f.atomic_json(f.EVIDENCE/('decision_'+name+'.json'),dict(status=status,**details))
 
 
+def job_ready(key,active_keys):
+    if key.endswith('_pv8k') and any(n.endswith('_pv8k') for n in active_keys):return False
+    if key in f.TRAJECTORIES:
+        source=f.TRAJECTORIES[key]['parent']
+        if source.endswith('_parent') and f.summary(source,'hmmt_dev') is None:return False
+    return True
+
+
+def early_decision(parent,candidate):
+    if parent['n']!=63 or candidate['n']!=63:raise ValueError('Early gate requires full matched HMMT63')
+    loss=parent['correct']-candidate['correct']
+    threshold=max(8,math.ceil(.4*parent['correct']))
+    return dict(stop=loss>=threshold,lost_correct_count=loss,threshold=threshold,
+        parent_correct=parent['correct'],candidate_correct=candidate['correct'],
+        rule='Stop after32 only if loss >= max(8, ceil(0.4*parent_correct)) on HMMT63. '
+             'Compute-futility rule, not a statistical test or proof later recovery is impossible.')
+
+
+def record_early_stop(name,steps,gate):
+    for step in steps:
+        if step>f.EARLY_STEP:decision(f'{name}_s{step}','EARLY_REJECTED_UNRUN',gate=gate)
+    decision(name,'EARLY_REJECTED',gate=gate)
+    evict('train_'+name)
+    if f.TRAJECTORIES[name]['method']=='pv':
+        state=f.ROOT/'learning'/name/'resume.pt'
+        if state.exists():
+            state.unlink()
+            print('[R51 retention] retired stopped PV optimizer; step32 package/history retained. '
+                  'Reopening this rejected trajectory requires optimizer recomputation.',flush=True)
+
+
 def worker(args):
     name=args.worker
     if args.confirm:
@@ -46,15 +78,30 @@ def worker(args):
         if build is None:raise RuntimeError('Missing dependency build: '+source)
         if build['status']!='SIZE_PASS':
             decision(source,'SIZE_REJECTED')
-            for step in f.STEPS:decision(f'{name}_s{step}','PARENT_SIZE_REJECTED',parent=source)
+            for step in f.planned_steps():decision(f'{name}_s{step}','PARENT_SIZE_REJECTED',parent=source)
             return
-    subprocess.run([sys.executable,'scripts/272_train_round51.py',name],check=True)
-    for step in f.STEPS:
+    steps=f.training_steps(name)
+    for step in set(f.planned_steps())-set(steps):
+        decision(f'{name}_s{step}','LEGACY_NOT_SCHEDULED',reason='Trajectory started under original128/384 contract; preserved')
+    gatepath=f.EVIDENCE/('early_'+name+'.json')
+    if gatepath.exists() and json.loads(gatepath.read_text())['stop']:
+        record_early_stop(name,steps,json.loads(gatepath.read_text()));return
+    # The baseline may be a just-built additive/block model. Do not compare
+    # its learning to an unrelated retained source, or hide cold-A recovery.
+    if f.EARLY_STEP in steps and f.summary(source,'hmmt_dev') is None:
+        subprocess.run(eval_command(source,'hmmt_dev',args),check=True)
+    for step in steps:
+        subprocess.run([sys.executable,'scripts/272_train_round51.py',name,'--until-step',str(step)],check=True)
         candidate=f'{name}_s{step}';build=f.build_receipt(candidate)
         if not build:raise RuntimeError('Missing completed export: '+candidate)
         if build['status']!='SIZE_PASS':decision(candidate,'SIZE_REJECTED');continue
         subprocess.run(eval_command(candidate,'hmmt_dev',args),check=True)
         decision(candidate,'SCREENED');evict(candidate)
+        if step==f.EARLY_STEP:
+            gate=early_decision(f.summary(source,'hmmt_dev'),f.summary(candidate,'hmmt_dev'))
+            f.atomic_json(gatepath,gate)
+            print(f'[R51 early {name}] '+str(gate),flush=True)
+            if gate['stop']:record_early_stop(name,steps,gate);return
 
 
 def nominate():
@@ -64,7 +111,7 @@ def nominate():
     for trajectory in f.TRAJECTORIES:
         eligible=[]
         source=f.TRAJECTORIES[trajectory]['parent']
-        snapshots=([(source,0)] if source in f.BUILDS else [])+[(f'{trajectory}_s{s}',s) for s in f.STEPS]
+        snapshots=([(source,0)] if source in f.BUILDS else [])+[(f'{trajectory}_s{s}',s) for s in f.training_steps(trajectory)]
         for name,step in snapshots:
             s=f.summary(name,'hmmt_dev');build=f.build_receipt(name)
             if s and s['n']==63 and build and build['status']=='SIZE_PASS':
@@ -90,9 +137,10 @@ def nominate():
 
 def run(args):
     if args.plan:
-        for name,spec in f.TRAJECTORIES.items():print(name,spec,'exports',f.STEPS)
+        for name,spec in f.TRAJECTORIES.items():print(name,spec,'exports',f.training_steps(name))
         print(f'{len(f.TRAJECTORIES)} trajectories /{len(f.ARMS)} learned packages +{len(f.BUILDS)} learned/PTQ starts; '
-            '2 retained parents;HMMT63 drives selection;top2/band +parents confirmation. PV jobs serialized for host RAM.')
+            '2 retained parents; new trajectories screen at32 and prune severe regressions; '
+            'HMMT63 drives selection;top2/band +parents confirmation. PV jobs serialized for host RAM.')
         return
     gpus=args.gpus.split(',')
     if not all(g.isdigit() for g in gpus) or len(set(gpus))!=len(gpus):raise ValueError('Use distinct physical GPU IDs')
@@ -126,8 +174,8 @@ def run(args):
                     if gpu in active or not queue or failed:continue
                     # PV uses ~60-90GB host RAM and a large resumable optimizer.
                     # Run at most one at once; other GPUs can run non-PV jobs.
-                    pv_active=any(v[2].endswith('_pv8k') for v in active.values())
-                    ready=next((i for i,(key,_) in enumerate(queue) if not (pv_active and key.endswith('_pv8k'))),None)
+                    ready=next((i for i,(key,_) in enumerate(queue)
+                        if job_ready(key,[v[2] for v in active.values()])),None)
                     if ready is None:continue
                     key,command=queue.pop(ready);log=logs/(key+'.log');handle=log.open('a')
                     handle.write('\nR51 invocation '+time.ctime()+'\n');handle.flush()
@@ -148,6 +196,10 @@ def run(args):
                     print('[R51 heartbeat] active: '+', '.join(v[2] for v in active.values())+'; failed:'+str(failed),flush=True)
                     heartbeat=time.monotonic()
                 if failed and not active:break
+                # A parent/PV may have finished in this poll. Recheck readiness
+                # before calling it a deadlock; dispatch newly ready work next loop.
+                if queue and not active and not any(job_ready(key,[]) for key,_ in queue):
+                    raise RuntimeError('No runnable R51 job: required parent HMMT evidence missing')
                 time.sleep(2)
             if failed:raise RuntimeError('Failed '+', '.join(failed)+'. Completed workers retained; rerun same command. No later phase launched.')
         base=[sys.executable,__file__,'--gpu-memory-utilization',str(args.gpu_memory_utilization),
@@ -156,7 +208,7 @@ def run(args):
         diagnostic=eval_command('source4b','hmmt_dev',args)+['--model',str(f.SOURCE)]
         # Dense core is scheduled early; if limited by time we get substantive
         # contenders before completing the whole ablation matrix.
-        order=('a_dense30k','b_dense30k','a_aqlm','b_aqlm','a_block1','b_block1','a_block4','b_block4',
+        order=('b_trust30k','a_trust30k','b_dense30k','a_dense30k','a_aqlm','b_aqlm','a_block1','b_block1','a_block4','b_block4',
                'b_trellis30k','a_joint30k','a_dense8k','b_dense8k','a_sparse30k','b_sparse30k')
         # No global CPU/parent-evaluation barrier: a free GPU takes the next job
         # while the other device may still be evaluating a control.

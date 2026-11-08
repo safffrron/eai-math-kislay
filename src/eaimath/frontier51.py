@@ -15,6 +15,7 @@ VERSION=1
 TRAIN_SEED=5101
 SEEDS=(5101,5102,5103)
 STEPS=(128,384)
+EARLY_STEP=32
 ACCUM=4
 DEFAULT_PARENTS={n:old.PARENTS[n] for n in ('a_parent','b_parent')}
 TRAJECTORIES={}
@@ -23,6 +24,9 @@ for b,method,lr in (('a','centroids',5e-6),('b','residual',3e-5)):
         TRAJECTORIES[b+'_'+name]=dict(parent=b+'_parent',method=method,context=context,sparse=sparse,protected=False,lr=lr)
 TRAJECTORIES['a_joint30k']=dict(TRAJECTORIES['a_dense30k'],protected=True,protected_lr=1e-4)
 TRAJECTORIES['b_trellis30k']=dict(TRAJECTORIES['b_dense30k'],method='trellis',lr=1e-3)
+for b in 'ab':
+    # Matched to dense30k: change only retention objective, not LR/data/capacity.
+    TRAJECTORIES[b+'_trust30k']=dict(TRAJECTORIES[b+'_dense30k'],parent_kl=1.,anchor_positions=64)
 BUILDS={b+'_aqlm':dict(parent=b+'_parent',method='upstream_aqlm',body_books=body,attention_books=attention,
     group=16,epochs=2,continuous_steps=12,beam=4) for b,body,attention in (('a',3,4),('b',6,8))}
 for b in 'ab':
@@ -38,7 +42,18 @@ for b in 'ab':
             numerical_core='native_centroid_tree' if b=='a' else 'efficientqat_affine')
         TRAJECTORIES[source+'_dense30k']=dict(parent=source,method='centroids' if b=='a' else 'affine',
             context=30720,sparse=False,protected=False,lr=5e-6 if b=='a' else 1e-5)
-ARMS={f'{name}_s{step}':dict(spec,trajectory=name,step=step) for name,spec in TRAJECTORIES.items() for step in STEPS}
+def planned_steps():
+    return tuple(sorted(set(STEPS)|({EARLY_STEP} if EARLY_STEP<max(STEPS) else set())))
+
+
+def training_steps(name):
+    # Already-started trajectories keep their original schedule. In particular,
+    # do not invent a step32 export from a state that has passed that point.
+    p=ROOT/'learning'/name/'contract.json'
+    return tuple(json.loads(p.read_text())['steps']) if p.exists() else planned_steps()
+
+
+ARMS={f'{name}_s{step}':dict(spec,trajectory=name,step=step) for name,spec in TRAJECTORIES.items() for step in planned_steps()}
 PANELS=('hmmt_dev','hmmt_nov','transfer')
 
 

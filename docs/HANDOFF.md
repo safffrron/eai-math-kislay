@@ -1,5 +1,33 @@
 # Current handoff — after midterm
 
+## R51 finalized after R50 — 8 November 2026
+
+[Executable contract](../experiments/rounds/r51_dense_contest/ROUND.md):20 A/B
+trajectories, up to60 learned snapshots +6 AQLM/block starts. Adds A/B
+parent-anchored dense30k (same data/LR/capacity as unanchored controls), a bounded
+native initialization probe and full HMMT63 at step32. A severe correct-count
+loss stops later training; keep measured32 package/evidence, mark later
+snapshots unrun. Otherwise resume exact state to128/384. Old started trajectories
+retain128/384, and existing AQLM/data/source/control results remain reusable.
+No R50 promotion, no C sweep, no claimed measured frontier.
+
+R1/QwQ hard corpus, dense-vs-sparse/8k-vs30k, protected A, B trellis LUT,
+author AQLM/PV and all32-layer1/4-window QAT remain. Retained-parent baselines
+precede dependent training, but independent builders can use the other GPU.
+Only one host-memory-heavy PV worker runs at once. Evaluation saves raw batches
+before grading. Early decisions, CE/KL label counts and actual initialization
+diagnostics reach collector275. Tiny native staged training/parent-KL resume,
+five representation exports, actual PV and both block paths passed locally;
+not a full4B30k CUDA capacity or HF/vLLM parity certification.
+
+Let old standalone R51 work finish or stop it before pulling/setup; do not
+overlap it with the full runner. Setup/CPU prep then run_round51.sh 2,3 (no
+traces argument), or3 for one GPU. Existing packages are not deleted/rebuilt.
+Default generation memory.90; it does not cap training. Plan175–240GiB
+incremental disk if most arms continue, PV60–90GiB host RAM. Keep final days
+for offline package and official eval.sh verification. Older notes below are
+decision-time history, superseded where this section differs.
+
 ## R50 complete and reviewed — 8 November 2026
 
 [Analysis](../experiments/rounds/r50_stronger_teacher/ANALYSIS.md),

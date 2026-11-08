@@ -82,7 +82,7 @@ def test_real_dense_labels_curriculum_and_matched_controls():
             assert set(p2.tolist())<=set(pos.tolist())
         a=f.TRAJECTORIES[band+'_dense8k'];b=f.TRAJECTORIES[band+'_dense30k']
         assert {k:v for k,v in a.items() if k!='context'}=={k:v for k,v in b.items() if k!='context'}
-    assert len(f.TRAJECTORIES)==18 and len(f.ARMS)==36 and len(f.BUILDS)==6
+    assert len(f.TRAJECTORIES)==20 and len(f.ARMS)==60 and len(f.BUILDS)==6
     assert set(n[0] for n in f.TRAJECTORIES)==set('ab')
 
 
@@ -103,7 +103,7 @@ def test_hmmt_only_nomination_and_distinct_trajectories(monkeypatch,tmp_path):
     monkeypatch.setattr(f,'parents',lambda:dict(a_parent=Path('a'),b_parent=Path('b')))
     monkeypatch.setattr(f,'build_receipt',lambda n:dict(status='SIZE_PASS',charged_directory_bytes=1))
     monkeypatch.setattr(f,'summary',lambda n,p:dict(n=63,correct=30 if 'trellis' in n else 10))
-    result=runner.nominate();assert 'b_trellis30k_s128' in result['selected']
+    result=runner.nominate();assert 'b_trellis30k_s32' in result['selected']
     assert len(result['selected'])==6
     for b in 'ab':
         names=[n.rsplit('_s',1)[0] for n in result['selected'] if n.startswith(b+'_') and not n.endswith('_parent')]

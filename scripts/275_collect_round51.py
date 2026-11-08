@@ -15,6 +15,9 @@ def collect():
         if build:
             t=build['training'];lines.append(f'{name}: {build["status"]}; {build["charged_directory_bytes"]:,}bytes; '
                 f'labels{t["direct_supervised_labels"]:,}; prefix{t["prefix_tokens"]:,}; learned params{t["trainable_parameters"]:,}')
+            if t.get('parent_anchor_labels'):lines.append(f'  parent-KL labels {t["parent_anchor_labels"]:,}; initialization {t.get("initialization")}')
+        elif candidates[name]['decision']:
+            lines.append(f'{name}: '+candidates[name]['decision']['status'])
         for panel in f.PANELS:
             for seed in f.SEEDS if panel=='hmmt_dev' else f.SEEDS[:1]:
                 s=f.summary(name,panel,seed)
@@ -48,14 +51,15 @@ def collect():
                         new_only=sum(b[k] and not a[k] for k in a),n=len(a))
     np=f.EVIDENCE/'nomination.json';nomination=json.loads(np.read_text()) if np.exists() else None
     all_screen=all((r['build'] and r['build']['status']=='SIZE_REJECTED')
-        or (r['decision'] and r['decision']['status']=='PARENT_SIZE_REJECTED')
+        or (r['decision'] and r['decision']['status'] in ('PARENT_SIZE_REJECTED','EARLY_REJECTED_UNRUN','LEGACY_NOT_SCHEDULED'))
         or 'hmmt_dev_s5101' in r['panels'] for r in candidates.values())
     confirmation_keys={'hmmt_dev_s'+str(s) for s in f.SEEDS}|{'hmmt_nov_s5101','transfer_s5101'}
     complete=bool(all_screen and nomination and all(confirmation_keys<=candidates[n]['panels'].keys() for n in nomination['selected']))
     status='COMPLETE' if complete else 'PARTIAL'
     data=json.loads((f.DATA/'manifest.json').read_text()) if (f.DATA/'manifest.json').exists() else None
     lines += ['ROUND51 '+status,'HMMT development is exposed/selection-biased. Nov and transfer select nothing. No official score or frontier claim without review.']
-    f.atomic_json(f.EVIDENCE/'evidence.json',dict(status=status,candidates=candidates,paired_flips=paired,nomination=nomination,data=data))
+    early={p.stem.removeprefix('early_'):json.loads(p.read_text()) for p in f.EVIDENCE.glob('early_*.json')}
+    f.atomic_json(f.EVIDENCE/'evidence.json',dict(status=status,candidates=candidates,paired_flips=paired,nomination=nomination,data=data,early_decisions=early))
     f.atomic_json(f.EVIDENCE/'failure-examples.json',failures)
     text='\n'.join(lines)+'\n';(f.EVIDENCE/'final-evidence.txt').write_text(text);print(text)
 

@@ -9,27 +9,25 @@ releases live in [CS6013](https://github.com/safffrron/CS6013).
 Final checkpoint: **Track 1, 10% and 20% only**, due **23 November 2026,
 11:59 pm** (timezone not stated in the announcement). Evaluation is HMMT-level,
 not necessarily HMMT. [Next-round priorities](docs/planning/PLAN.md): A/B,
-HMMT-driven selection and separate hard-contest confirmation. The existing R50
-protocol is unchanged.
+HMMT-driven selection and separate hard-contest confirmation.
 
-[Round51](experiments/rounds/r51_dense_contest/ROUND.md) is built alongside R50:
+[Round51](experiments/rounds/r51_dense_contest/ROUND.md) is finalized after R50:
 A/B-only dense hard-math distillation, learned trellis tables, upstream AQLM/PV,
-full-block QAT and HMMT-driven selection:18 trajectories/42 new candidates.
+full-block QAT, matched parent-retention learning and HMMT-driven selection:
+20 trajectories/up to66 new candidates. New learning screens at32 updates
+before long continuation; existing AQLM work and frozen data are reused.
 Prepare with `./scripts/setup_round51.sh` and
-`./scripts/prepare_round51_cpu.sh`; run later with `./scripts/run_round51.sh 2,3`.
-No R51 accuracy/CUDA-capacity claim yet; review R50 before choosing a rebase.
+`./scripts/prepare_round51_cpu.sh`; run with `./scripts/run_round51.sh 2,3`.
+No R51 accuracy/full4B CUDA-capacity claim yet.
 
-Research is reviewed through **Round49**: QTIP output4 is a useful B challenger;
-C retains complementary winners and cold A still fails.
-[Round50](experiments/rounds/r50_stronger_teacher/ROUND.md) is built, unmeasured:
-verified9B-teacher distillation,8k/30k comparison,larger B/C corrections and
-working-A codebook recovery. Week08 selections are
+Research is reviewed through **Round50**: all eight new learning trajectories
+regressed; keep the R44 A/R49 B parents. No R50 promotion. Week08 selections are
 A **hidden8**, B **tile-weight**, and C **Week2 nested-tail**, repackaged without
 changing its decoded text weights. Local research scores are not TA scores.
 
 - [Start here: current handoff](docs/HANDOFF.md)
 - [Candidate scores and submission history](docs/planning/CANDIDATE-SHORTLIST.md)
-- [R49 analysis and failures](experiments/rounds/r49_precision_recovery/ANALYSIS.md)
+- [R50 analysis and failures](experiments/rounds/r50_stronger_teacher/ANALYSIS.md)
 - [Week08 release links and verification](docs/operations/MIDSEM-SUBMISSION.md)
 - [Documentation](docs/README.md) · [script guide](scripts/README.md) · [library map](src/eaimath/README.md)
 
@@ -46,12 +44,9 @@ python scripts/experiment_lookup.py "method or candidate"
 python scripts/99_workspace_audit.py
 ```
 
-Ongoing R50: `./scripts/setup_round50.sh`, then
-`./scripts/run_round50.sh 2,3 data/traces.jsonl` on available GPUs.
-While GPUs are busy: `./scripts/prepare_round50_cpu.sh` prepares downloads,
-data/tokenization and shared parent restores (~50 GiB extra cache); then run
-directly without repeating setup. Add `--skip-restores` for less disk use.
-Same command resumes; generation
+R51: finish/stop any standalone R51 worker before pulling/setup and launching
+the full runner. While GPUs are busy, run `./scripts/prepare_round51_cpu.sh`;
+frozen inputs are reused. The same run command resumes; generation
 memory can be set with `--gpu-memory-utilization 0.65 --max-num-seqs 8`.
 This does not cap training memory; use free48GB GPUs for long-context training. Optional checkpoint cleanup:
 `python scripts/228_cleanup_postmidterm.py --drop-rejected` previews the scope;

@@ -1,5 +1,23 @@
 # Research plan — post-midterm
 
+## Finalized next run — R51, 8 November 2026
+
+[R51](../../experiments/rounds/r51_dense_contest/ROUND.md) now implements the
+R50 response:20 A/B trajectories, up to66 new physical candidates. Matched
+parent-anchored versus unanchored dense learning, a bounded initial native HF
+probe, then full step32 HMMT generation before128/384 continuation. Severe
+regressions stop with evidence retained; this is a compute-futility rule, not
+proof of irrecoverability. Existing started training retains its old schedule.
+
+No rebase to failed R50 models. Existing frozen R51 data, AQLM projection caches,
+packages and completed evaluations remain usable. Preserve the breadth already
+built: dense/sparse and8k/30k, native protected dynamics, learned B LUT, author
+AQLM/PV, and all32-layer1/4-window Block-AP. HMMT only nominates; independent
+hard confirmation measures transfer. No C work for finals. Stop adding scope
+until this campaign produces evidence; reserve final days for deployment.
+The earlier recommendation below is now operationally implemented in this
+bounded form, not a promise that dense labels or regularization will win.
+
 ## R50 reviewed: preserve capability before scaling learning — 8 November 2026
 
 [Evidence and diagnosis](../../experiments/rounds/r50_stronger_teacher/ANALYSIS.md).

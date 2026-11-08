@@ -332,6 +332,13 @@ FIELDS: list[dict] = [
                     "gate": "R50 MEASURED: B8k main199/fresh54 vs511/242,188 paired losses/0 gains; A77/26 vs243/87; C177/52 vs527/241. Teacher34/63 vs adapted4B43/63. Reject this narrow sparse ending-biased recipe, not stronger-teacher or long-context learning as a field. Reopen with full-size parity/early generation evidence, harder verified targets, dense labels and retained parent capability. R51 tests changed premises; unmeasured, no automatic promotion.",
                 },
                 {
+                    "label": "Capability-preserving dense transfer after destructive imitation (R51)",
+                    "status": "BUILT",
+                    "bucket": "A/B",
+                    "note": "Matched dense30k versus dense30k plus full-vocabulary KL to the original compressed parent at64 uniform completion sites. Same hard R1/QwQ data, capacity, LR and prefix curriculum. Share frozen base with a stateless reference pass; no inference teacher. Known regularization, not claimed algorithm invention.",
+                    "gate": "UNMEASURED: bounded native initialization probe and full HMMT63 at32updates before128/384. Stop only severe correct-count loss by predeclared futility rule; retain early package and label later steps unrun. HMMT alone nominates, separate hard transfer confirms. AQLM/PV/block/LUT alternatives remain; no guaranteed frontier or restriction to tiny local tuning.",
+                },
+                {
                     "label": "Transactional accepted code edits and precision exchange (R43)",
                     "status": "BUILT",
                     "bucket": "A/B",

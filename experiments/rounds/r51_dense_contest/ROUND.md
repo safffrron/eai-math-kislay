@@ -1,8 +1,23 @@
 # Round 51 — dense contest learning, trellises and additive quantization
 
-Status: **BUILT — UNMEASURED**, 6 November 2026. R50 remains running and frozen.
+Status: **FINALIZED — BUILT, UNMEASURED**, 8 November 2026, after R50 review.
 Final target: Track1 A10% and B20%, HMMT-level reasoning, deadline23 November.
 No C sweep, no checkpoint/submission promotion without new evidence.
+
+## Finalization after R50
+
+[R50](../r50_stronger_teacher/ANALYSIS.md) rejects its tested learning recipe:
+all eight trajectories regress, including B fresh54 versus parent242/256.
+The9B teacher also loses the diagnostic to our adapted4B. Keep the original
+R51 parents and the already frozen harder R1/QwQ corpus. Existing AQLM builds,
+their projection caches, source4B evaluation and parent evaluations remain
+compatible; no package/version/codec/data reset is required.
+
+The finalized round adds two **parent-anchored dense-learning** arms and a
+step32 generation checkpoint. The point is to distinguish learning useful new
+reasoning from merely changing the model's output style, before spending the
+entire budget. This is a hypothesis and a known regularization approach, not
+a claim of a newly invented algorithm or a guaranteed frontier.
 
 ## Why this round is materially different
 
@@ -36,14 +51,18 @@ parameters: norms, convolution and small recurrent/gating parameters already
 stored in BF16. FP32 masters avoid rounding every small optimizer update away;
 forward/export remain BF16. Embeddings/output head remain frozen.
 
-## Eighteen full trajectories, forty-two new physical candidates
+## Twenty trajectories, up to sixty-six new physical candidates
 
 Each sees the **same1536 distinct training examples once**, same order and
-384optimizer updates×4examples. Export at128 and384; neither teacher-KL nor
-validation CE vetoes generation. The two retained parents, two new AQLM starts
-and four block-trained starts are also evaluated. Thirty-six learned snapshots
-plus six starts =42 new candidates, not42 independent training runs. The block
-starts receive additional reconstruction training specified below.
+384optimizer updates×4examples if continued. New trajectories export at32,
+128 and384; a generation-based early rejection can stop a severely regressing
+arm at32. Neither teacher-KL nor validation CE selects a checkpoint. The two
+retained parents, two new AQLM starts and four block-trained starts are also
+evaluated. At most60 learned snapshots plus six starts =66 new candidates,
+not66 independent training runs. The block starts receive additional
+reconstruction training specified below. Already-started training retains its
+original128/384 schedule; an absent old step32 is explicitly NOT_SCHEDULED,
+not fabricated from a later state.
 
 | Arm | Learned representation | Direct labels | Maximum prefix |
 |---|---|---|---:|
@@ -55,6 +74,8 @@ starts receive additional reconstruction training specified below.
 | b_dense8k | Same |All|8,192|
 | b_dense30k | Same |All|30,720|
 | b_trellis30k | Full state LUT + SU/SV, fixed paths |All|30,720|
+| a_trust30k | Same A representation as a_dense30k + parent-policy KL |All CE +64 uniform KL sites|30,720|
+| b_trust30k | Same B representation as b_dense30k + parent-policy KL |All CE +64 uniform KL sites|30,720|
 | a_aqlm_dense30k | New upstream AQLM representation, then learn books/scales |All|30,720|
 | b_aqlm_dense30k | New upstream AQLM representation, then learn books/scales |All|30,720|
 | a_aqlm_dense8k | Same A additive model, matched fixed-code PV control |All|8,192|
@@ -65,6 +86,46 @@ starts receive additional reconstruction training specified below.
 | a_block4_dense30k | Same with4-layer GDN/attention reconstruction windows |All|30,720|
 | b_block1_dense30k | EfficientQAT affine core, all32 layers Block-AP, then QP |All|30,720|
 | b_block4_dense30k | Same with4-layer windows |All|30,720|
+
+### Parent-anchored dense learning and early generation
+
+The two trust arms are matched to `a_dense30k/b_dense30k` in data, order,
+capacity, LR, warmup and context. Their objective is dense full-vocabulary CE
+plus `1.0 * KL(parent || student)` at up to64 uniformly spaced completion
+positions. This is **not** replacing dense CE with64 labels, a short canonical
+anchor, or selecting whichever checkpoint stays closest to the teacher.
+The HMMT result still determines usefulness. Parent KL can also constrain
+desirable changes; the unanchored matched arms directly test that tradeoff.
+
+The reference is the actual frozen compressed parent at initialization, not9B
+or a future student state. A no-gradient functional forward substitutes only
+the initial trainable tensors while sharing the frozen base. There is no
+second GPU-resident4B model or inference-time teacher. KL logits are full
+vocabulary and chunked; record CE, KL, direct CE labels and KL sites separately.
+Reference parameters are restored before student backward/checkpoint recomputation.
+Implementation follows [PyTorch's functional-call API](https://docs.pytorch.org/docs/2.10/generated/torch.func.functional_call.html).
+
+Before the first update, a bounded512-token native HF probe compares restored
+parent and installed training representation. Report hidden relative RMSE and
+parent-to-wrapper logit KL; reject either above.02 or nonfinite. It allows
+normal BF16/CPU-GPU rounding, is not an HF/vLLM parity proof, and does not
+certify30k CUDA capacity. Tiny smoke checks remain separate.
+
+For new trajectories, run the full frozen HMMT63 at step32. Stop continuation
+only if the correct count has fallen by at least
+`max(8, ceil(0.40 * parent_correct))` relative to that trajectory's immediate
+parent, on the same panel/seed. This is a predeclared compute-futility rule,
+not a significance test or proof that longer training could never recover.
+Cold/weak A starts are not rejected merely for zero accuracy. Keep the32-step
+package and failures; record later exports as EARLY_REJECTED_UNRUN, not zero
+scores. If a trajectory improves early, step32 remains eligible for nomination.
+
+Training saves at each boundary and exits to release GPU memory for vLLM,
+then resumes the exact optimizer/RNG state. No replay of the first32/128 updates.
+Keep the worker's decoded training copy between stages. A stopped PV optimizer
+is retired after its measured step32 package/history are retained; reopening
+that rejected trajectory would require optimizer recomputation. Other stopped
+states remain resumable. Completed AQLM/window work is never reset.
 
 ### New representation branch: actual AQLM numerical core
 
@@ -119,8 +180,9 @@ not merely a claim that the path supports code changes. HMMT still gets32k.
 Only one PV worker runs at a time to avoid doubling the large host-memory and
 optimizer-file footprint; another GPU can run non-PV work. Budget approximately
 60–90GiB host RAM for a PV worker (not a CUDA-capacity certification). A completed
-PV trajectory removes its own large optimizer cache only after both compressed
-exports exist. Interrupted trajectories retain their resumable state.
+PV trajectory removes its own large optimizer cache after its scheduled
+compressed exports exist (or the explicit early-stop decision above).
+Interrupted trajectories retain their resumable state.
 
 ### Full Block-AP and four-layer reconstruction
 
@@ -153,8 +215,8 @@ centroid/residual updater. No 2-bit oversize control is mislabeled A.
 Save completed window entries and an active-window optimizer every16 updates;
 resume reapplies completed windows before collecting the next student prefix.
 No giant persistent activation cache. Record window losses, validation,
-full-weight parameter counts and changed packed-code bytes. Both the block-only
-start and both dense-trained snapshots receive size-gated HMMT generation.
+full-weight parameter counts and changed packed-code bytes. The block-only
+start and scheduled dense-trained snapshots receive size-gated HMMT generation.
 
 Long arms use8k for updates1–32,16k for33–96,30k for97–384. Sparse/dense long
 arms have identical prefixes, order and schedules; only supervised positions
@@ -168,12 +230,11 @@ AdamW, no weight decay, global norm clip1,16-update warmup then cosine to10%.
 A centroids/residuals LR5e-6; added protected masters1e-4. B rank16 LR3e-5;
 normalized trellis tables/factors1e-3; additive codebooks/scales1e-4. The representation comparison includes
 different parameterizations/LRs; it does not isolate capacity alone. Fixed8
-validation questions at8k provide dense-CE diagnostics at0/128/384 only;
+validation questions at8k provide dense-CE diagnostics at0 and each export;
 validation loss is never the checkpoint selector.
 
-Default parents: R44a_offline_jsd_p2 and R49b_qtip_out4. If a reviewed R50
-winner is chosen before R51 starts, the parent-binding command below accepts
-it. Existing top-level residual factors are continued, not stacked with an
+Default parents: R44a_offline_jsd_p2 and R49b_qtip_out4. R50 did not produce
+a replacement; keep both. Existing top-level residual factors are continued, not stacked with an
 unnecessary second rank16. A must remain a centroid/residual tree, B must
 retain QTIP leaves. A larger rebase may leave too little byte headroom for new
 LUTs: actual packaging, not the parent score, decides eligibility.
@@ -228,7 +289,10 @@ answer retrieval, test-time ensembles, vocabulary mask or extra context budget.
 
 ## Pandu commands
 
-Prepare now while R50 runs (CPU only; no environment upgrades):
+Finish or stop any old standalone R51 command before pulling/running setup;
+do not launch an overlapping runner on its GPU or output paths. Completed
+AQLM projections/packages and evaluation batches are reused. Then prepare on
+CPU (existing frozen data are reused; no environment upgrades):
 
 ```bash
 cd ~/projects/eai-math-kislay
@@ -246,7 +310,7 @@ parents (~17GiB). Default prep avoids this extra disk cost. No teacher download
 is needed. Streaming data preparation requires internet; frozen inputs and
 local packages support offline training/evaluation afterward.
 
-After R50 review, on genuinely free48GB GPUs:
+On genuinely free48GB GPUs:
 
 ```bash
 unset CUDA_VISIBLE_DEVICES
@@ -258,19 +322,14 @@ or more physical IDs. The memory fraction controls **vLLM only**, not training;
 do not launch30k training on a partially occupied card expecting that flag to
 cap it. No artificial VRAM reservations/spin loops block labmates.
 
-Optional reviewed rebase, only before any R51 training/evaluation:
-
-```bash
-python scripts/271_prepare_round51.py parents --a checkpoints/r50/packages/REVIEWED_A --b checkpoints/r50/packages/REVIEWED_B
-```
-
-Those are placeholders, not nominated R50 models. Do not use the last step
-automatically. Rewarming is optional after a rebase; cache names use content
-hashes so old decoded weights cannot masquerade as the new parent.
+Do not rebind to R50's learned models: the completed review rejected them.
+The original frozen R51 parent choices remain in force.
 
 Same run command resumes with changed GPU count/IDs. Save optimizer/RNG every
 16updates (also first update and export boundaries); save evaluation every8
-questions. A partial update/batch is redone. Failures are printed immediately,
+questions. Raw generations are saved atomically before grading, so a grading
+failure is replayed without regenerating that batch. A partially generated
+batch or unsaved update is redone. Failures are printed immediately,
 already active workers may finish, then no later job starts. R50's lock/files
 are not touched. CPU preparation takes only R51's lock. Successful packages and
 generations are retained; restart never clears them. A worker transitions from
@@ -282,18 +341,22 @@ python scripts/275_collect_round51.py
 ```
 
 Send runtime/evidence.json, failure-examples.json, final-evidence.txt. Collector
-includes actual label exposure, BF16 trainable-value changes, optimizer/loss
-history, validation diagnostics, physical sizes, per-question seed means,
-paired regressions/improvements and raw failure paths/excerpts.
+includes actual CE/KL label exposure, BF16 trainable-value changes, optimizer/loss
+history, initialization/validation diagnostics, early-stop decisions, physical
+sizes, per-question seed means, paired regressions/improvements and raw failure
+paths/excerpts. Deliberately unrun later exports are never counted as measured
+zero-accuracy candidates.
 
 ## Runtime and research decision
 
 Multi-day intended; no measured full-model time estimate yet. Worker logs
 estimate training ETA from completed updates and warn the context curriculum
 can slow later steps. Heartbeat20min, updates every16steps; no noisy per-second
-round progress. With42 packages, resumable additive/window files, per-worker
+round progress. With up to66 packages, resumable additive/window files, per-worker
 decoded copies, a large active PV optimizer, temporary publication and generations,
-plan roughly **140–200GiB incremental working space** with two workers.
+plan roughly **175–240GiB incremental working space** with two workers if most
+trajectories continue. Early rejection and already-completed compatible work
+reduce this. This is a planning estimate, not a disk cap.
 Optional prewarm adds~17GiB. Exact use is measured
 on Pandu, not guaranteed by this planning range. Worker-owned decoded copies
 are removed after use; compressed parents/evidence/submissions are never deleted.
@@ -311,15 +374,26 @@ Transformers5.14.1 development runtime. Separate actual author PV resume/code
 change test, all200-projection native PV trainer, five representation exports
 and both A/B four-layer Block-AP tests passed. No full4B CUDA run has been made.
 
+Finalization validation8Nov: **645 repository tests passed,7 skipped** in the
+isolated Transformers5.14.1 development runtime. Native smoke also passed the
+actual staged CE trainer, parent-KL trainer and resume, initialization probe,
+PV trainer, representation exports and both four-layer block paths. Regression
+tests cover exact KL gradients, no mutation by the parent reference, severe-only
+futility, legacy schedules, dependency/PV scheduling and grading-error replay
+without GPU regeneration. Shell syntax and the full runner plan pass. This
+still does not certify full4B CUDA capacity or measured frontier improvement.
+
 If dense succeeds but sparse fails, retain the data/supervision mechanism. If
 LUT wins, deepen that learned representation; if joint A wins, inspect recurrent
 stability and protected changes rather than launch a cold bit sweep. If all
 lose, use the parent-vs-source HMMT gap and failures to choose a different
 representation, not another tiny LR/bit-width sweep. If AQLM PTQ is coherent
 and improves with learning, that is a concrete route to deepen rather than a
-reason to restart low-bit scalar cold starts. PV-Tuning, YAQA, genuine
-full-weight block training and WISD/OnQ remain open; this round does not exhaust
-them. See the [coverage decision](../../../docs/research/R51-COVERAGE-DECISION.md).
+reason to restart low-bit scalar cold starts. If parent-anchored learning
+beats the matched unanchored arm, retain that capability-preservation mechanism.
+PV and full-weight block training are now bounded executable native adaptations;
+YAQA and WISD/OnQ remain unported. No family is exhausted by this one configuration.
+See the [coverage decision](../../../docs/research/R51-COVERAGE-DECISION.md).
 Keep at least the final several days for best-package/eval.sh validation.
 
 Background: [wide literature audit](../../../docs/research/FINAL-AB-LITERATURE-AUDIT-2026-11-05.md),
