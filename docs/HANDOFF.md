@@ -1,5 +1,21 @@
 # Current handoff — after midterm
 
+## Concurrent cache cleanup — 8 November 2026
+
+User reports527G home/318G checkpoints while R51 runs. New stdlib-only
+`scripts/280_cleanup_completed_caches.py` previews, then `--apply` deletes
+only completed R50 `restores/` and downloaded9B `teacher/`. Requires COMPLETE
+runtime evidence, checks retained compressed-original hashes and teacher pin,
+and protects frozen R51 parent paths. Keeps every package/training state,
+R51/R14, data, results and submissions. Holds only R50's lock; permits recognized
+R51 workers/descendants, refuses old R50 or unclassified vLLM consumers.
+Do not start an R50 standalone worker during apply. Deletion receipt/metadata
+are retained; BF16 copies can be decoded again and teacher redownloaded at the
+saved revision. No model weights were deleted on Pandu by this local change.
+Five targeted tests passed. This adds no file to R51's setup identity and changes
+no running experiment code. Savings depend on which caches remain; inspect
+the printed inventory, and request a size breakdown before broader cleanup.
+
 ## R51 finalized after R50 — 8 November 2026
 
 [Executable contract](../experiments/rounds/r51_dense_contest/ROUND.md):20 A/B
