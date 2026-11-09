@@ -48,13 +48,16 @@ def train(name,device='cuda:0',until_step=None):
     before=initialization_probe(model.model.language_model,model.lm_head.weight,probe_ids) if not state_path.exists() else None
     payload,assets,_=read_container(parent,workers=4)
     pv=spec['method']=='pv'
+    weight_audit={} if before is not None and spec['method']=='trellis' else None
     if pv:
         from eaimath.pv51 import install
         modules,optimizer=install(model,payload,spec['lr']);protected={}
-    else:modules,protected=f.install(model,spec,payload)
+    else:modules,protected=f.install(model,spec,payload,weight_audit=weight_audit)
     del payload,assets
+    if weight_audit is not None:
+        f.atomic_json(work/'initialization-weights.json',weight_audit)
     if before is not None:
-        initialization=compare_initialization(before,initialization_probe(model.model.language_model,model.lm_head.weight,probe_ids))
+        initialization=compare_initialization(before,initialization_probe(model.model.language_model,model.lm_head.weight,probe_ids),weight_audit)
         f.atomic_json(work/'initialization.json',initialization)
         print(f'[R51 {name}] native initial HF representation probe: '+str(initialization),flush=True)
     del before,probe_ids

@@ -27,6 +27,79 @@ def eval_command(name,panel,args,seed=f.SEEDS[0]):
 def decision(name,status,**details):f.atomic_json(f.EVIDENCE/('decision_'+name+'.json'),dict(status=status,**details))
 
 
+def eval_complete(name,panel='hmmt_dev',seed=f.SEEDS[0]):
+    return f.script('273_eval_round51').completed(name,panel,seed,
+        model_override=str(f.SOURCE) if name=='source4b' else None)
+
+
+def snapshot_complete(name):
+    build=f.build_receipt(name)
+    return bool(build and (build['status']=='SIZE_REJECTED' or eval_complete(name)))
+
+
+def job_complete(key):
+    """Derive completion from existing artifacts/receipts, including old runs."""
+    if key.startswith('confirm_'):
+        name=key.removeprefix('confirm_')
+        return all(eval_complete(name,'hmmt_dev',s) for s in f.SEEDS) and all(
+            eval_complete(name,p) for p in ('hmmt_nov','transfer'))
+    if key=='source4b_hmmt':return eval_complete('source4b')
+    if key.endswith('_parent'):return eval_complete(key)
+    if key in f.BUILDS:return snapshot_complete(key)
+    if key not in f.TRAJECTORIES:return False
+    source=f.TRAJECTORIES[key]['parent'];steps=f.training_steps(key)
+    if source in f.BUILDS:
+        build=f.build_receipt(source)
+        if build and build['status']=='SIZE_REJECTED':
+            return all(read_decision(f'{key}_s{s}')=='PARENT_SIZE_REJECTED' for s in f.planned_steps())
+    for s in set(f.planned_steps())-set(steps):
+        if read_decision(f'{key}_s{s}')!='LEGACY_NOT_SCHEDULED':return False
+    gatepath=f.EVIDENCE/('early_'+key+'.json')
+    if f.EARLY_STEP in steps:
+        early=f'{key}_s{f.EARLY_STEP}'
+        if not snapshot_complete(early):return False
+        build=f.build_receipt(early)
+        if build['status']=='SIZE_PASS':
+            if not gatepath.exists() or not eval_complete(source):return False
+            gate=json.loads(gatepath.read_text())
+            if gate!=early_decision(f.summary(source,'hmmt_dev'),f.summary(early,'hmmt_dev')):
+                raise ValueError('Early decision no longer matches evidence: '+key)
+            if gate['stop']:
+                return read_decision(key)=='EARLY_REJECTED' and all(
+                    read_decision(f'{key}_s{s}')=='EARLY_REJECTED_UNRUN' for s in steps if s>f.EARLY_STEP)
+    return all(snapshot_complete(f'{key}_s{s}') for s in steps)
+
+
+def read_decision(name):
+    p=f.EVIDENCE/('decision_'+name+'.json')
+    return json.loads(p.read_text()).get('status') if p.exists() else None
+
+
+def pending_jobs(jobs):
+    pending=[];reused=[]
+    for key,cmd in jobs:
+        if job_complete(key):reused.append(key)
+        else:pending.append((key,cmd))
+    return pending,reused
+
+
+def verify_data(saved):
+    """Hash changed files only; remember successful checks, not unchecked paths."""
+    path=Path('.work/r51/data-verified.json')
+    previous=json.loads(path.read_text()) if path.exists() else {}
+    current={};hashed=0
+    for name,digest in saved['files'].items():
+        p=Path(name);s=p.stat()
+        identity=dict(path=str(p.resolve()),bytes=s.st_size,mtime_ns=s.st_mtime_ns,
+            ctime_ns=s.st_ctime_ns,inode=s.st_ino,device=s.st_dev,sha256=digest)
+        if previous.get(name)!=identity:
+            if f.sha(p)!=digest:raise ValueError('Data changed: '+name)
+            hashed+=1
+        current[name]=identity
+    f.atomic_json(path,current)
+    print(f'[R51 resume] frozen data: {len(current)-hashed} cached checks, {hashed} files hashed',flush=True)
+
+
 def job_ready(key,active_keys):
     if key.endswith('_pv8k') and any(n.endswith('_pv8k') for n in active_keys):return False
     if key in f.TRAJECTORIES:
@@ -60,15 +133,19 @@ def record_early_stop(name,steps,gate):
 
 def worker(args):
     name=args.worker
+    if job_complete(('confirm_' if args.confirm else '')+name):
+        print('[R51 resume] already complete: '+name,flush=True);return
     if args.confirm:
-        for seed in f.SEEDS[1:]:subprocess.run(eval_command(name,'hmmt_dev',args,seed),check=True)
-        for panel in ('hmmt_nov','transfer'):subprocess.run(eval_command(name,panel,args),check=True)
+        for seed in f.SEEDS[1:]:
+            if not eval_complete(name,'hmmt_dev',seed):subprocess.run(eval_command(name,'hmmt_dev',args,seed),check=True)
+        for panel in ('hmmt_nov','transfer'):
+            if not eval_complete(name,panel):subprocess.run(eval_command(name,panel,args),check=True)
         decision(name,'CONFIRMED');evict(name);return
     if name.endswith('_parent'):
         subprocess.run(eval_command(name,'hmmt_dev',args),check=True);decision(name,'SCREENED');evict(name);return
     if name in f.BUILDS:
         builder='277_build_round51_aqlm.py' if f.BUILDS[name]['method']=='upstream_aqlm' else '278_build_round51_blocks.py'
-        subprocess.run([sys.executable,'scripts/'+builder,name],check=True)
+        if not f.build_receipt(name):subprocess.run([sys.executable,'scripts/'+builder,name],check=True)
         build=f.build_receipt(name)
         if build['status']!='SIZE_PASS':decision(name,'SIZE_REJECTED');return
         subprocess.run(eval_command(name,'hmmt_dev',args),check=True);decision(name,'SCREENED');evict(name);return
@@ -91,11 +168,12 @@ def worker(args):
     if f.EARLY_STEP in steps and f.summary(source,'hmmt_dev') is None:
         subprocess.run(eval_command(source,'hmmt_dev',args),check=True)
     for step in steps:
-        subprocess.run([sys.executable,'scripts/272_train_round51.py',name,'--until-step',str(step)],check=True)
+        if not f.build_receipt(f'{name}_s{step}'):
+            subprocess.run([sys.executable,'scripts/272_train_round51.py',name,'--until-step',str(step)],check=True)
         candidate=f'{name}_s{step}';build=f.build_receipt(candidate)
         if not build:raise RuntimeError('Missing completed export: '+candidate)
         if build['status']!='SIZE_PASS':decision(candidate,'SIZE_REJECTED');continue
-        subprocess.run(eval_command(candidate,'hmmt_dev',args),check=True)
+        if not eval_complete(candidate):subprocess.run(eval_command(candidate,'hmmt_dev',args),check=True)
         decision(candidate,'SCREENED');evict(candidate)
         if step==f.EARLY_STEP:
             gate=early_decision(f.summary(source,'hmmt_dev'),f.summary(candidate,'hmmt_dev'))
@@ -148,12 +226,11 @@ def run(args):
     if not (f.DATA/'manifest.json').exists() or not (f.DATA/'parents.json').exists():
         raise SystemExit('Do CPU work first: python scripts/271_prepare_round51.py cpu')
     saved=json.loads((f.DATA/'manifest.json').read_text())
-    for p,digest in saved['files'].items():
-        if f.sha(p)!=digest:raise ValueError('Data changed: '+p)
     lockpath=Path('.work/r51/runner.lock');lockpath.parent.mkdir(parents=True,exist_ok=True)
     with lockpath.open('a') as lock:
         try:fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
         except BlockingIOError:raise SystemExit('R51 already active; stop its runner before changing GPU list')
+        verify_data(saved)
         logs=f.EVIDENCE/'logs';logs.mkdir(parents=True,exist_ok=True)
         active={};began=time.monotonic()
         def stop(signum=None,frame=None):
@@ -168,7 +245,10 @@ def run(args):
             raise KeyboardInterrupt('R51 stopped; completed data/packages, last16-update states and8-question batches retained; R50 untouched')
         signal.signal(signal.SIGINT,stop);signal.signal(signal.SIGTERM,stop)
         def parallel(jobs):
-            queue=list(jobs);failed=[];done=0;total=len(queue);heartbeat=time.monotonic()
+            queue,reused=pending_jobs(jobs)
+            failed=[];done=len(reused);total=len(jobs);heartbeat=time.monotonic()
+            print(f'[R51 resume] {len(reused)}/{total} jobs reused without subprocesses; {len(queue)} pending',flush=True)
+            if queue:print('[R51 resume] next unfinished: '+queue[0][0],flush=True)
             while queue or active:
                 for gpu in gpus:
                     if gpu in active or not queue or failed:continue

@@ -1,5 +1,41 @@
 # Current handoff — after midterm
 
+## R51 roundoff audit and direct resume — 9 November 2026
+
+The layout patch below was insufficient on Pandu: hidden RMSE0.02412367,
+KL0.000225691, again before any `b_trellis30k` optimizer update. Do not claim
+the exact full-size cause has been reproduced locally. The runner now audits
+all200 trellis projections once at fresh initialization: CPU reconstruction
+must match the loaded parent BF16 values exactly; pre-rounding CPU/device
+relative error<=1e-5 and max absolute error<=1e-5*max|CPU weight|+1e-10;
+post-BF16 relative error<=0.001; finite values and contiguous layout required.
+Only if ALL200 pass may hidden RMSE<=0.05 with KL<=0.001 use the explicit
+`VERIFIED_TRELLIS_ROUNDOFF` exception. No unconditional threshold increase;
+unverified/malformed/changed weights still abort, even with small output KL.
+Full per-layer details persist in learning/b_trellis30k/initialization-weights.json;
+the initial report includes worst layers and is propagated to learned exports.
+No data, LR, codes, trained-parameter scope, decoder or completed result changed.
+This exception currently requires pure QTIP/LUT parents (the actual frozen B
+parent); it must not silently excuse nested residual arithmetic.
+
+Resume now filters finished jobs from the queue using small completion/build
+receipts and matching evaluation contracts/model file stats, before spawning
+workers. It also skips completed training snapshots/evaluation seeds inside an
+unfinished worker. Original completed evidence is reused without scanning long
+generations or rehashing model weights. Successful frozen-data hashes are cached
+against path/size/mtime/ctime/inode/device and expected digest; changed inputs
+are rehashed and still rejected if wrong. Partial generation batches stay pending.
+No --skip-checks or reset flag. Pull and run setup once for the patched code;
+afterward ordinary interruptions require only the same run_round51.sh command.
+The failed trellis job is the first remaining job if preceding workers finished.
+Storage cleanup remains deferred until R51 review.
+Validation:661 repository tests passed,9 skipped; full tiny native Qwen smoke,
+shell syntax and runner plan passed. New tests cover non-power-of-two Hadamard
+audits, BF16 boundary crossings, changed/nonfinite weights, the bounded probe
+exception, receipt-only queue filtering, partial/early-stopped resume, frozen
+data hash caching and changed model contracts. Full4B CUDA remains unverified
+locally; the new measurements must come from Pandu.
+
 ## R51 trellis layout hotfix — 9 November 2026
 
 Pandu stopped `b_trellis30k` before its first update: initial hidden relative

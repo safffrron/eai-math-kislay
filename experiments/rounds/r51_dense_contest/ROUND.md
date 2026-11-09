@@ -335,6 +335,15 @@ are not touched. CPU preparation takes only R51's lock. Successful packages and
 generations are retained; restart never clears them. A worker transitions from
 learning to its evaluations without a round-wide restore barrier.
 
+Resume now removes completed jobs from the queue **before** launching workers.
+It reads small summary/build receipts and checks matching evaluation contracts
+and model file stats; it does not reopen multi-GB weights or scan completed
+generation text. Unfinished workers skip already-built snapshots and measured
+seeds. A cached successful data hash is reused only while path, size, mtime,
+ctime, inode/device and expected digest match. Changed files are rehashed.
+Setup is needed once after code changes, not on every interruption; neither
+CPU data preparation nor old workers need rerunning on an ordinary resume.
+
 ```bash
 python scripts/275_collect_round51.py
 ./scripts/run_round51.sh --plan
@@ -364,6 +373,31 @@ The full-size startup probe remains mandatory. Pull, rerun setup, resume the
 same runner command; no deletion or restart from scratch is needed.
 Validation:652 repository tests passed,9 skipped (two new skips require CUDA),
 and the full tiny native smoke passed. No full4B GPU verification was run locally.
+
+### Follow-up: distinguish weight inconsistency from device roundoff
+
+The layout patch alone did NOT fix the full-size startup: Pandu still reported
+hidden RMSE0.02412367 and KL0.000225691. The remaining cause is not proven from
+that scalar log. Fresh trellis startup now measures every projection against
+the loaded parent, before discarding that layer's original weight:
+
+- CPU-decoded BF16 values must be exactly equal to the parent.
+- CPU/device FP32 relative error must be<=1e-5, and maximum absolute error
+  <=1e-5 times the CPU tensor's largest absolute value +1e-10.
+- Final BF16 relative error must be<=0.001; weights must be finite/contiguous.
+- All200 pure-trellis projections must pass. Only then can hidden RMSE<=0.05
+  and output KL<=0.001 receive `VERIFIED_TRELLIS_ROUNDOFF` acceptance.
+
+The old general0.02 probe limits remain for other methods. An audited weight
+failure still aborts even if the global probe looks close. This is an explicit,
+bounded numerical acceptance rule, not proof that generation is unchanged.
+The native512-token probe is not full-model HF/vLLM parity certification.
+Per-layer results are saved in `learning/b_trellis30k/initialization-weights.json`;
+the aggregate/worst layers are embedded in initialization/export reports.
+The audit runs once at new-trajectory startup, not each update/resume. No
+extra persistent dense weights or changed training/export recipe is introduced.
+Validation:661 repository tests passed,9 skipped; complete tiny native smoke,
+shell syntax and runner plan passed. Full4B CUDA measurements remain pending.
 
 ### Resource planning and interpretation
 

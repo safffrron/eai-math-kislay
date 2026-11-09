@@ -94,9 +94,12 @@ def test_worker_keeps_started_128_384_schedule(tmp_path,monkeypatch):
     runner=f.script('274_run_round51');monkeypatch.setattr(f,'ROOT',tmp_path/'checkpoints')
     monkeypatch.setattr(f,'EVIDENCE',tmp_path/'runtime')
     f.atomic_json(f.ROOT/'learning/b_dense30k/contract.json',dict(steps=[128,384]))
-    calls=[]
-    monkeypatch.setattr(runner.subprocess,'run',lambda cmd,**kw:calls.append(cmd))
-    monkeypatch.setattr(f,'build_receipt',lambda n:dict(status='SIZE_PASS'))
+    calls=[];builds={}
+    def execute(cmd,**kw):
+        calls.append(cmd)
+        if '--until-step' in cmd:builds['b_dense30k_s'+cmd[-1]]=dict(status='SIZE_PASS')
+    monkeypatch.setattr(runner.subprocess,'run',execute)
+    monkeypatch.setattr(f,'build_receipt',lambda n:builds.get(n))
     monkeypatch.setattr(f,'summary',lambda n,p:dict(n=63,correct=1))
     runner.worker(SimpleNamespace(worker='b_dense30k',confirm=False,gpu_memory_utilization=.9,max_num_seqs=32))
     assert [cmd[-1] for cmd in calls if '--until-step' in cmd]==['128','384']
@@ -106,9 +109,12 @@ def test_worker_keeps_started_128_384_schedule(tmp_path,monkeypatch):
 def test_worker_stops_after_measured32_and_reuses_gate(tmp_path,monkeypatch):
     runner=f.script('274_run_round51');monkeypatch.setattr(f,'ROOT',tmp_path/'checkpoints')
     monkeypatch.setattr(f,'EVIDENCE',tmp_path/'runtime')
-    calls=[]
-    monkeypatch.setattr(runner.subprocess,'run',lambda cmd,**kw:calls.append(cmd))
-    monkeypatch.setattr(f,'build_receipt',lambda n:dict(status='SIZE_PASS'))
+    calls=[];builds={}
+    def execute(cmd,**kw):
+        calls.append(cmd)
+        if '--until-step' in cmd:builds['b_dense30k_s'+cmd[-1]]=dict(status='SIZE_PASS')
+    monkeypatch.setattr(runner.subprocess,'run',execute)
+    monkeypatch.setattr(f,'build_receipt',lambda n:builds.get(n))
     monkeypatch.setattr(f,'summary',lambda n,p:dict(n=63,correct=35 if n=='b_parent' else 10))
     args=SimpleNamespace(worker='b_dense30k',confirm=False,gpu_memory_utilization=.9,max_num_seqs=32)
     runner.worker(args)

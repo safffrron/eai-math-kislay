@@ -9,15 +9,38 @@ import time
 from eaimath import frontier51 as f
 
 
-def evaluate(name,panel,seed,memory=.90,concurrency=32,model_override=None):
-    os.environ['VLLM_ENABLE_V1_MULTIPROCESSING']='0'
-    dest=f.result_path(name,panel,seed);rows=f.read_rows(f.DATA/(panel+'.jsonl'))
+def evaluation_contract(name,panel,seed,model_override=None):
     path=f.package(name) if model_override is None else Path(model_override)
     files=[path/'model.safetensors'] if model_override is None else f.old.old.old.resolve_safetensor_files(path)
-    contract=dict(version=f.VERSION,model={str(p.resolve()):dict(bytes=p.stat().st_size,mtime_ns=p.stat().st_mtime_ns) for p in files},
+    return dict(version=f.VERSION,model={str(p.resolve()):dict(bytes=p.stat().st_size,mtime_ns=p.stat().st_mtime_ns) for p in files},
         panel=f.sha(f.DATA/(panel+'.jsonl')),seed=seed,max_tokens=32000,temperature=1.,top_p=.95,top_k=20,
         presence_penalty=1.5,repetition_penalty=1.,thinking=True,dtype='bfloat16',vllm=md.version('vllm'),batch=8,
         v1_multiprocessing=False,enforce_eager=False)
+
+
+def completed(name,panel,seed=f.SEEDS[0],model_override=None):
+    """Small receipts/stat checks only: no weight hashing, raw-text scan or GPU."""
+    dest=f.result_path(name,panel,seed)
+    if not all((dest/n).is_file() for n in ('summary.json','contract.json','generations.jsonl')):return False
+    if (dest/'pending-generations.jsonl').exists():return False
+    s=json.loads((dest/'summary.json').read_text());saved=json.loads((dest/'contract.json').read_text())
+    if s.get('status')!='COMPLETE_LOCAL_NOT_TA_CERTIFIED' or s.get('n',0)<=0 or s.get('n')!=s.get('expected_n'):return False
+    current=evaluation_contract(name,panel,seed,model_override)
+    if saved!=current or s.get('contract')!=current:raise ValueError('Evaluation contract changed: '+str(dest))
+    stat=(dest/'generations.jsonl').stat()
+    if stat.st_size==0:return False
+    recorded=s.get('generations_stat')
+    if recorded and recorded!=dict(bytes=stat.st_size,mtime_ns=stat.st_mtime_ns):
+        raise ValueError('Completed generations changed: '+str(dest))
+    return True
+
+
+def evaluate(name,panel,seed,memory=.90,concurrency=32,model_override=None):
+    os.environ['VLLM_ENABLE_V1_MULTIPROCESSING']='0'
+    if completed(name,panel,seed,model_override):return
+    dest=f.result_path(name,panel,seed);rows=f.read_rows(f.DATA/(panel+'.jsonl'))
+    path=f.package(name) if model_override is None else Path(model_override)
+    contract=evaluation_contract(name,panel,seed,model_override)
     marker=dest/'contract.json'
     if marker.exists() and json.loads(marker.read_text())!=contract:raise ValueError('Evaluation contract changed: '+str(dest))
     f.atomic_json(marker,contract)
@@ -70,7 +93,8 @@ def evaluate(name,panel,seed,memory=.90,concurrency=32,model_override=None):
         correct=sum(r['correct'] for r in results),accuracy=sum(r['correct'] for r in results)/len(rows),
         parse=sum(r['prediction'] is not None for r in results)/len(rows),
         truncation=sum(not r['finished'] for r in results)/len(rows),mean_tokens=sum(r['tokens'] for r in results)/len(rows),
-        package_sha256=digest,contract=contract))
+        package_sha256=digest,contract=contract,
+        generations_stat=dict(bytes=output.stat().st_size,mtime_ns=output.stat().st_mtime_ns)))
 
 
 if __name__=='__main__':

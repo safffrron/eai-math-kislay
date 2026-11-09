@@ -129,7 +129,7 @@ def training_view(row,spec,index):
     return ids,torch.tensor(positions,dtype=torch.long)
 
 
-def install(model,spec,payload):
+def install(model,spec,payload,weight_audit=None):
     import torch
     from .frontier44 import residual_linear
     from .learning51 import trellis_linear
@@ -148,7 +148,13 @@ def install(model,spec,payload):
                     with torch.no_grad():
                         wrapped.base.copy_(decode_entry(original['base']).to(layer.weight.device))
                         wrapped.left.copy_(original['left']);wrapped.right.copy_(original['right'])
-            elif spec['method']=='trellis':wrapped=trellis_linear(layer,entries[name+'.weight'])
+            elif spec['method']=='trellis':
+                wrapped=trellis_linear(layer,entries[name+'.weight'])
+                if weight_audit is not None:
+                    from .learning51 import audit_trellis_initialization
+                    weight_audit[name]=audit_trellis_initialization(wrapped,layer.weight)
+                    if len(weight_audit)%25==0:
+                        print(f'[R51 trellis initialization] {len(weight_audit)}/200 projections audited',flush=True)
             elif spec['method']=='additive':wrapped=additive_linear(layer,entries[name+'.weight'])
             elif spec['method']=='affine':
                 from .block51 import affine_linear
