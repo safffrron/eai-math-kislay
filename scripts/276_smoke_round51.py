@@ -73,6 +73,8 @@ def smoke():
             with torch.no_grad():before=student(input_ids=ids[None],use_cache=False).logits
             spec=dict(method=method,protected=method=='centroids')
             modules,protected=f.install(student,spec,payload)
+            if method=='trellis':
+                assert all(module.weight().is_contiguous() for module in modules.values())
             with torch.no_grad():assert torch.equal(before,student(input_ids=ids[None],use_cache=False).logits),method
             student.gradient_checkpointing_enable(gradient_checkpointing_kwargs={'use_reentrant':False});student.train()
             parameters=[p for p in student.parameters() if p.requires_grad]

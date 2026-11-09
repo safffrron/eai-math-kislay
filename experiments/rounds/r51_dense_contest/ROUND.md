@@ -349,6 +349,24 @@ zero-accuracy candidates.
 
 ## Runtime and research decision
 
+### 9 November: trellis startup layout correction
+
+`b_trellis30k` stopped before training with hidden RMSE0.0243052 versus the
+0.02 guard, despite output KL0.000483281. The trainable inverse Hadamard left
+weights column-major; offline reconstruction stores them row-major. A local
+same-values BF16 projection reproduced a different GEMM result with that layout.
+The wrapper now returns contiguous weights, including the nested-residual path.
+This fixes the demonstrated layout inconsistency without changing the guard,
+codes, model values, learning recipe, export format or unrelated trajectories.
+It does not prove this was the only source of Pandu's hidden-state drift;
+[PyTorch also documents CPU/GPU numerical differences](https://docs.pytorch.org/docs/2.10/notes/numerical_accuracy.html).
+The full-size startup probe remains mandatory. Pull, rerun setup, resume the
+same runner command; no deletion or restart from scratch is needed.
+Validation:652 repository tests passed,9 skipped (two new skips require CUDA),
+and the full tiny native smoke passed. No full4B GPU verification was run locally.
+
+### Resource planning and interpretation
+
 Multi-day intended; no measured full-model time estimate yet. Worker logs
 estimate training ETA from completed updates and warn the context curriculum
 can slow later steps. Heartbeat20min, updates every16steps; no noisy per-second

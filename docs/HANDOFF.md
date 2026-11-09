@@ -1,5 +1,28 @@
 # Current handoff — after midterm
 
+## R51 trellis layout hotfix — 9 November 2026
+
+Pandu stopped `b_trellis30k` before its first update: initial hidden relative
+RMSE0.0243052 exceeded0.02; parent-to-wrapper KL0.000483281. Not an OOM.
+Found a concrete layout mismatch: the inverse Hadamard ends with a transpose,
+so the training weight had stride(1, rows), whereas the offline BF16 restore
+uses contiguous stride(columns, 1). Identical BF16 values can consequently
+take different GEMM/reduction paths. A deterministic local256x128 projection
+reproduced5 differing outputs among512x256 values before the fix, none after.
+This demonstrates the bug, not full-size reproduction of Pandu's exact drift.
+
+Only learned-trellis forward outputs (including nested residuals) are now
+contiguous. Codes, LUT/factors, decoder, analytic gradient, learning settings,
+probe thresholds, data/contracts and all other trajectories are unchanged.
+New CPU/optional-CUDA tests assert layout and same-value GEMM agreement; native
+smoke checks all200 trellis projections. Rerun setup after pulling, then the
+same round command. Do not delete/reset any packages, data or optimizer states:
+the failed worker has not trained; completed workers are reused. Full4B CUDA
+verification remains the retained startup probe on Pandu, not a local claim.
+Validation:652 tests passed,9 skipped (including two new CUDA-only cases),
+complete tiny native Qwen smoke passed, shell syntax and diff whitespace passed.
+Broad storage cleanup remains deferred until the user sends R51 results.
+
 ## Concurrent cache cleanup — 8 November 2026
 
 User reports527G home/318G checkpoints while R51 runs. New stdlib-only

@@ -149,7 +149,11 @@ class LearnedTrellisWeight(torch.autograd.Function):
         ctx.save_for_backward(table, su, sv, packed, scale, left, right)
         rotated = tiled_values(packed, table.bfloat16(), bits, window, shape).float() * scale.float()
         weight = inverse(rotated, left, right)
-        return (weight * su.bfloat16().float()[None,:] * sv.bfloat16().float()[:,None]).bfloat16()
+        # inverse() ends in a transpose. Preserve the row-major layout of the
+        # offline BF16 restore, not just its values: F.linear can select a
+        # different GEMM/reduction for column-major weights even with TF32 off.
+        # Small BF16 differences then propagate through the recurrent layers.
+        return (weight * su.bfloat16().float()[None,:] * sv.bfloat16().float()[:,None]).bfloat16().contiguous()
 
     @staticmethod
     def backward(ctx, gradient):
@@ -193,7 +197,7 @@ def trellis_linear(linear, entry):
 
         def weight(self):
             if self.kind=='centroid_residual':
-                return (self.base.weight().float()+self.left.float()@self.right.float()).bfloat16()
+                return (self.base.weight().float()+self.left.float()@self.right.float()).bfloat16().contiguous()
             return LearnedTrellisWeight.apply(self.table,self.su,self.sv,self.packed,self.scale,
                 self.had_left,self.had_right,self.template['bits'],self.template['window'],shape)
 

@@ -41,6 +41,7 @@ def test_trellis_initial_identity_export_and_analytic_gradient():
     torch.manual_seed(2);e=entry();layer=torch.nn.Linear(128,32,bias=False).bfloat16().requires_grad_(False)
     w=trellis_linear(layer,e)
     assert torch.equal(w.weight(),decode(e))
+    assert w.weight().is_contiguous() and w.weight().stride()==layer.weight.stride()
     upstream=torch.randn(32,128).bfloat16()
     (w.weight()*upstream).float().sum().backward()
     table=w.table.detach().clone().requires_grad_();su=w.su.detach().clone().requires_grad_();sv=w.sv.detach().clone().requires_grad_()
@@ -67,8 +68,33 @@ def test_trellis_preserves_nested_r50_residual():
     e=dict(kind='centroid_residual',base=e,left=torch.randn(32,2).bfloat16(),right=torch.randn(2,128).bfloat16())
     wrapped=trellis_linear(layer,e)
     assert torch.equal(wrapped.weight(),f.decode_entry(e))
+    assert wrapped.weight().is_contiguous()
     wrapped(torch.randn(4,128).bfloat16()).float().square().mean().backward()
     assert all(p.grad is not None for p in wrapped.parameters())
+
+
+@pytest.mark.parametrize('device',['cpu','cuda'])
+@pytest.mark.parametrize('residual',[False,True])
+def test_trellis_linear_uses_restored_layout_and_same_gemm(device,residual):
+    if device=='cuda' and not torch.cuda.is_available():pytest.skip('CUDA not available locally')
+    torch.manual_seed(5101)
+    e=entry(m=256,n=128)
+    if residual:
+        e=dict(kind='centroid_residual',base=e,left=torch.randn(256,2).bfloat16()*.001,
+            right=torch.randn(2,128).bfloat16()*.001)
+    layer=torch.nn.Linear(128,256,bias=True).to(device=device,dtype=torch.bfloat16).requires_grad_(False)
+    with torch.no_grad():layer.weight.copy_(f.decode_entry(e).to(device))
+    wrapped=trellis_linear(layer,e)
+    x=torch.randn(512,128,device=device,dtype=torch.bfloat16)
+    with torch.no_grad():
+        weight=wrapped.weight()
+        assert weight.is_contiguous() and weight.stride()==layer.weight.stride()
+        # Isolate GEMM layout from CPU/GPU decode roundoff (especially for a
+        # residual matmul). The same values must take the same dense path.
+        layer.weight.copy_(weight)
+        assert torch.equal(layer(x),wrapped(x))
+    wrapped(x[:8]).float().square().mean().backward()
+    assert all(p.grad is not None and torch.isfinite(p.grad).all() for p in wrapped.parameters())
 
 
 def test_real_dense_labels_curriculum_and_matched_controls():
