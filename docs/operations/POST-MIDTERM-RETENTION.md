@@ -1,6 +1,51 @@
 # Post-midterm lean checkpoint retention
 
-## Current: after R48, before/resuming R49 (2 November 2026)
+## Current: R51 reviewed, before R52 (17 November 2026)
+
+Pandu reports350G in the repo,322G in checkpoints (86G R51), plus128G
+in the home vLLM compilation cache. Active Ray/PPO/vLLM processes are visible;
+they are not presumed stale or killed. **Do not wipe the shared compiler cache
+while those jobs run.** The new tool leaves every home cache untouched.
+
+```bash
+cd ~/projects/eai-math-kislay
+git pull
+python scripts/289_cleanup_completed_r51.py --prune-r51
+python scripts/289_cleanup_completed_r51.py --prune-r51 --apply
+du -sh . checkpoints
+```
+
+Review the first command's deletion list before applying. Without `--prune-r51`,
+only R51`learning/`, `additive/`, `blocks/` are eligible: roughly12GiB in the
+inventory. This sacrifices direct old-training resume, not exported models.
+With the flag,44 lower-ranked R51`model.safetensors` files add50.41GiB from
+reviewed receipts, about62GiB total if all listed paths remain. Actual disk
+savings can differ from logical sizes.
+
+Retention keeps the top10 **R51 exports** per bucket on matched HMMT-dev63
+seed5101, breaking ties by complete bytes then name; all frozen nominees and
+any extra R51/R52-bound inputs are protected too. This is a storage policy,
+not a fresh frontier claim or an all-round leaderboard. In particular,
+`b_sparse30k_s32`, the original R49 B parent, R44 A parent, R43`b_tile`,
+R46`b_matched_ce`, R14 source, all submissions, data and evaluation records stay.
+All other rounds and numerical vendor sources remain untouched.
+
+Both reviewed and runtime R51 evidence must be COMPLETE and agree. Export
+receipts/sizes are checked; apply hashes present exports before deleting
+anything. Unknown scratch names, changed weights, redirected paths or missing
+kept exports abort. R51/R52 runner locks and Linux process working directories
+protect repo workers; unrelated jobs with readable working directories outside
+the repo may continue. It never stops processes or changes GPU allocations.
+Do not launch standalone repo workers during cleanup; full-hash reads may
+compete for disk bandwidth, but require no GPU.
+
+Package JSON/evaluation results stay; scratch JSON is backed up in
+`.work/retention/`. **No trash copy: pruned learned weights cannot be recovered
+from their result JSON, and retraining is not byte-identical recovery.** Do not
+restart the full archived R51 suite after pruning. This tool does not alter R52
+setup identity, experiment code, or retained package bytes/mtimes.
+
+## Historical: after R48, before/resuming R49 (2 November 2026)
 
 Pandu now reports244G checkpoints, of which104G is R48. Do not delete whole
 round directories. Use the new scope-specific entry point:

@@ -1,5 +1,19 @@
 # Current handoff — after midterm
 
+## Pre-R52 server cleanup — 17 November 2026
+
+User inventory:350G repo/322G checkpoints; R51 accounts86G, including75G
+packages. Another128G is home vLLM compilation cache with active Ray/PPO/vLLM
+processes: leave it alone, do not kill them. New stdlib
+`scripts/289_cleanup_completed_r51.py` previews completed R51 scratch (~12GiB).
+Explicit `--prune-r51` also discards44 lower-ranked learned exports (50.41GiB),
+preserving top10 per band on seed5101, nominees, sparse32 and frozen R51/R52
+inputs. Other rounds, all submissions/data/results/vendors/home caches stay.
+Apply verifies reviewed/live completion, export hashes, symlinks and runner/
+process safety; receipts preserve metadata. No trash; pruned weights and old
+optimizer resume are sacrificed. Server deletion has NOT been performed here.
+[Commands and limitations](operations/POST-MIDTERM-RETENTION.md).
+
 ## R52 final campaign built — 17 November 2026
 
 [Contract/commands](../experiments/rounds/r52_final_frontier/ROUND.md).

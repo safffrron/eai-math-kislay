@@ -41,7 +41,7 @@ python scripts/99_workspace_audit.py
 ```
 
 Do not restart the completed R51 campaign just to update its analysis. Preserve
-its candidates until final selection. Prepare/run the final round:
+its shortlisted candidates and R52 inputs. Prepare/run the final round:
 
 ```bash
 ./scripts/setup_round52.sh
@@ -50,9 +50,11 @@ its candidates until final selection. Prepare/run the final round:
 ```
 
 After interruption, rerun only the last command with available GPU IDs.
-Optional checkpoint cleanup:
-`python scripts/228_cleanup_postmidterm.py --drop-rejected` previews the scope;
-read it before adding `--apply` (discarded losing weights are not recoverable).
+Before starting R52, `python scripts/289_cleanup_completed_r51.py` previews
+completed R51 scratch cleanup. Optional `--prune-r51` also discards lower-ranked
+exports, keeping top10 per band, finalists and bound inputs. Read the preview
+before adding `--apply`; discarded weights are not recoverable. See
+[current retention policy](docs/operations/POST-MIDTERM-RETENTION.md).
 
 Each round's `ROUND.md` records its commands, inputs and evaluation policy.
 For local development: `python -m pytest -q`. Tests need the project dependencies

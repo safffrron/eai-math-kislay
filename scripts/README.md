@@ -11,6 +11,7 @@ refer to them. A completed round is not a recommendation to rerun it.
 | Search prior work | `python scripts/experiment_lookup.py "method or candidate"` |
 | File-by-file code/data-format audit | `python scripts/repository_inventory.py --json-out .work/repository-inventory.json` |
 | Preview safe cache/log cleanup | `python scripts/99_workspace_audit.py` |
+| Preview completed R51 cleanup before R52 | `python scripts/289_cleanup_completed_r51.py`; optional `--prune-r51` removes lower-ranked exports, then `--apply` |
 | Apply the previewed housekeeping | `python scripts/99_workspace_audit.py --apply` |
 | Rebuild legacy score/tree views | `python scripts/results.py`; `python scripts/render_tree.py` |
 | Preview package-backed checkpoint cleanup | `python scripts/218_cleanup_midsemester.py` |
@@ -61,6 +62,7 @@ clutter. Never use `git clean -fdx`: ignored model/data/evidence paths are valua
 | 265–270 | R50 frozen hard-data split, pinned9B answer-checked teacher, matched codebook/residual learning, resumable independent runner, paired evidence and native exact-export smoke |
 | 271–278 | R51 pinned strong-teacher/HMMT split; dense/LUT/AQLM/PV learning; all32-layer Block-AP; HMMT evaluator, workers, paired evidence, native smoke |
 | 282–288 | R52 pinned WaterSIC/Babai/deletion, physical ANS budget, best-BF16 AQLM, output KL, cached resume, matched HMMT confirmation and native smoke |
+| 289 | Completed R51 scratch cleanup; opt-in top10/band retention; preserves R52 inputs and all home caches |
 
 **223 was removed:** its abandoned C comparison was disabled after selection
 changed to the exact Week2 model. There was no completed experiment to preserve.
