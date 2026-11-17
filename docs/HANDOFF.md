@@ -1,5 +1,36 @@
 # Current handoff — after midterm
 
+## R51 complete and reviewed — 17 November 2026
+
+[Analysis](../experiments/rounds/r51_dense_contest/ANALYSIS.md),
+[failure review](../experiments/rounds/r51_dense_contest/FAILURE-REVIEW.md).
+Four owner-supplied files agree:358 JSON archive members,64 size-valid exports,
+91 evaluation panels,20 training trajectories and910 sampled wrong excerpts.
+B-trellis stopped intentionally at32; later exports are unrun, not failed scores.
+All required confirmation is present. Full checkpoints/raw generations remain
+on Pandu; supplied hashes are not independently reverified here.
+
+B out4 parent and sparse32 both93/189 HMMT dev responses (63questions,3seeds);
+Nov13/30 versus15/30; transfer37/128 versus38/128. Keep both, no robust promotion.
+Trust128 is80/189,13/30,42/128: transfer tradeoff, not HMMT winner.
+A parent4/189,0/30,17/128; both nominees2/189 and0/30, with worse transfer.
+Source4B36/63 at one seed. Frozen submissions unchanged; these are not TA scores.
+
+Dense teacher CE falls while B correct answers fall29→18/63 and wrong-finished
+rise8→44; parent KL partly protects capability, not a frontier. The30k-cap
+arms actually reach19,478tokens, no>24k input. B-AQLM27/200 projections end
+with worse reconstruction MSE than initialization; cold AQLM produces gibberish.
+PV genuinely changes integer codes and all block windows improve local validation
+NMSE, but neither delivers the best hard-math model. Trellis200-layer roundoff
+audit passed; its accuracy early-stop occurred after actual training, not startup.
+One two-box answer extraction false negative is documented; frozen labels retained.
+
+Importer281 validates/archives evidence separately from runtime. Next round is
+the user's FINAL round before23 November: prioritize genuinely different A
+representation and bounded capability-preserving B changes using the November12
+literature-gap audit. Do not repeat another broad dense-CE sweep or claim all
+published algorithms exhausted. No final-round implementation exists yet.
+
 ## R51 roundoff audit and direct resume — 9 November 2026
 
 The layout patch below was insufficient on Pandu: hidden RMSE0.02412367,

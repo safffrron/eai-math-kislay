@@ -1,6 +1,28 @@
 # Retained candidate shortlist
 
-## Latest: R50 reviewed — 8 November 2026; no new model promoted
+## Latest: R51 HMMT-first confirmation — 17 November 2026
+
+All new R51 candidates below are **unsubmitted**. Week08 submissions remain
+A hidden8/B tile/C R18 tail; they were not replayed on this exact R51 suite.
+Dev repeats63 HMMT questions at3 seeds;189 is the response count, not sample
+size. Nov30 and hard transfer128 selected nothing during the round.
+
+| Candidate | HMMT dev correct /189 | Mean accuracy | Nov /30 | Transfer /128 | Decision |
+|---|---:|---:|---:|---:|---|
+| B R49 QTIP out4 parent |93|49.21%|13|37|Retain default |
+| B R51 sparse30k step32 |93|49.21%|15|38|Retain close challenger, not established winner |
+| B R51 trust30k step128 |80|42.33%|13|42|Transfer tradeoff; not HMMT promotion |
+| A R44 offline-JSD p2 parent |4|2.12%|0|17|Fallback; noncompetitive HMMT |
+| A R51 sparse30k step384 |2|1.06%|0|14|Do not promote |
+| A R51 trust30k step128 |2|1.06%|0|11|Do not promote |
+
+Source4B is36/63 at seed5101 only. B block1+dense384 scores24/63 at that seed;
+not fully confirmed. B dense30k38418/63, trellis3216/63, best additive7/63;
+these do not replace the parent. All64 new exports fit the reported conservative
+ceilings. [Review and limitations](../../experiments/rounds/r51_dense_contest/ANALYSIS.md).
+Older mixed AIME/HMMT tables below must not be sorted into this pure-HMMT table.
+
+## Earlier: R50 reviewed — 8 November 2026; no new model promoted
 
 All eight learned trajectories regress. Retain these six controls; none was
 submitted as a new R50 model. **Week08 submissions remain A R41 hidden8,
@@ -26,8 +48,7 @@ score prediction or statistically certified ranking of small control gaps.
 Best nominated R50 treatments are still far behind: A teacher77main/26fresh;
 B teacher8k199/54 and teacher30k180/49; C teacher177/52 and uniform-teacher
 189/47. [Full comparison and decision](../../experiments/rounds/r50_stronger_teacher/ANALYSIS.md).
-R51 has no reported results yet; its active independent workers are not
-evidence of a new frontier.
+At that review R51 was unmeasured; its completed results now appear above.
 
 ## Latest: R49 matched confirmation —5 November2026
 

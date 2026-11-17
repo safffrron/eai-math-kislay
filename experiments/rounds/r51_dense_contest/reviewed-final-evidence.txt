@@ -1,0 +1,176 @@
+ROUND51 DENSE CONTEST EVIDENCE
+A/B only;HMMT dev63 drives selection, not main/GSM. Scores are single-attempt local accuracy.
+candidate                       panel       seed   correct/n    accuracy    trunc    mean tok
+a_sparse30k_s32: SIZE_PASS; 859,866,130bytes; labels8,192; prefix810,181; learned params31,375,360
+a_sparse30k_s32                 hmmt_dev    5101    0/63      0.0000    0.175   20232
+a_sparse30k_s128: SIZE_PASS; 859,901,576bytes; labels32,768; prefix4,074,015; learned params31,375,360
+a_sparse30k_s128                hmmt_dev    5101    0/63      0.0000    0.254   21148
+a_sparse30k_s384: SIZE_PASS; 859,995,692bytes; labels98,304; prefix12,263,901; learned params31,375,360
+a_sparse30k_s384                hmmt_dev    5101    2/63      0.0317    0.222   19547
+a_sparse30k_s384                hmmt_dev    5102    0/63      0.0000    0.127   18006
+a_sparse30k_s384                hmmt_dev    5103    0/63      0.0000    0.127   19796
+a_sparse30k_s384                hmmt_nov    5101    0/30      0.0000    0.200   18797
+a_sparse30k_s384                transfer    5101   14/128     0.1094    0.086   15015
+  three-seed HMMT mean=0.0106; unique_questions=63 (not189)
+a_dense8k_s32: SIZE_PASS; 859,866,144bytes; labels790,889; prefix810,181; learned params31,375,360
+a_dense8k_s32                   hmmt_dev    5101    0/63      0.0000    0.254   19515
+a_dense8k_s128: SIZE_PASS; 859,902,110bytes; labels3,261,505; prefix3,339,176; learned params31,375,360
+a_dense8k_s128                  hmmt_dev    5101    0/63      0.0000    0.492   24326
+a_dense8k_s384: SIZE_PASS; 859,995,498bytes; labels9,652,534; prefix9,885,642; learned params31,375,360
+a_dense8k_s384                  hmmt_dev    5101    0/63      0.0000    0.476   24581
+a_dense30k_s32: SIZE_PASS; 859,866,149bytes; labels790,889; prefix810,181; learned params31,375,360
+a_dense30k_s32                  hmmt_dev    5101    0/63      0.0000    0.175   18589
+a_dense30k_s128: SIZE_PASS; 859,902,385bytes; labels3,996,344; prefix4,074,015; learned params31,375,360
+a_dense30k_s128                 hmmt_dev    5101    0/63      0.0000    0.492   25015
+a_dense30k_s384: SIZE_PASS; 859,996,848bytes; labels12,030,793; prefix12,263,901; learned params31,375,360
+a_dense30k_s384                 hmmt_dev    5101    1/63      0.0159    0.302   21066
+b_sparse30k_s32: SIZE_PASS; 1,695,796,558bytes; labels8,192; prefix810,181; learned params30,474,240
+b_sparse30k_s32                 hmmt_dev    5101   31/63      0.4921    0.429   24101
+b_sparse30k_s32                 hmmt_dev    5102   30/63      0.4762    0.365   23470
+b_sparse30k_s32                 hmmt_dev    5103   32/63      0.5079    0.349   23553
+b_sparse30k_s32                 hmmt_nov    5101   15/30      0.5000    0.367   25476
+b_sparse30k_s32                 transfer    5101   38/128     0.2969    0.266   22528
+  three-seed HMMT mean=0.4921; unique_questions=63 (not189)
+b_sparse30k_s128: SIZE_PASS; 1,695,968,338bytes; labels32,768; prefix4,074,015; learned params30,474,240
+b_sparse30k_s128                hmmt_dev    5101   26/63      0.4127    0.381   23435
+b_sparse30k_s384: SIZE_PASS; 1,696,076,109bytes; labels98,304; prefix12,263,901; learned params30,474,240
+b_sparse30k_s384                hmmt_dev    5101   23/63      0.3651    0.302   22042
+b_dense8k_s32: SIZE_PASS; 1,695,410,157bytes; labels790,889; prefix810,181; learned params30,474,240
+b_dense8k_s32                   hmmt_dev    5101   18/63      0.2857    0.190   19541
+b_dense8k_s128: SIZE_PASS; 1,695,848,017bytes; labels3,261,505; prefix3,339,176; learned params30,474,240
+b_dense8k_s128                  hmmt_dev    5101   16/63      0.2540    0.032   16978
+b_dense8k_s384: SIZE_PASS; 1,695,876,828bytes; labels9,652,534; prefix9,885,642; learned params30,474,240
+b_dense8k_s384                  hmmt_dev    5101   16/63      0.2540    0.016   16561
+b_dense30k_s32: SIZE_PASS; 1,695,412,992bytes; labels790,889; prefix810,181; learned params30,474,240
+b_dense30k_s32                  hmmt_dev    5101   19/63      0.3016    0.238   19442
+b_dense30k_s128: SIZE_PASS; 1,695,850,146bytes; labels3,996,344; prefix4,074,015; learned params30,474,240
+b_dense30k_s128                 hmmt_dev    5101   19/63      0.3016    0.016   16634
+b_dense30k_s384: SIZE_PASS; 1,695,881,387bytes; labels12,030,793; prefix12,263,901; learned params30,474,240
+b_dense30k_s384                 hmmt_dev    5101   18/63      0.2857    0.016   17147
+a_joint30k_s32: SIZE_PASS; 860,034,695bytes; labels790,889; prefix810,181; learned params36,269,056
+a_joint30k_s32                  hmmt_dev    5101    1/63      0.0159    0.206   20056
+a_joint30k_s128: SIZE_PASS; 860,074,768bytes; labels3,996,344; prefix4,074,015; learned params36,269,056
+a_joint30k_s128                 hmmt_dev    5101    0/63      0.0000    0.476   23916
+a_joint30k_s384: SIZE_PASS; 860,176,506bytes; labels12,030,793; prefix12,263,901; learned params36,269,056
+a_joint30k_s384                 hmmt_dev    5101    0/63      0.0000    0.270   20546
+b_trellis30k_s32: SIZE_PASS; 1,670,619,345bytes; labels790,889; prefix810,181; learned params15,011,840
+b_trellis30k_s32                hmmt_dev    5101   16/63      0.2540    0.016   16491
+b_trellis30k_s128: EARLY_REJECTED_UNRUN
+b_trellis30k_s384: EARLY_REJECTED_UNRUN
+a_trust30k_s32: SIZE_PASS; 859,867,441bytes; labels790,889; prefix810,181; learned params31,375,360
+  parent-KL labels 8,192; initialization {'hidden_relative_rmse': 0.0, 'parent_to_wrapped_kl': 0.0, 'scope': '512-token HF source versus installed training representation; NOT HF/vLLM parity'}
+a_trust30k_s32                  hmmt_dev    5101    1/63      0.0159    0.190   23481
+a_trust30k_s128: SIZE_PASS; 859,903,859bytes; labels3,996,344; prefix4,074,015; learned params31,375,360
+  parent-KL labels 32,768; initialization {'hidden_relative_rmse': 0.0, 'parent_to_wrapped_kl': 0.0, 'scope': '512-token HF source versus installed training representation; NOT HF/vLLM parity'}
+a_trust30k_s128                 hmmt_dev    5101    2/63      0.0317    0.079   19149
+a_trust30k_s128                 hmmt_dev    5102    0/63      0.0000    0.111   19850
+a_trust30k_s128                 hmmt_dev    5103    0/63      0.0000    0.095   19731
+a_trust30k_s128                 hmmt_nov    5101    0/30      0.0000    0.200   18593
+a_trust30k_s128                 transfer    5101   11/128     0.0859    0.070   16836
+  three-seed HMMT mean=0.0106; unique_questions=63 (not189)
+a_trust30k_s384: SIZE_PASS; 860,001,747bytes; labels12,030,793; prefix12,263,901; learned params31,375,360
+  parent-KL labels 98,304; initialization {'hidden_relative_rmse': 0.0, 'parent_to_wrapped_kl': 0.0, 'scope': '512-token HF source versus installed training representation; NOT HF/vLLM parity'}
+a_trust30k_s384                 hmmt_dev    5101    0/63      0.0000    0.016   19776
+b_trust30k_s32: SIZE_PASS; 1,695,447,342bytes; labels790,889; prefix810,181; learned params30,474,240
+  parent-KL labels 8,192; initialization {'hidden_relative_rmse': 0.0, 'parent_to_wrapped_kl': 0.0, 'scope': '512-token HF source versus installed training representation; NOT HF/vLLM parity'}
+b_trust30k_s32                  hmmt_dev    5101   27/63      0.4286    0.460   25366
+b_trust30k_s128: SIZE_PASS; 1,695,999,619bytes; labels3,996,344; prefix4,074,015; learned params30,474,240
+  parent-KL labels 32,768; initialization {'hidden_relative_rmse': 0.0, 'parent_to_wrapped_kl': 0.0, 'scope': '512-token HF source versus installed training representation; NOT HF/vLLM parity'}
+b_trust30k_s128                 hmmt_dev    5101   29/63      0.4603    0.333   23417
+b_trust30k_s128                 hmmt_dev    5102   26/63      0.4127    0.460   24304
+b_trust30k_s128                 hmmt_dev    5103   25/63      0.3968    0.381   24298
+b_trust30k_s128                 hmmt_nov    5101   13/30      0.4333    0.400   24840
+b_trust30k_s128                 transfer    5101   42/128     0.3281    0.203   22790
+  three-seed HMMT mean=0.4233; unique_questions=63 (not189)
+b_trust30k_s384: SIZE_PASS; 1,696,076,406bytes; labels12,030,793; prefix12,263,901; learned params30,474,240
+  parent-KL labels 98,304; initialization {'hidden_relative_rmse': 0.0, 'parent_to_wrapped_kl': 0.0, 'scope': '512-token HF source versus installed training representation; NOT HF/vLLM parity'}
+b_trust30k_s384                 hmmt_dev    5101   27/63      0.4286    0.429   24527
+a_aqlm_dense30k_s32: SIZE_PASS; 775,269,461bytes; labels790,889; prefix810,181; learned params3,719,168
+a_aqlm_dense30k_s32             hmmt_dev    5101    0/63      0.0000    0.397   20040
+a_aqlm_dense30k_s128: SIZE_PASS; 775,304,447bytes; labels3,996,344; prefix4,074,015; learned params3,719,168
+a_aqlm_dense30k_s128            hmmt_dev    5101    0/63      0.0000    0.556   25619
+a_aqlm_dense30k_s384: SIZE_PASS; 775,397,563bytes; labels12,030,793; prefix12,263,901; learned params3,719,168
+a_aqlm_dense30k_s384            hmmt_dev    5101    0/63      0.0000    0.317   21334
+a_aqlm_dense8k_s32: SIZE_PASS; 775,269,740bytes; labels790,889; prefix810,181; learned params3,719,168
+a_aqlm_dense8k_s32              hmmt_dev    5101    0/63      0.0000    0.365   19610
+a_aqlm_dense8k_s128: SIZE_PASS; 775,304,554bytes; labels3,261,505; prefix3,339,176; learned params3,719,168
+a_aqlm_dense8k_s128             hmmt_dev    5101    0/63      0.0000    0.746   29632
+a_aqlm_dense8k_s384: SIZE_PASS; 775,397,037bytes; labels9,652,534; prefix9,885,642; learned params3,719,168
+a_aqlm_dense8k_s384             hmmt_dev    5101    0/63      0.0000    0.508   25245
+a_pv8k_s32: SIZE_PASS; 775,271,541bytes; labels790,889; prefix810,181; learned params3,565,158,400
+a_pv8k_s32                      hmmt_dev    5101    0/63      0.0000    0.413   20621
+a_pv8k_s128: SIZE_PASS; 775,311,743bytes; labels3,261,505; prefix3,339,176; learned params3,565,158,400
+a_pv8k_s128                     hmmt_dev    5101    0/63      0.0000    0.810   29356
+a_pv8k_s384: SIZE_PASS; 775,417,634bytes; labels9,652,534; prefix9,885,642; learned params3,565,158,400
+a_pv8k_s384                     hmmt_dev    5101    0/63      0.0000    0.460   23998
+a_block1_dense30k_s32: SIZE_PASS; 860,904,997bytes; labels790,889; prefix810,181; learned params31,375,360
+a_block1_dense30k_s32           hmmt_dev    5101    0/63      0.0000    0.444   23915
+a_block1_dense30k_s128: SIZE_PASS; 860,941,191bytes; labels3,996,344; prefix4,074,015; learned params31,375,360
+a_block1_dense30k_s128          hmmt_dev    5101    1/63      0.0159    0.333   22406
+a_block1_dense30k_s384: SIZE_PASS; 861,035,012bytes; labels12,030,793; prefix12,263,901; learned params31,375,360
+a_block1_dense30k_s384          hmmt_dev    5101    2/63      0.0317    0.270   21974
+a_block4_dense30k_s32: SIZE_PASS; 860,714,147bytes; labels790,889; prefix810,181; learned params31,375,360
+a_block4_dense30k_s32           hmmt_dev    5101    1/63      0.0159    0.476   24062
+a_block4_dense30k_s128: SIZE_PASS; 860,751,197bytes; labels3,996,344; prefix4,074,015; learned params31,375,360
+a_block4_dense30k_s128          hmmt_dev    5101    1/63      0.0159    0.460   23905
+a_block4_dense30k_s384: SIZE_PASS; 860,844,127bytes; labels12,030,793; prefix12,263,901; learned params31,375,360
+a_block4_dense30k_s384          hmmt_dev    5101    0/63      0.0000    0.349   22035
+b_aqlm_dense30k_s32: SIZE_PASS; 1,666,117,254bytes; labels790,889; prefix810,181; learned params6,307,840
+b_aqlm_dense30k_s32             hmmt_dev    5101    2/63      0.0317    0.730   29098
+b_aqlm_dense30k_s128: SIZE_PASS; 1,666,151,954bytes; labels3,996,344; prefix4,074,015; learned params6,307,840
+b_aqlm_dense30k_s128            hmmt_dev    5101    2/63      0.0317    0.143   22204
+b_aqlm_dense30k_s384: SIZE_PASS; 1,666,245,538bytes; labels12,030,793; prefix12,263,901; learned params6,307,840
+b_aqlm_dense30k_s384            hmmt_dev    5101    7/63      0.1111    0.016   19514
+b_aqlm_dense8k_s32: SIZE_PASS; 1,666,117,469bytes; labels790,889; prefix810,181; learned params6,307,840
+b_aqlm_dense8k_s32              hmmt_dev    5101    2/63      0.0317    0.730   29174
+b_aqlm_dense8k_s128: SIZE_PASS; 1,666,151,246bytes; labels3,261,505; prefix3,339,176; learned params6,307,840
+b_aqlm_dense8k_s128             hmmt_dev    5101    3/63      0.0476    0.381   23738
+b_aqlm_dense8k_s384: SIZE_PASS; 1,666,244,912bytes; labels9,652,534; prefix9,885,642; learned params6,307,840
+b_aqlm_dense8k_s384             hmmt_dev    5101    5/63      0.0794    0.317   24593
+b_pv8k_s32: SIZE_PASS; 1,666,120,731bytes; labels790,889; prefix810,181; learned params3,565,158,400
+b_pv8k_s32                      hmmt_dev    5101    2/63      0.0317    0.429   23634
+b_pv8k_s128: SIZE_PASS; 1,666,200,766bytes; labels3,261,505; prefix3,339,176; learned params3,565,158,400
+b_pv8k_s128                     hmmt_dev    5101    0/63      0.0000    0.492   26961
+b_pv8k_s384: SIZE_PASS; 1,666,346,101bytes; labels9,652,534; prefix9,885,642; learned params3,565,158,400
+b_pv8k_s384                     hmmt_dev    5101    3/63      0.0476    0.302   24302
+b_block1_dense30k_s32: SIZE_PASS; 1,664,367,554bytes; labels790,889; prefix810,181; learned params55,705,600
+b_block1_dense30k_s32           hmmt_dev    5101   18/63      0.2857    0.095   17971
+b_block1_dense30k_s128: SIZE_PASS; 1,664,423,907bytes; labels3,996,344; prefix4,074,015; learned params55,705,600
+b_block1_dense30k_s128          hmmt_dev    5101   21/63      0.3333    0.095   19157
+b_block1_dense30k_s384: SIZE_PASS; 1,664,529,657bytes; labels12,030,793; prefix12,263,901; learned params55,705,600
+b_block1_dense30k_s384          hmmt_dev    5101   24/63      0.3810    0.032   18156
+b_block4_dense30k_s32: SIZE_PASS; 1,657,155,807bytes; labels790,889; prefix810,181; learned params55,705,600
+b_block4_dense30k_s32           hmmt_dev    5101   10/63      0.1587    0.206   19366
+b_block4_dense30k_s128: SIZE_PASS; 1,657,205,060bytes; labels3,996,344; prefix4,074,015; learned params55,705,600
+b_block4_dense30k_s128          hmmt_dev    5101   14/63      0.2222    0.190   21037
+b_block4_dense30k_s384: SIZE_PASS; 1,657,309,048bytes; labels12,030,793; prefix12,263,901; learned params55,705,600
+b_block4_dense30k_s384          hmmt_dev    5101   16/63      0.2540    0.016   17387
+a_aqlm: SIZE_PASS; 775,426,782bytes; labels0; prefix0; learned params0
+a_aqlm                          hmmt_dev    5101    0/63      0.0000    0.730   23383
+b_aqlm: SIZE_PASS; 1,666,275,553bytes; labels0; prefix0; learned params0
+b_aqlm                          hmmt_dev    5101    0/63      0.0000    0.635   27034
+a_block1: SIZE_PASS; 862,030,805bytes; labels0; prefix16,719,872; learned params3,565,158,400
+a_block1                        hmmt_dev    5101    0/63      0.0000    0.873   30777
+a_block4: SIZE_PASS; 860,993,295bytes; labels0; prefix16,719,872; learned params3,565,158,400
+a_block4                        hmmt_dev    5101    0/63      0.0000    0.905   30654
+b_block1: SIZE_PASS; 1,665,491,072bytes; labels0; prefix16,719,872; learned params3,565,158,400
+b_block1                        hmmt_dev    5101   21/63      0.3333    0.397   24116
+b_block4: SIZE_PASS; 1,657,433,199bytes; labels0; prefix16,719,872; learned params3,565,158,400
+b_block4                        hmmt_dev    5101   16/63      0.2540    0.667   27601
+a_parent: CONFIRMED
+a_parent                        hmmt_dev    5101    1/63      0.0159    0.127   20917
+a_parent                        hmmt_dev    5102    1/63      0.0159    0.127   22791
+a_parent                        hmmt_dev    5103    2/63      0.0317    0.159   22157
+a_parent                        hmmt_nov    5101    0/30      0.0000    0.200   20125
+a_parent                        transfer    5101   17/128     0.1328    0.125   18398
+  three-seed HMMT mean=0.0212; unique_questions=63 (not189)
+b_parent: CONFIRMED
+b_parent                        hmmt_dev    5101   29/63      0.4603    0.413   24769
+b_parent                        hmmt_dev    5102   34/63      0.5397    0.365   23521
+b_parent                        hmmt_dev    5103   30/63      0.4762    0.381   24313
+b_parent                        hmmt_nov    5101   13/30      0.4333    0.400   24907
+b_parent                        transfer    5101   37/128     0.2891    0.273   23188
+  three-seed HMMT mean=0.4921; unique_questions=63 (not189)
+source4b                        hmmt_dev    5101   36/63      0.5714    0.143   19472
+ROUND51 COMPLETE
+HMMT development is exposed/selection-biased. Nov and transfer select nothing. No official score or frontier claim without review.

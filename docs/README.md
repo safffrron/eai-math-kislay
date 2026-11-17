@@ -1,11 +1,11 @@
 # Documentation guide
 
-**Current as of 5 November 2026:** [Round49 reviewed](../experiments/rounds/r49_precision_recovery/ANALYSIS.md);
-[Round50](../experiments/rounds/r50_stronger_teacher/ROUND.md) is ongoing,
-with no results recorded yet. Final submission is Track1, A10%/B20% only;
-HMMT-level reasoning drives the next round. The new
-[literature audit](research/FINAL-AB-LITERATURE-AUDIT-2026-11-05.md) separates
-measured coverage, unbuilt methods and recent research leads.
+**Current as of 17 November 2026:**
+[Round51 is reviewed](../experiments/rounds/r51_dense_contest/ANALYSIS.md), with
+no clear new frontier. Final submission is Track1, A10%/B20% only, due 23 November;
+HMMT-level reasoning drives selection. The new
+[literature-gap audit](research/LITERATURE-GAP-AUDIT-2026-11-12.md) records missed
+mechanisms, research-process corrections and deadline-aware priorities.
 
 ## Read first
 
@@ -13,7 +13,7 @@ measured coverage, unbuilt methods and recent research leads.
 |---|---|
 | Where are we now? | [Current handoff](HANDOFF.md) |
 | Which model is strongest under each policy? | [Candidate shortlist](planning/CANDIDATE-SHORTLIST.md) |
-| What did the last round teach us? | [R49 analysis and failures](../experiments/rounds/r49_precision_recovery/ANALYSIS.md) |
+| What did the last round teach us? | [R51 analysis and failures](../experiments/rounds/r51_dense_contest/ANALYSIS.md) |
 | What was packaged for midterm? | [Week08 release operations](operations/MIDSEM-SUBMISSION.md) |
 | What do we research next? | [Current plan](planning/PLAN.md) |
 | What can I safely clean? | [Post-midterm retention](operations/POST-MIDTERM-RETENTION.md), [naming/retention](operations/NAMING-CONVENTIONS.md) |
@@ -21,6 +21,8 @@ measured coverage, unbuilt methods and recent research leads.
 
 ## Durable research memory
 
+- [November 12 literature-gap audit](research/LITERATURE-GAP-AUDIT-2026-11-12.md):
+  missed methods, exact coverage distinctions and prioritized A/B hypotheses.
 - [Final A/B literature audit](research/FINAL-AB-LITERATURE-AUDIT-2026-11-05.md):
   published-method gaps, release caveats and deadline-aware priorities.
 - [Technique retrospective](research/TECHNIQUE-RETROSPECTIVE.md) and

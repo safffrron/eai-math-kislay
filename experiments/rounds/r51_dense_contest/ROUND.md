@@ -1,6 +1,12 @@
 # Round 51 — dense contest learning, trellises and additive quantization
 
-Status: **FINALIZED — BUILT, UNMEASURED**, 8 November 2026, after R50 review.
+Status: **COMPLETE AND REVIEWED**, 17 November 2026; no clear new frontier.
+See [analysis](ANALYSIS.md), [failure review](FAILURE-REVIEW.md), and
+[reviewed metrics](reviewed-metrics.json). All 64 new exports reportedly fit
+their physical budgets; B sparse step 32 ties the parent on repeated HMMT,
+while A does not improve. The design below is the frozen 8 November contract,
+not a claim that every proposed snapshot ran or that the 30k cap was reached.
+
 Final target: Track1 A10% and B20%, HMMT-level reasoning, deadline23 November.
 No C sweep, no checkpoint/submission promotion without new evidence.
 

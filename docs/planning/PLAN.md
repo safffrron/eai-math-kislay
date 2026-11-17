@@ -1,5 +1,40 @@
 # Research plan — post-midterm
 
+## R51 reviewed; final-round priorities — 17 November 2026
+
+[R51 analysis](../../experiments/rounds/r51_dense_contest/ANALYSIS.md) is
+complete. Twenty trajectories produced 64 new size-valid exports and 91
+evaluation panels. B sparse step 32 ties its QTIP-out4 parent at 93/189 dev
+responses, with small Nov/transfer gains; no robust winner is established.
+A's parent remains at 4/189, with worse new nominees. Preserve both B
+contenders and the A fallback. None of these results changes a submission.
+
+The next round is the user's final round, not yet implemented. It should use
+the remaining time before 23 November for distinct, testable mechanisms:
+
+1. **A: change the starting representation.** Prioritize a byte-accounted
+   variable-rate/error-compensated low-bit method over more dense CE on a
+   collapsed parent. B-AQLM's 27 degraded projection fits also warrant a
+   bounded best-iterate initialization test, not another blind recovery run.
+2. **B: preserve capability while improving hard reasoning.** Light adaptation
+   has a closer contender than dense imitation. Investigate output-aware /
+   entropy-aware methods from the November 12 audit rather than repeating
+   longer versions of the same CE schedule. Novelty and compatibility remain
+   hypotheses until checked against the actual implementation.
+3. **Compare retained contenders fairly.** Include the submitted B tile and
+   older R46 contender on the same HMMT policy before final selection. Do not
+   mix old main/GSM scores or mixed AIME/HMMT panels into this ranking.
+4. **Use early generation evidence.** Lower validation CE, lower local MSE,
+   and fewer unfinished answers all failed as stand-alone improvement signals
+   in R51. The long arms reached only 19,478 input tokens, not 30k. Freeze
+   evaluation/selection rules and report actual exposure, not just caps.
+5. **Reserve deployment time.** Keep fallbacks intact, verify complete charged
+   bytes and offline restoration, and run the official evaluator before the
+   deadline. Do not spend every remaining day on unverified experiments.
+
+The prior dated entries below preserve decision history and are superseded
+by this review. The proposed final round must not be described as built yet.
+
 ## Finalized next run — R51, 8 November 2026
 
 [R51](../../experiments/rounds/r51_dense_contest/ROUND.md) now implements the
