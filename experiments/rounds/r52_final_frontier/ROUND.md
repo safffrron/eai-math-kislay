@@ -123,6 +123,19 @@ unset CUDA_VISIBLE_DEVICES
 
 Setup/CPU preparation can run while GPUs are busy. Setup adds only the pinned
 ANS dependency if absent; it verifies the established core stack unchanged.
+
+Startup fix18 November: NumPy2 reshapes `np.unique(..., return_inverse=True)`
+for matrix input, whereas constriction's ANS encoder accepts a rank1 int32
+stream. Explicit C-order flattening fixes the ambiguous ndarray-cast error
+without changing decoded weights/stream ordering or downgrading dependencies.
+See [NumPy's documented change](https://numpy.org/doc/stable/reference/generated/numpy.unique.html)
+and [the ANS API](https://bamler-lab.github.io/constriction/apidoc/python/stream/stack.html).
+Setup records NumPy and tests multidimensional/strided streams first.
+Hotfix validation:18 R52 tests and the full native CPU smoke pass on both
+NumPy1.26.4 and2.2.6; full repository suite694 passed,9 skipped on NumPy1.
+If CPU preparation already printed success after this setup failure, its
+manifest is valid and reusable: rerun setup, then the runner, not preparation.
+
 Author repositories go under ignored `.work/r52/vendor`; AQLM reuses its pin.
 No source install of another CUDA/Transformers/vLLM environment.
 

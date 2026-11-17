@@ -14,6 +14,40 @@ def test_ans_roundtrip_and_reject_nonintegers():
         with pytest.raises(ValueError):encode_integers(x)
 
 
+@pytest.mark.parametrize('layout', ['matrix','transposed','strided','3d','scalar','constant'])
+def test_ans_flat_stream_preserves_shape_and_legacy_bytes(layout,monkeypatch):
+    constriction=pytest.importorskip('constriction')
+    import numpy as np
+    from eaimath import entropy52
+    x=torch.arange(72,dtype=torch.int32).reshape(8,9)%7-3
+    x={'matrix':x,'transposed':x.T,'strided':x[::2,::3],
+       '3d':x.reshape(2,4,9),'scalar':torch.tensor(-4,dtype=torch.int32),
+       'constant':torch.zeros(3,4,dtype=torch.int32)}[layout]
+    # Reference byte stream matches pre-fix NumPy-1 flattening semantics.
+    unique=np.unique
+    symbols,inverse,counts=unique(x.numpy().reshape(-1),return_inverse=True,return_counts=True)
+    probs=(counts/counts.sum()).astype(np.float64)
+    if len(symbols)>1:
+        coder=constriction.stream.stack.AnsCoder()
+        coder.encode_reverse(inverse.astype(np.int32),constriction.stream.model.Categorical(probs,perfect=False))
+        expected=torch.from_numpy(coder.get_compressed().view(np.uint8).copy())
+    else:expected=torch.empty(0,dtype=torch.uint8)
+    def checked_unique(values,*args,**kwargs):
+        assert values.ndim==1 and values.dtype==np.int32 and values.flags.c_contiguous
+        return unique(values,*args,**kwargs)
+    monkeypatch.setattr(entropy52.np,'unique',checked_unique)
+    entry=encode_integers(x)
+    assert entry['shape']==list(x.shape)
+    assert torch.equal(entry['words'],expected)
+    assert torch.equal(decode_integers(entry),x)
+
+
+def test_setup_identity_records_numpy(monkeypatch):
+    import importlib.metadata
+    monkeypatch.setattr(importlib.metadata,'version',lambda name:name+'-test')
+    assert f.code_identity()['versions']['numpy']=='numpy-test'
+
+
 def test_entropy_nested_mask_residual_and_dead_columns():
     pytest.importorskip('constriction')
     e=dict(kind='r52_water',shape=[8,16],integers=encode_integers(torch.randint(-3,4,(8,15))),

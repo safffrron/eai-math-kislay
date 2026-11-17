@@ -5,7 +5,16 @@ from pathlib import Path
 import tempfile
 import torch
 from eaimath import frontier52 as f
-from eaimath.entropy52 import encode_integers,water_fit,hptq_fit,decode
+from eaimath.entropy52 import encode_integers,decode_integers,water_fit,hptq_fit,decode
+
+
+def codec_smoke():
+    import numpy as np
+    # Fail on the real codec boundary before expensive native/model smoke.
+    matrix=torch.tensor([[0,-3,2,0],[2,0,-3,2]],dtype=torch.int32)
+    for values in (matrix,matrix.T,matrix[:,::2],matrix.reshape(2,2,2),torch.zeros(3,4,dtype=torch.int32)):
+        assert torch.equal(decode_integers(encode_integers(values)),values)
+    print(f'R52 ANS codec PASS: NumPy {np.__version__}; matrix/strided/3D/constant exact roundtrips.',flush=True)
 
 
 def cuda_smoke():
@@ -27,6 +36,7 @@ def cuda_smoke():
 
 
 def smoke():
+    codec_smoke()
     from transformers import Qwen3_5Config,Qwen3_5ForConditionalGeneration,PreTrainedTokenizerFast
     from tokenizers import Tokenizer
     from tokenizers.models import WordLevel

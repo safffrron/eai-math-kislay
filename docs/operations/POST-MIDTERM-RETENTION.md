@@ -2,6 +2,12 @@
 
 ## Current: R51 reviewed, before R52 (17 November 2026)
 
+Applied by the user, confirmed18 November:62.21GiB logical removal, repo now
+288G. Receipt `.work/retention/midsemester-7w8psa1q`;44 lower-ranked R51
+weight files and completed training/build state removed permanently. Kept
+shortlist, R52 inputs and all evidence. Commands below document the operation,
+not a requirement to repeat it before R52.
+
 Pandu reports350G in the repo,322G in checkpoints (86G R51), plus128G
 in the home vLLM compilation cache. Active Ray/PPO/vLLM processes are visible;
 they are not presumed stale or killed. **Do not wipe the shared compiler cache

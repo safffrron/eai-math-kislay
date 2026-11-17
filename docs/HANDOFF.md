@@ -1,5 +1,27 @@
 # Current handoff — after midterm
 
+## R52 NumPy-2 ANS startup fix — 18 November 2026
+
+Pandu stopped in CPU setup before full experiments: constriction raised
+`TypeError: 'ndarray' object cannot be cast as 'ndarray'` at `encode_reverse`.
+Reproduced unchanged code under isolated NumPy2.2.6: `np.unique` preserves
+matrix shape in `return_inverse`, while the ANS binding requires rank1 int32.
+Fix explicitly uses a C-order flat integer stream, preserving original shape
+metadata, decoded values and legacy compressed bytes. No NumPy downgrade or
+CUDA dependency change. Added matrix/transpose/stride/3D/scalar/constant
+regressions and an early native codec smoke; setup identity now records NumPy.
+Full repository suite:694 passed,9 skipped. R52's18 tests pass under both
+NumPy1.26.4 and2.2.6. Native32-layer/200-projection CPU integration, offline
+BF16 reconstruction, deletion/output-KL backward and staged resume pass under
+both versions (isolated local dependencies; existing installs unchanged).
+Full4B CUDA behavior remains a separate Pandu check.
+
+User's CPU preparation succeeded after the setup failure. Keep its frozen
+manifest/parents/data; pull, rerun setup, then run R52. Do not delete preparation
+or rerun archived R51. User also confirmed62.21GiB cleanup, repo288G;
+receipt `.work/retention/midsemester-7w8psa1q`. Removed44 losing weights and
+R51 training/build state; no trash copy. R52 inputs and evaluation records kept.
+
 ## Pre-R52 server cleanup — 17 November 2026
 
 User inventory:350G repo/322G checkpoints; R51 accounts86G, including75G
@@ -11,7 +33,8 @@ preserving top10 per band on seed5101, nominees, sparse32 and frozen R51/R52
 inputs. Other rounds, all submissions/data/results/vendors/home caches stay.
 Apply verifies reviewed/live completion, export hashes, symlinks and runner/
 process safety; receipts preserve metadata. No trash; pruned weights and old
-optimizer resume are sacrificed. Server deletion has NOT been performed here.
+optimizer resume are sacrificed. User subsequently ran it successfully on
+Pandu (see18 November entry above); no direct server access was used here.
 [Commands and limitations](operations/POST-MIDTERM-RETENTION.md).
 
 ## R52 final campaign built — 17 November 2026

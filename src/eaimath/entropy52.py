@@ -17,14 +17,18 @@ def encode_integers(values):
         raise ValueError('Entropy codec requires finite integers')
     if x.min() < -2**31 or x.max() >= 2**31:
         raise ValueError('Integer alphabet exceeds portable int32; never clip silently')
-    symbols, inverse, counts = np.unique(x.astype(np.int32), return_inverse=True, return_counts=True)
+    # NumPy 2 returns an inverse with the input shape; constriction requires a
+    # rank-1 symbol stream. Use explicit C order on both NumPy 1 and 2, keeping
+    # the original tensor shape only in metadata. This preserves existing bytes.
+    flat = np.ascontiguousarray(x, dtype=np.int32).reshape(-1)
+    symbols, inverse, counts = np.unique(flat, return_inverse=True, return_counts=True)
     probs = (counts / counts.sum()).astype(np.float64)
     if len(symbols) == 1:
         words = np.empty(0, dtype=np.uint32)
     else:
         model = constriction.stream.model.Categorical(probs, perfect=False)
         coder = constriction.stream.stack.AnsCoder()
-        coder.encode_reverse(inverse.astype(np.int32), model)
+        coder.encode_reverse(np.ascontiguousarray(inverse.reshape(-1), dtype=np.int32), model)
         words = coder.get_compressed()
     entry = dict(codec=CODEC_VERSION, shape=list(x.shape),
         symbols=torch.from_numpy(symbols), probabilities=torch.from_numpy(probs),

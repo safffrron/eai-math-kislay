@@ -151,7 +151,7 @@ def code_identity():
     import importlib.metadata as md
     paths=[*Path('src/eaimath').glob('*52.py'),*Path('scripts').glob('*round52*.py')]
     return dict(files={str(p):sha(p) for p in sorted(paths)},
-        versions={n:md.version(n) for n in ('torch','transformers','constriction')})
+        versions={n:md.version(n) for n in ('torch','transformers','constriction','numpy')})
 
 
 def require_setup():

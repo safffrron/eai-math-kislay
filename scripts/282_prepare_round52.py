@@ -14,7 +14,7 @@ from eaimath import frontier52 as f
 
 
 def setup():
-    core=('torch','transformers','vllm','gptqmodel','protobuf')
+    core=('torch','transformers','vllm','gptqmodel','protobuf','numpy')
     before={n:md.version(n) for n in core}
     try:version=md.version('constriction')
     except md.PackageNotFoundError:version=None
