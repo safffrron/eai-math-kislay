@@ -11,23 +11,17 @@ Final checkpoint: **Track 1, 10% and 20% only**, due **23 November 2026,
 not necessarily HMMT. [Next-round priorities](docs/planning/PLAN.md): A/B,
 HMMT-driven selection and separate hard-contest confirmation.
 
-[Round51](experiments/rounds/r51_dense_contest/ROUND.md) is finalized after R50:
-A/B-only dense hard-math distillation, learned trellis tables, upstream AQLM/PV,
-full-block QAT, matched parent-retention learning and HMMT-driven selection:
-20 trajectories/up to66 new candidates. New learning screens at32 updates
-before long continuation; existing AQLM work and frozen data are reused.
-Prepare with `./scripts/setup_round51.sh` and
-`./scripts/prepare_round51_cpu.sh`; run with `./scripts/run_round51.sh 2,3`.
-No R51 accuracy/full4B CUDA-capacity claim yet.
-
-Research is reviewed through **Round50**: all eight new learning trajectories
-regressed; keep the R44 A/R49 B parents. No R50 promotion. Week08 selections are
+[Round51 is complete and reviewed](experiments/rounds/r51_dense_contest/ANALYSIS.md):
+20 trajectories, 64 new size-valid exports, 91 evaluation panels. No clear new
+frontier: B sparse step 32 ties its parent at 49.21% mean HMMT-dev accuracy;
+A does not improve. Keep the R49 B parent and sparse challenger, and the R44 A
+fallback. The final round is not built yet. Week08 selections remain
 A **hidden8**, B **tile-weight**, and C **Week2 nested-tail**, repackaged without
 changing its decoded text weights. Local research scores are not TA scores.
 
 - [Start here: current handoff](docs/HANDOFF.md)
 - [Candidate scores and submission history](docs/planning/CANDIDATE-SHORTLIST.md)
-- [R50 analysis and failures](experiments/rounds/r50_stronger_teacher/ANALYSIS.md)
+- [R51 analysis and failures](experiments/rounds/r51_dense_contest/ANALYSIS.md)
 - [Week08 release links and verification](docs/operations/MIDSEM-SUBMISSION.md)
 - [Documentation](docs/README.md) · [script guide](scripts/README.md) · [library map](src/eaimath/README.md)
 
@@ -44,11 +38,8 @@ python scripts/experiment_lookup.py "method or candidate"
 python scripts/99_workspace_audit.py
 ```
 
-R51: finish/stop any standalone R51 worker before pulling/setup and launching
-the full runner. While GPUs are busy, run `./scripts/prepare_round51_cpu.sh`;
-frozen inputs are reused. The same run command resumes; generation
-memory can be set with `--gpu-memory-utilization 0.65 --max-num-seqs 8`.
-This does not cap training memory; use free48GB GPUs for long-context training. Optional checkpoint cleanup:
+Do not restart the completed R51 campaign just to update its analysis. Preserve
+its candidates until final selection. Optional checkpoint cleanup:
 `python scripts/228_cleanup_postmidterm.py --drop-rejected` previews the scope;
 read it before adding `--apply` (discarded losing weights are not recoverable).
 
