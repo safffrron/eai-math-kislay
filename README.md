@@ -15,7 +15,9 @@ HMMT-driven selection and separate hard-contest confirmation.
 20 trajectories, 64 new size-valid exports, 91 evaluation panels. No clear new
 frontier: B sparse step 32 ties its parent at 49.21% mean HMMT-dev accuracy;
 A does not improve. Keep the R49 B parent and sparse challenger, and the R44 A
-fallback. The final round is not built yet. Week08 selections remain
+fallback. [Final Round52](experiments/rounds/r52_final_frontier/ROUND.md) is built:
+WaterSIC/Babai entropy PTQ, best-iterate AQLM, Deletion Tuning and output-aware
+B recovery; results pending. Week08 selections remain
 A **hidden8**, B **tile-weight**, and C **Week2 nested-tail**, repackaged without
 changing its decoded text weights. Local research scores are not TA scores.
 
@@ -39,7 +41,16 @@ python scripts/99_workspace_audit.py
 ```
 
 Do not restart the completed R51 campaign just to update its analysis. Preserve
-its candidates until final selection. Optional checkpoint cleanup:
+its candidates until final selection. Prepare/run the final round:
+
+```bash
+./scripts/setup_round52.sh
+./scripts/prepare_round52_cpu.sh
+./scripts/run_round52.sh 2,3
+```
+
+After interruption, rerun only the last command with available GPU IDs.
+Optional checkpoint cleanup:
 `python scripts/228_cleanup_postmidterm.py --drop-rejected` previews the scope;
 read it before adding `--apply` (discarded losing weights are not recoverable).
 

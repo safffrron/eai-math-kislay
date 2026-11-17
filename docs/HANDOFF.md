@@ -1,5 +1,30 @@
 # Current handoff — after midterm
 
+## R52 final campaign built — 17 November 2026
+
+[Contract/commands](../experiments/rounds/r52_final_frontier/ROUND.md).
+10 physical build arms (WaterSIC and block-prefix Qronos, HPTQ-style Babai,
+best-BF16 AQLM for A/B, two sparse32 interpolations);8 conditional recovery
+trajectories/18 snapshots (Deletion Tuning and last-block output-aware KL).
+HMMT63 first; severe early regressions stop; top2 additional contenders/bucket plus
+retained A/B/sparse32 receive repeated dev and Nov/old-hard/new-hard confirmation.
+Real ANS streams and every mask/base/scale byte charged. No C work or submission
+mutation. Native adapters are not paper-identical reproductions or measured gains.
+
+New files282–288 and frontier52/entropy52/vendor52/ptq52/learning52. Setup adds
+only constriction0.4.2, retains pinned CUDA stack. CPU prep freezes R51 corpus,
+matches reusable control contracts and reserves new hard128. Run with1+ physical
+GPUs; no traces argument. Resume receipt-only, per-projection/per8-update/per8-
+question saves; old R51 outputs untouched. Real tiny CUDA cores run on Pandu
+before full jobs. Final official offline verification remains a separate step.
+Validation:676 repository tests passed,9 skipped; native32-layer/200-projection
+CPU ANS restore, actual deletion/output-KL staged training and optimizer resume
+passed under an isolated Transformers5.14.1 test install. Shell syntax, lint
+and Markdown links passed. Real CUDA/Babai kernels and full4B memory capacity
+are not established on this Mac; the first Pandu run executes a real CUDA smoke.
+The dated R51 priorities below are historical; R52 now implements the selected
+directions, not every open literature method.
+
 ## R51 complete and reviewed — 17 November 2026
 
 [Analysis](../experiments/rounds/r51_dense_contest/ANALYSIS.md),
@@ -29,7 +54,7 @@ Importer281 validates/archives evidence separately from runtime. Next round is
 the user's FINAL round before23 November: prioritize genuinely different A
 representation and bounded capability-preserving B changes using the November12
 literature-gap audit. Do not repeat another broad dense-CE sweep or claim all
-published algorithms exhausted. No final-round implementation exists yet.
+published algorithms exhausted. These were the design inputs for R52 above.
 
 ## R51 roundoff audit and direct resume — 9 November 2026
 

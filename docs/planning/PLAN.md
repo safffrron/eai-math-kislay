@@ -1,5 +1,14 @@
 # Research plan — post-midterm
 
+## R52 final campaign implemented — 17 November 2026
+
+[Executable contract](../../experiments/rounds/r52_final_frontier/ROUND.md):
+eight entropy/AQLM PTQ starts, two B residual interpolations, eight conditional
+deletion/output-recovery trajectories. This implements the priorities below;
+it does not declare unrun methods exhausted. Keep matched retained parents and
+the sparse32 challenger. HMMT generation selects; physical bytes qualify;
+confirmation remains separate. No measured R52 result or submission change yet.
+
 ## R51 reviewed; final-round priorities — 17 November 2026
 
 [R51 analysis](../../experiments/rounds/r51_dense_contest/ANALYSIS.md) is
@@ -9,7 +18,7 @@ responses, with small Nov/transfer gains; no robust winner is established.
 A's parent remains at 4/189, with worse new nominees. Preserve both B
 contenders and the A fallback. None of these results changes a submission.
 
-The next round is the user's final round, not yet implemented. It should use
+At the time of this review, the user's final round was not yet implemented. The design priorities were to use
 the remaining time before 23 November for distinct, testable mechanisms:
 
 1. **A: change the starting representation.** Prioritize a byte-accounted
@@ -33,7 +42,7 @@ the remaining time before 23 November for distinct, testable mechanisms:
    deadline. Do not spend every remaining day on unverified experiments.
 
 The prior dated entries below preserve decision history and are superseded
-by this review. The proposed final round must not be described as built yet.
+by this review. Implementation status is now given by the R52 entry above.
 
 ## Finalized next run — R51, 8 November 2026
 

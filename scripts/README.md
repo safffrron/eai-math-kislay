@@ -27,6 +27,8 @@ refer to them. A completed round is not a recommendation to rerun it.
 | Prepare R50 while GPUs are busy | `./scripts/prepare_round50_cpu.sh` (shared BF16 cache ~50 GiB); optional `--skip-restores` |
 | Prepare R51 alongside R50 | `./scripts/setup_round51.sh`; `./scripts/prepare_round51_cpu.sh` (optional `--prewarm`, ~17GiB) |
 | Run/collect HMMT-led dense A/B learning | `./scripts/run_round51.sh 2,3`; `python scripts/275_collect_round51.py` |
+| Prepare final R52 without GPUs | `./scripts/setup_round52.sh`; `./scripts/prepare_round52_cpu.sh` |
+| Run/resume final entropy/deletion/output suite | `./scripts/run_round52.sh 2,3`; `python scripts/287_collect_round52.py` |
 | Unit/CPU tests | `python -m pytest -q` |
 
 The inventory reads **tracked files only** without importing experiment code or
@@ -58,6 +60,7 @@ clutter. Never use `git clean -fdx`: ignored model/data/evidence paths are valua
 | 264 | Post-R48 cache cleanup / opt-in R47–48 losing-weight pruning; stdlib-only, preview-first, preserves R49 inputs |
 | 265–270 | R50 frozen hard-data split, pinned9B answer-checked teacher, matched codebook/residual learning, resumable independent runner, paired evidence and native exact-export smoke |
 | 271–278 | R51 pinned strong-teacher/HMMT split; dense/LUT/AQLM/PV learning; all32-layer Block-AP; HMMT evaluator, workers, paired evidence, native smoke |
+| 282–288 | R52 pinned WaterSIC/Babai/deletion, physical ANS budget, best-BF16 AQLM, output KL, cached resume, matched HMMT confirmation and native smoke |
 
 **223 was removed:** its abandoned C comparison was disabled after selection
 changed to the exact Week2 model. There was no completed experiment to preserve.

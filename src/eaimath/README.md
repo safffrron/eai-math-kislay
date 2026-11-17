@@ -17,6 +17,7 @@ round finished:** retained artifacts and later training often depend on it.
 | R49 precision and fixed-code recovery | `frontier49` (recipes, exact fused-BF16 gains/restore, immutable R48 evaluator facade, physical commit/reuse) |
 | R50 stronger-teacher distillation | `frontier50` (matched8k/30k recipes, existing-A centroid/residual tree, B/C corrections, exact physical export and reused evaluator) |
 | R51 dense contest learning | `frontier51` (A/B contracts/export), `learning51` (dense CE/LUT), `additive51` (author AQLM), `pv51` (author global PV/native BF16), `block51` (author affine / adapted ternary-tree full QAT) |
+| R52 final frontier | `frontier52` (A/B contracts), `vendor52` (author pins), `entropy52` (actual ANS/WaterSIC/Babai), `ptq52` (bounded fields/best-BF16 fit), `learning52` (deletion/cross-head KL) |
 | Records and workspace | `ledger`, `buckets`, `workspace`, `legacy_evidence` |
 
 `buckets`/early fake-quantization sizes describe legacy research conventions;
