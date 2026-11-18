@@ -67,7 +67,10 @@ def decode_entry(entry):
         from .entropy52 import decode
         return decode(entry)
     if entry['kind']=='r52_delete':
-        w=decode_entry(entry['base']).clone()
+        import torch
+        # Gate IDs are row-major, but QTIP can return column-major weights.
+        # Own a row-major copy: reshaping a strided parent could mask a temporary.
+        w=decode_entry(entry['base']).clone(memory_format=torch.contiguous_format)
         w.view(-1)[entry['deleted'].long()]=0
         return w
     if entry['kind']=='centroid_residual':

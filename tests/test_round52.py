@@ -60,6 +60,32 @@ def test_entropy_nested_mask_residual_and_dead_columns():
     assert torch.equal(masked,expected)
 
 
+@pytest.mark.parametrize('parent_kind', ['raw','qtip','qtip_residual'])
+def test_deletion_on_strided_parent_matches_training_mask(parent_kind):
+    # QTIP's inverse transform yields a transposed BF16 weight. Gate IDs in
+    # the existing step-32 exports refer to row-major (out, in) positions.
+    m,n=16,32
+    if parent_kind=='raw':
+        base=dict(kind='raw',data=torch.arange(1,m*n+1).reshape(n,m).T.bfloat16())
+    else:
+        rng=torch.Generator().manual_seed(52)
+        base=dict(kind='r48_qtip',shape=[m,n],bits=3,window=12,
+            packed=torch.randint(-32768,32767,(m*n//256,48),dtype=torch.int16,generator=rng),
+            scale=torch.tensor(.02),su=torch.ones(n),sv=torch.ones(m),had_left=None,had_right=None)
+        if parent_kind=='qtip_residual':
+            base=dict(kind='centroid_residual',base=base,left=torch.ones(m,1),right=torch.ones(1,n))
+    parent=f.decode_entry(base)
+    assert not parent.is_contiguous()
+    before=parent.clone()
+    ids=torch.tensor([1,n-1,n,3*n+7,m*n-1],dtype=torch.int32)
+    keep=torch.ones((m,n),dtype=torch.bool)
+    keep[ids.long()//n,ids.long()%n]=False
+    assert (before[~keep]!=0).all()
+    result=f.decode_entry(dict(kind='r52_delete',base=base,deleted=ids))
+    assert result.dtype==parent.dtype and torch.equal(result,before*keep)
+    assert torch.equal(f.decode_entry(base),before)  # Never mutate the parent.
+
+
 def test_cross_head_kl_different_heads_gradient():
     for dtype in (torch.float32,torch.bfloat16):
         torch.manual_seed(1)

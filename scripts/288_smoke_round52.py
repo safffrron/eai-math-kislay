@@ -70,6 +70,14 @@ def smoke():
                 else:entry=dict(kind='r52_water',shape=[m,n],integers=integers,t=torch.ones(m),g=torch.ones(n),alpha=scale.expand(n).clone(),live_columns=torch.arange(n).int())
             payload['entries'][key]=entry
         assert count==200
+        # Exercise the actual Bucket B deletion path on one strided QTIP gate
+        # through packing, training, offline restore and native HF reload.
+        key=next(k for k in payload['entries'] if k.endswith('.mlp.gate_proj.weight'))
+        m,n=model.state_dict()[key].shape
+        payload['entries'][key]=dict(kind='r48_qtip',shape=[m,n],bits=3,window=12,
+            packed=torch.randint(-32768,32767,(m*n//256,48),dtype=torch.int16),
+            scale=torch.tensor(.02),su=torch.ones(n,dtype=torch.int8),sv=torch.ones(m,dtype=torch.int8),
+            had_left=None,had_right=None)
         assets=architecture.assets_from(source);parent=root/'parent';restored=root/'restored'
         write_container(payload,assets,parent,target=20,candidate='native',effort='fast')
         report=f.restore(parent,restored);assert not report['reference_model_loaded']
@@ -100,7 +108,7 @@ def smoke():
                 trainer.train(name,'cpu',2)  # Finished resume is receipt-only.
         finally:
             for k,v in prior.items():setattr(f,k,v)
-    print('R52 native CPU PASS:32 layers/200 entropy projections, offline BF16 reload, deletion/output-KL backward, staged optimizer resume, charged standalone exports. No full4B CUDA capacity claim.',flush=True)
+    print('R52 native CPU PASS:32 layers/200 projections including a QTIP gate, offline BF16 reload, deletion/output-KL backward, staged optimizer resume, charged standalone exports. No full4B CUDA capacity claim.',flush=True)
 
 
 if __name__=='__main__':
