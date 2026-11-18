@@ -7,6 +7,7 @@ import json
 import re
 from pathlib import Path
 
+from eaimath.legacy_evidence import load
 from eaimath.workspace import round_log_files
 
 
@@ -14,10 +15,6 @@ ROOT = Path("experiments/rounds/r30_structured_recovery")
 ARTIFACTS = Path("checkpoints/r30/artifacts")
 CANDIDATES = ("code_kl", "code_mixed", "code_geometry", "continuous_jsd", "progressive_kl")
 DIAGNOSTIC = re.compile(r"\b(?:ERROR|WARNING|Traceback|ABORT|FAILED)\b", re.I)
-
-
-def load(path: Path) -> dict | None:
-    return json.loads(path.read_text()) if path.is_file() else None
 
 
 def overall(tag: str) -> dict | None:

@@ -1,11 +1,8 @@
 # Documentation guide
 
-**Current as of 17 November 2026:**
-[Round51 is reviewed](../experiments/rounds/r51_dense_contest/ANALYSIS.md), with
-no clear new frontier. Final submission is Track1, A10%/B20% only, due 23 November;
-HMMT-level reasoning drives selection. The new
-[literature-gap audit](research/LITERATURE-GAP-AUDIT-2026-11-12.md) records missed
-mechanisms, research-process corrections and deadline-aware priorities.
+**Current:** [R52 is the final experiment](../experiments/rounds/r52_final_frontier/ROUND.md);
+[R51 is the last reviewed result](../experiments/rounds/r51_dense_contest/ANALYSIS.md).
+Final submission is Track 1, A10%/B20% only, due 23 November.
 
 ## Read first
 
@@ -35,6 +32,8 @@ mechanisms, research-process corrections and deadline-aware priorities.
 - [Historical handoff](history/HANDOFF-THROUGH-MIDSEM.md) and
   [historical plan](history/PLAN-THROUGH-MIDSEM.md). Their old “next” and
   “pending” statements are dated history, not current instructions.
+- The post-midterm [handoff log](history/HANDOFF-THROUGH-R52-STARTUP.md) and
+  [planning log](history/PLAN-THROUGH-R52-STARTUP.md) are searchable archives.
 - [Internal LaTeX explanation](research/MIDSEM-TECHNICAL-REFERENCE.tex):
   AI-generated learning material, **not the assessed no-AI report**.
 

@@ -7,6 +7,7 @@ import json
 import re
 from pathlib import Path
 
+from eaimath.legacy_evidence import load
 from eaimath.workspace import round_log_files
 
 
@@ -17,10 +18,6 @@ MODES = (
     "global_ste", "global_ste_conf", "global_fourier", "global_fourier_conf",
 )
 DIAGNOSTIC = re.compile(r"\b(?:ERROR|WARNING|Traceback|ABORT|FAILED)\b", re.I)
-
-
-def load(path: Path) -> dict | None:
-    return json.loads(path.read_text()) if path.is_file() else None
 
 
 def overall(tag: str) -> dict | None:

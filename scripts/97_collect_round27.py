@@ -7,6 +7,7 @@ import json
 import re
 from pathlib import Path
 
+from eaimath.legacy_evidence import load
 from eaimath.evaluate import MathPrediction, summarize
 from eaimath.workspace import round_log_files
 
@@ -40,10 +41,6 @@ RUNS = (
     ("b18_checkpoint_explicit", "current checkpoint"),
     ("c18_checkpoint_explicit", "current checkpoint"),
 )
-
-
-def load(path: Path) -> dict | None:
-    return json.loads(path.read_text()) if path.is_file() else None
 
 
 def metrics(tag: str) -> dict | None:

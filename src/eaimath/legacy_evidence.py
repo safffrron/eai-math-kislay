@@ -1,4 +1,4 @@
-"""Shared readers for the R17–22 checkpoint protocol (32768 tokens, rp1.20).
+"""Historical JSON readers and R17–22 checkpoint metrics (32768 tokens, rp1.20).
 
 These preserve historical collector semantics, including missing-file handling.
 Do not use this fixed naming convention for newer evaluation policies.
@@ -7,6 +7,20 @@ Do not use this fixed naming convention for newer evaluation policies.
 import json
 import math
 from pathlib import Path
+
+
+def load(path: Path) -> dict | None:
+    """A missing historical report is normal; malformed JSON is not."""
+    return json.loads(path.read_text()) if path.is_file() else None
+
+
+def deepest_summary(root: Path, tag: str, tiers) -> tuple[str, dict, dict] | None:
+    """Highest available evaluation tier, following the collector's own order."""
+    for suffix, label in reversed(tiers):
+        payload = load(root / f"{tag}_{suffix}_t32768_rp120" / "summary.json")
+        if payload:
+            return label, payload["overall"], payload.get("by_source", {})
+    return None
 
 
 def predictions(root: Path, tag: str) -> dict[str, bool] | None:

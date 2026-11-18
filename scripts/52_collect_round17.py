@@ -3,10 +3,10 @@
 
 from __future__ import annotations
 
-import json
 import re
 from pathlib import Path
 
+from eaimath.legacy_evidence import load
 from eaimath.workspace import round_log_files
 from eaimath.legacy_evidence import predictions as predictions
 
@@ -21,10 +21,6 @@ CANDIDATES = (
     "c_fisher_sqrt_b3359",
 )
 TIERS = (("signal_n30", "n=30"), ("gate", "n=100"), ("checkpoint", "n=560"))
-
-
-def load(path: Path) -> dict | None:
-    return json.loads(path.read_text()) if path.is_file() else None
 
 
 def deepest(tag: str):

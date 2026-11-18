@@ -8,8 +8,8 @@
 - Ignored `runtime/`, logs, generations and live summaries: GPU-server outputs,
   not files to commit at paths a server runner also writes.
 
-Start at [R45 analysis](rounds/r45_verified_repair/ANALYSIS.md) and the
-[R46 design](rounds/r46_verified_continuations/ROUND.md), or search with
+Start at the [last completed review (R51)](rounds/r51_dense_contest/ANALYSIS.md)
+and the [active R52 design](rounds/r52_final_frontier/ROUND.md), or search with
 `python scripts/experiment_lookup.py "method"`. Latest candidate comparisons
 are in the [shortlist](../docs/planning/CANDIDATE-SHORTLIST.md), not a single
 ranking assembled across incompatible samplers or benchmark populations.

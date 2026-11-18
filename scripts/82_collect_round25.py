@@ -7,6 +7,7 @@ import json
 import re
 from pathlib import Path
 
+from eaimath.legacy_evidence import load
 from eaimath.workspace import round_log_files
 
 
@@ -18,10 +19,6 @@ CANDIDATES = (
     "b_code_all_r4_d2_tail",
 )
 DIAGNOSTIC = re.compile(r"ERROR|WARNING|Traceback|ABORT|FAILED", re.I)
-
-
-def load(path: Path) -> dict | None:
-    return json.loads(path.read_text()) if path.is_file() else None
 
 
 def overall(tag: str) -> dict | None:

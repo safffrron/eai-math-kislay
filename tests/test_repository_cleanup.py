@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from eaimath.legacy_evidence import exact_binomial, paired, predictions
+from eaimath.legacy_evidence import deepest_summary, exact_binomial, load as read_report, paired, predictions
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -35,10 +35,24 @@ def test_legacy_pairing_is_unchanged(tmp_path):
     assert exact_binomial(0, 5) == .0625
 
 
+def test_collector_uses_deepest_available_tier_without_hiding_invalid_reports(tmp_path):
+    tiers = (("gate", "gate label"), ("checkpoint", "checkpoint label"))
+    assert deepest_summary(tmp_path, "model", tiers) is None
+    for suffix, label in tiers:
+        path = tmp_path / f"model_{suffix}_t32768_rp120/summary.json"
+        path.parent.mkdir()
+        path.write_text('{"overall":{"accuracy":0}}')
+        assert deepest_summary(tmp_path, "model", tiers) == (label, {"accuracy": 0}, {})
+    path.write_text("broken")
+    with pytest.raises(json.JSONDecodeError):
+        deepest_summary(tmp_path, "model", tiers)
+
+
 @pytest.mark.parametrize("name", ["52_collect_round17", "59_collect_round19", "60_collect_round20",
                                  "63_collect_round21", "66_collect_round22"])
 def test_old_collectors_keep_importable_api(name):
     collector = load(name)
+    assert collector.load is read_report
     assert collector.predictions is predictions
     if not name.startswith("52_"):
         assert collector.exact_binomial is exact_binomial

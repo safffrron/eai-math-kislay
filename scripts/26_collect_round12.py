@@ -9,6 +9,7 @@ import re
 import shutil
 from pathlib import Path
 
+from eaimath.legacy_evidence import load
 from eaimath.workspace import round_log_files
 
 ROUND = "r12_learned_cross_band"
@@ -27,10 +28,6 @@ def parse_args() -> argparse.Namespace:
         "candidate only when it beats the established checkpoint score.",
     )
     return parser.parse_args()
-
-
-def load(path: Path) -> dict | None:
-    return json.loads(path.read_text()) if path.is_file() else None
 
 
 def summary(run: str) -> dict | None:

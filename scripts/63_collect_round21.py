@@ -3,12 +3,12 @@
 
 from __future__ import annotations
 
-import json
 import re
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
+from eaimath.legacy_evidence import deepest_summary, load
 from eaimath.workspace import round_log_files
 from eaimath.legacy_evidence import predictions as predictions, exact_binomial as exact_binomial, paired as paired
 
@@ -29,16 +29,8 @@ TIERS = (("signal_n30", "n=30"), ("gate", "n=100"), ("checkpoint", "n=560"))
 DIAGNOSTIC = re.compile(r"ERROR|WARNING|Traceback|ABORT|FAILED", re.I)
 
 
-def load(path: Path) -> dict | None:
-    return json.loads(path.read_text()) if path.is_file() else None
-
-
 def deepest(tag: str) -> tuple[str, dict, dict] | None:
-    for suffix, label in reversed(TIERS):
-        payload = load(ROOT / f"{tag}_{suffix}_t32768_rp120" / "summary.json")
-        if payload:
-            return label, payload["overall"], payload.get("by_source", {})
-    return None
+    return deepest_summary(ROOT, tag, TIERS)
 
 
 def artifact(tag: str) -> dict:
