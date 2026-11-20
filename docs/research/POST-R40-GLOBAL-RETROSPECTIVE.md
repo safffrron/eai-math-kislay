@@ -2,7 +2,7 @@
 
 15 September2026. Repository/evidence retrospective, not a new literature
 survey or a universal state-of-the-art claim. Read alongside the maintained
-[experiment tree](../generated/EXPERIMENTS.md),
+[archived experiment records used to render the tree](https://github.com/safffrron/eai-math-kislay/tree/298a9c5455571aba7882b95fdfc51e1457af2a1f/experiments/records),
 [cross-domain tree](out-of-the-box.md),
 [Week3 history](https://github.com/safffrron/eai-math-kislay/tree/298a9c5455571aba7882b95fdfc51e1457af2a1f/docs/planning/WEEK3-PLAN.md),
 [post-R36 audit](POST-R36-FRONTIER-AUDIT-2026-09-03.md), and

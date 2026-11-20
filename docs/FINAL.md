@@ -21,3 +21,9 @@ A remains weak: the two new A finalists did not solve a single confirmation item
 B includes a 35,685-byte build receipt; the weight container alone is 1,655,540,460 bytes. Both containers embed local Qwen runtime assets. A restores learned centroids, low-rank corrections and the vocabulary predictor. B decodes QTIP then sets selected flat row-major positions to zero in the decoded weight. The two weights are not interchangeable.
 
 [All R52 candidate results](evidence/round52.txt) · [Earlier methods and full source](ARCHIVE.md). Complete local evidence, failure examples and the analysis bundle are retained privately for report work. Do not mark the final form verified until the official end-term procedure passes on the actual published submission.
+
+## Closeout verification
+
+On Pandu, both exact packages were decoded with the standalone CPU path, offline. For A, the reference was a fresh restore with the historical R52 code. For B, it was the research restore with a receipt for the selected package hash. For **each** model, all 723 tensor keys, shapes, dtypes and SHA-256 digests of the tensor bytes matched. The runtime configuration, tokenizer and template files also matched. This checks numerical equivalence of the decoder, not TA accuracy or an official evaluator pass.
+
+The retained working set includes the two exports, the R14 short2500 source, each finalist’s immediate parent (R43 `a_hidden` and R49 `b_qtip_out4`), selected training inputs, and report evidence. The finalists do not need those parents at inference. The source and parents are retained only through submission in case the compression recipe is needed. Retired experiment weights and optimizer states cannot be recovered from Git; only their code, recipes and tracked results can.
