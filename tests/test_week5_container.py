@@ -1,6 +1,3 @@
-import importlib.util
-from pathlib import Path
-
 import pytest
 import torch
 from safetensors import safe_open
@@ -100,17 +97,3 @@ def test_bounded_unpack_rejects_short_stream():
     from eaimath.pack import _unpack_uint8_chunked
     with pytest.raises(ValueError,match='shorter'):
         _unpack_uint8_chunked(np.zeros(1,dtype=np.uint8),3,3)
-
-
-def test_deployment_identity():
-    spec = importlib.util.spec_from_file_location('prepare_w5', Path(__file__).parents[1]/'scripts/183_prepare_week5_candidates.py')
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    payload = {'format':'eaimath-r09-v1','source':{'r35_arm':'ar_200'},'state_dict':{'x':torch.ones(2)},
-               'aliases':{},'embedding_predictor':{'x':torch.zeros(1)},'keep_ids':torch.arange(2),
-               'report':{'training':'not a runtime asset'}}
-    result = module.deploy_payload(payload,'b_ar200')
-    assert 'report' not in result and 'state_dict' in result
-    payload['source']['r35_arm'] = 'x_gdn'
-    with pytest.raises(ValueError, match='AutoRound'):
-        module.deploy_payload(payload,'b_ar200')

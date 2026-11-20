@@ -3,9 +3,9 @@
 Reviewed 22 September 2026. **COMPLETE: 121/121 stages, 102.3 hours** of
 reported runner elapsed time, not measured GPU-hours.
 No rerun, upload or narrative checkpoint is requested by this review.
-Inputs: [exact evidence](reviewed-evidence.json),
-[independent count/paired review](reviewed-response-metrics.json), and
-[selected supplied failure excerpts](reviewed-failure-excerpts.json).
+Inputs: [exact evidence](https://github.com/safffrron/eai-math-kislay/tree/298a9c5455571aba7882b95fdfc51e1457af2a1f/experiments/rounds/r42_constraint_codes/reviewed-evidence.json),
+[independent count/paired review](https://github.com/safffrron/eai-math-kislay/tree/298a9c5455571aba7882b95fdfc51e1457af2a1f/experiments/rounds/r42_constraint_codes/reviewed-response-metrics.json), and
+[selected supplied failure excerpts](https://github.com/safffrron/eai-math-kislay/tree/298a9c5455571aba7882b95fdfc51e1457af2a1f/experiments/rounds/r42_constraint_codes/reviewed-failure-excerpts.json).
 The original three attachments are SHA256-fingerprinted in the review record.
 
 ## Bottom line

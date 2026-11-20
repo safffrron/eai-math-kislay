@@ -2,8 +2,8 @@
 
 Reviewed **4 October 2026**. Research pauses here for mid-semester evaluation.
 No new round, submission, upload, official smoke test or narrative checkpoint
-was made. [Exact evidence](reviewed-evidence.json), [independent reconciliation](reviewed-response-metrics.json),
-[failure review](FAILURE-REVIEW.md), and [mid-semester inventory](../../../docs/planning/MIDSEMESTER-STATUS.md).
+was made. [Exact evidence](https://github.com/safffrron/eai-math-kislay/tree/298a9c5455571aba7882b95fdfc51e1457af2a1f/experiments/rounds/r43_accepted_discrete/reviewed-evidence.json), [independent reconciliation](https://github.com/safffrron/eai-math-kislay/tree/298a9c5455571aba7882b95fdfc51e1457af2a1f/experiments/rounds/r43_accepted_discrete/reviewed-response-metrics.json),
+[failure review](FAILURE-REVIEW.md), and [mid-semester inventory](https://github.com/safffrron/eai-math-kislay/tree/298a9c5455571aba7882b95fdfc51e1457af2a1f/docs/planning/MIDSEMESTER-STATUS.md).
 
 ## Decision
 
@@ -179,6 +179,6 @@ best B GSM85.88%, BF1692.88%. No claim of superiority to every published method.
 
 Pause experimentation as requested. Preserve every packaged contender, the
 unmodified evidence and failure examples, the source model and old submissions.
-The [midsemester inventory](../../../docs/planning/MIDSEMESTER-STATUS.md) records
+The [midsemester inventory](https://github.com/safffrron/eai-math-kislay/tree/298a9c5455571aba7882b95fdfc51e1457af2a1f/docs/planning/MIDSEMESTER-STATUS.md) records
 candidate paths, caveats and the cleanup command. Do not change frozen weekly
 repositories. New TA instructions and exact official verification come next.

@@ -4,9 +4,9 @@
 survey or a universal state-of-the-art claim. Read alongside the maintained
 [experiment tree](../generated/EXPERIMENTS.md),
 [cross-domain tree](out-of-the-box.md),
-[Week3 history](../planning/WEEK3-PLAN.md),
+[Week3 history](https://github.com/safffrron/eai-math-kislay/tree/298a9c5455571aba7882b95fdfc51e1457af2a1f/docs/planning/WEEK3-PLAN.md),
 [post-R36 audit](POST-R36-FRONTIER-AUDIT-2026-09-03.md), and
-[R40 review](../../experiments/rounds/r40_assignment_data_frontier/ROUND.md).
+[R40 review](https://github.com/safffrron/eai-math-kislay/tree/298a9c5455571aba7882b95fdfc51e1457af2a1f/experiments/rounds/r40_assignment_data_frontier/ROUND.md).
 
 ## Verdict
 

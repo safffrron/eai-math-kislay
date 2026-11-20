@@ -45,4 +45,4 @@ grafts between R34 and AutoRound-200 before considering another learned
 residual. It also measures the TA-confirmed temperature-1/32k policy directly.
 
 Full figures and causal decisions are preserved in the
-[Round-35 archive](../../experiments/rounds/r35_paired_state_frontier/archived-summary.json).
+[Round-35 archive](https://github.com/safffrron/eai-math-kislay/tree/298a9c5455571aba7882b95fdfc51e1457af2a1f/experiments/rounds/r35_paired_state_frontier/archived-summary.json).

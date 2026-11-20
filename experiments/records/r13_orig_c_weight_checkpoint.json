@@ -1,1 +1,0 @@
-{"checkpoint":"r13_orig_c_weight_checkpoint","suite":"checkpoint","size_gb":3.348948992,"bits_per_weight":6.370227,"accuracy":0.907,"parse_rate":0.920,"truncation_rate":0.089,"accuracy_when_finished":0.994,"mean_generated_tokens":9921,"num_examples":560,"notes":"Original-source weight-MSE allocation control","run_name":"orig_c_weight_checkpoint_t32768_rp120"}

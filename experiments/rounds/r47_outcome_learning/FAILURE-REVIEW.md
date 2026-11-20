@@ -1,9 +1,9 @@
 # R47 sampled failure review
 
-Source: supplied `failure-examples.json`, hash in [review-inputs.json](review-inputs.json).
+Source: supplied `failure-examples.json`, hash in [review-inputs.json](https://github.com/safffrron/eai-math-kislay/tree/298a9c5455571aba7882b95fdfc51e1457af2a1f/experiments/rounds/r47_outcome_learning/review-inputs.json).
 Deterministic up-to8 samples/category are **not prevalence estimates**. Tails
 are truncated; no claim to have inspected full server generations. Selected
-parent/new excerpts are retained in [reviewed-failure-excerpts.json](reviewed-failure-excerpts.json).
+parent/new excerpts are retained in [reviewed-failure-excerpts.json](https://github.com/safffrron/eai-math-kislay/tree/298a9c5455571aba7882b95fdfc51e1457af2a1f/experiments/rounds/r47_outcome_learning/reviewed-failure-excerpts.json).
 Original automatic scores remain unchanged.
 
 | Example | Observed change | Independent check / interpretation |

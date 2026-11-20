@@ -46,7 +46,7 @@ Repository comparison uses the [October coverage audit](PTQ-COVERAGE-AUDIT-2026-
 [cross-domain tree](out-of-the-box.md),
 [R48 review](../../experiments/rounds/r48_canonical_frontier/ANALYSIS.md),
 [R49 review](../../experiments/rounds/r49_precision_recovery/ANALYSIS.md), and
-[R50 contract](../../experiments/rounds/r50_stronger_teacher/ROUND.md).
+[R50 contract](https://github.com/safffrron/eai-math-kislay/tree/298a9c5455571aba7882b95fdfc51e1457af2a1f/experiments/rounds/r50_stronger_teacher/ROUND.md).
 “Open” means no faithful measured implementation was established by those
 records; it does not assert that an unrecorded server experiment never happened.
 
@@ -68,7 +68,7 @@ the hard-reasoning problem remains largely unsolved at A's actual budget.
 
 ### The current training budget is smaller than the context length suggests
 
-The executable [R50 trainer](../../scripts/267_train_round50.py) uses
+The executable [R50 trainer](https://github.com/safffrron/eai-math-kislay/tree/298a9c5455571aba7882b95fdfc51e1457af2a1f/scripts/267_train_round50.py) uses
 384 optimizer steps, accumulation 4, and at most 64 next-token targets per
 example. Therefore its final export sees at most:
 
@@ -128,7 +128,7 @@ and all required reconstruction data.
 | Method / primary source | What remains open | Judgment |
 |---|---|---|
 | [AWQ](https://github.com/mit-han-lab/llm-awq) | Actual activation-aware scale/search procedure; a PEFT dispatcher or AWQ-initialized external model is not our own controlled AWQ run. | Cheap independent B baseline if native port is bounded; no large sweep. |
-| HQQ, SINQ, GPTQ, GPTAQ | R48/R49 contain actual implementations and whole-model measurements. | **Covered**, not exhausted for all recipes, but repeating group-size grids is low priority. See [R48](../../experiments/rounds/r48_canonical_frontier/ROUND.md). |
+| HQQ, SINQ, GPTQ, GPTAQ | R48/R49 contain actual implementations and whole-model measurements. | **Covered**, not exhausted for all recipes, but repeating group-size grids is low priority. See [R48](https://github.com/safffrron/eai-math-kislay/tree/298a9c5455571aba7882b95fdfc51e1457af2a1f/experiments/rounds/r48_canonical_frontier/ROUND.md). |
 | [SpQR](https://github.com/Vahe1994/SpQR), [SqueezeLLM](https://github.com/SqueezeAILab/SqueezeLLM) | Faithful sensitivity-aware dense/sparse representations, rather than our small outlier proxies. | Available code; charge exceptions/indices. Reserve B; nominal 3–4bit does not establish A viability. |
 | [OmniQuant](https://github.com/OpenGVLab/OmniQuant), [FlatQuant](https://github.com/ruikangliu/FlatQuant), [SpinQuant](https://github.com/facebookresearch/SpinQuant) | Learned clipping/equivalent scaling or learned transformations, not plain Hadamard/gauge tests. | Preserve a weight-only exact inverse export. Their activation/KV-quantized results are not our deployment. Reserve; do not introduce unexportable online transforms. |
 | [CALDERA](https://github.com/pilancilab/caldera) | Joint activation-aware optimization of a quantized base **and quantized low-rank factors**, unlike appending BF16 LoRA to frozen codes. | Author algorithm available; promising alternate A/B representation. Conditional after byte accounting. |

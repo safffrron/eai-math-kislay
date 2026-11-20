@@ -43,4 +43,4 @@ also does not claim true 32k preference training: the first bridge scores up to
 loop-aware arms move generation, full-context scoring becomes earned depth.
 
 The executable contract is in
-[`experiments/rounds/r33_outcome_preference/ROUND.md`](../../experiments/rounds/r33_outcome_preference/ROUND.md).
+[`experiments/rounds/r33_outcome_preference/ROUND.md`](https://github.com/safffrron/eai-math-kislay/tree/298a9c5455571aba7882b95fdfc51e1457af2a1f/experiments/rounds/r33_outcome_preference/ROUND.md).

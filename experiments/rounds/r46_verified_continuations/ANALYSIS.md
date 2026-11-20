@@ -8,7 +8,7 @@ alternative). Reject promoting B R45 CE, B repair CE or C early CE on lower
 loss, fewer tokens, or their dev ranks. No A result this round.
 
 Source: supplied `evidence.json`, failure examples and final evidence, archived
-as [reviewed-evidence.json](reviewed-evidence.json). The runtime collector's
+as [reviewed-evidence.json](https://github.com/safffrron/eai-math-kislay/tree/298a9c5455571aba7882b95fdfc51e1457af2a1f/experiments/rounds/r46_verified_continuations/reviewed-evidence.json). The runtime collector's
 filenames are never tracked, avoiding server pull collisions. There were
 10,096 evaluation responses:4,138 reused,5,958 fresh. Additionally1,215 teacher
 continuations were generated (678B/537C). The pre-cleanup progress snapshot is
@@ -102,7 +102,7 @@ been exhausted or that a new algorithm has already been invented.
 
 ## Next: Round47
 
-[R47](../r47_outcome_learning/ROUND.md) compares numeric-answer outcome
+[R47](https://github.com/safffrron/eai-math-kislay/tree/298a9c5455571aba7882b95fdfc51e1457af2a1f/experiments/rounds/r47_outcome_learning/ROUND.md) compares numeric-answer outcome
 policy gradients against canonical CE on the same mixed-outcome questions,
 with three actual packaged-policy refreshes. Official MATH/GSM TRAIN splits
 replace DeepMath constructive-answer reward labels. All four final models

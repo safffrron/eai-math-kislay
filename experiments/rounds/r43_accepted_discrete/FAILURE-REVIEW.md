@@ -1,8 +1,8 @@
 # R43 mathematical failure review
 
 Reviewed 4 October 2026 from the supplied 11.6MB stratified failure collection.
-[Selected exact excerpts](reviewed-failure-excerpts.json) and
-[count reconciliation](reviewed-response-metrics.json) are retained. Excerpts
+[Selected exact excerpts](https://github.com/safffrron/eai-math-kislay/tree/298a9c5455571aba7882b95fdfc51e1457af2a1f/experiments/rounds/r43_accepted_discrete/reviewed-failure-excerpts.json) and
+[count reconciliation](https://github.com/safffrron/eai-math-kislay/tree/298a9c5455571aba7882b95fdfc51e1457af2a1f/experiments/rounds/r43_accepted_discrete/reviewed-response-metrics.json) are retained. Excerpts
 include response heads/tails, not necessarily full derivations. They diagnose
 mechanisms; their frequency is not an unbiased estimate of error prevalence.
 No answers, labels or scores were edited.

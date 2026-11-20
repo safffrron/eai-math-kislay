@@ -1,8 +1,8 @@
 # R39 response-level review — 12 September 2026
 
 The supplied `evidence.json` and failure-excerpt file are now inspected.
-[Exact response metrics and paired IDs](reviewed-response-metrics.json) preserve
-the original scores; [six diagnostic excerpts](reviewed-failure-excerpts.json)
+[Exact response metrics and paired IDs](https://github.com/safffrron/eai-math-kislay/tree/298a9c5455571aba7882b95fdfc51e1457af2a1f/experiments/rounds/r39_horizon_residual/reviewed-response-metrics.json) preserve
+the original scores; [six diagnostic excerpts](https://github.com/safffrron/eai-math-kislay/tree/298a9c5455571aba7882b95fdfc51e1457af2a1f/experiments/rounds/r39_horizon_residual/reviewed-failure-excerpts.json)
 preserve selected cases and the source hash. The full supplied file contains227
 selected excerpts across27 runs, not complete trajectories or a random sample.
 This review neither edits scoring nor introduces inspected questions into training.
@@ -102,5 +102,5 @@ exhausted. We do not manufacture EOS on truncated targets or splice out failed
 prefixes to force eligibility. A larger teacher retry campaign is not scheduled.
 
 Scores/submissions unchanged. Long-KD remains a provisional A reference; x_gdn
-remains B's reserve. [R40 construction](../r40_assignment_data_frontier/ROUND.md)
+remains B's reserve. [R40 construction](https://github.com/safffrron/eai-math-kislay/tree/298a9c5455571aba7882b95fdfc51e1457af2a1f/experiments/rounds/r40_assignment_data_frontier/ROUND.md)
 follows these findings; no narrative checkpoint is created.

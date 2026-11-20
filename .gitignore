@@ -1,115 +1,31 @@
-# Python
-__pycache__/
-.pytest_cache/
-.ruff_cache/
-.mypy_cache/
-*.py[cod]
-*.egg-info/
-.eggs/
-build/
-dist/
-.venv/
-venv/
-
-# Model artifacts — never commit weights
-models/
+# Machine-local models, data, working files and reports-in-progress
 /checkpoints/
+/data/
+/.work/
+/output/
+/tmp/
+/logs/
+/docs/generated/
 *.safetensors
 *.pt
+*.ptz
 *.bin
 *.gguf
-
-# Machine-local experiment outputs.  Durable evidence is copied to
-# archived-summary.json before it is committed; tracking the live summary path
-# makes a later `git pull` collide with the same file produced on the GPU box.
-experiments/rounds/**/summary.json
-experiments/**/generations.jsonl
-experiments/**/*.raw.jsonl
-experiments/rounds/**/live-*.json
-experiments/rounds/**/family-reports/
-experiments/rounds/**/tree-reports/
-experiments/rounds/**/*_build.json
-experiments/rounds/**/*_vocab_coverage.json
-experiments/rounds/**/vocab_coverage.json
-experiments/rounds/**/final-evidence.txt
-experiments/rounds/**/final-evidence.txt.tmp
-experiments/rounds/**/live-archive.json.tmp
-experiments/rounds/**/failure-analysis.json
-experiments/rounds/**/failure-analysis.md
-# Legacy runtime receipts reported by Pandu: preserve locally, not deletions.
-# Reviewed evidence uses separate archived/reviewed filenames.
-experiments/rounds/r28_global_frontier/breadth/
-experiments/rounds/r29_physical_frontier/tile-rans-report.json
-experiments/rounds/r31_onpolicy_frontier/teacher-*.json
-experiments/rounds/r32_reliability_opd/teacher-*.json
-experiments/rounds/r32_reliability_opd/rescue-mixture.json
-experiments/rounds/r33_outcome_preference/preference-report.json
-experiments/rounds/r33_outcome_preference/replay/
-experiments/rounds/r36_policy_architecture_frontier/contract.json
-experiments/rounds/r36_policy_architecture_frontier/nomination.json
-experiments/rounds/r36_policy_architecture_frontier/physical/
-experiments/rounds/r36_policy_architecture_frontier/proxy.json
-experiments/rounds/r36_policy_architecture_frontier/screen.json
-# Round-34 machine evidence; only manually reviewed archived evidence is tracked.
-experiments/rounds/r34_resolved_precision/physical/
-experiments/rounds/r34_resolved_precision/denominator-audit.json
-experiments/rounds/r34_resolved_precision/fisher-capture.json
-experiments/rounds/r34_resolved_precision/activation-plan.json
-experiments/rounds/r34_resolved_precision/fisher-plan.json
-# Round-35 runtime evidence: never collide with a server-generated file on pull.
-experiments/rounds/r35_paired_state_frontier/physical/
-experiments/rounds/r35_paired_state_frontier/contract.json
-experiments/rounds/r35_paired_state_frontier/capture-*.json
-experiments/rounds/r35_paired_state_frontier/failure-examples.json
-# Revision-2 runtime evidence stays local; reviewed archives use a different
-# filename so a later git pull cannot collide with server-produced evidence.
-experiments/rounds/r37_hart_checkpoint/revision2/
-experiments/rounds/r38_learned_representation/runtime/
-experiments/rounds/r39_horizon_residual/runtime/
-experiments/rounds/r42_constraint_codes/runtime/
-experiments/rounds/r43_accepted_discrete/runtime/
-# All future rounds follow the same runtime/reviewed-evidence separation.
-experiments/rounds/**/runtime/
-# Weekly machine evidence is generated on the GPU box, then distilled into the
-# tracked WEEKLY-CHECKPOINT markdown. Ignoring it prevents a later pull from
-# colliding with the immutable local precommit/evidence files.
-experiments/weekly/**/selection-precommit.json
-experiments/weekly/**/evidence.json
-experiments/weekly/week05/runtime/
-experiments/midsem/runtime/
-hf_cache/
-
-# Editors / OS
+*.tar.gz
+# Frozen research records in Git are unaffected.
+/experiments/**
+!/experiments/rounds/
+!/experiments/rounds/*/
+!/experiments/rounds/*/ANALYSIS.md
+!/experiments/rounds/*/FAILURE-REVIEW.md
+!/experiments/rounds/*/QUESTION-AUDIT.md
+# Local tools and Python build products
 .DS_Store
-.vscode/
-.idea/
-.ipynb_checkpoints/
-
-# Raw subprocess output. A single overnight sweep writes tens of MB of vLLM
-# engine chatter here; the distilled ROUND.md beside it IS tracked.
-experiments/logs/
-experiments/rounds/**/logs/
-experiments/adhoc/logs/
-experiments/log-archives/
-# GPTQModel may emit automatic logs at repository root. The workspace audit
-# relocates these into experiments/adhoc/logs/gptqmodel_legacy/.
-/logs/
-# Frozen Week-1 runner completion marker; the submission freeze is tracked.
-/.weekly-w01/
-data/
-.round11/
-.round12/
-.round13/
-.round14/
-.work/
-
-# Generated documents. Both are fully derived -- RESULTS.md from the records,
-# EXPERIMENTS.md from render_tree.py plus the records -- and both were being
-# regenerated on two machines, so every pull collided on them. Tracking a build
-# artifact buys nothing that `python scripts/render_tree.py` does not. Legacy
-# root paths remain ignored until every GPU workspace has run the hygiene tool.
-RESULTS.md
-EXPERIMENTS.md
-docs/generated/RESULTS.md
-docs/generated/EXPERIMENTS.md
-experiments/ledger.json
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+.venv/
+build/
+dist/

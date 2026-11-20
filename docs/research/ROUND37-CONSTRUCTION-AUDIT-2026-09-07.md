@@ -15,7 +15,7 @@ selection rule risks repeating that failure even with a better training loss.
 Round 37's late-trajectory premise is worth testing, but the first construction
 contained a real backward failure and several avoidable confounds. Fix those
 before adding still more algorithm names. The implemented revision is described
-in [the round protocol](../../experiments/rounds/r37_hart_checkpoint/ROUND.md).
+in [the round protocol](https://github.com/safffrron/eai-math-kislay/tree/298a9c5455571aba7882b95fdfc51e1457af2a1f/experiments/rounds/r37_hart_checkpoint/ROUND.md).
 
 ## Reproduced implementation failure
 

@@ -6,14 +6,14 @@ Reviewed 17 September 2026 from the supplied terminal log. **91/91 stages,
 All completed restores/optimizer intermediates were cleaned by the runner;
 packed models, packages and evidence remain on Pandu.
 
-[Machine-readable terminal record](reviewed-terminal-evidence.json) preserves
+[Machine-readable terminal record](https://github.com/safffrron/eai-math-kislay/tree/298a9c5455571aba7882b95fdfc51e1457af2a1f/experiments/rounds/r41_solution_transfer/reviewed-terminal-evidence.json) preserves
 all printed package sizes, training histories, results, paired flip counts and
 reported clustered intervals, with the attachment hash. Counts below are
 uniquely inferred from rounded rates at n<=560 and cross-checked against paired
 nets. **Exact evidence and failure excerpts have now arrived**: the
 [response review](FAILURE-REVIEW.md) confirms all counts and nominees, independently
 recomputes question-cluster intervals and inspects concrete mathematical failures.
-[Exact evidence](reviewed-evidence.json) also records runtime-reported package
+[Exact evidence](https://github.com/safffrron/eai-math-kislay/tree/298a9c5455571aba7882b95fdfc51e1457af2a1f/experiments/rounds/r41_solution_transfer/reviewed-evidence.json) also records runtime-reported package
 hashes; actual weight files were not independently hashed locally. The terminal
 archive retains its original, explicitly limited provenance.
 

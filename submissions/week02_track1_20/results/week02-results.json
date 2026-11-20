@@ -1,7 +1,0 @@
-{
-  "candidate": "b_r18_jsd",
-  "settings": {"max_new_tokens": 32768, "repetition_penalty": 1.2},
-  "gate": {"n": 100, "accuracy": 0.880},
-  "checkpoint": {"n": 560, "accuracy": 0.871, "parse_rate": 0.957, "truncation_rate": 0.055, "accuracy_when_finished": 0.921},
-  "holdout": {"n": 63, "accuracy": 0.444, "parse_rate": 0.794, "truncation_rate": 0.270, "accuracy_when_finished": 0.609}
-}

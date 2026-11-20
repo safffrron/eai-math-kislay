@@ -1,7 +1,7 @@
 # Round-35 research — from local fitting to paired trajectory correction
 
 Reviewed 31 August 2026. This is a design review, not experimental evidence.
-Implementation: [Round 35](../../experiments/rounds/r35_paired_state_frontier/ROUND.md).
+Implementation: [Round 35](https://github.com/safffrron/eai-math-kislay/tree/298a9c5455571aba7882b95fdfc51e1457af2a1f/experiments/rounds/r35_paired_state_frontier/ROUND.md).
 
 ## Global diagnosis
 

@@ -2,8 +2,8 @@
 
 Reviewed15 September2026. Headline grades remain frozen. Sources are the user's
 49-run `failure-examples.json`, its hash in
-[reviewed-response-metrics.json](reviewed-response-metrics.json), and retained
-[selected excerpts](reviewed-failure-excerpts.json). These are stratified heads
+[reviewed-response-metrics.json](https://github.com/safffrron/eai-math-kislay/tree/298a9c5455571aba7882b95fdfc51e1457af2a1f/experiments/rounds/r40_assignment_data_frontier/reviewed-response-metrics.json), and retained
+[selected excerpts](https://github.com/safffrron/eai-math-kislay/tree/298a9c5455571aba7882b95fdfc51e1457af2a1f/experiments/rounds/r40_assignment_data_frontier/reviewed-failure-excerpts.json). These are stratified heads
 and tails, not complete trajectories or a random prevalence sample. The review
 does not infer a failure mechanism for every response from a few examples.
 

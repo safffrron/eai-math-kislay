@@ -6,9 +6,9 @@ The file supplies20 run taxonomies and126 selected head/tail excerpts. The
 collector takes the first up to three wrong examples per category; these are
 **not random samples, full trajectories, or teacher repair attempts**. We
 inspected representative concrete cases and checked the complete count tables.
-[Reviewed counts](reviewed-failures.json) preserve all taxonomies and excerpt
+[Reviewed counts](https://github.com/safffrron/eai-math-kislay/tree/298a9c5455571aba7882b95fdfc51e1457af2a1f/experiments/rounds/r38_learned_representation/reviewed-failures.json) preserve all taxonomies and excerpt
 IDs. Original full generation files remain on Pandu. This follow-up qualifies,
-but does not overwrite, the [frozen R38 verifier scores](reviewed-evidence.json).
+but does not overwrite, the [frozen R38 verifier scores](https://github.com/safffrron/eai-math-kislay/tree/298a9c5455571aba7882b95fdfc51e1457af2a1f/experiments/rounds/r38_learned_representation/reviewed-evidence.json).
 
 ## 1. Exact failure counts replace the earlier bounds
 
@@ -187,5 +187,5 @@ Earned next actions, before a new expensive round:
    R38 minimum or retroactively call its untrained arms successful.
 
 No training, scoring implementation, checkpoint cleanup or submission was changed
-in this inspection. [Candidate shortlist](../../../docs/planning/CANDIDATE-SHORTLIST.md)
+in this inspection. [Candidate shortlist](https://github.com/safffrron/eai-math-kislay/tree/298a9c5455571aba7882b95fdfc51e1457af2a1f/docs/planning/CANDIDATE-SHORTLIST.md)
 keeps research reserves and possible trial submissions separate.

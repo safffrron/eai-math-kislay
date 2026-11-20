@@ -1,1 +1,0 @@
-{"checkpoint":"r13_b_m3l3a8_i100_checkpoint","suite":"checkpoint","size_gb":1.600922915,"bits_per_weight":3.045207,"accuracy":0.845,"parse_rate":0.896,"truncation_rate":0.113,"accuracy_when_finished":0.946,"mean_generated_tokens":9856,"num_examples":560,"notes":"100k input W3 asymmetric-vocab control","run_name":"short_b_m3l3a8e8_i100e3_token_zlib_checkpoint_t32768_rp120"}

@@ -1,15 +1,19 @@
-# Efficient AI — Qwen3.5-4B compression
+# Efficient AI · Qwen3.5-4B compression
 
-CS6013 research repository. The final checkpoint is **Track 1: 10% and 20%**, due **23 November 2026, 11:59 pm** (timezone not specified). Models are evaluated on HMMT-level math. Frozen submissions live in [CS6013](https://github.com/safffrron/CS6013); this checkout is not a submitted model.
+CS6013 semester project. The research run is complete. This repository keeps the findings and the offline restore code for the two final **Track 1** selections. It is not the TA submission repository.
 
-| Looking for | Start here |
-|---|---|
-| Current experiment | [R52 design, commands and resume instructions](experiments/rounds/r52_final_frontier/ROUND.md) |
-| Best measured models | [Candidate shortlist](docs/planning/CANDIDATE-SHORTLIST.md) · [R51 results and failures](experiments/rounds/r51_dense_contest/ANALYSIS.md) |
-| What we tried | [Research handoff](docs/HANDOFF.md) · `python scripts/experiment_lookup.py "method or candidate"` |
-| Submitted models | [Week08 links and verification](docs/operations/MIDSEM-SUBMISSION.md) |
-| Code and evidence | [Script guide](scripts/README.md) · [Library map](src/eaimath/README.md) · [Experiment archive](experiments/README.md) · [Docs index](docs/README.md) |
+| Target | Selected checkpoint | Local November HMMT |
+|---|---|---:|
+| 10% | R44 `a_offline_jsd_p2` | 0/30 |
+| 20% | R52 `b_delete_anchor_s128` | 18/30 |
 
-**While R52 is running:** leave the runner in its terminal. After an interruption, resume from the repo root in the existing `eai` environment with `./scripts/run_round52.sh 2,3` (substitute the available GPU IDs). No setup, cleanup or CPU preparation is needed for an unchanged, prepared checkout.
+[Final evidence and trade-offs](docs/FINAL.md) · [Semester findings and original code](docs/ARCHIVE.md) · [Earlier course submissions](https://github.com/safffrron/CS6013). No final upload, form submission, or official evaluation is implied by these numbers.
 
-For old commands no longer in the working tree, use the [archived script snapshot](scripts/README.md#retired-entry-points). Checkpoints, training data and generations are machine-local. For development run `python -m pytest -q`; CPU tests do not certify full-model CUDA capacity.
+To decode a selected package on Pandu in the existing `eai` environment, from the checkout root:
+
+```bash
+PYTHONPATH=src python -m eaimath.restore --target 10 --checkpoint_path checkpoints/r44/packages/a_offline_jsd_p2 --output_path .work/verify-final-a
+PYTHONPATH=src python -m eaimath.restore --target 20 --checkpoint_path checkpoints/r52/packages/b_delete_anchor_s128 --output_path .work/verify-final-b
+```
+
+Use an empty output directory. No GPU, reference weights, login, or network is needed for decompression. Each BF16 restore occupies about 8.5 GiB. For final submission the separate course evaluator still needs to pass.

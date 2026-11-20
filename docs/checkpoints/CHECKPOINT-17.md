@@ -130,5 +130,5 @@ on a large, disjoint hard development pool; the 89%-MATH500 checkpoint is no
 longer adequate as the sole promotion objective.
 
 Detailed evidence and provenance:
-[Round 36](../../experiments/rounds/r36_policy_architecture_frontier/ROUND.md)
-and its [machine-readable archive](../../experiments/rounds/r36_policy_architecture_frontier/archived-summary.json).
+[Round 36](https://github.com/safffrron/eai-math-kislay/tree/298a9c5455571aba7882b95fdfc51e1457af2a1f/experiments/rounds/r36_policy_architecture_frontier/ROUND.md)
+and its [machine-readable archive](https://github.com/safffrron/eai-math-kislay/tree/298a9c5455571aba7882b95fdfc51e1457af2a1f/experiments/rounds/r36_policy_architecture_frontier/archived-summary.json).

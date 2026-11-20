@@ -13,7 +13,7 @@ remaining faithful-method gaps and new sources; do not read the original
 ## Implementation update — 26 October
 
 The table below preserves the 25October search. [R47 is now reviewed](../../experiments/rounds/r47_outcome_learning/ANALYSIS.md):
-no broad gain from its frozen-base RL/CE recipes. [R48](../../experiments/rounds/r48_canonical_frontier/ROUND.md)
+no broad gain from its frozen-base RL/CE recipes. [R48](https://github.com/safffrron/eai-math-kislay/tree/298a9c5455571aba7882b95fdfc51e1457af2a1f/experiments/rounds/r48_canonical_frontier/ROUND.md)
 now implements33 configurations (A6/B14/C13), not the entire56-slot proposal:
 actual HQQ/SINQ/GPTQ/GPTAQ, QTIP's3INST/V1 full-Hessian LDLQ **without fine-tuning**,
 long-calibration/deeper-rate controls, attributed QUASAR and Nota Qwen3.5 author
@@ -31,7 +31,7 @@ negative results used little data or selected the unchanged initial model.
 The next campaign should compare actual upstream algorithms before inventing
 another variant of our mixed scalar grid plus low-rank correction.
 
-[R48 proposal](../../experiments/rounds/r48_canonical_frontier/ROUND.md) separates
+[R48 proposal](https://github.com/safffrron/eai-math-kislay/tree/298a9c5455571aba7882b95fdfc51e1457af2a1f/experiments/rounds/r48_canonical_frontier/ROUND.md) separates
 fast B/C comparisons, expensive A representations, and substantive training.
 At the time of this audit R47 was running/unmeasured; the implementation update
 above supersedes that status. Neither published submissions nor historical
@@ -55,11 +55,11 @@ results are changed. This document is not a claim of beating the literature.
 | R47 outcome learning | Rank2 B / rank16 C on frozen compressed bases, up to 768 selected questions/arm | A genuine objective change, not a test of unrestricted full-parameter RL or QAT. Await results. |
 
 Read the original evidence, not just this table:
-[R24](../../experiments/rounds/r24_frontier_closure/ROUND.md),
+[R24](https://github.com/safffrron/eai-math-kislay/tree/298a9c5455571aba7882b95fdfc51e1457af2a1f/experiments/rounds/r24_frontier_closure/ROUND.md),
 [post-R40 retrospective](POST-R40-GLOBAL-RETROSPECTIVE.md),
 [R43](../../experiments/rounds/r43_accepted_discrete/ANALYSIS.md),
 [R46](../../experiments/rounds/r46_verified_continuations/ANALYSIS.md),
-[R47](../../experiments/rounds/r47_outcome_learning/ROUND.md).
+[R47](https://github.com/safffrron/eai-math-kislay/tree/298a9c5455571aba7882b95fdfc51e1457af2a1f/experiments/rounds/r47_outcome_learning/ROUND.md).
 Repository searches are evidence of what is recorded, not proof that no
 unrecorded server experiment ever occurred.
 

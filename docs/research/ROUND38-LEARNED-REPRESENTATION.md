@@ -17,7 +17,7 @@ combination, not in renaming those components.
 
 ## What the project evidence actually says
 
-[Round 37](../../experiments/rounds/r37_hart_checkpoint/ROUND.md) is not simply
+[Round 37](https://github.com/safffrron/eai-math-kislay/tree/298a9c5455571aba7882b95fdfc51e1457af2a1f/experiments/rounds/r37_hart_checkpoint/ROUND.md) is not simply
 another zero-progress round. The unchanged x_gdn quantizer crossover improved
 neutral-T1 main accuracy from 480 to 504 of 560, and improved exposed RIMO by
 27 and 16 answers across two seeds. Contest gains were six and four answers.

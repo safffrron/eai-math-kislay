@@ -2,7 +2,7 @@
 
 Reviewed8 November2026 from the supplied failure JSON. The original file has
 691 excerpts across89 panels; each panel supplies at most eight wrong answers.
-The [selected19 excerpts](reviewed-failure-excerpts.json) retain question IDs,
+The [selected19 excerpts](https://github.com/safffrron/eai-math-kislay/tree/298a9c5455571aba7882b95fdfc51e1457af2a1f/experiments/rounds/r50_stronger_teacher/reviewed-failure-excerpts.json) retain question IDs,
 reference answers, predictions, output prefixes/suffixes and Pandu raw-file
 paths. Long outputs are excerpts, not full reasoning traces. No frequencies
 below are inferred from this nonrandom sample. Frozen checker scores remain

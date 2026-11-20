@@ -1,7 +1,7 @@
 # R48 raw-answer review
 
 Reviewed the supplied137.9MB failure artifact alongside metrics and collector
-output. Its SHA-256 is preserved in [reviewed-metrics.json](reviewed-metrics.json).
+output. Its SHA-256 is preserved in [reviewed-metrics.json](https://github.com/safffrron/eai-math-kislay/tree/298a9c5455571aba7882b95fdfc51e1457af2a1f/experiments/rounds/r48_canonical_frontier/reviewed-metrics.json).
 Examples below diagnose mechanisms; they are not a prevalence estimate. No
 answer key, raw trajectory or reported accuracy was changed.
 

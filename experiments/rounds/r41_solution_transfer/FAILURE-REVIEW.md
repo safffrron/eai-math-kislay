@@ -5,11 +5,11 @@
 
 ## Evidence and scope
 
-- [Exact evidence archive](reviewed-evidence.json): all 53 run summaries,
+- [Exact evidence archive](https://github.com/safffrron/eai-math-kislay/tree/298a9c5455571aba7882b95fdfc51e1457af2a1f/experiments/rounds/r41_solution_transfer/reviewed-evidence.json): all 53 run summaries,
   paired flip IDs, training histories, package reports and nomination receipt.
-- [Independent numerical review](reviewed-response-metrics.json): source
+- [Independent numerical review](https://github.com/safffrron/eai-math-kislay/tree/298a9c5455571aba7882b95fdfc51e1457af2a1f/experiments/rounds/r41_solution_transfer/reviewed-response-metrics.json): source
   SHA256s, count reconciliation, question-cluster bootstrap and arithmetic checks.
-- [Selected failure excerpts](reviewed-failure-excerpts.json): 12 concrete cases
+- [Selected failure excerpts](https://github.com/safffrron/eai-math-kislay/tree/298a9c5455571aba7882b95fdfc51e1457af2a1f/experiments/rounds/r41_solution_transfer/reviewed-failure-excerpts.json): 12 concrete cases
   retained with problem, response excerpts and reference provenance.
 
 The supplied failure file contains 423 stratified individual excerpts and 249

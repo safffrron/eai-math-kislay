@@ -1,9 +1,0 @@
-{
-  "candidate": "c_r18_tail",
-  "selection_policy": "explicit_post_holdout_robustness_override",
-  "settings": {"max_new_tokens": 32768, "repetition_penalty": 1.2},
-  "gate": {"n": 100, "accuracy": 0.940},
-  "checkpoint": {"n": 560, "accuracy": 0.918, "parse_rate": 0.943, "truncation_rate": 0.064, "accuracy_when_finished": 0.975},
-  "holdout": {"n": 63, "accuracy": 0.603, "parse_rate": 0.698, "truncation_rate": 0.302, "accuracy_when_finished": 0.864},
-  "holdout_vs_precommit": {"selected_only": 8, "precommit_only": 1, "p": 0.039062}
-}

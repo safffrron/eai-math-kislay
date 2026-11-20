@@ -1,1 +1,0 @@
-{"checkpoint":"r14_gsq_ternary_n12","suite":"a_screen","size_gb":0.828896832,"bits_per_weight":1.576692,"accuracy":0.0,"parse_rate":0.0,"truncation_rate":1.0,"accuracy_when_finished":null,"mean_generated_tokens":32768,"num_examples":12,"notes":"Round-14 in-band learned GSQ ternary; 200 packed tensors","run_name":"gsq_ternary_a_n12_t32768_rp120"}

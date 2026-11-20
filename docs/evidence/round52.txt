@@ -1,0 +1,69 @@
+ROUND 52 EVIDENCE
+Entropy-coded WaterSIC / block-prefix Qronos; HPTQ-style Babai; best-BF16 AQLM; learned deletion; output-aware final-block recovery
+candidate                           bytes      dev seeds          Nov30 transfer128 fresh128
+a_parent                             retained 1/63 / 1/63 / 2/63       0/30      17/128   13/128
+b_parent                             retained 29/63 / 34/63 / 30/63    13/30      37/128   38/128
+b_sparse32                           retained 31/63 / 30/63 / 32/63    15/30      38/128   39/128
+b_submitted                          retained 31/63 / — / —               —           —        —
+b_r46                                retained 31/63 / — / —               —           —        —
+source4b                             retained 36/63 / — / —               —           —        —
+a_water                             840595605 0/63 / — / —                —           —        —
+  SIZE_PASS; {'band': 'a', 'method': 'water', 'parent': 'a_parent', 'calibration_examples': 32, 'calibration_length': 4096, 'positions_per_example': 256, 'physical_goal': 850000000}
+a_water_drift                       840586585 0/63 / 0/63 / 0/63       0/30       0/128    0/128
+  SIZE_PASS; {'band': 'a', 'method': 'water_drift', 'parent': 'a_parent', 'calibration_examples': 32, 'calibration_length': 4096, 'positions_per_example': 256, 'physical_goal': 850000000}
+a_hptq                              842895725 0/63 / — / —                —           —        —
+  SIZE_PASS; {'band': 'a', 'method': 'hptq', 'parent': 'a_parent', 'calibration_examples': 32, 'calibration_length': 4096, 'positions_per_example': 256, 'physical_goal': 850000000}
+a_aqlm_best                         776041037 0/63 / 0/63 / 0/63       0/30       0/128    0/128
+  SIZE_PASS; {'band': 'a', 'method': 'aqlm_best', 'parent': 'a_parent', 'calibration_examples': 32, 'calibration_length': 4096, 'positions_per_example': 256, 'physical_goal': 850000000}
+b_water                            1699837673 22/63 / — / —               —           —        —
+  SIZE_PASS; {'band': 'b', 'method': 'water', 'parent': 'b_parent', 'calibration_examples': 32, 'calibration_length': 4096, 'positions_per_example': 256, 'physical_goal': 1710000000}
+b_water_drift                      1699854236 0/63 / — / —                —           —        —
+  SIZE_PASS; {'band': 'b', 'method': 'water_drift', 'parent': 'b_parent', 'calibration_examples': 32, 'calibration_length': 4096, 'positions_per_example': 256, 'physical_goal': 1710000000}
+b_hptq                             1702468445 27/63 / — / —               —           —        —
+  SIZE_PASS; {'band': 'b', 'method': 'hptq', 'parent': 'b_parent', 'calibration_examples': 32, 'calibration_length': 4096, 'positions_per_example': 256, 'physical_goal': 1710000000}
+b_aqlm_best                        1667271064 4/63 / — / —                —           —        —
+  SIZE_PASS; {'band': 'b', 'method': 'aqlm_best', 'parent': 'b_parent', 'calibration_examples': 32, 'calibration_length': 4096, 'positions_per_example': 256, 'physical_goal': 1710000000}
+b_sparse_quarter                   1695783889 29/63 / — / —               —           —        —
+  SIZE_PASS; {'band': 'b', 'method': 'shrink', 'parent': 'b_sparse32', 'factor': 0.25}
+b_sparse_half                      1695926307 28/63 / — / —               —           —        —
+  SIZE_PASS; {'band': 'b', 'method': 'shrink', 'parent': 'b_sparse32', 'factor': 0.5}
+b_delete_ce_s32                    1655479875 30/63 / — / —               —           —        —
+  SIZE_PASS; {'parent': 'b_parent', 'method': 'deletion', 'objective': 'ce', 'steps': [32, 128, 256], 'lr': 0.0001, 'trajectory': 'b_delete_ce', 'step': 32, 'band': 'b'}
+b_delete_ce_s128                   1655613725 26/63 / — / —               —           —        —
+  SIZE_PASS; {'parent': 'b_parent', 'method': 'deletion', 'objective': 'ce', 'steps': [32, 128, 256], 'lr': 0.0001, 'trajectory': 'b_delete_ce', 'step': 128, 'band': 'b'}
+b_delete_ce_s256                   1655705226 20/63 / — / —               —           —        —
+  SIZE_PASS; {'parent': 'b_parent', 'method': 'deletion', 'objective': 'ce', 'steps': [32, 128, 256], 'lr': 0.0001, 'trajectory': 'b_delete_ce', 'step': 256, 'band': 'b'}
+b_delete_anchor_s32                1655474679 28/63 / — / —               —           —        —
+  SIZE_PASS; {'parent': 'b_parent', 'method': 'deletion', 'objective': 'ce_anchor', 'steps': [32, 128, 256], 'lr': 0.0001, 'trajectory': 'b_delete_anchor', 'step': 32, 'band': 'b'}
+b_delete_anchor_s128               1655576145 34/63 / 30/63 / 30/63    18/30      34/128   34/128
+  SIZE_PASS; {'parent': 'b_parent', 'method': 'deletion', 'objective': 'ce_anchor', 'steps': [32, 128, 256], 'lr': 0.0001, 'trajectory': 'b_delete_anchor', 'step': 128, 'band': 'b'}
+b_delete_anchor_s256               1655646896 29/63 / — / —               —           —        —
+  SIZE_PASS; {'parent': 'b_parent', 'method': 'deletion', 'objective': 'ce_anchor', 'steps': [32, 128, 256], 'lr': 0.0001, 'trajectory': 'b_delete_anchor', 'step': 256, 'band': 'b'}
+b_sparse_delete_s32                1698233189 29/63 / — / —               —           —        —
+  SIZE_PASS; {'parent': 'b_sparse32', 'method': 'deletion', 'objective': 'ce_anchor', 'steps': [32, 128], 'lr': 0.0001, 'trajectory': 'b_sparse_delete', 'step': 32, 'band': 'b'}
+b_sparse_delete_s128               1698291284 31/63 / — / —               —           —        —
+  SIZE_PASS; {'parent': 'b_sparse32', 'method': 'deletion', 'objective': 'ce_anchor', 'steps': [32, 128], 'lr': 0.0001, 'trajectory': 'b_sparse_delete', 'step': 128, 'band': 'b'}
+a_new_delete_s32                     retained — / — / —                   —           —        —
+  {'status': 'NOT_RUN_NO_VIABLE_PARENT'}
+a_new_delete_s128                    retained — / — / —                   —           —        —
+  {'status': 'NOT_RUN_NO_VIABLE_PARENT'}
+b_output_kl1_s32                   1653700638 28/63 / — / —               —           —        —
+  SIZE_PASS; {'parent': 'b_parent', 'method': 'last_block', 'objective': 'source_kl', 'depth': 1, 'steps': [32, 128], 'lr': 3e-05, 'trajectory': 'b_output_kl1', 'step': 32, 'band': 'b'}
+b_output_kl1_s128                  1653734965 28/63 / — / —               —           —        —
+  SIZE_PASS; {'parent': 'b_parent', 'method': 'last_block', 'objective': 'source_kl', 'depth': 1, 'steps': [32, 128], 'lr': 3e-05, 'trajectory': 'b_output_kl1', 'step': 128, 'band': 'b'}
+b_output_kl4_s32                   1655675344 26/63 / — / —               —           —        —
+  SIZE_PASS; {'parent': 'b_parent', 'method': 'last_block', 'objective': 'source_kl', 'depth': 4, 'steps': [32, 128], 'lr': 3e-05, 'trajectory': 'b_output_kl4', 'step': 32, 'band': 'b'}
+b_output_kl4_s128                  1655752617 31/63 / 27/63 / 29/63    15/30      40/128   41/128
+  SIZE_PASS; {'parent': 'b_parent', 'method': 'last_block', 'objective': 'source_kl', 'depth': 4, 'steps': [32, 128], 'lr': 3e-05, 'trajectory': 'b_output_kl4', 'step': 128, 'band': 'b'}
+b_output_hidden1_s32               1653684141 23/63 / — / —               —           —        —
+  SIZE_PASS; {'parent': 'b_parent', 'method': 'last_block', 'objective': 'source_hidden', 'depth': 1, 'steps': [32, 128], 'lr': 3e-05, 'trajectory': 'b_output_hidden1', 'step': 32, 'band': 'b'}
+b_output_hidden1_s128                retained — / — / —                   —           —        —
+  {'status': 'EARLY_STOP', 'gate': {'stop': True, 'drop': 6, 'threshold': 6, 'reason': 'Severe regression safety stop on matched HMMT dev; not a statistical significance test'}}
+b_new_output_s32                   1702958199 22/63 / — / —               —           —        —
+  SIZE_PASS; {'parent': 'b_selected', 'method': 'last_block', 'objective': 'source_kl', 'depth': 1, 'steps': [32, 128], 'lr': 3e-05, 'trajectory': 'b_new_output', 'step': 32, 'band': 'b'}
+b_new_output_s128                  1702987501 21/63 / — / —               —           —        —
+  SIZE_PASS; {'parent': 'b_selected', 'method': 'last_block', 'objective': 'source_kl', 'depth': 1, 'steps': [32, 128], 'lr': 3e-05, 'trajectory': 'b_new_output', 'step': 128, 'band': 'b'}
+
+DECISIONS: {'a_water': {'status': 'SCREENED'}, 'a_water_drift': {'status': 'SCREENED'}, 'a_hptq': {'status': 'SCREENED'}, 'a_aqlm_best': {'status': 'SCREENED'}, 'b_water': {'status': 'SCREENED'}, 'b_water_drift': {'status': 'SCREENED'}, 'b_hptq': {'status': 'SCREENED'}, 'b_aqlm_best': {'status': 'SCREENED'}, 'b_sparse_quarter': {'status': 'SCREENED'}, 'b_sparse_half': {'status': 'SCREENED'}, 'b_delete_ce_s32': {'status': 'SCREENED'}, 'b_delete_ce_s128': {'status': 'SCREENED'}, 'b_delete_ce_s256': {'status': 'SCREENED'}, 'b_delete_anchor_s32': {'status': 'SCREENED'}, 'b_delete_anchor_s128': {'status': 'SCREENED'}, 'b_delete_anchor_s256': {'status': 'SCREENED'}, 'b_sparse_delete_s32': {'status': 'SCREENED'}, 'b_sparse_delete_s128': {'status': 'SCREENED'}, 'a_new_delete_s32': {'status': 'NOT_RUN_NO_VIABLE_PARENT'}, 'a_new_delete_s128': {'status': 'NOT_RUN_NO_VIABLE_PARENT'}, 'b_output_kl1_s32': {'status': 'SCREENED'}, 'b_output_kl1_s128': {'status': 'SCREENED'}, 'b_output_kl4_s32': {'status': 'SCREENED'}, 'b_output_kl4_s128': {'status': 'SCREENED'}, 'b_output_hidden1_s32': {'status': 'SCREENED'}, 'b_output_hidden1_s128': {'status': 'EARLY_STOP', 'gate': {'stop': True, 'drop': 6, 'threshold': 6, 'reason': 'Severe regression safety stop on matched HMMT dev; not a statistical significance test'}}, 'b_new_output_s32': {'status': 'SCREENED'}, 'b_new_output_s128': {'status': 'SCREENED'}}
+HMMT dev is reused development. Seed replicates are correlated, not189 independent questions. Confirmation is not a hidden TA result.
+COMPLETE_LOCAL_NOT_TA_CERTIFIED

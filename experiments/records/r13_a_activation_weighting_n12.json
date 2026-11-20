@@ -1,1 +1,0 @@
-{"checkpoint":"r13_a_activation_weighting_n12","suite":"diagnostic","size_gb":0.813326272,"bits_per_weight":1.547074,"accuracy":0.0,"parse_rate":0.0,"truncation_rate":1.0,"mean_generated_tokens":32768,"num_examples":12,"notes":"Original and short-source activation-weighted ternary controls both failed","run_name":"short_a_aw_screen_n12_t32768_rp120","submission_valid":false}

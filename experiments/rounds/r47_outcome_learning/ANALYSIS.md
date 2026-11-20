@@ -1,8 +1,8 @@
 # Round47 review — learning signal improved, deployed models did not
 
 Reviewed26October2026 from the supplied evidence, final text and failure samples.
-Exact input hashes: [review-inputs.json](review-inputs.json). The complete compact
-collector result is [reviewed-evidence.json](reviewed-evidence.json); raw runtime
+Exact input hashes: [review-inputs.json](https://github.com/safffrron/eai-math-kislay/tree/298a9c5455571aba7882b95fdfc51e1457af2a1f/experiments/rounds/r47_outcome_learning/review-inputs.json). The complete compact
+collector result is [reviewed-evidence.json](https://github.com/safffrron/eai-math-kislay/tree/298a9c5455571aba7882b95fdfc51e1457af2a1f/experiments/rounds/r47_outcome_learning/reviewed-evidence.json); raw runtime
 paths are deliberately not tracked. No submission or checkpoint promotion.
 
 ## Decision

@@ -15,7 +15,7 @@ the strongest eligible submissions, not strategic reserves. Existing uploads
 remain frozen; previously evaluated models must not be resubmitted contrary to
 TA rules.
 
-**Implementation follow-up:** [Round42](../../experiments/rounds/r42_constraint_codes/ROUND.md)
+**Implementation follow-up:** [Round42](https://github.com/safffrron/eai-math-kislay/tree/298a9c5455571aba7882b95fdfc51e1457af2a1f/experiments/rounds/r42_constraint_codes/ROUND.md)
 now implements the four-arm A contrast with two rollout waves and three B
 controls (adds tile-weight to isolate granularity). B's implemented importance
 is diagonal activation-weighted output error, not a constraint-gradient score.

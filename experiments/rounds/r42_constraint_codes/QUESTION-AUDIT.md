@@ -3,7 +3,7 @@
 Reviewed all256 rows supplied on22 September2026. Source SHA-256:
 `5c6660e6e00d912af85a92467da6131b32f5a37285d3fdc8a0e64ee41328523c`.
 The complete per-question ledger, reasons, original questions/answers, and
-paired-flip calculations are in [reviewed-question-audit.json](reviewed-question-audit.json).
+paired-flip calculations are in [reviewed-question-audit.json](https://github.com/safffrron/eai-math-kislay/tree/298a9c5455571aba7882b95fdfc51e1457af2a1f/experiments/rounds/r42_constraint_codes/reviewed-question-audit.json).
 Reproduce with `python scripts/209_audit_round42_questions.py data/r42/audit256.jsonl`.
 
 This is **post-hoc triage after seeing R42 failure excerpts**, not a blinded

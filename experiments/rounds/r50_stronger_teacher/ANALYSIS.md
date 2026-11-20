@@ -6,8 +6,8 @@ trajectory was substantially worse than its own starting model. This is a
 negative result for this particular distillation recipe, not evidence that
 stronger-teacher distillation or long-context learning cannot work.
 
-Sources: [full evidence](reviewed-evidence.json), [derived metrics](reviewed-metrics.json),
-[collector output](reviewed-final-evidence.txt), [input hashes](review-inputs.json),
+Sources: [full evidence](https://github.com/safffrron/eai-math-kislay/tree/298a9c5455571aba7882b95fdfc51e1457af2a1f/experiments/rounds/r50_stronger_teacher/reviewed-evidence.json), [derived metrics](https://github.com/safffrron/eai-math-kislay/tree/298a9c5455571aba7882b95fdfc51e1457af2a1f/experiments/rounds/r50_stronger_teacher/reviewed-metrics.json),
+[collector output](https://github.com/safffrron/eai-math-kislay/tree/298a9c5455571aba7882b95fdfc51e1457af2a1f/experiments/rounds/r50_stronger_teacher/reviewed-final-evidence.txt), [input hashes](https://github.com/safffrron/eai-math-kislay/tree/298a9c5455571aba7882b95fdfc51e1457af2a1f/experiments/rounds/r50_stronger_teacher/review-inputs.json),
 and [mathematical failure review](FAILURE-REVIEW.md). The importer checks all
 89 measured panels, 16 build reports, contiguous optimizer histories, paired
 flip count identities and the 691 supplied failure excerpts. Those excerpts

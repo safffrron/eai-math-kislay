@@ -1,1 +1,0 @@
-{"checkpoint":"r13_a_srr8_n12","suite":"diagnostic","size_gb":0.831414208,"bits_per_weight":1.581481,"accuracy":0.0,"parse_rate":0.0,"truncation_rate":1.0,"mean_generated_tokens":32768,"num_examples":12,"notes":"Rank-8 structured residual slightly lowered weight error but failed generation","run_name":"short_a_srr8_screen_n12_t32768_rp120","submission_valid":false}

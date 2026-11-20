@@ -1,57 +1,13 @@
 [project]
 name = "eaimath"
-version = "0.1.0"
-description = "CS6013 Efficient AI — compression recipe for Qwen3.5-4B on the math domain"
+version = "1.0.0"
+description = "Offline restore tools for the CS6013 final Track 1 checkpoints"
 readme = "README.md"
 requires-python = ">=3.11"
-
-dependencies = [
-    "torch>=2.6",
-    "transformers>=5.0",
-    "accelerate>=1.0",
-    "datasets>=3.0",
-    "safetensors>=0.4",
-    "huggingface-hub>=0.30",
-    "tqdm>=4.66",
-    "numpy>=1.26",
-    "math-verify>=0.5",
-]
+dependencies = ["torch>=2.6", "numpy>=1.26", "transformers>=5.0", "safetensors>=0.4"]
 
 [project.optional-dependencies]
-# Fast batched inference for the eval loop. Keep the version used by the verified
-# environment/results; newer vLLM releases change their Torch and Transformers pins.
-vllm = ["vllm==0.19.1"]
-# GPTQModel declares protobuf>=7.34, while vLLM's CUTLASS 4.7 runtime requires
-# protobuf<7. GPTQModel does not use protobuf in our quantize/save path, so the
-# Round 8 setup installs it --no-deps over this complete vLLM-compatible set.
-round8 = [
-    "vllm==0.19.1",
-    "transformers==5.14.1",
-    "protobuf==6.33.6",
-    "nvidia-cutlass-dsl==4.7.0",
-    "nvidia-cutlass-dsl-libs-base==4.7.0",
-    "nvidia-cutlass-dsl-libs-core==4.7.0",
-    "nvidia-cutlass-dsl-libs-cu12==4.7.0",
-    "threadpoolctl==3.6.0",
-    "device-smi==0.5.6",
-    "pypcre==0.4.0",
-    "tokenicer==0.0.14",
-    "logbar==0.4.12",
-    "maturin==1.14.1",
-    "torchao==0.18.0",
-    "defuser==0.0.25",
-]
-llmcompressor = ["llmcompressor==0.12.0"]
-autoround = ["auto-round==0.14.2"]
-# Retraining: LoRA brevity SFT and (later) QAT.
-train = ["peft==0.18.0", "trl>=0.13"]
-# Round 12 installs this extra's packages with --no-deps after the verified
-# vLLM/GPTQ stack is present, so pip cannot silently replace core CUDA wheels.
-round12 = ["peft==0.18.0", "paroquant==0.1.16"]
-# setup_round48.sh installs only a missing helper with --no-deps; it does not
-# resolve this extra against or upgrade the existing GPU environment.
-round48 = ["termcolor==2.4.0"]
-dev = ["ruff>=0.6", "pytest>=8.0"]
+dev = ["pytest>=8"]
 
 [build-system]
 requires = ["setuptools>=61"]
@@ -59,10 +15,6 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
 where = ["src"]
-
-[tool.ruff]
-line-length = 100
-target-version = "py311"
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]

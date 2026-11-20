@@ -14,7 +14,7 @@ Its 1,776,135,539 bytes fit the explicit resolved-weight B ceiling but exceed
 the historical one. This is a promising joint MLP/embedding/vocabulary change,
 not a novel algorithm or independently confirmed generalization gain
 (paired p=.0649, hard p=.2668). Full evidence and caveats are in
-[Round 34](../../experiments/rounds/r34_resolved_precision/ROUND.md).
+[Round 34](https://github.com/safffrron/eai-math-kislay/tree/298a9c5455571aba7882b95fdfc51e1457af2a1f/experiments/rounds/r34_resolved_precision/ROUND.md).
 
 Attention W10/W11 lose the gate; activation top64 scores 501, Fisher top64 500,
 and Fisher top72 493. Do not equate these coarse moment rankings with a faithful

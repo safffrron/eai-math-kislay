@@ -26,7 +26,7 @@ The exact outer-codec sweep saves only 3.98 MB; no promotion. A gets no new
 evidence in R37 and is now a main research priority rather than paused: gradual
 rate reduction with a learned packed representation is different from previous
 cold-start extreme quantization. C remains a reference. No automatic narrative
-checkpoint or submission. [Full evidence and interpretation](../../experiments/rounds/r37_hart_checkpoint/ROUND.md).
+checkpoint or submission. [Full evidence and interpretation](https://github.com/safffrron/eai-math-kislay/tree/298a9c5455571aba7882b95fdfc51e1457af2a1f/experiments/rounds/r37_hart_checkpoint/ROUND.md).
 
 ## Historical R35 retrospective (retained)
 
@@ -93,7 +93,7 @@ larger-population common-split true-tail learning lane stays open. GPU work
 finished in 6h31m; the 58/60 excerpt-collector error affects final reporting and
 cleanup only. The repaired CPU-only finalizer and real-collector regression tests
 address that orchestration gap. Full analysis is in
-[Round 34](../../experiments/rounds/r34_resolved_precision/ROUND.md).
+[Round 34](https://github.com/safffrron/eai-math-kislay/tree/298a9c5455571aba7882b95fdfc51e1457af2a1f/experiments/rounds/r34_resolved_precision/ROUND.md).
 
 Round 28 moves no frontier and closes the tested all-body exact-grid QAD
 parameterization. All four global arms retain step zero, so their n=30/n=100

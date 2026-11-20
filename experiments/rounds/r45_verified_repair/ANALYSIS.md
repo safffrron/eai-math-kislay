@@ -2,7 +2,7 @@
 
 Reviewed23October2026 from the owner's evidence.json, final-evidence.txt and
 failure-examples.json. The supplied numeric evidence is preserved unchanged as
-[reviewed-evidence.json](reviewed-evidence.json). Raw generations stay on Pandu.
+[reviewed-evidence.json](https://github.com/safffrron/eai-math-kislay/tree/298a9c5455571aba7882b95fdfc51e1457af2a1f/experiments/rounds/r45_verified_repair/reviewed-evidence.json). Raw generations stay on Pandu.
 The scientific run completed:43 response sets including training rollouts,
 14,374 responses,95,471,585 generated tokens. Four training arms completed with
 nonzero deployed BF16 changes. Seven new eligible packages plus one deliberately
@@ -133,7 +133,7 @@ only on training questions. No benchmark labels enter training.
 
 Keep A's R44 improvement and both B/C parents. Preserve B verified CE,
 C witness JSD, B scale50 and C uniform6 as useful alternatives. Build
-[R46](../r46_verified_continuations/ROUND.md): two overdue confirmations,
+[R46](https://github.com/safffrron/eai-math-kislay/tree/298a9c5455571aba7882b95fdfc51e1457af2a1f/experiments/rounds/r46_verified_continuations/ROUND.md): two overdue confirmations,
 one early-step C recovery and two matched B/C repair pairs. Stop spending
 on the rejected full-embedding swap and avoid further blind update-scale
 sweeps. No guarantee of perfect hidden scores or superiority to every

@@ -1,7 +1,7 @@
 # Round 42 failure review
 
 22 September2026. Based on supplied head/tail and paired excerpts, not complete
-responses. [Selected originals](reviewed-failure-excerpts.json) retain exact
+responses. [Selected originals](https://github.com/safffrron/eai-math-kislay/tree/298a9c5455571aba7882b95fdfc51e1457af2a1f/experiments/rounds/r42_constraint_codes/reviewed-failure-excerpts.json) retain exact
 IDs, questions and model outputs. Examples are stratified samples of recorded
 errors/wins; no prevalence estimate or scorer adjustment follows from them.
 

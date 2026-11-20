@@ -12,7 +12,7 @@ R49 reviewed: out4 is useful. R50 learning regresses; retained parents unchanged
 R51 dense/LUT/AQLM/PV/full-block QAT built, unmeasured.
 YAQA and other unported methods remain open. A failed proxy does not close its
 named upstream algorithm; see the [coverage audit](PTQ-COVERAGE-AUDIT-2026-10-25.md).
-For current releases and decisions, see [the handoff](../HANDOFF.md).
+For current releases and decisions, see [the handoff](https://github.com/safffrron/eai-math-kislay/tree/298a9c5455571aba7882b95fdfc51e1457af2a1f/docs/HANDOFF.md).
 
 `[+]` built into a round &nbsp; `[ ]` researched/open &nbsp; `[x]` rejected by
 evidence or a mismatched premise

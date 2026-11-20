@@ -3,7 +3,7 @@
 **Complete:33 new configurations and3 retained controls. A real B advance;
 C has complementary contenders; every new A recipe failed.** Reviewed counts,
 build hashes and input-file SHA-256 values are in
-[reviewed-metrics.json](reviewed-metrics.json). Raw server results are preserved.
+[reviewed-metrics.json](https://github.com/safffrron/eai-math-kislay/tree/298a9c5455571aba7882b95fdfc51e1457af2a1f/experiments/rounds/r48_canonical_frontier/reviewed-metrics.json). Raw server results are preserved.
 
 ## Matched comparisons
 
@@ -88,7 +88,7 @@ for these official results. Frozen submissions are unchanged.
 
 ## Decision
 
-Build [R49](../r49_precision_recovery/ROUND.md): targeted precision reinvestment
+Build [R49](https://github.com/safffrron/eai-math-kislay/tree/298a9c5455571aba7882b95fdfc51e1457af2a1f/experiments/rounds/r49_precision_recovery/ROUND.md): targeted precision reinvestment
 on QTIP, mixed GPTAQ4/8, and fixed-code diagonal recovery. Keep full-vocabulary,
 BF16/T1/thinking/32k comparisons and add genuinely reserved confirmation.
 AWQ/YAQA/AQLM/PV/VPTQ and original full-parameter training remain open; no

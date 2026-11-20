@@ -58,4 +58,4 @@ earn that more expensive implementation; a failure closes the coarse rescue
 premise first.
 
 The executable contract is in
-[`experiments/rounds/r32_reliability_opd/ROUND.md`](../../experiments/rounds/r32_reliability_opd/ROUND.md).
+[`experiments/rounds/r32_reliability_opd/ROUND.md`](https://github.com/safffrron/eai-math-kislay/tree/298a9c5455571aba7882b95fdfc51e1457af2a1f/experiments/rounds/r32_reliability_opd/ROUND.md).

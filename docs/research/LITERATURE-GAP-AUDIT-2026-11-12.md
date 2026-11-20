@@ -40,7 +40,7 @@ large number of independent, adequately tested mechanisms.
 Evidence: [October audit](PTQ-COVERAGE-AUDIT-2026-10-25.md),
 [November audit](FINAL-AB-LITERATURE-AUDIT-2026-11-05.md),
 [R51 coverage decision](R51-COVERAGE-DECISION.md),
-[R28 design/results](../../experiments/rounds/r28_global_frontier/ROUND.md).
+[R28 design/results](https://github.com/safffrron/eai-math-kislay/tree/298a9c5455571aba7882b95fdfc51e1457af2a1f/experiments/rounds/r28_global_frontier/ROUND.md).
 
 ## 2. Newly identified gaps: mechanisms, not just names
 

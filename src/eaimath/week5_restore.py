@@ -20,6 +20,14 @@ from .embedding_predictor import predict_token_rows
 
 def decode_entry(entry):
     kind = entry['kind']
+    if kind == 'r52_delete':
+        # IDs index the row-major model. A QTIP base can be column-major.
+        weight = decode_entry(entry['base']).clone(memory_format=torch.contiguous_format)
+        weight.view(-1)[entry['deleted'].long()] = 0
+        return weight
+    if kind == 'r48_qtip':
+        from .qtip_decode import decode
+        return decode(entry)
     if kind == 'block_adaptive_rows':
         value = torch.empty(entry['shape'], dtype=torch.bfloat16)
         widths = entry['widths'].long().repeat_interleave(entry['block'])[:entry['shape'][0]]

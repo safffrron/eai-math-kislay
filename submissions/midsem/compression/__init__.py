@@ -1,1 +1,0 @@
-"""Midsemester compression pipeline."""

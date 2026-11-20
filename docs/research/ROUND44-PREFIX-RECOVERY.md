@@ -1,6 +1,6 @@
 # R44 research decision: revisit recovery, not another codec search
 
-13 October2026. Built, not measured. [Executable contract](../../experiments/rounds/r44_prefix_recovery/ROUND.md).
+13 October2026. Built, not measured. [Executable contract](https://github.com/safffrron/eai-math-kislay/tree/298a9c5455571aba7882b95fdfc51e1457af2a1f/experiments/rounds/r44_prefix_recovery/ROUND.md).
 
 ## What changed in the evidence
 
