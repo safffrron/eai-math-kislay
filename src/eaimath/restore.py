@@ -18,7 +18,9 @@ def main():
     from .week5_restore import reconstruct
     if file_sha(args.checkpoint_path/'model.safetensors') != FINALISTS[args.target][1]:
         parser.error('Weight SHA-256 does not match the selected target; no output written')
-    print(json.dumps(reconstruct(args.checkpoint_path, args.output_path, decode_workers=4), indent=2))
+    receipt = reconstruct(args.checkpoint_path, args.output_path, decode_workers=4,
+                          expected_target=args.target)
+    print(json.dumps(receipt, indent=2))
 
 
 if __name__ == '__main__':

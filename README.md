@@ -1,19 +1,22 @@
-# Efficient AI · Qwen3.5-4B compression
+# Compressing Qwen3.5-4B for competition math
 
-CS6013 semester project. The research run is complete. This repository keeps the findings and the offline restore code for the two final **Track 1** selections. It is not the TA submission repository.
+CS6013 · Fall 2026 · 52 rounds of experiments. This archive contains the research findings, the final report and the offline decoder. It does not store model weights or training data.
 
-| Target | Selected checkpoint | Local November HMMT |
-|---|---|---:|
-| 10% | R44 `a_offline_jsd_p2` | 0/30 |
-| 20% | R52 `b_delete_anchor_s128` | 18/30 |
+| Track 1 target | Selected method | Measured size | Local November HMMT |
+|---|---|---:|---:|
+| 10% | R44 · learned codebooks and two-stage distillation | 9.9185% | 0/30 |
+| 20% | R52 · QTIP with anchored weight deletion | 19.1317% | 18/30 |
 
-[Final evidence and trade-offs](docs/FINAL.md) · [Semester findings and original code](docs/ARCHIVE.md) · [Earlier course submissions](https://github.com/safffrron/CS6013). No final upload, form submission, or official evaluation is implied by these numbers.
+The 20% model solved five more November problems than its parent, but lost ground on both transfer sets. The 10% model remained weak on competition questions. These are local results, not hidden-test scores.
 
-To decode a selected package on Pandu in the existing `eai` environment, from the checkout root:
+[Final report](docs/final-report.pdf) · [Results and trade-offs](docs/FINAL.md) · [All rounds and original training code](docs/ARCHIVE.md)
+
+## Offline decoding
+
+Install the package with `pip install -e .` first. Supply a directory containing the matching `model.safetensors` for [10%](https://huggingface.co/safffrron/25M2111-Final-Compression10-Submission01) or [20%](https://huggingface.co/safffrron/25M2111-Final-Compression20-Submission01). For example:
 
 ```bash
-PYTHONPATH=src python -m eaimath.restore --target 10 --checkpoint_path checkpoints/r44/packages/a_offline_jsd_p2 --output_path .work/verify-final-a
-PYTHONPATH=src python -m eaimath.restore --target 20 --checkpoint_path checkpoints/r52/packages/b_delete_anchor_s128 --output_path .work/verify-final-b
+python -m eaimath.restore --target 20 --checkpoint_path ./compressed-20 --output_path ./restored-20
 ```
 
-Use an empty output directory. No GPU, reference weights, login, or network is needed for decompression. Each BF16 restore occupies about 8.5 GiB. For final submission the separate course evaluator still needs to pass.
+The decoder checks the file hash and target before reconstructing BF16 weights. Use an empty output directory with about 8.5 GiB available. Decoding needs no network, reference weights or GPU.

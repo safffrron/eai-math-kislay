@@ -79,7 +79,7 @@ def decode_entry(entry):
     return unpack_tensor(entry)
 
 
-def reconstruct(checkpoint_path, output_path, *, allow_oversized_research=False, decode_workers=1):
+def reconstruct(checkpoint_path, output_path, *, allow_oversized_research=False, decode_workers=1, expected_target=None):
     from transformers import AutoConfig, AutoTokenizer, Qwen3_5ForConditionalGeneration
     checkpoint_path, out = Path(checkpoint_path), Path(output_path)
     if out.exists() and (not out.is_dir() or any(out.iterdir())):
@@ -88,6 +88,8 @@ def reconstruct(checkpoint_path, output_path, *, allow_oversized_research=False,
     if decode_workers > 1:
         print(f'[restore] lossless decode: {decode_workers} CPU threads; unchanged tensor math', flush=True)
     payload, assets, manifest = read_container(checkpoint_path, workers=decode_workers)
+    if expected_target is not None and manifest['target'] != expected_target:
+        raise ValueError(f"Expected {expected_target}% package, got {manifest['target']}%")
     decoded = time.perf_counter()
     if decode_workers > 1:
         print(f'[restore] lossless decode finished in {decoded-started:.1f}s; native config/tokenizer next', flush=True)

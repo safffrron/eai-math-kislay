@@ -1,0 +1,3 @@
+roll,name,email,week,compression_target,submission,github_url,huggingface_url,accuracy,parse_rate,num_correct,num_examples,size_frac,status,error,output_json
+25M2111,Final check,,Final,10%,Submission01,https://github.com/safffrron/CS6013/tree/main/25M2111/Final/Compression_10/Submission01,https://huggingface.co/safffrron/25M2111-Final-Compression10-Submission01,1.0,1.0,2,2,0.099185,ok,,outputs/Final_25M2111_Compression_10_Submission01_sample_math.json
+25M2111,Final check,,Final,20%,Submission01,https://github.com/safffrron/CS6013/tree/main/25M2111/Final/Compression_20/Submission01,https://huggingface.co/safffrron/25M2111-Final-Compression20-Submission01,1.0,1.0,2,2,0.191317,ok,,outputs/Final_25M2111_Compression_20_Submission01_sample_math.json
